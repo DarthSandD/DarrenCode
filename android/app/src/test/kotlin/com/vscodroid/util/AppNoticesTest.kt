@@ -1000,7 +1000,7 @@ class AppNoticesTest {
         val secondHost = FakeNoticeHost()
         val secondCoordinator = NoticeDialogCoordinator()
 
-        val message = "Storage low (50 MB available). Run \"VSCodroid: Manage Device Folder Storage\" from the Command Palette."
+        val message = "Storage low (50 MB available). Run \"DarrenCode: Manage Device Folder Storage\" from the Command Palette."
         showNoticeWithPolicy(
             message = message,
             fontScale = 1.0f,

@@ -1,5 +1,5 @@
 {
-  "displayName": "VSCodroid Editor-Menüs",
+  "displayName": "DarrenCode Editor-Menüs",
   "description": "Zusätzliche Einträge für das Kontextmenü des Editors",
   "command.selectAll": "Alle auswählen"
 }

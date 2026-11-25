@@ -391,7 +391,7 @@ class LocaleCoverageTest {
      */
     @Test
     fun `each language spells the device, the app and the product one way`() {
-        val inflectedName = Regex("""VSCodroid\p{IsLatin}""")
+        val inflectedName = Regex("""DarrenCode\p{IsLatin}""")
         val wrong = mutableListOf<String>()
         for (language in everyLanguage()) {
             val found = texts(language)

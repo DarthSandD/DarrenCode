@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DarrenCode mark: a monogram D drawn as a ring, so the counter shows the
+     background through it. Adaptive-icon artwork must stay inside the centre
+     66dp of the 108dp viewport; the mark spans x 34-76, y 30-78. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#4FC3F7"
+        android:fillType="evenOdd"
+        android:pathData="M34,30 H50 C64.36,30 76,41.64 76,54 C76,66.36 64.36,78 50,78 H34 Z M44,40 H50 C57.73,40 64,46.27 64,54 C64,61.73 57.73,68 50,68 H44 Z" />
+</vector>

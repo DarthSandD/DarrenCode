@@ -58,8 +58,8 @@
     "nodejsArtifactFeed"
   ],
   "set": {
-    "nameShort": "VSCodroid",
-    "nameLong": "VSCodroid",
+    "nameShort": "DarrenCode",
+    "nameLong": "DarrenCode",
     "applicationName": "vscodroid",
     "dataFolderName": ".vscodroid",
     "serverApplicationName": "vscodroid-server",

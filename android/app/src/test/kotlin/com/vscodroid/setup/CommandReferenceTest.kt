@@ -106,7 +106,7 @@ class CommandReferenceTest {
         val foundIn = sortedMapOf<String, MutableSet<String>>()
         for (file in sources) {
             for (m in REFERENCE.findAll(file.readText())) {
-                val named = "VSCodroid: " + m.groupValues[1].trim()
+                val named = "DarrenCode: " + m.groupValues[1].trim()
                 foundIn.getOrPut(file.extension) { sortedSetOf() }.add(named)
                 if (named !in titles) {
                     dangling.getOrPut(named) { sortedSetOf() }.add(file.name)
@@ -155,7 +155,7 @@ class CommandReferenceTest {
 
     private companion object {
         /** The prefix that makes a title one of ours, and the palette's grouping. */
-        const val PREFIX = "VSCodroid: "
+        const val PREFIX = "DarrenCode: "
 
         /** `%command.about%` as a whole title value, which is what the editor substitutes. */
         val PLACEHOLDER = Regex("""%([^%]+)%""")
@@ -174,6 +174,6 @@ class CommandReferenceTest {
          * and "VSCodroid: Enlarged touch targets" -- which name no command and never
          * reach a user.
          */
-        val REFERENCE = Regex("""\\?"VSCodroid: ([A-Z][^"\\\n]*)\\?"""")
+        val REFERENCE = Regex("""\\?"DarrenCode: ([A-Z][^"\\\n]*)\\?"""")
     }
 }

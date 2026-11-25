@@ -2766,7 +2766,7 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
                <body style="background:#1e1e1e;color:#ccc;font-family:sans-serif;
                display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">
                <div style="text-align:center;max-width:32em;padding:1.5em">
-               <h2 style="color:#ccc;margin:0 0 .6em">VSCodroid</h2>
+               <h2 style="color:#ccc;margin:0 0 .6em">DarrenCode</h2>
                <p style="color:#aaa;line-height:1.5">${escapeHtml(message)}</p>
                <p><a href="$control" style="display:inline-block;margin-top:.8em;padding:.6em 1.4em;
                background:#0e639c;color:#fff;text-decoration:none;border-radius:4px">${escapeHtml(retry)}</a></p>$diagnostics
