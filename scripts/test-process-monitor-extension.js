@@ -634,7 +634,7 @@ function snapshot(total, terminals, langservers, budget = { idle: 5, soft: 8, er
         for (const age of [limit, limit + 1]) {
             now = startedAt + age;
             poll();
-            observed.push({ age, text: item.text, noData: /^VSCodroid Process Monitor: no process data/.test(item.tooltip) });
+            observed.push({ age, text: item.text, noData: /^DarrenCode Process Monitor: no process data/.test(item.tooltip) });
         }
         assert.deepStrictEqual(observed, [
             { age: limit, text: '$(pulse) --', noData: false },
@@ -859,7 +859,7 @@ assert.ok(
 // the workbench refuses is said, not dropped; "Don't Show Again" holds across windows until the setting
 // is turned on; and the offer is in the window's language.
 const TURN_ON = 'Turn On and Reload';
-const MISMATCH = 'The setting Antigravity: Run Engine shows as on, but VSCodroid reads it as off in {0}, so the Google Antigravity engine stays off. VSCodroid reads nothing from that file when it has an error VS Code works around, such as a missing comma, when it is larger than 1 MiB, or when its nesting is more than 64 levels deep. Correct the file, then reload the window.';
+const MISMATCH = 'The setting Antigravity: Run Engine shows as on, but DarrenCode reads it as off in {0}, so the Google Antigravity engine stays off. DarrenCode reads nothing from that file when it has an error VS Code works around, such as a missing comma, when it is larger than 1 MiB, or when its nesting is more than 64 levels deep. Correct the file, then reload the window.';
 const NEVER = "Don't Show Again";
 const DECLINED = 'antigravity.engineOfferDeclined';
 // Recorded only while these cases run, and refused in every one of them: an offer whose promise rejects
@@ -933,7 +933,7 @@ async function antigravityOffer({ installed, runEngine, answer, installLater = f
     // An engine started in this window runs until the window reloads, so unticking the setting and then
     // installing or enabling any extension must not bring the offer that says the engine is kept off.
     const turnedOff = await antigravityOffer({ installed: true, runEngine: true, gateReads: true, turnedOffLater: true });
-    assert.deepStrictEqual(turnedOff.offers, [], 'the engine started in this window and the offer then said VSCodroid keeps it off');
+    assert.deepStrictEqual(turnedOff.offers, [], 'the engine started in this window and the offer then said DarrenCode keeps it off');
     const disagree = await antigravityOffer({ installed: true, runEngine: true, gateReads: false });
     assert.strictEqual(disagree.offers.length, 1, 'VS Code reads the setting as on and the gate as off, and the person was told nothing (or more than once): ' + disagree.offers.length);
     assert.ok(disagree.offers[0].message.includes(SETTINGS_FILE), 'the notice does not name the file to correct: ' + disagree.offers[0].message);
