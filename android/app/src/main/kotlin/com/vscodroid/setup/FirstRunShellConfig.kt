@@ -2385,7 +2385,10 @@ private const val LEGACY_PROMPT_COMMENT = "# Prompt via PROMPT_COMMAND"
  * what makes running this on every upgrade safe.
  */
 internal fun FirstRunSetup.seedUserConfigImpl() {
-    copySeedTree("seed/home", File(context.filesDir, "home"))
+    // AAPT drops asset directories whose name starts with a dot, so the tree is
+    // stored as dot-claude and renamed here. Keep this mapping in step with the
+    // assets path and with the .gitignore exception.
+    copySeedTree("seed/home/dot-claude", File(context.filesDir, "home/.claude"))
 }
 
 private fun FirstRunSetup.copySeedTree(assetPath: String, dest: File) {

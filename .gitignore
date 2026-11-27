@@ -132,9 +132,11 @@ CLAUDE.md
 .agents/
 .claude/
 # The first-run seed is app data, not an agent workspace: it ships in the APK.
-!/android/app/src/main/assets/seed/home/.claude/
-!/android/app/src/main/assets/seed/home/.claude/**
-!/android/app/src/main/assets/seed/home/.claude/CLAUDE.md
+# It is stored as dot-claude because AAPT drops hidden asset directories, and
+# the Kotlin seed extractor maps it back to .claude on device.
+!/android/app/src/main/assets/seed/home/dot-claude/
+!/android/app/src/main/assets/seed/home/dot-claude/**
+!/android/app/src/main/assets/seed/home/dot-claude/CLAUDE.md
 # Cursor
 .cursor/
 .cursorignore
