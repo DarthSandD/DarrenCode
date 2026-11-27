@@ -53,13 +53,16 @@ step 6/11 "Downloading npm..."
 step 7/11 "Downloading Python..."
 "$SCRIPT_DIR/download-python.sh"
 
-step 8/11 "Downloading extensions..."
+step 8/12 "Downloading extensions..."
 "$SCRIPT_DIR/download-extensions.sh"
 
-step 9/11 "Downloading the musl loader..."
+step 9/12 "Downloading 9Router..."
+"$SCRIPT_DIR/download-9router.sh"
+
+step 10/12 "Downloading the musl loader..."
 "$SCRIPT_DIR/download-musl-loader.sh"
 
-step 10/11 "Building native addons, the compatibility shim and the exec interceptor..."
+step 11/12 "Building native addons, the compatibility shim and the exec interceptor..."
 "$SCRIPT_DIR/download-node.sh"
 "$SCRIPT_DIR/build-native-addons.sh"
 "$SCRIPT_DIR/build-glibc-shim.sh" \
@@ -79,7 +82,7 @@ step 10/11 "Building native addons, the compatibility shim and the exec intercep
 "$SCRIPT_DIR/build-claude-shim.sh"
 "$SCRIPT_DIR/build-move-noreplace.sh"
 
-step 11/11 "Building the APK..."
+step 12/12 "Building the APK..."
 cd "$ROOT_DIR/android"
 if [ ! -f gradlew ]; then
     echo "  ERROR: Gradle wrapper not found. Run: cd android && gradle wrapper" >&2

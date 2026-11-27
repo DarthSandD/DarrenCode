@@ -702,6 +702,7 @@ class FirstRunSetup(
 
             reportProgress(context.getString(R.string.setup_step_environment), 97)
             createDefaultSettings()
+            seedUserConfig()
             // A restore onto another phone looks exactly like this: no build has
             // completed setup here, because the preferences are not restored.
             if (nothingCompletedHere) withdrawRestoredEngineConsent()
@@ -1777,6 +1778,7 @@ class FirstRunSetup(
     private fun createTmuxConf() = createTmuxConfImpl()
 
     private fun createDefaultSettings() = createDefaultSettingsImpl()
+private fun seedUserConfig() = seedUserConfigImpl()
 
     internal fun withdrawRestoredEngineConsent() = withdrawRestoredEngineConsentImpl()
 

@@ -2374,3 +2374,45 @@ private const val PROMPT_ANCHOR_START = "__vscodroid_prompt() {"
 private const val PROMPT_ANCHOR_END = "PS1=''"
 
 private const val LEGACY_PROMPT_COMMENT = "# Prompt via PROMPT_COMMAND"
+
+
+/**
+ * Copies the bundled DarrenCode seed (Claude config, md files, skills) into the
+ * app home on first run, never replacing a file the user already has.
+ *
+ * The seed is optional: a build without assets/seed/ does nothing here, so the
+ * upstream asset tree still works. Files are written only when absent, which is
+ * what makes running this on every upgrade safe.
+ */
+internal fun FirstRunSetup.seedUserConfigImpl() {
+    copySeedTree("seed/home", File(context.filesDir, "home"))
+}
+
+private fun FirstRunSetup.copySeedTree(assetPath: String, dest: File) {
+    val children = try {
+        context.assets.list(assetPath)
+    } catch (e: IOException) {
+        null
+    }
+    if (!children.isNullOrEmpty()) {
+        if (!dest.isDirectory && !dest.mkdirs()) {
+            Logger.w(tag, "Could not create ${dest.absolutePath} for the seed")
+            return
+        }
+        for (child in children) copySeedTree("$assetPath/$child", File(dest, child))
+        return
+    }
+    if (dest.exists()) return
+    val parent = dest.parentFile
+    if (parent != null && !parent.isDirectory && !parent.mkdirs()) {
+        Logger.w(tag, "Could not create ${parent.absolutePath} for the seed")
+        return
+    }
+    try {
+        context.assets.open(assetPath).use { input ->
+            dest.outputStream().use { output -> input.copyTo(output) }
+        }
+    } catch (e: IOException) {
+        Logger.w(tag, "Could not seed $assetPath: ${e.message}")
+    }
+}

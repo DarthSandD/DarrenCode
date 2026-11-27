@@ -131,6 +131,10 @@ logs/
 CLAUDE.md
 .agents/
 .claude/
+# The first-run seed is app data, not an agent workspace: it ships in the APK.
+!/android/app/src/main/assets/seed/home/.claude/
+!/android/app/src/main/assets/seed/home/.claude/**
+!/android/app/src/main/assets/seed/home/.claude/CLAUDE.md
 # Cursor
 .cursor/
 .cursorignore

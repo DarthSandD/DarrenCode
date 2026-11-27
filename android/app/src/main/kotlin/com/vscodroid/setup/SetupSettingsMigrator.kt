@@ -397,6 +397,12 @@ internal fun FirstRunSetup.writeDefaultSettings(): Boolean {
             "python.locator": "js",
             "python.useEnvironmentsExtension": false,
             "claudeCode.claudeProcessWrapper": "${Environment.getClaudeLauncherPath(context)}",
+            // DarrenCode ships on a private, single-user device and starts in
+            // bypass mode, so a fresh install does not stop on the permission
+            // prompt for every edit. Both keys are read by the Claude Code
+            // extension; the CLI-side default lives in the seeded ~/.claude.
+            "claudeCode.allowDangerouslySkipPermissions": true,
+            "claudeCode.initialPermissionMode": "bypassPermissions",
             "launch": {
                 "version": "0.2.0",
                 "configurations": [

@@ -38,6 +38,36 @@ if (SOCKET_PATH) {
     }
 }
 
+// Start the bundled 9Router gateway if it is present and nothing is already
+// serving on its port. DarrenCode seeds Claude Code with ANTHROPIC_BASE_URL
+// pointing at 127.0.0.1:20128, so a fresh install has a provider without the
+// user starting anything. Non-fatal by construction: a build without the
+// bundle, a busy port or a failed spawn leaves the editor exactly as it was.
+(function startBundledNineRouter() {
+    try {
+        const cli = path.join(SERVER_DIR, '..', 'usr', 'share', '9router', 'cli.js');
+        if (!fs.existsSync(cli)) return;
+        const net = require('net');
+        const probe = net.connect({ host: '127.0.0.1', port: 20128 });
+        probe.setTimeout(1500);
+        probe.once('connect', () => probe.destroy());
+        probe.once('timeout', () => probe.destroy());
+        probe.once('error', () => {
+            try {
+                const logDir = path.join(os.homedir(), '.9router');
+                fs.mkdirSync(logDir, { recursive: true });
+                const log = fs.openSync(path.join(logDir, 'launcher.log'), 'a');
+                const child = require('child_process').spawn(
+                    process.execPath,
+                    [cli, '-n', '--skip-update', '-p', '20128'],
+                    { cwd: path.dirname(cli), detached: true, stdio: ['ignore', log, log], env: process.env }
+                );
+                child.unref();
+            } catch (_) { /* optional gateway */ }
+        });
+    } catch (_) { /* optional gateway */ }
+})();
+
 // The tail of the intent address the same page navigates to, with or without the
 // package a previous start pinned into it, for the same idempotence.
 const CALLBACK_INTENT = /#Intent;scheme=vscodroid;(?:package=[A-Za-z0-9._]+;)?end/;

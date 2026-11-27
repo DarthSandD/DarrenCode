@@ -1,14 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DarrenCode mark: a monogram D drawn as a ring, so the counter shows the
-     background through it. Adaptive-icon artwork must stay inside the centre
-     66dp of the 108dp viewport; the mark spans x 34-76, y 30-78. -->
+<!-- DarrenCode mark: a monogram D with a full-stop after it, drawn as a ring
+     so the background shows through the counter. Adaptive-icon artwork must
+     stay inside the centre 72dp circle of the 108dp viewport; the mark spans
+     x 35-76, y 34-74 and the full stop reaches x 79, y 78, inside that circle.
+     The background layer carries the gradient, and this layer doubles as the
+     monochrome silhouette Android 13 tints. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#4FC3F7"
+        android:fillColor="#F6F7FB"
         android:fillType="evenOdd"
-        android:pathData="M34,30 H50 C64.36,30 76,41.64 76,54 C76,66.36 64.36,78 50,78 H34 Z M44,40 H50 C57.73,40 64,46.27 64,54 C64,61.73 57.73,68 50,68 H44 Z" />
+        android:pathData="M40.997,33.566 H55.858 A20.434,20.434 0 0 1 76.291,54 A20.434,20.434 0 0 1 55.858,74.434 H40.997 A5.573,5.573 0 0 1 35.424,68.861 V39.139 A5.573,5.573 0 0 1 40.997,33.566 Z M48.334,43.783 H55.858 A9.752,9.752 0 0 1 65.61,53.536 V54.464 A9.752,9.752 0 0 1 55.858,64.217 H48.334 A2.229,2.229 0 0 1 46.105,61.988 V46.012 A2.229,2.229 0 0 1 48.334,43.783 Z" />
+    <path
+        android:fillColor="#5EE7FF"
+        android:pathData="M69.876,73.44 A4.644,4.644 0 1 0 79.164,73.44 A4.644,4.644 0 1 0 69.876,73.44 Z" />
 </vector>
