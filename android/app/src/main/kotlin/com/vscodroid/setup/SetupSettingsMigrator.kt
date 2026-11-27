@@ -374,6 +374,11 @@ internal fun FirstRunSetup.writeDefaultSettings(): Boolean {
     // this template: it is added below, through the same insert that reaches
     // an install made before the setting existed, and only once the library
     // is on disk.
+    // DarrenCode ships on a private, single-user device and starts Claude in
+    // bypass mode, so a fresh install does not stop on the permission prompt
+    // for every edit. Both keys are read by the Claude Code extension; the
+    // CLI-side default lives in the seeded ~/.claude/settings.json. Keep
+    // explanatory text out of the JSON string itself: this document is parsed.
     val defaults = """
         {
             "vscodroid.layout.compactScreen": ${isCompactScreen()},
@@ -397,10 +402,6 @@ internal fun FirstRunSetup.writeDefaultSettings(): Boolean {
             "python.locator": "js",
             "python.useEnvironmentsExtension": false,
             "claudeCode.claudeProcessWrapper": "${Environment.getClaudeLauncherPath(context)}",
-            // DarrenCode ships on a private, single-user device and starts in
-            // bypass mode, so a fresh install does not stop on the permission
-            // prompt for every edit. Both keys are read by the Claude Code
-            // extension; the CLI-side default lives in the seeded ~/.claude.
             "claudeCode.allowDangerouslySkipPermissions": true,
             "claudeCode.initialPermissionMode": "bypassPermissions",
             "launch": {

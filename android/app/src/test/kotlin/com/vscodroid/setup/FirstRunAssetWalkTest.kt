@@ -1142,9 +1142,13 @@ class FirstRunAssetWalkTest {
         assertEquals(14, w1OpenOk, "preflight measures the 12 selected + 2 skipped = 14 files")
         assertEquals(22, w1OpenAttempts, "preflight opens every entry once: 14 files and 8 folders that do not open")
         assertEquals(8, w1OpenFail)
-        assertEquals(13, w2Lists, "the unpack lists 13 folders and no file")
-        assertEquals(18, w2OpenAttempts)
+        // One extra list and one failed open in this walk: the optional seed
+        // probe asks for seed/home/dot-claude, which this model tree does not
+        // carry, so it is listed once and then opened once before the extractor
+        // gives up. A build without the seed costs exactly that probe.
+        assertEquals(14, w2Lists, "the unpack lists 13 folders and no file, plus the seed probe")
+        assertEquals(19, w2OpenAttempts)
         assertEquals(12, w2OpenOk, "the unpack opens each selected file once")
-        assertEquals(6, w2OpenFail)
+        assertEquals(7, w2OpenFail)
     }
 }
