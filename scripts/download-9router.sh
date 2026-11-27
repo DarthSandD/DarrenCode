@@ -51,6 +51,16 @@ cp -a "$WORK/node_modules/9router/." "$DEST/"
 cp -a "$WORK/node_modules" "$DEST/node_modules"
 rm -rf "$DEST/node_modules/9router"
 
+# Gradle refuses to package a symlink ("Couldn't follow symbolic link"), and
+# npm's only symlinks here are the .bin shims nothing at runtime invokes.
+# Remove every link so the asset tree is plain files.
+rm -rf "$DEST/node_modules/.bin"
+find "$DEST" -type l -delete
+if [ -n "$(find "$DEST" -type l -print -quit)" ]; then
+    echo "9router bundle still contains a symlink" >&2
+    exit 1
+fi
+
 for required in cli.js package.json node_modules/enquirer; do
     [ -e "$DEST/$required" ] || {
         echo "9router bundle is missing $required" >&2
