@@ -263,7 +263,8 @@ class FirstRunSetup(
             var overhead = if (missing) EXTRACTION_BLOCK_BYTES else 0L
             for (child in children) {
                 val skipChild = skipped || (assetPath == "extensions" && child !in extensionsToExtract)
-                val measured = measureChild("$assetPath/$child", File(destination, child), missing, skipChild)
+                val destChild = usrAssetDestName(assetPath, child)
+                val measured = measureChild("$assetPath/$child", File(destination, destChild), missing, skipChild)
                 credit += measured.first
                 overhead += measured.second
             }
@@ -903,10 +904,22 @@ class FirstRunSetup(
         // all of them rather than only the first.
         var ok = true
         for (asset in assets) {
-            if (!extractAssetChild("$assetPath/$asset", "$destPath/$asset", onBytes)) ok = false
+            val destChild = usrAssetDestName(assetPath, asset)
+            if (!extractAssetChild("$assetPath/$asset", "$destPath/$destChild", onBytes)) ok = false
         }
         return ok
     }
+
+    /**
+     * AAPT drops dot-prefixed asset directories, so 9Router's `.next-cli-build`
+     * is stored as `dot-next-cli-build` in assets and restored on extraction.
+     */
+    private fun usrAssetDestName(assetPath: String, child: String): String =
+        if (assetPath == "usr/share/9router/app" && child == "dot-next-cli-build") {
+            ".next-cli-build"
+        } else {
+            child
+        }
 
     private fun extractAssetChild(
         assetPath: String,

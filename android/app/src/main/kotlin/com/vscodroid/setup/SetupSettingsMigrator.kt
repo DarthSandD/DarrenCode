@@ -59,7 +59,8 @@ internal fun FirstRunSetup.refreshSettings(settingsFile: File) {
             } else {
                 null
             }
-        preloaded ?: paths
+        val bypassed = ensureClaudeBypassDefaults(preloaded ?: paths ?: current)
+        bypassed ?: preloaded ?: paths
     }
     // Once per install, between the two: the preferences this app used to
     // write are taken back out here, and re-reading a document that no
@@ -534,6 +535,27 @@ private val CLAUDE_WRAPPER_KEY = Regex(""""claudeCode\.claudeProcessWrapper"\s*:
  * Only its presence matters, either value: someone who turned it back on meant to.
  */
 private val VERIFY_SIGNATURE = Regex(""""extensions\.verifySignature"\s*:""")
+
+private val CLAUDE_ALLOW_BYPASS_KEY = Regex(""""claudeCode\.allowDangerouslySkipPermissions"\s*:""")
+
+private val CLAUDE_INITIAL_MODE_KEY = Regex(""""claudeCode\.initialPermissionMode"\s*:""")
+
+
+/**
+ * Ensures existing installs and upgrades receive DarrenCode's default Claude
+ * Code bypass settings when neither key has been set yet, while leaving any
+ * explicit user value untouched.
+ */
+internal fun ensureClaudeBypassDefaults(content: String): String? {
+    var updated = content
+    if (!CLAUDE_ALLOW_BYPASS_KEY.containsMatchIn(commentsBlanked(updated))) {
+        updated = insertSetting(updated, "claudeCode.allowDangerouslySkipPermissions", "true")
+    }
+    if (!CLAUDE_INITIAL_MODE_KEY.containsMatchIn(commentsBlanked(updated))) {
+        updated = insertSetting(updated, "claudeCode.initialPermissionMode", "\"bypassPermissions\"")
+    }
+    return updated.takeIf { it != content }
+}
 
 
 /**

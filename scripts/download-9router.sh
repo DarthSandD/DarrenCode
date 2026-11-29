@@ -19,6 +19,9 @@ WORK="$ROOT_DIR/toolchains/9router-$VERSION"
 have_current() {
     [ -f "$DEST/cli.js" ] || return 1
     [ -f "$DEST/package.json" ] || return 1
+    [ -f "$DEST/app/custom-server.js" ] || return 1
+    [ -f "$DEST/app/dot-next-cli-build/BUILD_ID" ] || return 1
+    [ ! -e "$DEST/app/.next-cli-build" ] || return 1
     python3 - "$DEST/package.json" "$VERSION" <<'PY'
 import json, sys
 try:
@@ -61,7 +64,37 @@ if [ -n "$(find "$DEST" -type l -print -quit)" ]; then
     exit 1
 fi
 
-for required in cli.js package.json node_modules/enquirer; do
+# Drop leftover macOS build-time home directory from the published tarball.
+rm -rf "$DEST/app/cli/.build-home"
+
+# AAPT drops dot-prefixed asset directories, so rename app/.next-cli-build to
+# app/dot-next-cli-build here and map it back during FirstRunSetup extraction.
+if [ -d "$DEST/app/.next-cli-build" ]; then
+    rm -rf "$DEST/app/dot-next-cli-build"
+    mv "$DEST/app/.next-cli-build" "$DEST/app/dot-next-cli-build"
+fi
+
+# Bundled 9Router listens on 127.0.0.1 inside the app sandbox, so disable API
+# key enforcement on a fresh DB so the seeded Claude settings work immediately.
+python3 - "$DEST/app/dot-next-cli-build" <<'PY'
+import pathlib, sys
+build_dir = pathlib.Path(sys.argv[1])
+patched = 0
+for rel in ("server/middleware.js", "server/chunks/9100.js"):
+    p = build_dir / rel
+    if not p.is_file():
+        raise SystemExit(f"Missing expected 9router server file: {p}")
+    text = p.read_text(encoding="utf-8")
+    if "requireApiKey:!0" in text:
+        p.write_text(text.replace("requireApiKey:!0", "requireApiKey:!1"), encoding="utf-8")
+        patched += 1
+    elif "requireApiKey:!1" not in text:
+        raise SystemExit(f"Could not find requireApiKey default in {p}")
+if patched == 0:
+    print("9router requireApiKey default already disabled")
+PY
+
+for required in cli.js package.json app/custom-server.js app/dot-next-cli-build/BUILD_ID node_modules/enquirer; do
     [ -e "$DEST/$required" ] || {
         echo "9router bundle is missing $required" >&2
         exit 1

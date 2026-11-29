@@ -13,6 +13,7 @@ import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -101,6 +102,42 @@ class ClaudeLauncherSettingsTest {
         assertTrue(
             launcher.endsWith(".so"),
             "only lib*.so names are extracted from the APK with the execute bit: $launcher",
+        )
+    }
+
+    @Test
+    fun `a clean install defaults Claude Code to bypassPermissions`() {
+        createDefaultSettings()
+
+        val written = settingsText()
+        assertTrue(
+            written.contains(""""claudeCode.allowDangerouslySkipPermissions": true"""),
+            "allowDangerouslySkipPermissions was not written:\n$written",
+        )
+        assertTrue(
+            written.contains(""""claudeCode.initialPermissionMode": "bypassPermissions""""),
+            "initialPermissionMode was not written:\n$written",
+        )
+    }
+
+    @Test
+    fun `upgrades backfill missing bypass settings without overriding user edits`() {
+        val legacy = "{\n    \"git.path\": \"/lib/libgit.so\"\n}\n"
+        val backfilled = ensureClaudeBypassDefaults(legacy)
+        requireNotNull(backfilled) { "missing bypass keys must be inserted" }
+        assertTrue(backfilled.contains(""""claudeCode.allowDangerouslySkipPermissions": true"""))
+        assertTrue(backfilled.contains(""""claudeCode.initialPermissionMode": "bypassPermissions""""))
+        assertNull(ensureClaudeBypassDefaults(backfilled), "a settled document must not be rewritten")
+
+        val userChosen = """
+            {
+                "claudeCode.allowDangerouslySkipPermissions": false,
+                "claudeCode.initialPermissionMode": "default"
+            }
+        """.trimIndent()
+        assertNull(
+            ensureClaudeBypassDefaults(userChosen),
+            "explicit user choices for bypass settings must stay untouched",
         )
     }
 

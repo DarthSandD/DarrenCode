@@ -1,6 +1,7 @@
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "http://localhost:20128/v1"
+    "ANTHROPIC_BASE_URL": "http://localhost:20128/v1",
+    "ANTHROPIC_AUTH_TOKEN": "sk-9router-local"
   },
   "model": "claude-opus-4-8",
   "modelOverrides": {

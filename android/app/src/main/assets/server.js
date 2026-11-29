@@ -41,12 +41,17 @@ if (SOCKET_PATH) {
 // Start the bundled 9Router gateway if it is present and nothing is already
 // serving on its port. DarrenCode seeds Claude Code with ANTHROPIC_BASE_URL
 // pointing at 127.0.0.1:20128, so a fresh install has a provider without the
-// user starting anything. Non-fatal by construction: a build without the
-// bundle, a busy port or a failed spawn leaves the editor exactly as it was.
+// user starting anything. Launch app/custom-server.js directly instead of
+// cli.js: Node 24's built-in node:sqlite works offline, whereas cli.js tries
+// to run `npm install` for sql.js, better-sqlite3 and systray2 on first boot.
+// Non-fatal by construction: a build without the bundle, a busy port or a
+// failed spawn leaves the editor exactly as it was.
 (function startBundledNineRouter() {
     try {
-        const cli = path.join(SERVER_DIR, '..', 'usr', 'share', '9router', 'cli.js');
-        if (!fs.existsSync(cli)) return;
+        const nineRouterDir = path.join(SERVER_DIR, '..', 'usr', 'share', '9router');
+        const customServer = path.join(nineRouterDir, 'app', 'custom-server.js');
+        const buildId = path.join(nineRouterDir, 'app', '.next-cli-build', 'BUILD_ID');
+        if (!fs.existsSync(customServer) || !fs.existsSync(buildId)) return;
         const net = require('net');
         const probe = net.connect({ host: '127.0.0.1', port: 20128 });
         probe.setTimeout(1500);
@@ -57,10 +62,19 @@ if (SOCKET_PATH) {
                 const logDir = path.join(os.homedir(), '.9router');
                 fs.mkdirSync(logDir, { recursive: true });
                 const log = fs.openSync(path.join(logDir, 'launcher.log'), 'a');
+                const env = Object.assign({}, process.env, {
+                    PORT: '20128',
+                    HOSTNAME: '127.0.0.1',
+                    NODE_PATH: [
+                        path.join(nineRouterDir, 'app', 'node_modules'),
+                        process.env.NODE_PATH || '',
+                    ].filter(Boolean).join(path.delimiter),
+                });
+                delete env.NODE_OPTIONS;
                 const child = require('child_process').spawn(
                     process.execPath,
-                    [cli, '-n', '--skip-update', '-p', '20128'],
-                    { cwd: path.dirname(cli), detached: true, stdio: ['ignore', log, log], env: process.env }
+                    ['--max-old-space-size=512', customServer],
+                    { cwd: path.dirname(customServer), detached: true, stdio: ['ignore', log, log], env }
                 );
                 child.unref();
             } catch (_) { /* optional gateway */ }
