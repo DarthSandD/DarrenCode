@@ -57,7 +57,7 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:hardwareAccelerated="true"
         android:largeHeap="true"
-        android:theme="@style/Theme.VSCodroid"
+        android:theme="@style/Theme.DarrenCode"
         tools:targetApi="34">
 
         <!-- Splash screen: shown during setup (first-run extraction, the
@@ -136,7 +136,7 @@
             android:name=".SplashActivity"
             android:exported="true"
             android:configChanges="orientation|screenSize|keyboard|keyboardHidden|screenLayout|smallestScreenSize|uiMode"
-            android:theme="@style/Theme.VSCodroid">
+            android:theme="@style/Theme.DarrenCode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -150,7 +150,7 @@
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation|screenLayout|smallestScreenSize|uiMode|density"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.VSCodroid">
+            android:theme="@style/Theme.DarrenCode">
 
             <!-- Extension callback relay: vscodroid://callback?data=... -->
             <!-- Bridges localStorage gap between Chrome (callback.html) and WebView -->
@@ -184,7 +184,7 @@
             android:name=".ToolchainActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity"
-            android:theme="@style/Theme.VSCodroid" />
+            android:theme="@style/Theme.DarrenCode" />
 
         <!-- Node.js server service: runs the Code - OSS server locally -->
         <service

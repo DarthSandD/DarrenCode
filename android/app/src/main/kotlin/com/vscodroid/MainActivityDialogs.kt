@@ -63,7 +63,7 @@ fun MainActivity.showAboutDialog() {
             .setPositiveButton(getString(R.string.dialog_ok), null)
             .setNeutralButton(getString(R.string.about_licenses)) { _, _ -> showLicensesDialog() }
             .setNegativeButton(getString(R.string.about_privacy_policy)) { _, _ ->
-                openInBrowser("https://rmyndharis.github.io/VSCodroid/privacy-policy.html")
+                openInBrowser("https://github.com/DarthSandD/DarrenCode")
             }
     )
 }
@@ -95,7 +95,7 @@ internal fun MainActivity.showLicensesDialog() {
                 showLicenseTextsDialog()
             }
             .setNeutralButton(getString(R.string.licenses_source_code)) { _, _ ->
-                openInBrowser("https://github.com/rmyndharis/VSCodroid")
+                openInBrowser("https://github.com/DarthSandD/DarrenCode")
             }
     )
 }

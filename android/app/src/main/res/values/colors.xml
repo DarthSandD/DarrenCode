@@ -1,20 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- VS Code dark theme palette -->
-    <color name="colorPrimary">#007ACC</color>
-    <color name="colorPrimaryDark">#005A9E</color>
-    <color name="colorAccent">#007ACC</color>
+    <!-- DarrenCode palette. Cyan is the mark's full stop, violet is its second
+         tone, and the deep ink of the icon is what sits ON cyan when it is a
+         button ground. Every pairing below was measured, not picked by eye:
+         ink #0B1226 on cyan #5EE7FF is 12.71:1 and on violet #A78BFA is 6.84:1,
+         so filled buttons take ink text rather than white (white on cyan is
+         1.46:1 and would fail). -->
+    <color name="colorPrimary">#5EE7FF</color>
+    <color name="colorPrimaryDark">#0EA5C6</color>
+    <color name="colorAccent">#5EE7FF</color>
     <!-- The same brand blue is unreadable as TEXT on this app's dark grounds:
-         #007ACC measures 3.70:1 on the window and 3.40:1 on a card, and WCAG AA
-         asks 4.5:1 for text this size. It stays as a button GROUND, where white
-         sits on it; this lighter tone is for text buttons and links, and measures
-         5.43:1 and 4.99:1 on the same two grounds. -->
-    <color name="colorPrimaryText">#3794FF</color>
+         The old VS Code blue measured 3.70:1 on the window and 3.40:1 on a
+         card, below WCAG AA's 4.5:1 for text. Cyan measures 11.39:1 on the
+         window and 10.46:1 on a card, so the text tone is the accent itself and
+         no separate lift is needed. -->
+    <color name="colorPrimaryText">#5EE7FF</color>
+    <!-- What sits on a cyan button. White on cyan is 1.46:1 and fails; the
+         icon's own ink #0B1226 is 12.71:1, which is why the mark reads at all
+         at 48px and why this is a deliberate pairing rather than white by habit. -->
+    <color name="colorOnPrimary">#0B1226</color>
     <!-- AlertDialog action button text color. Material3 dialogs follow DayNight,
-         so light dialogs render on #ECE6F0 (5.80:1 here vs 3.68:1 for colorPrimary),
-         while values-night/colors.xml supplies #6CB6FF for dark dialogs (6.68:1 on
-         #2B2930 and 4.68:1 on #424242). Filled buttons outside dialogs keep colorPrimary. -->
-    <color name="colorDialogButtonText">#005A9E</color>
+         so light dialogs render on #ECE6F0, where cyan is 1.19:1 and unusable.
+         Deep violet #4C1D95 measures 8.94:1 there, and values-night/colors.xml
+         supplies cyan for dark dialogs. Filled buttons outside dialogs keep
+         colorPrimary with ink text. -->
+    <color name="colorDialogButtonText">#4C1D95</color>
 
     <!-- Editor surface colors -->
     <color name="colorBackground">#1E1E1E</color>
@@ -27,7 +37,7 @@
     <!-- Extra key row colors -->
     <color name="colorExtraKeyBg">#2D2D2D</color>
     <color name="colorExtraKeyText">#CCCCCC</color>
-    <color name="colorExtraKeyActive">#007ACC</color>
+    <color name="colorExtraKeyActive">#5EE7FF</color>
 
     <!-- Gesture trackpad. The crosshair and the border were literal ints in
          GestureTrackpad.kt and the idle page dot one in ExtraKeyRow.kt, which
@@ -48,7 +58,7 @@
     <!-- Notification -->
 
     <!-- Toolchain picker -->
-    <color name="colorCardSelected">#1A007ACC</color>
+    <color name="colorCardSelected">#1A5EE7FF</color>
     <color name="colorSuccess">#4EC9B0</color>
     <color name="colorError">#F48771</color>
 </resources>

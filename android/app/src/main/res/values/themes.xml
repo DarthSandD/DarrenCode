@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.VSCodroid" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.DarrenCode" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Primary brand color -->
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
@@ -15,9 +15,9 @@
              button ground to colorPrimaryDark would give 7.10:1, but that is a
              visual-design decision rather than an accessibility fix, so it is
              raised rather than taken here. -->
-        <item name="colorOnPrimary">@android:color/white</item>
-        <item name="alertDialogTheme">@style/ThemeOverlay.VSCodroid.AlertDialog</item>
-        <item name="materialAlertDialogTheme">@style/ThemeOverlay.VSCodroid.MaterialAlertDialog</item>
+        <item name="colorOnPrimary">@color/colorOnPrimary</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.DarrenCode.AlertDialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.DarrenCode.MaterialAlertDialog</item>
 
         <!-- Window background: VS Code dark editor -->
         <item name="android:windowBackground">@color/colorBackground</item>
@@ -66,23 +66,23 @@
         <item name="android:enforceNavigationBarContrast">false</item>
     </style>
 
-    <style name="ThemeOverlay.VSCodroid.AlertDialog" parent="ThemeOverlay.Material3.Dialog.Alert">
+    <style name="ThemeOverlay.DarrenCode.AlertDialog" parent="ThemeOverlay.Material3.Dialog.Alert">
         <item name="colorPrimary">@color/colorDialogButtonText</item>
         <item name="colorAccent">@color/colorDialogButtonText</item>
-        <item name="buttonBarPositiveButtonStyle">@style/Widget.VSCodroid.Button.Dialog</item>
-        <item name="buttonBarNegativeButtonStyle">@style/Widget.VSCodroid.Button.Dialog</item>
-        <item name="buttonBarNeutralButtonStyle">@style/Widget.VSCodroid.Button.Dialog</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.DarrenCode.Button.Dialog</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.DarrenCode.Button.Dialog</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.DarrenCode.Button.Dialog</item>
     </style>
 
-    <style name="ThemeOverlay.VSCodroid.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+    <style name="ThemeOverlay.DarrenCode.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="colorPrimary">@color/colorDialogButtonText</item>
         <item name="colorAccent">@color/colorDialogButtonText</item>
-        <item name="buttonBarPositiveButtonStyle">@style/Widget.VSCodroid.Button.Dialog</item>
-        <item name="buttonBarNegativeButtonStyle">@style/Widget.VSCodroid.Button.Dialog</item>
-        <item name="buttonBarNeutralButtonStyle">@style/Widget.VSCodroid.Button.Dialog</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.DarrenCode.Button.Dialog</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.DarrenCode.Button.Dialog</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.DarrenCode.Button.Dialog</item>
     </style>
 
-    <style name="Widget.VSCodroid.Button.Dialog" parent="Widget.Material3.Button.TextButton.Dialog">
+    <style name="Widget.DarrenCode.Button.Dialog" parent="Widget.Material3.Button.TextButton.Dialog">
         <item name="android:textColor">@color/colorDialogButtonText</item>
     </style>
 
@@ -92,7 +92,7 @@
          an attribute they do not have. Nothing names this style below API 31. The
          declaration stays so the resource has a default, which is what a
          reference from code needs. -->
-    <style name="Theme.VSCodroid.LightStart" />
+    <style name="Theme.DarrenCode.LightStart" />
 
     <!-- `shortEdges`, the widest mode Android 10 has and the one androidx's
          enableEdgeToEdge() wrote there. values-v30 raises it to `always`. -->

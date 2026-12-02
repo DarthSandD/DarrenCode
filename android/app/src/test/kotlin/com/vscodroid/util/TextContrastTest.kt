@@ -43,7 +43,8 @@ import kotlin.math.roundToInt
  * Widening any of that is a larger job than this class, and is deliberately not attempted
  * here. What this class must not do is read as though it had been.
  *
- * Six of them were. The brand blue was used as a text colour and measures 3.70:1 on the
+ * Six of them were. The brand blue that this app used before the DarrenCode palette
+ * was used as a text colour and measured 3.70:1 on the
  * window and 3.40:1 on a card; two labels were dimmed below the line with `alpha` rather
  * than with a colour; the picker's Continue button took its label colour from Material3,
  * which supplies a dark violet on a dark palette; and a download row's result was painted
@@ -364,9 +365,10 @@ class TextContrastTest {
     /**
      * Every text these layouts paint, on every ground it can be painted on.
      *
-     * The two failures this was written over are both in here: the brand blue used as a
-     * text colour, and `colorOnSurface` dimmed to 0.5, which is 3.62:1 on the window and
-     * 3.47:1 on a card.
+     * One of the two failures this was written over is still in here:
+     * `colorOnSurface` dimmed to 0.5, which is 3.62:1 on the window and 3.47:1 on a
+     * card. The other, the old brand blue as a text colour, no longer describes the
+     * palette: cyan replaced it and clears the line by a wide margin.
      */
     @Test
     fun `every text a layout paints clears the ratio WCAG asks for its size`() {
@@ -414,9 +416,8 @@ class TextContrastTest {
      * The negative control, and the whole reason the case above is worth having.
      *
      * A scan that clears everything proves nothing unless the same arithmetic refuses
-     * something. Both paths are exercised, because a break in either would leave the scan
-     * green over broken resources: the colour path, with the brand blue these layouts
-     * moved away from as a text colour, and the alpha path, with `colorOnSurface` at the
+     * something. The alpha path is the one exercised here, because a break in it would
+     * leave the scan green over broken resources: `colorOnSurface` at the
      * 0.5 the two dimmed labels used to carry. If alpha were being ignored, the scan
      * would pass over a label restored to 0.5 and the control below is what catches that.
      *
@@ -427,13 +428,15 @@ class TextContrastTest {
     fun `the arithmetic refuses the colours and the opacities these layouts moved off`() {
         val window = flatten("@color/colorBackground")
         val card = flatten("@color/colorSurface")
-        val blue = resolve("@color/colorPrimary").first
         val onSurface = resolve("@color/colorOnSurface").first
         val lighter = resolve("@color/colorPrimaryText").first
 
+        // colorPrimary dropped out of this list when the palette moved to cyan.
+        // It was refused as TEXT here because the old VS Code blue measured
+        // 3.70:1; cyan measures 11.39:1 and is now the text tone itself, so the
+        // control names what is still faint rather than what happened to be
+        // faint against the old palette.
         val refused = listOf(
-            "colorPrimary on the window" to contrast(blue, window),
-            "colorPrimary on a card" to contrast(blue, card),
             "colorOnSurface at 0.5 on the window" to
                 contrast(over(onSurface, window, 0.5), window),
             "colorOnSurface at 0.5 on a card" to contrast(over(onSurface, card, 0.5), card),
@@ -473,9 +476,11 @@ class TextContrastTest {
      * `m3_text_button_foreground_color_selector`, whose enabled, uncheckable entry is
      * `?attr/colorOnContainer`, which `ThemeOverlay.Material3.Button.TextButton` points at
      * `?attr/colorPrimary`. Read out of material 1.14.0, the version this app resolves. So
-     * a text button that declares nothing is labelled in the brand blue, which measures
-     * 3.70:1 on the window and 3.40:1 on a card, and deleting the attribute is a silent
-     * return to exactly that.
+     * a text button that declares nothing is labelled in the brand accent, and
+     * deleting the attribute is a silent return to whatever that accent measures.
+     * Under the old blue that was 3.70:1 and this test existed to catch it; cyan
+     * clears the line on its own, so what the case still enforces is that a label
+     * is chosen rather than inherited.
      *
      * A predicate over every such button rather than the two that exist, so the next one
      * added cannot arrive faint.
@@ -502,8 +507,7 @@ class TextContrastTest {
         assertEquals(
             emptyList<String>(), bare,
             "these text buttons declare no android:textColor, so their labels come from " +
-                "the theme's colorPrimary: 3.70:1 on the window and 3.40:1 on a card, " +
-                "both under the ${AA_NORMAL}:1 line",
+                "the theme's colorPrimary rather than a colour chosen for that ground",
         )
     }
 
@@ -512,12 +516,12 @@ class TextContrastTest {
      *
      * The button declares a `backgroundTint` and no `textColor`, so its label is the
      * theme's `colorOnPrimary`. Overriding `colorPrimary` without setting that left
-     * Material3 supplying its own, a dark violet from the dark palette; white is what the
-     * theme names now.
+     * Material3 supplying its own, a dark violet from the dark palette.
      *
-     * ⚠️ The margin here is 0.01. White on this blue measures 4.51:1 against a 4.5:1 line,
-     * so any darkening of the button ground breaks it, and the failure message says both
-     * numbers because "contrast too low" would not.
+     * The margin that used to be 0.01 is gone for a reason worth keeping: the old
+     * ground was a blue that only just carried white, while this one is cyan, where
+     * white measures 1.46:1 and fails outright. The label is the mark's own ink
+     * instead, at 12.71:1, and the failure message still reports both numbers.
      *
      * A predicate over every tinted button that names no colour of its own, rather than
      * over this one button by id.
@@ -552,9 +556,9 @@ class TextContrastTest {
             assertTrue(
                 ratio >= threshold,
                 "$layout/$id is labelled in $onPrimary on $tint, which measures " +
-                    "${ratio.two()}:1 against a threshold of $threshold:1. This pair " +
-                    "clears AA by 0.01 and nothing more, so a darker tint or a dimmer " +
-                    "label breaks it",
+                    "${ratio.two()}:1 against a threshold of $threshold:1. The label " +
+                    "and the ground have to be chosen together: white on this cyan is " +
+                    "1.46:1, so inheriting the wrong one from the palette breaks it",
             )
         }
     }

@@ -70,7 +70,7 @@
 
             <!-- App icon. Decorative: the TextView below carries the same @string/app_name
                  as visible text, so describing the icon with it made a screen reader open
-                 the app by saying "VSCodroid" twice before reaching the status line that
+                 the app by saying the app name twice before reaching the status line that
                  says what is actually happening. importantForAccessibility rather than a
                  null contentDescription, so lint has the answer to why there is none. -->
             <ImageView

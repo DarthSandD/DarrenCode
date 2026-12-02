@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- AlertDialog action button text color on dark Material3 (#2B2930, 6.68:1)
-         and AppCompat (#424242, 4.68:1) dialog surfaces. -->
-    <color name="colorDialogButtonText">#6CB6FF</color>
+    <!-- AlertDialog action button text color on dark dialog surfaces. Cyan is
+         the DarrenCode accent and measures 9.81:1 on Material3's #2B2930 and
+         6.87:1 on AppCompat's #424242, so it needs no separate tone here. -->
+    <color name="colorDialogButtonText">#5EE7FF</color>
 </resources>

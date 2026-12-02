@@ -496,7 +496,7 @@
          are separate resources because only one of them is a sentence. Joined
          here rather than in Kotlin so a translation can change the separator. -->
     <string name="about_body">%1$s\n\n%2$s</string>
-    <string name="about_privacy_policy">Privacy Policy</string>
+    <string name="about_privacy_policy">Project Home</string>
     <!-- The written offer of source that the bundled GPL and LGPL binaries
          require, reached from the licences dialog. -->
     <string name="licenses_source_code">Source Code</string>
