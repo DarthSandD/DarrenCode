@@ -298,7 +298,7 @@ internal fun Activity.keepStartColor(color: Int) {
     // the colour kept above.
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
     splashScreen.setSplashScreenTheme(
-        if (isLightColor(color)) R.style.Theme_VSCodroid_LightStart else Resources.ID_NULL
+        if (isLightColor(color)) R.style.Theme_DarrenCode_LightStart else Resources.ID_NULL
     )
 }
 

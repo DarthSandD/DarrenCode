@@ -33,7 +33,7 @@ class KeyRowDensityInstrumentedTest {
                 }
                 context = ContextThemeWrapper(
                     instrumentation.targetContext.createConfigurationContext(config),
-                    R.style.Theme_VSCodroid,
+                    R.style.Theme_DarrenCode,
                 )
                 row = ExtraKeyRow(context)
                 activity.setContentView(row)

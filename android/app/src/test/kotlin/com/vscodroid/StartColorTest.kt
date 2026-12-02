@@ -167,7 +167,7 @@ class StartColorTest {
             "keepStartColor no longer chooses the starting window only when the kept colour changes, so it " +
                 "follows a change one post late and is chosen again on every load"
         }
-        assertTrue("if (isLightColor(color)) R.style.Theme_VSCodroid_LightStart else Resources.ID_NULL" in main) {
+        assertTrue("if (isLightColor(color)) R.style.Theme_DarrenCode_LightStart else Resources.ID_NULL" in main) {
             "keepStartColor no longer gives a light colour alone the white starting window, so the next start " +
                 "under a light theme begins dark, or under a dark one white"
         }
@@ -177,11 +177,11 @@ class StartColorTest {
         val style = Regex("""<style\s+name="Theme\.VSCodroid\.LightStart".*?</style>""", RegexOption.DOT_MATCHES_ALL)
             .find(File("src/main/res/values-v31/themes.xml").readText())?.value
         assertTrue(style != null && "<item name=\"android:windowSplashScreenBackground\">@android:color/white</item>" in style) {
-            "Theme.VSCodroid.LightStart no longer gives the starting window a white background on API 31 and later"
+            "Theme.DarrenCode.LightStart no longer gives the starting window a white background on API 31 and later"
         }
         val base = File("src/main/res/values/themes.xml").readText()
         assertTrue(Regex("""<style\s+name="Theme\.VSCodroid\.LightStart"\s*/>""").containsMatchIn(base)) {
-            "values/themes.xml no longer declares an empty Theme.VSCodroid.LightStart, so the resource has " +
+            "values/themes.xml no longer declares an empty Theme.DarrenCode.LightStart, so the resource has " +
                 "no default below API 31, or the API 31 attribute is back in a file Android 10 and 11 read"
         }
         assertTrue("windowSplashScreen" !in base.replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")) {

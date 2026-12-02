@@ -530,7 +530,7 @@ class TextContrastTest {
     fun `a tinted button's label clears the ground it is tinted with`() {
         val onPrimary = themeItem("colorOnPrimary")
         checkNotNull(onPrimary) {
-            "Theme.VSCodroid sets no colorOnPrimary, so Material3 supplies its own from " +
+            "Theme.DarrenCode sets no colorOnPrimary, so Material3 supplies its own from " +
                 "the dark palette and the picker's Continue button is labelled in it"
         }
         val label = resolve(onPrimary).first
@@ -673,7 +673,7 @@ class TextContrastTest {
         )
         val style = Regex("""<style\s+name="Theme\.VSCodroid".*?</style>""", RegexOption.DOT_MATCHES_ALL)
             .find(themesXml.readText())
-        checkNotNull(style) { "Theme.VSCodroid is not declared in themes.xml" }
+        checkNotNull(style) { "Theme.DarrenCode is not declared in themes.xml" }
         val items = Regex("""<item\s+name="([^"]+)"\s*>([^<]*)</item>""")
             .findAll(style.value)
             .associate { it.groupValues[1] to it.groupValues[2].trim() }
@@ -681,7 +681,7 @@ class TextContrastTest {
         // silently matched nothing would report every item as deleted.
         assertTrue(
             items.size >= 5,
-            "only ${items.size} items were parsed out of Theme.VSCodroid, so the " +
+            "only ${items.size} items were parsed out of Theme.DarrenCode, so the " +
                 "pattern is not matching the file. Parsed: $items",
         )
         return items[name]

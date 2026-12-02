@@ -92,7 +92,7 @@ class AlertDialogContrastTest {
         }
 
         // Theme wires both AppCompat and Material3 AlertDialog overlays to the AA button style
-        val appTheme = styleItems("src/main/res/values/themes.xml", "Theme.VSCodroid")
+        val appTheme = styleItems("src/main/res/values/themes.xml", "Theme.DarrenCode")
         assertEquals("@style/ThemeOverlay.VSCodroid.AlertDialog", appTheme["alertDialogTheme"])
         assertEquals("@style/ThemeOverlay.VSCodroid.MaterialAlertDialog", appTheme["materialAlertDialogTheme"])
 
