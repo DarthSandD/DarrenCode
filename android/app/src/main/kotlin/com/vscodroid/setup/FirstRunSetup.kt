@@ -6,6 +6,7 @@ import com.vscodroid.R
 import com.vscodroid.util.Environment
 import com.vscodroid.util.Logger
 import com.vscodroid.util.StorageManager
+import com.vscodroid.webview.WorkspaceTrust
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -1784,6 +1785,16 @@ class FirstRunSetup(
 
     fun createStorageSymlinks() = createStorageSymlinksImpl()
 
+    /**
+     * Puts in what the earlier release already had in use, once, so that an update asks about no folder
+     * the person was working in; see [WorkspaceTrust.seedOnce]. A launch repair and not part of setup:
+     * it has to run before the first folder is opened by the build that asks, whether or not that
+     * launch runs setup, and a repair that has seeded costs one preference read.
+     */
+    fun seedWorkspaceTrust() {
+        WorkspaceTrust.forApp(context).seedOnce()
+    }
+
     private fun createBashrc() = createBashrcImpl()
 
     private fun createBashProfile() = createBashProfileImpl()
@@ -1834,6 +1845,24 @@ private fun seedUserConfig() = seedUserConfigImpl()
 
         private val progressLock = Any()
         private var lastProgress: Pair<String, Int>? = null
+
+        /**
+         * What the repairs of a launch have to tell the person, as string resources, until a screen takes them.
+         *
+         * The repairs run on an I/O thread, where nothing can be shown. The screen that started them asks for
+         * these when they have ended ([takeRepairNotices]) and shows them on its own thread. Process-wide, as the
+         * progress sink above is: the repair and the screen on show need not belong to one instance. Kept in
+         * memory only, since a notice is raised once, by the repair that changed something, and what it
+         * describes is already done.
+         */
+        private val repairNotices = java.util.concurrent.ConcurrentLinkedQueue<Int>()
+
+        internal fun noteRepair(@androidx.annotation.StringRes message: Int) {
+            repairNotices.add(message)
+        }
+
+        /** The notices the repairs raised since the last call, oldest first, each once. */
+        fun takeRepairNotices(): List<Int> = generateSequence { repairNotices.poll() }.toList()
 
         /**
          * Claims the sink and replays the current run's latest update in order.

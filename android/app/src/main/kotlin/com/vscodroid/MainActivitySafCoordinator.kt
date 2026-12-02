@@ -76,8 +76,13 @@ fun MainActivity.openFolderPicker() {
  * of doing this twice: a path that is not under any mirror is an ordinary
  * project folder; a mirror already watched needs nothing; and a folder this
  * activity is itself mid-sync on will start its own watcher when it finishes.
+ *
+ * [pagePath] is the path the page is on, which an adoption answers: the folder
+ * itself for a page on a device folder, and the workspace file for a copy that
+ * file lists from outside it ([workspaceCopyToAdopt]). An adoption is stale when
+ * the page has moved off it by the time the open's turn comes.
  */
-internal fun MainActivity.adoptWorkbenchFolder(folderPath: String) {
+internal fun MainActivity.adoptWorkbenchFolder(folderPath: String, pagePath: String = folderPath) {
     lifecycleScope.launch {
         // Off the main thread, because this arrives from onPageFinished: the
         // lookup asks the system server for every persisted grant and prunes
@@ -112,17 +117,31 @@ internal fun MainActivity.adoptWorkbenchFolder(folderPath: String) {
         if (watchedSafFolder?.first?.path == folder.mirrorPath) return@launch
         if (syncingFolder == folder.uri) return@launch
         Logger.i(tag, "Adopting a device folder the workbench opened on its own")
-        openSafFolder(folder.uri, navigate = false, adoptedPath = folderPath)
+        openSafFolder(folder.uri, navigate = false, adoptedPath = pagePath)
     }
 }
 
 /**
  * Handles a SAF folder selection result:
+ * 0. Asks whether the folder may be opened, when its copy is not trusted yet
  * 1. Persists the URI permission
  * 2. Syncs folder contents to a local mirror (with progress dialog)
  * 3. Reloads VS Code with the mirror path
+ *
+ * The question comes first, ahead of the grant, the copy, the watcher and the claim on the copy
+ * ([openSafFolder] takes all four at its start), so that a no leaves none of them behind and nobody
+ * copies a folder to be asked afterwards. What the workbench asks for later, a path inside the copy
+ * by name or a workspace file in it, is under the copy and needs no second answer. It is the name the
+ * picker shows that the question carries: the provider's own is a round trip.
  */
-internal fun MainActivity.handleSafFolderSelected(uri: Uri) = openSafFolder(uri, navigate = true)
+internal fun MainActivity.handleSafFolderSelected(uri: Uri) {
+    val copy = safManager.getMirrorDir(uri).path
+    if (workspaceTrust.isTrusted(copy)) {
+        openSafFolder(uri, navigate = true)
+        return
+    }
+    askAboutDeviceFolder(copy, treeUriLabel(uri.lastPathSegment)) { openSafFolder(uri, navigate = true) }
+}
 
 /**
  * Syncs a device folder down, starts watching it, and points the editor at it.
@@ -488,7 +507,9 @@ internal fun MainActivity.openSafFolder(uri: Uri, navigate: Boolean, adoptedPath
  *
  * @param mirrorUntouched the sync was refused before it wrote anything, so the
  *   previous folder's watcher goes back whichever folder failed.
- * @return whether write-back is running for the folder the user is looking at.
+ * @return whether write-back is running for the folder the user is looking at:
+ *   not merely whether a watcher was put back, because the page can be on another
+ *   device folder than the one that watcher is for; see [writeBackCoversPage].
  */
 internal suspend fun MainActivity.restoreWatcherAfterFailure(
     previous: Pair<File, Uri>?,
@@ -505,6 +526,13 @@ internal suspend fun MainActivity.restoreWatcherAfterFailure(
     withContext(Dispatchers.IO) { safManager.startFileWatcher(mirrorDir, uri) }
     beginWatching(mirrorDir, uri)
     Logger.i(tag, "Restored the previous folder's watcher after a failed switch")
+    // An adoption fails for the folder the page is already on, and the watcher that goes back is on the one it
+    // left: the page's folder has none then, and the caller must not call it unaffected.
+    val pageMirror = SafStorageManager.mirrorNameFor(openWorkspaceFolder, Environment.getSafMirrorsDir(this))
+    if (!writeBackCoversPage(mirrorDir.name, pageMirror)) {
+        Logger.w(tag, "The page shows another device folder copy than the one watched again; nothing syncs it")
+        return false
+    }
     return true
 }
 

@@ -38,6 +38,7 @@
       "workbench.secondarySideBar.defaultVisibility": "hidden",
       "editor.wordWrap": "on",
       "editor.acceptSuggestionOnEnter": "smart",
+      "editor.colorDecoratorsActivatedOn": "click",
       "editor.minimap.enabled": false,
       "breadcrumbs.enabled": false,
       "editor.stickyScroll.enabled": false,

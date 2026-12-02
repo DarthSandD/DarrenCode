@@ -42,8 +42,8 @@ flowchart TD
 
 The last edge is drawn because this document did not name it until 2026-08-23, and a threat model
 that omits the one shipped component which sends the user's source somewhere is not a threat model.
-`extensions/copilot` in the server tree is GitHub Copilot Chat (`GitHub.copilot-chat` 0.67.0 in the
-1.139.1 tree, 290 MB), the packaged `product.json` names it in `defaultChatAgent`, and its `package.json` declares
+`extensions/copilot` in the server tree is GitHub Copilot Chat (`GitHub.copilot-chat` 0.69.0 in the
+1.141.2 tree, 266 MB), the packaged `product.json` names it in `defaultChatAgent`, and its `package.json` declares
 only `main`, so it runs in the Node extension host and its requests leave from the server side.
 Section 5.1 carries the consequence for the data classification.
 
@@ -85,7 +85,7 @@ without the credential minted for that boot, which rides in the proxy URL.
 | WebView XSS via malicious file content                | **Elevation of Privilege** | Medium | Low        | VS Code CSP, WebView sandboxing                                                     |
 | Extension/webview script abuses AndroidBridge methods | **Elevation of Privilege** | High   | Medium     | Per-session capability token on every bridge method, pinned by a reflection test    |
 | Extension reads files outside the app                 | **Elevation of Privilege** | High   | Low        | Android app sandbox, and SAF grants for anything outside it. The worker_thread the extension host runs in is not part of this: it exists so the host does not spend a phantom process slot |
-| Config file in an opened folder runs on open          | **Elevation of Privilege** | Medium | Medium     | **Not mitigated. There is no Workspace Trust prompt, ever.** `assets/server.js` starts the server with `--disable-workspace-trust`, the server parses that once at spawn, and one server here serves every folder the app opens, so the flag cannot follow a folder. A folder opened through the SAF picker is therefore as trusted as the user's own projects directory, and the bundled `dbaeumer.vscode-eslint` loads and executes its `eslint.config.js`. The flag also buys activation: eslint and `ms-python.python` both declare `untrustedWorkspaces.supported: false`, so without it neither runs at all |
+| Config file in an opened folder runs on open          | **Elevation of Privilege** | Medium | Medium     | **Asked once per folder, and a yes is a full trust.** VS Code's own Workspace Trust is off: `assets/server.js` starts the server with `--disable-workspace-trust`, the server parses that once at spawn, and one server here serves every folder the app opens, so the flag cannot follow a folder. Once a folder is open, the bundled `dbaeumer.vscode-eslint` loads and executes its `eslint.config.js`, the bundled Tailwind extension evaluates its `tailwind.config.js`, and extensions read its settings, tasks and launch configurations. The flag also buys activation: eslint and `ms-python.python` both declare `untrustedWorkspaces.supported: false`, so without it neither runs at all. The question is the app's own and is asked on the Android side, where both the folder and a person are at hand. `VSCodroidWebViewClient.shouldInterceptRequest` holds the main-frame request that would load the workbench for a folder or workspace not yet trusted, answers it with a bare page that carries no script, no connection token and no folder name, and `WorkspaceGate` asks in a native dialog (**Trust and open** or Cancel). Every route to a folder ends in that request: Open Folder, Open Recent, Git Clone and then Open, the `vscodroid` command, a `.code-workspace` file, the app's own loads. A device folder picked from the system picker is asked about before anything of it is granted, copied or watched, so a refusal leaves no copy, grant or claim. A yes is kept per canonical path in the app's preferences (links followed, both spellings of the data directory, a device folder's named path read as its copy) and covers everything inside that folder. Cancel opens the empty window and records nothing, so the folder is asked about again. The default projects directory is trusted as that exact path only, so a repository cloned into it later is asked about; an update trusts once what the earlier release had in use (the folders directly under the projects directory, every device folder copy and the folder open last; a link among the first two is left out, because what it leads to may be a whole storage volume). **Limits.** A trusted folder still runs its own configuration, which is what a yes means. Trust is per path and is never taken back inside the app; clearing the app's data does. Not asked about: a folder added to the open workspace, the folders a `.code-workspace` file lists (the file is judged by its own path), and a single file opened through the editor's address. The answer rests on a folder name read by a person, not on an inspection of its files |
 
 ---
 
@@ -153,16 +153,30 @@ against `toolchains.sha256`, and verifies a detached ECDSA P-256 (`SHA256withECD
 `toolchains.sha256.sig` over the exact wire bytes of `toolchains.sha256` via
 `ToolchainManifestVerifier` whenever a release signing public key is embedded. Fail-closed
 signature enforcement activates unconditionally once `TOOLCHAIN_MANIFEST_PUBLIC_KEY_SPKI_BASE64`
-is populated and the matching `TOOLCHAIN_SIGNING_KEY_PEM` secret is configured for `release.yml`
-(generated offline via `scripts/sign-toolchain-manifest.sh --generate-key`); builds compiled
-without an embedded signing public key fall back to HTTPS-pinned SHA-256 verification.
+is populated and the matching `TOOLCHAIN_SIGNING_KEY_PEM` secret is stored in the `release`
+environment that `release.yml` builds in (generated offline via
+`scripts/sign-toolchain-manifest.sh --generate-key`); builds compiled without an embedded signing
+public key fall back to HTTPS-pinned SHA-256 verification. That environment allows only `main` and
+`v*` tags, so a workflow on any other branch cannot read the key.
+
+A signature says which key signed the bytes, not which release they belong to, so a signed manifest
+and ZIP set from an older release copied into a newer release's assets would verify. The first line
+of `toolchains.sha256` therefore names the release (`# release v<tag>`). Once the signature
+verifies, the app refuses a manifest that names no release, or names another than the one it
+fetched it from: this build's own release, or the tag `releases/latest` named. Only an install that
+could pin no release at all (neither answer was a redirect to a tag) has nothing to compare, and
+there the line must still be present. Which release an install uses is decided only by an answer: a
+404 for this build's own asset moves it to `releases/latest`, while a probe that times out, is reset
+or answers with an error is a network failure and changes nothing. Apps up to 1.11.0 skip the line
+as a comment and make no comparison, so they remain open to the replay.
 
 | Control             | Implementation                                                                 |
 | ------------------- | ------------------------------------------------------------------------------ |
 | Play delivery       | Toolchains delivered as on-demand asset packs: Ruby, Java 25, C/C++ and Codex, those four |
 | Code signing        | Asset packs signed with same key as base APK (Play Store enforced)             |
 | HTTPS delivery      | For non-Play installs, each ZIP is checked against the sha256 the release publishes in `toolchains.sha256` beside it, before anything is extracted. Redirects stay on HTTPS and allowed GitHub release hosts, and a ZIP the manifest does not name is refused rather than installed unverified |
-| Manifest signing    | `ToolchainManifestVerifier` verifies a detached ECDSA P-256 (`SHA256withECDSA`) signature in `toolchains.sha256.sig` over the exact raw bytes of `toolchains.sha256`, failing closed with `ToolchainFailure.DIGEST` on missing, truncated, oversized, or invalid signatures once `TOOLCHAIN_MANIFEST_PUBLIC_KEY_SPKI_BASE64` is provisioned. `release.yml` signs, self-verifies, and checks key parity with the embedded SPKI when `TOOLCHAIN_SIGNING_KEY_PEM` is set; unprovisioned builds without an embedded key fall back to HTTPS-pinned SHA-256 verification |
+| Manifest signing    | `ToolchainManifestVerifier` verifies a detached ECDSA P-256 (`SHA256withECDSA`) signature in `toolchains.sha256.sig` over the exact raw bytes of `toolchains.sha256`, failing closed with `ToolchainFailure.DIGEST` on missing, truncated, oversized, or invalid signatures once `TOOLCHAIN_MANIFEST_PUBLIC_KEY_SPKI_BASE64` is provisioned. `release.yml` runs `scripts/sign-toolchain-manifest.sh`, which writes the manifest, signs it with `TOOLCHAIN_SIGNING_KEY_PEM`, holds the signature to the embedded key, and fails when the secret and the embedded key are not both set or both unset; the same script checks, with the tag being published, what the release job downloaded; unprovisioned builds without an embedded key fall back to HTTPS-pinned SHA-256 verification |
+| Release identity    | The signed manifest's first line names its release, and `ToolchainHttpDownloader` refuses (`ToolchainFailure.WRONG_RELEASE`) a manifest that names none or another than the release it was fetched from, so a validly signed set from an older release cannot be replayed into a newer one |
 | User-initiated only | Toolchains only downloaded when user selects them in Language Picker or on the Toolchains screen |
 | App-private storage | Toolchains extracted to /data/data/com.vscodroid/, inaccessible to other apps  |
 | Sideload integrity  | GitHub Releases APKs include SHA256 checksums for verification                 |
@@ -227,14 +241,32 @@ Native responses on the workbench origin require `EditorGateway` to own the clie
   path on the origin. It has to be refused there: `shouldOverrideUrlLoading` also refuses a
   main-frame load of any path but `/` on the workbench port, but by then the workbench has run
   `beforeunload` and stopped its extension host, which left the editor half dead. `isWorkbenchUrl`,
-  which decides who is given the token, requires the same path. Subframes are not gated, because
-  the web extension host runs in a same-origin iframe under the static path (see the web extension
-  host entry below). Extension webview documents are on `*.vscode-cdn.net` and keep that origin
-  although the interception serves their bytes locally, so this rule never reaches them.
+  which decides who is given the token, requires the same path. A frame is gated the same way, with
+  one exception: the web extension host runs in a same-origin iframe under the static path (see the
+  web extension host entry below), and that path, `/<quality>-<commit>/static/...`, is the only one a
+  frame may load a document from on this origin. `WebResourceRequest.isForMainFrame` is false for
+  every subresource of every frame, so a document is told by its `Accept` header (`Sec-Fetch-Mode`
+  where it is delivered): `shouldInterceptRequest` answers 403 to a frame's document outside the
+  static path, and `shouldOverrideUrlLoading` declines the navigation. Without it a script in a webview
+  could navigate its frame to `/vscode-remote-resource?path=<workspace file>` and run that file at
+  the workbench origin, and only the cookie's `SameSite=Lax` stood in the way. Extension webview
+  documents are on `*.vscode-cdn.net` and keep that origin although the interception serves their
+  bytes locally, so this rule never reaches them.
 - **Resources are answered to the origin that asked, never with `*`.** The response carries
   `Access-Control-Allow-Origin: <the requesting origin>` and `Vary: Origin`. A request with no
   `Origin` gets no such header: those are the no-cors subresource loads (`<img>`, `<link>`,
   `<script src>`), whose bodies are opaque to the page whatever the response says.
+- **Until the page has published its workspace, a webview reads the fixed roots and the folder the
+  URL names, and nothing wider.** The fixed roots are the server tree and the extensions directory;
+  the projects folder and the device-folder copies are not roots of their own. The workbench
+  publishes its members through `publishWorkspaceRoots` (patch 0038) and that call can fail (its
+  token can be late, and a failure is only logged), and a page has no published set from every
+  main-frame navigation until the new document has made one. That has two costs. A workspace opened
+  from a `.code-workspace` file reads only the directory of that file until its members are
+  published, so a member folder elsewhere serves nothing to a webview until then. And in a folder
+  switch the workbench makes by itself, the folder is derived at `onPageFinished`, so the early
+  requests of the new document still see the previous folder, and the new one is refused, until the
+  page finishes loading or publishes.
 - **A no-cors request is judged by its `Referer`.** Opaque is not inert: a workspace `.js` goes out
   as `application/javascript`, so a page on another origin could name it in `<script src>` and run
   it in its own realm, and `<img onerror>` against a guessed path told that page which files exist.
@@ -274,6 +306,17 @@ Native responses on the workbench origin require `EditorGateway` to own the clie
   is disabled).
   All other cross-port `127.0.0.1` requests, aliases, inactive editor ports, and service worker
   fetches fail closed with `403 Forbidden`, and `WebView` third-party cookies remain disabled.
+- **The app writes the editor's `vscode-tkn` cookie itself, and only while it holds the port.** The
+  server sets that cookie (`Max-Age=604800; SameSite=Lax`, host-only, path `/`) only on the one request
+  that carries `tkn`, and every route but `/version`, `/delay-shutdown` and `/callback` needs it, so an
+  editor left open for a week reloaded into "Forbidden." The app now writes the same cookie from the
+  token it holds, at every load (a restart makes a new token) and on every return to the foreground,
+  before any reload. `VSCodroidWebViewClient.connectionTokenCookie` writes nothing unless
+  `EditorGateway` holds the port the page was loaded from, and nothing for a token the server would not
+  have accepted from its token file (`[0-9A-Za-z_-]+`), which also keeps a rewritten token file from
+  adding cookie attributes. The value is never logged. The cookie is shared across ports like any other,
+  which is what the cross-port isolation above answers. Not covered: a page that stays on screen, with
+  no navigation and no return from the background, for more than a week.
 - **The web extension host is same-origin with the workbench.** `product.json` carries no
   `webEndpointUrlTemplate`, and without one the workbench starts that host in a same-origin iframe
   and says so in the console. Browser extensions themselves execute inside a Dedicated Web Worker

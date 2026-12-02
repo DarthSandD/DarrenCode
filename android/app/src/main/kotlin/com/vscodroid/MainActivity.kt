@@ -83,10 +83,13 @@ import com.vscodroid.webview.pageCanReadDownload
 import com.vscodroid.webview.VSCodroidWebChromeClient
 import com.vscodroid.webview.VSCodroidWebView
 import com.vscodroid.webview.VSCodroidWebViewClient
+import com.vscodroid.webview.WorkspaceGate
+import com.vscodroid.webview.WorkspaceTrust
 import com.vscodroid.webview.addPageColorListener
 import com.vscodroid.webview.addPlainTextPageScript
 import com.vscodroid.webview.keepStartColor
 import com.vscodroid.webview.lastPageColor
+import com.vscodroid.webview.questionName
 import com.vscodroid.webview.urlLogLabel
 import com.vscodroid.webview.COPY_DIAGNOSTICS_URL
 import com.vscodroid.webview.RETRY_URL
@@ -432,6 +435,38 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
     private var openWorkspaceRoot: String? = null
     private val workspaceResources = com.vscodroid.webview.WorkspaceResourcePublication(AuthTabWindow::pageGeneration)
 
+    /** The folders the person has let this app open, see [WorkspaceTrust]. */
+    internal val workspaceTrust by lazy { WorkspaceTrust.forApp(applicationContext) }
+
+    /**
+     * Holds the load of a folder that is not trusted and asks, see [WorkspaceGate]. The client asks it
+     * for every main-frame request; this screen shows what it raises ([showOwedWorkspaceQuestion]).
+     */
+    internal val workspaceGate: WorkspaceGate by lazy {
+        WorkspaceGate(
+            workspaceTrust,
+            ::workspaceFolderName,
+            object : WorkspaceGate.Host {
+                override fun raise() {
+                    runOnUiThread { showOwedWorkspaceQuestion() }
+                }
+
+                override fun load(url: String) = loadTrustedWorkspace(url)
+
+                override fun openEmptyWindow() = openEmptyWorkspaceWindow()
+            },
+        )
+    }
+
+    /**
+     * The question on screen and the folder it is about, and the one about a device folder that was just
+     * picked, which is its own dialog: main thread only. See [showOwedWorkspaceQuestion] and
+     * [askAboutDeviceFolder].
+     */
+    @JvmField internal var workspaceDialog: AlertDialog? = null
+    @JvmField internal var workspaceDialogKey: String? = null
+    @JvmField internal var deviceFolderDialog: AlertDialog? = null
+
     /**
      * Where the last open workspace and the key row's hidden state are
      * remembered, resolved once.
@@ -730,7 +765,13 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
             // in, which is how this site was missed while its siblings in
             // `AndroidBridge` were redacted.
             if (detail != null) {
-                Logger.w(tag, "Download of ${redactToken(fileName)}: ${redactToken(detail)}")
+                // A refusal has no name to quote: the page that started it chose the name, and it is
+                // not written to a shipping log any more than it is put on screen.
+                if (outcome == DownloadOutcome.REFUSED) {
+                    Logger.w(tag, "A download was refused: ${redactToken(detail)}")
+                } else {
+                    Logger.w(tag, "Download of ${redactToken(fileName)}: ${redactToken(detail)}")
+                }
             }
             // Resources rather than literals, and the reason is that these three
             // are the whole user-visible outcome of the download feature. A
@@ -742,6 +783,9 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
                 DownloadOutcome.SAVED -> getString(R.string.download_saved, fileName)
                 DownloadOutcome.CANCELLED -> getString(R.string.download_cancelled)
                 DownloadOutcome.FAILED -> getString(R.string.download_not_saved, fileName)
+                // Without the name the page gave it, which could be up to 200 bytes of its own words
+                // and, from Android 12, a dialog of them.
+                DownloadOutcome.REFUSED -> getString(R.string.download_refused)
             }
             // Hopped because the bytes arrive on the WebView's bridge thread, so
             // the end of a download is reported from a thread that cannot touch
@@ -856,6 +900,17 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
             }
         }
 
+        // Several files in one notice: the first named and the others counted, so the person learns how many
+        // saves are only inside the app. Told in place of the one above, never beside it.
+        safManager.onWriteBackFailures { first, others ->
+            val message = appContext.resources.getQuantityString(
+                R.plurals.saf_write_back_failed_many, others, first.name, others,
+            )
+            toMainThread.post {
+                AppNotices.showNotice(appContext, message, Toast.LENGTH_LONG, screen.get())
+            }
+        }
+
         safManager.onDeviceCopiesPreserved { copies ->
             val message = if (copies.size == 1) {
                 appContext.getString(R.string.saf_device_copy_preserved, preservedDeviceNameForNotice(copies.single().name))
@@ -882,6 +937,25 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         safManager.onUploadIncomplete { dir, lost, capped ->
             val folder = mirrorDisplayName(storage.getPersistedFolders(), dir)
             val message = uploadIncompleteNotice(appContext.resources, folder, lost, capped)
+            toMainThread.post {
+                AppNotices.showNotice(appContext, message, Toast.LENGTH_LONG, screen.get())
+            }
+        }
+
+        // More folders than the watch cap allows: a save in one of the deeper ones is not seen, so it reaches the
+        // device only when the folder is opened again. Named by the folder's own name, as the upload notice is.
+        safManager.onWatchLimitReached { dir ->
+            val folder = mirrorDisplayName(storage.getPersistedFolders(), dir)
+            val message = appContext.getString(R.string.saf_watch_limit_reached, folder)
+            toMainThread.post {
+                AppNotices.showNotice(appContext, message, Toast.LENGTH_LONG, screen.get())
+            }
+        }
+
+        // What the watcher missed could not all be made up, so some changes may be inside the app only.
+        safManager.onRescanIncomplete { dir ->
+            val folder = mirrorDisplayName(storage.getPersistedFolders(), dir)
+            val message = appContext.getString(R.string.saf_rescan_incomplete, folder)
             toMainThread.post {
                 AppNotices.showNotice(appContext, message, Toast.LENGTH_LONG, screen.get())
             }
@@ -937,6 +1011,17 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
                     Toast.LENGTH_LONG,
                     screen.get(),
                 )
+            }
+        }
+
+        // What an open left out of the editor that the device folder holds: folders it could not read, files over
+        // the size limit and items whose names cannot be used here. One notice with a line for each that applies,
+        // and the folder named as the person knows it, as the upload notice does.
+        safManager.onOpenLeftOut { dir, unreadFolders, tooLarge, unusableNames ->
+            val folder = mirrorDisplayName(storage.getPersistedFolders(), dir)
+            val message = openLeftOutNotice(appContext.resources, folder, unreadFolders, tooLarge, unusableNames)
+            toMainThread.post {
+                AppNotices.showNotice(appContext, message, Toast.LENGTH_LONG, screen.get())
             }
         }
 
@@ -1431,6 +1516,15 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         awayFromHomeNotice?.setOnDismissListener(null)
         // Taken down with its screen for the same reason, and handed back: see [awayFromHomeUnanswered].
         awayFromHomeNotice?.takeIf { it.isShowing }?.dismiss()
+        // The question about a folder belongs to the bare page that was answered for it, and that page
+        // goes with this screen's WebView: a screen made again for a language or font size change loads
+        // the folder it remembers, and the person opens the other one again. Its dialog is tracked and
+        // comes down below; the answer of one that is cancelled by this is not an answer.
+        workspaceGate.drop()
+        workspaceDialog?.setOnCancelListener(null)
+        workspaceDialog = null
+        workspaceDialogKey = null
+        deviceFolderDialog = null
         dismissActiveDialogs()
         returnUnansweredAwayFromHome()
         AppNotices.drop(this, carry = true)
@@ -1453,6 +1547,8 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         handleResumeFromBackground()
         refreshToolchainCommands()
         AppNotices.flush(this)
+        // The question that was raised while this screen was stopped.
+        showOwedWorkspaceQuestion(starting = true)
     }
 
     /**
@@ -1663,6 +1759,12 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         // or not this passes, which is the behaviour that was here before.
         if (!shouldActOnResume(nodeService?.isServerReady(), ts, serverPort)) return
 
+        // Before any reload below, and whatever the absence was. The server's cookie lasts seven days
+        // from the load that set it and the foreground service keeps this activity as long as that, so
+        // a reload, or a folder switch the workbench makes by itself, meets "Forbidden." with a cookie
+        // that has lapsed. Rewritten here, it also starts its week again.
+        applyConnectionToken(serverPort)
+
         val bgMs = SystemClock.elapsedRealtime() - ts
         when (resumeAction(bgMs, signInIsPending(), fileChooserIsPending(), savePickerIsPending())) {
             ResumeAction.RELOAD -> {
@@ -1675,11 +1777,11 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
                 // the default projects directory instead.
                 //
                 // Authentication is not a reason to rebuild here: the cookie the
-                // connection token rides in lasts a week and this branch fires at
-                // five minutes. A process idle long enough for it to expire will
-                // have been killed by Android first, and the cold start that
-                // follows re-sends the token in the query, which the server turns
-                // into a fresh cookie.
+                // connection token rides in is written again by the line above, from
+                // the token the app holds, so the reload sends a live one however
+                // long the app was away. The server's own cookie lasts a week, and a
+                // foreground service keeps this process, and so the page, that long;
+                // this comment used to say Android would have killed it first.
                 //
                 // Nor is a server restart. Every spawn writes a new token, and
                 // every spawn is followed by onServerReady, whose loadVSCode
@@ -2712,6 +2814,9 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         // Not answered, so the editor load that follows this page says it again.
         returnUnansweredAwayFromHome()
         AppNotices.drop(this)
+        // The page the question belonged to is gone, and what is on screen now is the one control
+        // that matters.
+        dropWorkspaceQuestion()
         val retry = getString(R.string.error_server_retry)
         // The diagnostics half of the page, and the two parts of it travel
         // together on purpose: the log tail says what happened and the button
@@ -2794,6 +2899,10 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         // [showErrorPage] and [recreateWebView] clear it for the same reason; this
         // site loads over the workbench exactly as they do and was left out.
         workbenchLoaded = false
+        // The loading page replaces the bare page of a folder that was waiting for its answer, and the
+        // question with it. A yes that is given to such a question while the server is down comes
+        // here itself, after the folder is remembered, and is not in the way: it is answered already.
+        dropWorkspaceQuestion()
         // The loading page promises the editor once the server answers, and the
         // readiness that follows has to be allowed to keep that promise.
         rendererCrashLoopShown = false
@@ -2856,6 +2965,10 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         initBridge(port)
         applyEditorLanguage()
         applySecretStorage()
+        // The server's own cookie for this page, written from the token it holds. A load that carries
+        // `tkn` makes the server set it again, and a restart's new token is replaced here before the
+        // navigation that needs it. See [applyConnectionToken].
+        applyConnectionToken(port)
         // Before the folder chain, because a closed folder is the one state that
         // chain cannot name and would otherwise fall through to the remembered
         // folder, reopening the workspace the user had just closed. [fromUrl] is
@@ -3159,8 +3272,21 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
                     val mirrorCount = safManager.mirrorNamesForWorkspacePaths(
                         paths + resolved.map { it.toString() },
                     ).size
+                    // The copies the workspace lists, resolved here with the rest of the disk work: a workspace file
+                    // held outside every copy never adopts one through the page's URL, so this is where a copy it
+                    // lists is started on being watched.
+                    val mirrorsRoot = Environment.getSafMirrorsDir(applicationContext)
+                    val members = workspaceMemberCopies(paths + resolved.map { it.toString() }, mirrorsRoot)
                     runOnUiThread {
                         if (isFinishing || isDestroyed) return@runOnUiThread
+                        val page = openWorkspaceFolder
+                        val copy = workspaceCopyToAdopt(
+                            pageMirror = SafStorageManager.mirrorNameFor(page, mirrorsRoot),
+                            members = members,
+                            watchedMirror = watchedSafFolder?.first?.name,
+                            syncingMirror = syncingFolder?.let { safManager.getMirrorDir(it).name },
+                        )
+                        if (copy != null && page != null) adoptWorkbenchFolder(copy, pagePath = page)
                         if (shouldAnnounceMultipleDeviceFolders(mirrorCount, generation, announcedMultiMirrorGenerations)) {
                             AppNotices.showNotice(
                                 applicationContext,
@@ -3180,6 +3306,9 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
             onAsyncAnswer = { id, ok, payload ->
                 runOnUiThread { answerBridgeCommand(id, ok, payload) }
             },
+            // Asked on the bridge thread, off the one the record is written on: a read of the
+            // preferences, which is safe there.
+            mirrorIsTrusted = { workspaceTrust.isTrusted(it.path) },
         )
         androidBridge = bridge
         wv.addJavascriptInterface(bridge, "AndroidBridge")
@@ -3364,9 +3493,11 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
             // recreation. Both point at the same APK.
             interfaceTranslations = applicationContext.assets,
             secretStorageKey = { SecretStorageKey.forApp(applicationContext).bytes() },
+            workspaceGate = workspaceGate,
         )
         wv.webChromeClient = VSCodroidWebChromeClient(
             navigationIsOurs = ::navigationIsOurs,
+            editorPort = { serverPort },
         ) { allowMultiple ->
             // "*/*" rather than the input's accept types: the Upload command's
             // input declares none, and a filter derived from one could only ever
@@ -3447,6 +3578,14 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
      */
     @JvmName("rememberWorkspaceFolder")
     internal fun rememberWorkspaceFolder(folderPath: String?, persist: Boolean = true): Boolean {
+        // Nothing is recorded of a folder the person has not trusted, and nothing is claimed: a claim
+        // on a device folder's copy is for the length of the process and cannot be taken back. Asked
+        // here as well as at the gate, so a late page callback for the bare page cannot slip a
+        // declined folder into the records.
+        if (folderPath != null && !workspaceTrust.isTrusted(folderPath)) {
+            Logger.w(tag, "Not recording a folder that has not been trusted")
+            return false
+        }
         if (folderPath != null && !safManager.claimWorkspacePaths(listOf(folderPath))) {
             AppNotices.showNotice(this, R.string.saf_folder_unavailable, Toast.LENGTH_LONG)
             return false
@@ -3585,7 +3724,14 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         // loadUrl below and onPageFinished the workbench is already fetching
         // resources, against a supplier that would still be answering null, so
         // everything inside the workspace would 404 for the length of the load.
-        if (!rememberWorkspaceFolder(folderPath, persist = false)) return
+        //
+        // Not for a folder the person has not trusted. That one is loaded all the same, because
+        // loading it is what raises the question (the client holds the request, see
+        // [WorkspaceGate]), but it is neither recorded nor claimed until the answer is yes, and the
+        // load that follows the answer seeds it ([loadTrustedWorkspace]).
+        if (folderPath == null || workspaceTrust.isTrusted(folderPath)) {
+            if (!rememberWorkspaceFolder(folderPath, persist = false)) return
+        }
         // The token rides in the query once. The server consumes it on `/`, turns
         // it into the vscode-tkn cookie and redirects with the folder intact;
         // everything after that authenticates itself: the cookie for pages, the
@@ -3623,6 +3769,71 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         wv.loadUrl(url)
     }
 
+    /**
+     * Loads the address the workbench asked for once its folder is trusted: the same address, so that
+     * what the workbench put in it (the `payload` of an Open File, say) arrives as it was, with the
+     * connection token of the server that is running now. The address held may carry the token of a
+     * server that has been restarted since, or none, relying on a cookie that restart made stale.
+     *
+     * Seeds the folder in memory first, as [navigateToFolder] does for its own loads, and persists it
+     * only from the finished page.
+     *
+     * A server that is not serving when the answer comes (it restarted while the question was up) has
+     * no token to give, and the stale one is not sent back to it. The folder is remembered, as the
+     * device folder route does for the same state, and the loading page waits for the server, which
+     * loads the remembered folder once it is up.
+     */
+    private fun loadTrustedWorkspace(url: String) {
+        val wv = webView ?: return
+        // `opened`, not `folder`: the log guard follows a name derived from `url` through every file of
+        // this screen, and `folder` is also handed to `uploadIncompleteNotice`, which would taint `message`.
+        val opened = folderFromUrl(url)
+        rendererCrashLoopShown = false
+        if (nodeService?.isServerReady() != true) {
+            Logger.i(tag, "The server is not serving; opening the folder once it is")
+            if (opened != null && !rememberWorkspaceFolder(opened)) return
+            if (serverPort > 0) retryServerStart()
+            return
+        }
+        if (opened != null && !rememberWorkspaceFolder(opened, persist = false)) return
+        markAppNavigation()
+        recoveryPageEpoch++
+        if (backgroundedAt != 0L) {
+            backgroundedAt = SystemClock.elapsedRealtime()
+        }
+        wv.loadUrl(withLiveToken(url, nodeService?.getConnectionToken()))
+    }
+
+    /**
+     * The empty window, for a folder the person said no to: the one builder that spells it with the
+     * live token, which is also what records that no folder is open. With the server not serving,
+     * the closed state is recorded and the loading page waits for it, as [loadTrustedWorkspace] does.
+     */
+    private fun openEmptyWorkspaceWindow() {
+        if (serverPort <= 0) return
+        if (nodeService?.isServerReady() == true) {
+            navigateToFolder(serverPort, null)
+            return
+        }
+        rememberWorkspaceFolder(null)
+        retryServerStart()
+    }
+
+    /**
+     * What the question calls the folder at [path]: the name of its directory, or the device folder's
+     * own name for the copy of one, whose directory is a digest ([questionName] cleans it).
+     *
+     * Off the main thread: the name of a device folder asks the system for its grants.
+     */
+    private fun workspaceFolderName(path: String): String {
+        var name = File(path).name
+        if (SafStorageManager.isMirrorDirectoryName(name)) {
+            safManager.folderForOpenedPath(path)?.let {
+                name = if (it.named) it.displayName else treeUriLabel(it.uri.lastPathSegment)
+            }
+        }
+        return questionName(name, path)
+    }
 
     private fun recreateWebView() {
         Logger.w(tag, "Recreating WebView after crash")
@@ -3824,8 +4035,12 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         /** The preferences file `PortFinder` and `SplashActivity` already use. */
         private const val WORKSPACE_PREFS = "vscodroid"
 
-        /** The workspace to reopen when there is no page left to read one from. */
-        private const val KEY_LAST_FOLDER = "last_workspace_folder"
+        /**
+         * The workspace to reopen when there is no page left to read one from. Internal for
+         * [com.vscodroid.webview.WorkspaceTrust], which reads it once, at the first launch of the
+         * build that asks before opening a folder.
+         */
+        internal const val KEY_LAST_FOLDER = "last_workspace_folder"
 
         /** Whether the user has hidden the Extra Key Row. Absent means shown. */
         private const val KEY_EXTRA_KEY_ROW_HIDDEN = "extra_key_row_hidden"
