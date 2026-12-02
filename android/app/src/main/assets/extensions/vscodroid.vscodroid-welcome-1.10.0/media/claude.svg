@@ -1,0 +1,40 @@
+<svg width="280" height="200" viewBox="0 0 280 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Editor window frame -->
+  <rect x="20" y="15" width="240" height="170" rx="8" fill="var(--vscode-editor-background)" stroke="var(--vscode-editorWidget-border)" stroke-width="1.5"/>
+
+  <!-- Title bar -->
+  <rect x="20" y="15" width="240" height="28" rx="8" fill="var(--vscode-titleBar-activeBackground)"/>
+  <rect x="20" y="35" width="240" height="8" fill="var(--vscode-titleBar-activeBackground)"/>
+  <circle cx="38" cy="29" r="4.5" fill="#ff5f57"/>
+  <circle cx="54" cy="29" r="4.5" fill="#febc2e"/>
+  <circle cx="70" cy="29" r="4.5" fill="#28c840"/>
+
+  <!-- Chat side bar -->
+  <rect x="30" y="55" width="90" height="115" rx="6" fill="var(--vscode-sideBar-background)" stroke="var(--vscode-editorWidget-border)" stroke-width="1"/>
+  <text x="75" y="74" font-family="sans-serif" font-size="9" font-weight="bold" fill="var(--vscode-sideBar-foreground)" text-anchor="middle">Claude Code</text>
+
+  <!-- Two chat bubbles, the prompt right and the reply left -->
+  <rect x="66" y="84" width="44" height="12" rx="6" fill="var(--vscode-button-background)" opacity="0.85"/>
+  <rect x="40" y="104" width="56" height="12" rx="6" fill="var(--vscode-editorWidget-border)"/>
+  <rect x="40" y="122" width="40" height="12" rx="6" fill="var(--vscode-editorWidget-border)"/>
+  <rect x="66" y="140" width="44" height="12" rx="6" fill="var(--vscode-button-background)" opacity="0.85"/>
+
+  <!-- Composer field with the send affordance -->
+  <rect x="40" y="158" width="70" height="12" rx="6" fill="none" stroke="var(--vscode-focusBorder)" stroke-width="1"/>
+  <circle cx="102" cy="164" r="3" fill="var(--vscode-button-background)"/>
+
+  <!-- Answer area: a diff, because that is what the reply usually is -->
+  <rect x="132" y="55" width="118" height="115" rx="6" fill="var(--vscode-editor-background)" stroke="var(--vscode-editorWidget-border)" stroke-width="1"/>
+  <rect x="140" y="66" width="46" height="4" rx="2" fill="var(--vscode-diffEditor-removedTextBackground)" opacity="0.9"/>
+  <rect x="140" y="76" width="70" height="4" rx="2" fill="var(--vscode-diffEditor-insertedTextBackground)" opacity="0.9"/>
+  <rect x="140" y="86" width="58" height="4" rx="2" fill="var(--vscode-diffEditor-insertedTextBackground)" opacity="0.9"/>
+  <rect x="140" y="96" width="36" height="4" rx="2" fill="var(--vscode-editor-foreground)" opacity="0.5"/>
+  <rect x="140" y="106" width="64" height="4" rx="2" fill="var(--vscode-editor-foreground)" opacity="0.5"/>
+  <rect x="140" y="116" width="50" height="4" rx="2" fill="var(--vscode-diffEditor-insertedTextBackground)" opacity="0.9"/>
+  <rect x="140" y="126" width="72" height="4" rx="2" fill="var(--vscode-editor-foreground)" opacity="0.5"/>
+  <rect x="140" y="136" width="28" height="4" rx="2" fill="var(--vscode-editor-foreground)" opacity="0.5"/>
+
+  <!-- The check mark that says a change was accepted -->
+  <circle cx="232" cy="158" r="9" fill="var(--vscode-testing-iconPassed)"/>
+  <path d="M228 158l3 3 6-6" stroke="var(--vscode-editor-background)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

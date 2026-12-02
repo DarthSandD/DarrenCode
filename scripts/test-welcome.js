@@ -162,6 +162,7 @@ async function activate(home, commandFor, {
     const afterOpen = ran.slice(beforeOpen);
     extension.deactivate();
     return {
+        home,
         marker: fs.existsSync(path.join(home, MARKER)),
         aligned: workspaceState.get('vscodroid.secondarySideBar.aligned') === true,
         ran: ran.slice(),
@@ -493,6 +494,70 @@ async function main() {
             'the palette command swallowed the failure of the walkthrough it exists to open, so ' +
                 'a user who ran it is shown nothing at all',
         );
+        // Opening Claude Code on the first launch that has it. Its marker is
+        // separate from the walkthrough's, so each case below starts from an
+        // empty HOME and states which extension record is present.
+        const CLAUDE_MARKER = '.vscodroid_claude_opened';
+        const claudeHome = (label, listed) => {
+            const home = fs.mkdtempSync(path.join(base, label));
+            if (listed) {
+                const exts = path.join(home, '.vscodroid', 'extensions');
+                fs.mkdirSync(exts, { recursive: true });
+                fs.writeFileSync(
+                    path.join(exts, 'extensions.json'),
+                    JSON.stringify([{ identifier: { id: 'anthropic.claude-code' } }]),
+                );
+            }
+            return home;
+        };
+        const claudeMarker = (home) => fs.existsSync(path.join(home, CLAUDE_MARKER));
+        // Fresh HOMEs, so the walkthrough marker in the earlier cases cannot
+        // decide this: the two markers are separate on purpose, because the
+        // extension arrives during setup and a phone that was offline then gets
+        // it later, long after Get Started was marked shown.
+        const withClaude = await activate(claudeHome('claude-', true), resolves);
+        assert.ok(
+            withClaude.ran.includes('claude-vscode.sidebar.open'),
+            `Claude Code was installed and never opened, which is the one launch the user ` +
+                `should not have to click through: ${withClaude.ran}`,
+        );
+        assert.ok(
+            claudeMarker(withClaude.home),
+            'the Claude Code marker was not written after the command ran, so it opens on every launch',
+        );
+
+        const withoutClaude = await activate(claudeHome('no-claude-', false), resolves);
+        assert.ok(
+            !withoutClaude.ran.includes('claude-vscode.sidebar.open'),
+            'a command belonging to an extension that is not installed was run, so a fresh ' +
+                `install logs a failure nobody can act on: ${withoutClaude.ran}`,
+        );
+        assert.strictEqual(
+            claudeMarker(withoutClaude.home), false,
+            'the Claude Code marker was written for an extension that was never opened',
+        );
+
+        // The rejection half, which the control above cannot reach: a marker
+        // written before the command ran would still satisfy the success case,
+        // and this is the case that tells the two apart.
+        const claudeRejects = await activate(
+            claudeHome('claude-fails-', true),
+            (id) => (id === 'claude-vscode.sidebar.open' ? rejects() : resolves()),
+        );
+        assert.ok(
+            claudeRejects.ran.includes('claude-vscode.sidebar.open'),
+            'the Claude Code command was never asked to run, so nothing below is measured',
+        );
+        assert.strictEqual(
+            claudeMarker(claudeRejects.home), false,
+            'the Claude Code marker was written for a command that failed, so this install never ' +
+                'gets Claude Code opened for it again',
+        );
+        assert.deepStrictEqual(
+            escaped, [],
+            `a rejected Claude Code open escaped as an unhandled rejection: ${escaped}`,
+        );
+
         assert.deepStrictEqual(escaped, [], `an unhandled rejection escaped: ${escaped}`);
     } finally {
         process.env.HOME = REAL_HOME;

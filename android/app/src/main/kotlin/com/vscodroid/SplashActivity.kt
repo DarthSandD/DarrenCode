@@ -22,6 +22,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.play.core.assetpacks.model.AssetPackStatus
+import com.vscodroid.setup.ClaudeExtensionInstaller
 import com.vscodroid.setup.FirstRunSetup
 import com.vscodroid.setup.ToolchainFailure
 import com.vscodroid.setup.ToolchainManager
@@ -798,6 +799,21 @@ class SplashActivity : AppCompatActivity() {
         // the delete and returns, so it was never going to free bytes in time for
         // a pre-flight that had already read them.
         repair("the delivered toolchain reconcile") { ToolchainManager(applicationContext).reconcileDeliveredPacks() }
+        // Claude Code is not in the APK, so an install that has never had it has
+        // nothing to open. Started here, not in onCreate and not during setup:
+        // the archive is 188 MB compressed and unpacks to 387 MB, and the two
+        // places it could have gone both hold a screen that cannot say what it is
+        // waiting for. This one is past the splash and past setup, so it runs
+        // beside the editor rather than in front of it, on its own background
+        // thread, and nothing here waits on it. Every launch calls it and every
+        // call but the useful one is a file read: it returns at once once the
+        // extension is listed, or once it has been listed and then removed.
+        //
+        // Through repair(), because the two calls are not on the same footing as
+        // `repairInstalledToolchains`: this one can throw on a phone with no room
+        // left, and an unguarded throw here would cost the delivered-pack
+        // reconcile above on every launch of exactly that phone.
+        repair("the Claude Code extension") { ClaudeExtensionInstaller.startBackgroundInstall(applicationContext) }
         if (shouldShowPicker()) {
             Logger.i(tag, "The toolchain picker has not been answered yet; offering it")
             showToolchainPicker()

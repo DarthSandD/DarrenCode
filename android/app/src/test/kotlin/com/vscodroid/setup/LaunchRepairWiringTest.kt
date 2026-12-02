@@ -351,9 +351,11 @@ class LaunchRepairWiringTest {
 
         val after = guardedLines(code(bodyOf("private fun continueAfterSetup(", 200..4_000)))
         assertEquals(
-            listOf("reconcileDeliveredPacks"), after.map { calledName(it) ?: it },
+            listOf("reconcileDeliveredPacks", "startBackgroundInstall"),
+            after.map { calledName(it) ?: it },
             "continueAfterSetup no longer runs the delivered-pack reconcile in a guard " +
-                "of its own, so a Play delivery that completed unwatched is never finished",
+                "of its own, so a Play delivery that completed unwatched is never finished, " +
+                "or the Claude Code install is no longer started there",
         )
     }
 
@@ -379,8 +381,14 @@ class LaunchRepairWiringTest {
          * `repair("...") { <receiver>.<name>() }` and nothing else. The receiver
          * is optional and may be a constructor call, which is how the ones built
          * on a fresh `ToolchainManager` or `SafStorageManager` are written.
+         *
+         * The call may take one bare identifier argument, and exactly one, which
+         * `startBackgroundInstall(applicationContext)` needs. A named argument is
+         * still refused: `dryRun = true` is the shape a repair stops running
+         * under, and it is one of the cases below. So is a second argument, and
+         * so is any nested call, since `\([^()]*\)` matches neither.
          */
         val BARE_REPAIR_CALL =
-            Regex("""^repair\("[^"]*"\)\s*\{\s*(?:[A-Za-z_]\w*(?:\([^()]*\))?\.)?([A-Za-z_]\w*)\(\)\s*}$""")
+            Regex("""^repair\("[^"]*"\)\s*\{\s*(?:[A-Za-z_]\w*(?:\([^()]*\))?\.)?([A-Za-z_]\w*)\((?:[A-Za-z_]\w*)?\)\s*}$""")
     }
 }

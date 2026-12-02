@@ -1802,7 +1802,8 @@ class FirstRunSetup(
     private fun createTmuxConf() = createTmuxConfImpl()
 
     private fun createDefaultSettings() = createDefaultSettingsImpl()
-private fun seedUserConfig() = seedUserConfigImpl()
+
+    private fun seedUserConfig() = seedUserConfigImpl()
 
     internal fun withdrawRestoredEngineConsent() = withdrawRestoredEngineConsentImpl()
 

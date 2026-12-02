@@ -184,6 +184,63 @@ function autoHideSideBar(context) {
     );
 }
 
+// The Claude Code extension is not in the APK: it is proprietary, and the app
+// fetches it from Open VSX on the first run (ClaudeExtensionInstaller). A build
+// that could not reach the gallery has nothing to open, so the command below is
+// only asked for once its id is in the manifest, and the failure is never the
+// user's to see either way.
+const CLAUDE_EXTENSION_ID = 'anthropic.claude-code';
+const CLAUDE_SIDEBAR_COMMAND = 'claude-vscode.sidebar.open';
+
+/**
+ * Opens Claude Code once per install, on the first launch that has it.
+ *
+ * Its own marker rather than the walkthrough's, because the two do not always
+ * arrive together: the extension is downloaded during setup, and an install
+ * that was offline then gets it later, from the marketplace, on a launch long
+ * after the walkthrough was marked shown. Keying this to the walkthrough marker
+ * would have meant Claude never opened on that phone.
+ *
+ * The id is read out of the installed-extensions record rather than probed with
+ * `extensions.getExtension`, because at `onStartupFinished` the workbench has
+ * not necessarily scanned the directory yet, and a false negative there would
+ * write the marker and lose the one chance this gets.
+ */
+function openClaudeOnce(context) {
+    const fs = require('fs');
+    const path = require('path');
+    const marker = path.join(
+        process.env.HOME || process.env.USERPROFILE || '/tmp',
+        '.vscodroid_claude_opened'
+    );
+    if (fs.existsSync(marker)) return;
+    const manifest = path.join(
+        process.env.HOME || '/tmp',
+        '.vscodroid/extensions/extensions.json'
+    );
+    let listed = false;
+    try {
+        const entries = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+        listed = Array.isArray(entries) && entries.some((entry) => {
+            const id = entry && entry.identifier && entry.identifier.id;
+            return typeof id === 'string' &&
+                id.toLowerCase() === CLAUDE_EXTENSION_ID;
+        });
+    } catch (_) {
+        listed = false;
+    }
+    if (!listed) return;
+    // Written only on success, and with its own handler, the same shape as the
+    // markers above and for the same reason: a command that failed must leave
+    // the next launch free to try again.
+    Promise.resolve(
+        vscode.commands.executeCommand(CLAUDE_SIDEBAR_COMMAND)
+    ).then(
+        () => { try { fs.writeFileSync(marker, '1'); } catch (_) {} },
+        () => {}
+    );
+}
+
 function activate(context) {
     // File-based marker, kept because it outlives the workbench profile: a
     // cleared WebView data directory takes extension state with it, and the
@@ -234,6 +291,10 @@ function activate(context) {
     // this release already has it, and they are exactly the population whose
     // side bar has been eating the screen.
     autoHideSideBar(context);
+
+    // And outside it for its own reason: the extension it opens may arrive in a
+    // later launch than the one that marked the walkthrough shown.
+    openClaudeOnce(context);
 
     // Auto-open walkthrough on first activation only
     if (!fs.existsSync(markerFile)) {

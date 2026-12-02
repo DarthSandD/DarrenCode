@@ -16,7 +16,7 @@
   "main": "./extension.js",
   "contributes": {
     "configuration": {
-      "title": "VSCodroid",
+      "title": "DarrenCode",
       "properties": {
         "vscodroid.layout.autoHideSideBar": {
           "type": "string",
@@ -110,6 +110,17 @@
         "title": "%walkthrough.title%",
         "description": "%walkthrough.description%",
         "steps": [
+          {
+            "id": "claude",
+            "title": "%walkthrough.claude.title%",
+            "description": "%walkthrough.claude.description%",
+            "media": {
+              "svg": "media/claude.svg"
+            },
+            "completionEvents": [
+              "onCommand:claude-vscode.sidebar.open"
+            ]
+          },
           {
             "id": "theme",
             "title": "%walkthrough.theme.title%",
