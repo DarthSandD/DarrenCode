@@ -43,7 +43,7 @@ class ThemeEdgeToEdgeTest {
         val text = themes.readText()
         // The app's theme, not Theme.DarrenCode.LightStart beside it. Bounded to it
         // rather than scanning the file, so another style cannot answer for this one.
-        val style = Regex("""<style\s+name="Theme\.VSCodroid".*?</style>""", RegexOption.DOT_MATCHES_ALL)
+        val style = Regex("""<style\s+name="Theme\.DarrenCode".*?</style>""", RegexOption.DOT_MATCHES_ALL)
             .find(text)
         assertTrue(style != null, "Theme.DarrenCode is not declared in themes.xml")
         return Regex("""<item\s+name="([^"]+)"\s*>([^<]*)</item>""")

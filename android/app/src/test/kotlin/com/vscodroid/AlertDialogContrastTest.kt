@@ -84,11 +84,17 @@ class AlertDialogContrastTest {
             "dark colorDialogButtonText ($darkDialogText) on #424242 below 4.5:1: ${contrastRatio(darkDialogText, "#424242")}"
         }
 
-        // Filled button primary surface stays unchanged at >= 4.5:1 for white text
+        // A filled primary button has to clear AA, and the label it actually uses
+        // is the theme's colorOnPrimary. Asserting white here would now fail for
+        // the right reason: white on the DarrenCode cyan is 1.46:1, so the label
+        // moved to the mark's ink when the palette changed.
         val primary = lightColors["colorPrimary"]
+        val onPrimary = lightColors["colorOnPrimary"]
         assertNotNull(primary)
-        assertTrue(contrastRatio("#FFFFFF", primary!!) >= 4.5) {
-            "filled button white-on-primary contrast degraded: $primary"
+        assertNotNull(onPrimary)
+        assertTrue(contrastRatio(onPrimary!!, primary!!) >= 4.5) {
+            "filled button label-on-primary contrast degraded: " +
+                "$onPrimary on $primary measures ${contrastRatio(onPrimary, primary)}:1"
         }
 
         // Theme wires both AppCompat and Material3 AlertDialog overlays to the AA button style

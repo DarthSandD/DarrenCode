@@ -671,7 +671,7 @@ class TextContrastTest {
             "themes.xml is not at ${themesXml.absolutePath}; this test would otherwise " +
                 "pass by reading nothing",
         )
-        val style = Regex("""<style\s+name="Theme\.VSCodroid".*?</style>""", RegexOption.DOT_MATCHES_ALL)
+        val style = Regex("""<style\s+name="Theme\.DarrenCode".*?</style>""", RegexOption.DOT_MATCHES_ALL)
             .find(themesXml.readText())
         checkNotNull(style) { "Theme.DarrenCode is not declared in themes.xml" }
         val items = Regex("""<item\s+name="([^"]+)"\s*>([^<]*)</item>""")
