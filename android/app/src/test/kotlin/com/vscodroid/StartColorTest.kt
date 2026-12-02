@@ -180,7 +180,7 @@ class StartColorTest {
             "Theme.DarrenCode.LightStart no longer gives the starting window a white background on API 31 and later"
         }
         val base = File("src/main/res/values/themes.xml").readText()
-        assertTrue(Regex("""<style\s+name="Theme\.VSCodroid\.LightStart"\s*/>""").containsMatchIn(base)) {
+        assertTrue(Regex("""<style\s+name="Theme\.DarrenCode\.LightStart"\s*/>""").containsMatchIn(base)) {
             "values/themes.xml no longer declares an empty Theme.DarrenCode.LightStart, so the resource has " +
                 "no default below API 31, or the API 31 attribute is back in a file Android 10 and 11 read"
         }
