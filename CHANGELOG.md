@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The editor no longer shows "Forbidden." after a week in the background.
+- The User Guide says what to do when Android cuts the server off in the background: battery Unrestricted, the Android 12+ phantom-process limiter, and why a reboot or force-stop ends the server until the app is opened again.
 - A frame in a webview can no longer load a workspace file as a page.
 - A server that stops answering is ended and restarted.
 - Cross-port `127.0.0.1` subframe redirects to `localhost` now preserve URL fragments, and the Antigravity relay rewrites its own `Origin` and `Referer` headers, restoring Antigravity panel authentication.
