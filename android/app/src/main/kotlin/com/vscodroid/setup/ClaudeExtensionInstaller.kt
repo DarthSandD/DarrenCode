@@ -252,7 +252,7 @@ internal object ClaudeExtensionInstaller {
                         // which for a file whose length it has since changed means
                         // what is on disk is not a prefix of this archive. Start
                         // over, a bounded number of times.
-                        HttpURLConnection.HTTP_REQUESTED_RANGE_NOT_SATISFIABLE -> {
+                        416 -> {
                             dest.delete()
                             if (++attempts > MAX_RESTARTS) throw IOException("the archive keeps changing size")
                             continue
