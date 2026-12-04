@@ -1,7 +1,7 @@
 {
   "displayName": "DarrenCode Powitanie",
   "walkthrough.claude.title": "Claude Code jest gotowy",
-  "walkthrough.claude.description": "Claude Code otwiera się na pasku bocznym i edytuje plik, nad którym pracujesz.\n\nKomunikuje się z dołączoną do aplikacji bramą **9Router**, więc przed pierwszą sesją dodaj dostawcę w 9Routerze: bez niego brama odpowiada 401, a czat pokazuje błąd.\n\nJeśli Claude Code nie jest jeszcze zainstalowany, aplikacja pobierze go z Open VSX przy pierwszym połączeniu z siecią.\n\n[Dodaj dostawcę](http://localhost:20128)",
+  "walkthrough.claude.description": "Claude Code otwiera się na pasku bocznym i edytuje plik, nad którym pracujesz.\n\nKomunikuje się z dołączoną do aplikacji bramą **9Router**, więc przed pierwszą sesją dodaj dostawcę w 9Routerze: bez niego brama odpowiada 401, a czat pokazuje błąd.\n\nJeśli Claude Code nie jest jeszcze zainstalowany, aplikacja pobierze go z Open VSX przy pierwszym połączeniu z siecią.\n\n[Dodaj dostawcę](http://localhost:20128)\n\n[Otwórz Claude Code](command:claude-vscode.sidebar.open)",
   "description": "Powitalny przewodnik po DarrenCode",
   "config.layout.autoHideSideBar": "Zamyka pasek boczny po otwarciu pliku lub terminala. Ustawienie auto włącza to na telefonie, w pionie i w poziomie, a wyłącza na tablecie. Wybierz tutaj on albo off, aby zdecydować samodzielnie.",
   "command.welcome.open": "DarrenCode: Otwórz powitanie",
