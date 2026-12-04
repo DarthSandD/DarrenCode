@@ -165,7 +165,7 @@
     <!-- Shown on the page, with the reload control, once the editor's renderer
          has died several times in a minute and the app stops reopening it. -->
     <string name="error_renderer_crash_loop">The editor closed unexpectedly several times in a row, so DarrenCode stopped reopening it. Your files and the server are untouched. Closing some other apps first makes this less likely.</string>
-    <string name="legal_disclaimer">DarrenCode is a fork of VSCodroid, built from the MIT-licensed Code - OSS source code.\nNot affiliated with or endorsed by Microsoft Corporation.\n\"Visual Studio Code\" and \"VS Code\" are trademarks of Microsoft.\nUses Open VSX extension registry, not Microsoft Marketplace.</string>
+    <string name="legal_disclaimer">DarrenCode is built from the MIT-licensed Code - OSS source code (based on the VSCodroid fork).\nNot affiliated with or endorsed by Microsoft Corporation.\n\"Visual Studio Code\" and \"VS Code\" are trademarks of Microsoft.\nUses Open VSX extension registry, not Microsoft Marketplace.</string>
 
     <!-- About dialog -->
     <string name="about_title">About DarrenCode</string>
