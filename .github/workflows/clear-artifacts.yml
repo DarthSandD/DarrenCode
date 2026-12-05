@@ -1,0 +1,61 @@
+name: Clear Artifacts
+
+# A one-off housekeeping workflow, kept because the quota will fill again.
+#
+# GitHub's artifact storage is per-repository and shared with the cache. Build
+# uploads a ~250 MB debug APK and codeoss a ~121 MB server tree on every run
+# that gets that far, at 7 and 14 days of retention, so a week of retries is
+# several gigabytes against a plan that allows far less. When it fills, every
+# job that uploads fails at the upload step with "Artifact storage quota has
+# been hit" -- after the build has succeeded and spent the runner minutes, which
+# is the worst place for it to fail.
+#
+# It runs by hand only. Nothing schedules it: deleting an artifact is the one
+# action here that can destroy something a person is still using, and an
+# artifact from the run being investigated is exactly what someone is keeping.
+on:
+  workflow_dispatch:
+    inputs:
+      keep_latest:
+        description: 'How many of the newest artifacts to leave alone'
+        required: false
+        default: '2'
+      dry_run:
+        description: 'List what would be deleted, delete nothing'
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  clear:
+    name: Clear old artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Delete artifacts beyond the newest few
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          KEEP: ${{ inputs.keep_latest }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          # Sorted newest first, which is the order the API returns. `keep` of 2
+          # leaves the newest debug APK and the newest server tree.
+          ids="$(gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" \
+            --jq '.artifacts | sort_by(.created_at) | reverse | .[] | "\(.id) \(.size_in_bytes) \(.name)"')"
+          total="$(printf '%s\n' "$ids" | grep -c . || true)"
+          echo "artifacts present: $total, keeping newest $KEEP"
+          printf '%s\n' "$ids" | awk -v keep="$KEEP" 'NR>keep' | while read -r id size name; do
+            [ -n "${id:-}" ] || continue
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "would delete $id ($((size/1048576))MB) $name"
+            else
+              echo "deleting $id ($((size/1048576))MB) $name"
+              gh api -X DELETE "repos/$REPO/actions/artifacts/$id" || echo "  (already gone)"
+            fi
+          done
