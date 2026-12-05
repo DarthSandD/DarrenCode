@@ -27,7 +27,7 @@ import java.io.IOException
 import java.nio.file.Files
 
 /**
- * The setup that turns a restored `vscodroid.antigravity.runEngine` off, run rather than read.
+ * The setup that turns a restored `darrencode.antigravity.runEngine` off, run rather than read.
  *
  * The consent is given for the apps on one phone and the machine settings file carries it to the
  * next one with a backup. What a restore leaves is the file and no record that any build ever
@@ -53,7 +53,7 @@ class EngineConsentSetupRunTest {
     private val ints = mutableMapOf<String, Int>()
 
     private val settings by lazy { File(filesDir, "home/.vscodroid/data/Machine/settings.json") }
-    private val key = "vscodroid.antigravity.runEngine"
+    private val key = "darrencode.antigravity.runEngine"
 
     /** What a restore puts back: the person's file, with the setting on and settings of theirs beside it. */
     private val restored = "{\n    \"git.path\": \"/x/libgit.so\",\n    \"$key\": true,\n    \"update.mode\": \"none\"\n}\n"
@@ -197,7 +197,7 @@ class EngineConsentSetupRunTest {
         }
 
         assertTrue(
-            settings.readText().contains("vscodroid.layout.compactScreen"),
+            settings.readText().contains("darrencode.layout.compactScreen"),
             "the refresh wrote nothing, so it proves nothing: ${settings.readText()}",
         )
         assertFalse(stillOn(), "a refresh beside setup put the restored consent back: ${settings.readText()}")
@@ -217,7 +217,7 @@ class EngineConsentSetupRunTest {
 
         assertFalse(stillOn(), "the consent was left standing: ${settings.readText()}")
         assertTrue(
-            settings.readText().contains("vscodroid.layout.compactScreen"),
+            settings.readText().contains("darrencode.layout.compactScreen"),
             "the withdrawal wrote back what it read before the refresh: ${settings.readText()}",
         )
     }

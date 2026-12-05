@@ -25,7 +25,7 @@
     "configuration": {
       "title": "DarrenCode",
       "properties": {
-        "vscodroid.server.heapCeilingMb": {
+        "darrencode.server.heapCeilingMb": {
           "type": [
             "number",
             "null"
@@ -36,7 +36,7 @@
           "maximum": 1536,
           "markdownDescription": "%config.server.heapCeilingMb%"
         },
-        "vscodroid.antigravity.runEngine": {
+        "darrencode.antigravity.runEngine": {
           "type": "boolean",
           "default": false,
           "scope": "machine",

@@ -41,6 +41,25 @@ const SIDE_BAR_ALIGNED = 'vscodroid.secondarySideBar.aligned';
  * fails to close the bar tries again on the next one instead of recording a job
  * it did not do.
  */
+/**
+ * `true` or `false` for a value the user actually chose, `null` for anything else.
+ *
+ * Only `on` and `off` are answers. `auto` is the default this extension
+ * contributes, and undefined is a key the configuration does not carry, so
+ * both mean "nobody has said" and are what makes the fallback to the older
+ * key name possible: the layout keys moved from `vscodroid.*` to
+ * `darrencode.*`, and an answer saved under the old name is still the user's.
+ */
+function explicitChoice(value) {
+    if (value === 'on') {
+        return true;
+    }
+    if (value === 'off') {
+        return false;
+    }
+    return null;
+}
+
 function alignSecondarySideBar(context) {
     if (context.workspaceState.get(SIDE_BAR_ALIGNED)) {
         return;
@@ -155,10 +174,19 @@ function autoHideSideBar(context) {
         // and the boolean an older build of this app wrote all mean the same
         // thing here, and that boolean carried the device's own answer anyway.
         const config = vscode.workspace.getConfiguration();
-        const chosen = config.get('vscodroid.layout.autoHideSideBar');
-        const enabled = chosen === 'on' || chosen === 'off'
-            ? chosen === 'on'
-            : config.get('vscodroid.layout.compactScreen') === true;
+        // The current key first, then the one this app wrote before the rename,
+        // then the device. `auto` is not an answer, it is the contributed
+        // default, so it defers to the older key rather than winning over it:
+        // reading only the new name would hand a user their device default back
+        // and their own choice would stop counting with nothing said.
+        const chosen = explicitChoice(config.get('darrencode.layout.autoHideSideBar'))
+            ?? explicitChoice(config.get('vscodroid.layout.autoHideSideBar'));
+        // Only the new name. compactScreen is the app's own device fact and the
+        // app rewrites it every launch, pruning the old spelling as it goes, so
+        // reading the old one here would let one stale `true` keep a tablet's
+        // side bar closing after a restore onto a wider screen.
+        const compact = config.get('darrencode.layout.compactScreen') === true;
+        const enabled = chosen === null ? compact : chosen;
         if (!enabled) {
             return;
         }

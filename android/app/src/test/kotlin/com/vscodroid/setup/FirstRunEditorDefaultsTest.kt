@@ -15,6 +15,7 @@ import io.mockk.unmockkAll
 import org.json.JSONObject
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -456,7 +457,7 @@ class FirstRunEditorDefaultsTest {
         val updated = settingsWithLayoutDefaults(existing, compactScreen = true)
 
         assertTrue(
-            updated != null && updated.contains(""""vscodroid.layout.compactScreen": true"""),
+            updated != null && updated.contains(""""darrencode.layout.compactScreen": true"""),
             "the welcome extension has nothing to read, so the side bar stays open over " +
                 "the file the user just opened:\n$updated",
         )
@@ -467,7 +468,7 @@ class FirstRunEditorDefaultsTest {
         val updated = settingsWithLayoutDefaults("{}", compactScreen = false)
 
         assertTrue(
-            updated != null && updated.contains(""""vscodroid.layout.compactScreen": false"""),
+            updated != null && updated.contains(""""darrencode.layout.compactScreen": false"""),
             "a tablet was given the phone's answer, so its file tree closes on every file " +
                 "it opens, on a screen with room for both:\n$updated",
         )
@@ -477,14 +478,14 @@ class FirstRunEditorDefaultsTest {
     fun `a stale device fact is corrected, not left`() {
         val stale = """
             {
-                "vscodroid.layout.compactScreen": true
+                "darrencode.layout.compactScreen": true
             }
         """.trimIndent()
 
         val updated = settingsWithLayoutDefaults(stale, compactScreen = false)
 
         assertTrue(
-            updated != null && updated.contains(""""vscodroid.layout.compactScreen": false"""),
+            updated != null && updated.contains(""""darrencode.layout.compactScreen": false"""),
             "the file still describes a phone on a device that is not one. This is the " +
                 "one key here that is not the user's, so leaving it as found is the " +
                 "wrong kindness:\n$updated",
@@ -492,11 +493,39 @@ class FirstRunEditorDefaultsTest {
     }
 
     @Test
+    fun `a compactScreen left under the old name is replaced, not left beside the new one`() {
+        // The key moved from `vscodroid.*` to `darrencode.*`. The app owns this
+        // one and rewrites it every launch, so a file holding the old spelling
+        // has to end up with the new one and not both: the welcome extension
+        // reads a single key, and which of two it would act on is the kind of
+        // ambiguity that leaves a tablet closing its side bar for no visible
+        // reason.
+        val legacy = """
+            {
+                "vscodroid.layout.compactScreen": true
+            }
+        """.trimIndent()
+
+        val updated = settingsWithLayoutDefaults(legacy, compactScreen = false)
+
+        assertTrue(
+            updated != null && updated.contains(""""darrencode.layout.compactScreen": false"""),
+            "the device fact was never moved to its new name, so the extension reads " +
+                "a value the app no longer writes:\n$updated",
+        )
+        assertFalse(
+            updated.contains(""""vscodroid.layout.compactScreen": true"""),
+            "the stale old-name value was left in the file, so two keys now disagree " +
+                "about the device and the extension may act on either:\n$updated",
+        )
+    }
+
+    @Test
     fun `a user's own answer is never written here`() {
         val chosen = """
             {
-                "vscodroid.layout.compactScreen": true,
-                "vscodroid.layout.autoHideSideBar": false
+                "darrencode.layout.compactScreen": true,
+                "darrencode.layout.autoHideSideBar": false
             }
         """.trimIndent()
 
@@ -579,12 +608,12 @@ class FirstRunEditorDefaultsTest {
         // own settings file; and an extension that reads only one of them either
         // ignores the user or ignores the screen.
         assertTrue(
-            source.contains("'vscodroid.layout.autoHideSideBar'"),
+            source.contains("'darrencode.layout.autoHideSideBar'"),
             "the extension no longer reads the user's own key, so a preference set in " +
                 "Settings decides nothing and the screen decides everything",
         )
         assertTrue(
-            source.contains("'vscodroid.layout.compactScreen'"),
+            source.contains("'darrencode.layout.compactScreen'"),
             "the extension no longer reads the device fact, so a phone with no " +
                 "preference set keeps the side bar open over every file it opens",
         )
@@ -664,7 +693,7 @@ class FirstRunEditorDefaultsTest {
         "editor.fontSize",
         "diffEditor.wordWrap",
         "terminal.integrated.shellIntegration.enabled",
-        "vscodroid.layout.autoHideSideBar",
+        "darrencode.layout.autoHideSideBar",
     )
 
     private fun welcomeManifest(): String {

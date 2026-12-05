@@ -63,7 +63,7 @@ class WriteLockSymlinkSerializationTest {
     fun `holdingWriteLock on a symlink serializes against writeAtomically through that symlink`() {
         val real = File(filesDir, "dotfiles/settings.json").apply {
             parentFile!!.mkdirs()
-            writeText("""{"vscodroid.antigravity.runEngine": true}""")
+            writeText("""{"darrencode.antigravity.runEngine": true}""")
         }
         val link = File(filesDir, "home/.vscodroid/data/Machine/settings.json").apply {
             parentFile!!.mkdirs()
@@ -95,7 +95,7 @@ class WriteLockSymlinkSerializationTest {
             // Re-entrant write through the symlink must succeed and keep the link intact.
             assertTrue(
                 writeAtomically(link, throughLink = true) { out ->
-                    out.write("""{"vscodroid.antigravity.runEngine": false}""".toByteArray())
+                    out.write("""{"darrencode.antigravity.runEngine": false}""".toByteArray())
                 },
             )
         }

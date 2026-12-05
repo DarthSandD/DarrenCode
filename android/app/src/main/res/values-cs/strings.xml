@@ -74,7 +74,7 @@
          settings.json inside the editor, which is the surface this message is
          about to become reachable again, and a user who is not told which
          setting to look for has nothing to search on. -->
-    <string name="heap_override_suspended">Vlastní limit paměti v souboru settings.json byl po opakovaných pádech vypnut. Chcete-li vyzkoušet jinou hodnotu, změňte vscodroid.server.heapCeilingMb a restartujte aplikaci.</string>
+    <string name="heap_override_suspended">Vlastní limit paměti v souboru settings.json byl po opakovaných pádech vypnut. Chcete-li vyzkoušet jinou hodnotu, změňte darrencode.server.heapCeilingMb a restartujte aplikaci.</string>
     <string name="notice_editor_away_from_home">Vaše nastavení a přihlášení se nenačetla, protože port %1$d používá jiná aplikace. Jsou v bezpečí: zavřete tuto aplikaci, klepněte na Zastavit server (nebo zastavte DarrenCode z jeho oznámení) a DarrenCode znovu otevřete.</string>
     <!-- The figure is passed in rather than written here, and it is the
          SHORTFALL the refusal measured, not the size of the unpack: this asks

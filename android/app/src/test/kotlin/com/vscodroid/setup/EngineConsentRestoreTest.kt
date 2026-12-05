@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
- * `vscodroid.antigravity.runEngine` is consent given for the apps on one phone,
+ * `darrencode.antigravity.runEngine` is consent given for the apps on one phone,
  * and the machine settings file it lives in travels with a backup and a move to
  * a new phone. Setup on an install no build has completed setup on, which is
  * what a restore is, turns it off and leaves the rest of the file alone.
@@ -16,9 +16,16 @@ import java.io.File
  * VS Code builds its settings from a file: three spellings, and every one of
  * them has to come out off, or the engine starts on the new phone with no notice.
  * `EngineConsentSetupRunTest` runs the setup that calls this.
+ *
+ * The `vscodroid.*` spellings below are deliberate, not stale. The key was
+ * renamed to `darrencode.*`, and a settings file written before the rename still
+ * carries the old name. A consent the app recorded for the user then is still a
+ * consent, so it has to be found and turned off on a restore just the same:
+ * reading only the new name would leave the engine starting on a new phone with
+ * nobody having agreed to it.
  */
 class EngineConsentRestoreTest {
-    private val key = "vscodroid.antigravity.runEngine"
+    private val key = "darrencode.antigravity.runEngine"
 
     @Test
     fun `the setting on in the file the app writes is turned off and nothing else moves`() {
@@ -49,7 +56,7 @@ class EngineConsentRestoreTest {
                 "{\n    \"$key\": false,\n    \"a\": \"/*\",\n    \"$key\": false\n}\n",
             ),
             Triple(
-                "the setting written as an object under vscodroid.antigravity",
+                "the setting written as an object under the pre-rename vscodroid.antigravity",
                 "{\n    \"vscodroid.antigravity\": { \"runEngine\": true }\n}\n",
                 "{\n    \"vscodroid.antigravity\": { \"runEngine\": false }\n}\n",
             ),

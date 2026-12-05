@@ -239,7 +239,7 @@ class MovedDefaultsOneShotTest {
         run()
         stored.clear()
         val legacy = settingsFile.readText()
-            .replace("    \"vscodroid.layout.compactScreen\": true,\n", "")
+            .replace("    \"darrencode.layout.compactScreen\": true,\n", "")
             .replaceFirst(
                 "{\n",
                 "{\n    // restored legacy settings\n    \"editor.wordWrap\": \"on\",\n" +
@@ -251,7 +251,7 @@ class MovedDefaultsOneShotTest {
 
         val afterFirst = settingsFile.readText()
         assertTrue(afterFirst.contains("\"editor.wordWrap\": \"on\""))
-        assertTrue(afterFirst.contains("\"vscodroid.layout.compactScreen\": true"))
+        assertTrue(afterFirst.contains("\"darrencode.layout.compactScreen\": true"))
         assertFalse(stored.containsKey("setup_version"))
         assertFalse(stored.containsKey("setup_version_code"))
 
@@ -279,7 +279,7 @@ class MovedDefaultsOneShotTest {
         run()
         stored.clear()
         val legacy = settingsFile.readText()
-            .replace("    \"vscodroid.layout.compactScreen\": true,\n", "")
+            .replace("    \"darrencode.layout.compactScreen\": true,\n", "")
             .replaceFirst(
                 "{\n",
                 "{\n    // restored legacy settings\n    \"editor.wordWrap\": \"on\",\n",
@@ -344,8 +344,8 @@ class MovedDefaultsOneShotTest {
         settingsFile.writeText(
             """
             {
-                "vscodroid.layout.compactScreen": false,
-                "vscodroid.layout.autoHideSideBar": true,
+                "darrencode.layout.compactScreen": false,
+                "darrencode.layout.autoHideSideBar": true,
                 "editor.wordWrap": "on",
                 "workbench.statusBar.visible": false,
                 "git.path": "$oldNativeLibDir/libgit.so"
@@ -358,12 +358,12 @@ class MovedDefaultsOneShotTest {
 
         val text = settingsFile.readText()
         assertTrue(
-            text.contains("\"vscodroid.layout.compactScreen\": true"),
+            text.contains("\"darrencode.layout.compactScreen\": true"),
             "tablet-to-phone restore must update compactScreen to the target device's layout class",
         )
         assertTrue(
-            text.contains("\"vscodroid.layout.autoHideSideBar\": true"),
-            "tablet-to-phone restore must preserve user-chosen vscodroid.layout.autoHideSideBar",
+            text.contains("\"darrencode.layout.autoHideSideBar\": true"),
+            "tablet-to-phone restore must preserve user-chosen darrencode.layout.autoHideSideBar",
         )
         assertTrue(
             text.contains("\"editor.wordWrap\": \"on\""),
@@ -460,7 +460,7 @@ class MovedDefaultsOneShotTest {
             "a restored v1.1.x/v1.2.x settings file without compactScreen kept gitlens.codeLens.enabled",
         )
         assertTrue(
-            text.contains("\"vscodroid.layout.compactScreen\": true"),
+            text.contains("\"darrencode.layout.compactScreen\": true"),
             "a restored pre-migration settings file did not receive the compactScreen layout default",
         )
         assertTrue(
