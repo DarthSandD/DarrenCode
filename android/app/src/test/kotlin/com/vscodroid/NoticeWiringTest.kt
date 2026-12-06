@@ -47,7 +47,9 @@ class NoticeWiringTest {
         val toolchain = SourceScan.withoutComments(SourceScan.read("src/main/kotlin/com/vscodroid/ToolchainActivity.kt"))
         val splash = SourceScan.withoutComments(SourceScan.read("src/main/kotlin/com/vscodroid/SplashActivity.kt"))
 
-        assertEquals(33, Regex("""\bAppNotices\.showNotice\s*\(""").findAll(main).count())
+        // 34 rather than 33: `requestBatteryExemption` says so when no screen on the device
+        // will open the battery settings page, which is a site this deliberately counts.
+        assertEquals(34, Regex("""\bAppNotices\.showNotice\s*\(""").findAll(main).count())
         assertEquals(2, Regex("""\bAppNotices\.showNotice\s*\(""").findAll(toolchain).count())
         assertEquals(3, Regex("""\bAppNotices\.showNotice\s*\(""").findAll(splash).count())
 
