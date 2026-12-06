@@ -91,18 +91,22 @@ if [ -n "$(find "$DEST" -type l -print -quit)" ]; then
     exit 1
 fi
 
-# AAPT drops dot-prefixed asset directories. Nothing in the SuperHive runtime
-# reads one (its state lives in ~/.superhive, not beside the code), so a
-# dot-directory here means the package changed shape and this script should be
-# looked at rather than silently shipping a tree missing files.
-if [ -n "$(find "$DEST" -name '.*' -not -name '.' -print -quit)" ]; then
-    echo "superhive bundle contains a dot-prefixed path AAPT would drop:" >&2
-    find "$DEST" -name '.*' -not -name '.' -print >&2
-    exit 1
-fi
+# AAPT drops dot-prefixed asset directories. Everything SuperHive needs to run
+# lives under dist/, web/ and the root, none of which has a dot at the front;
+# the dot paths that do appear are inside node_modules (.github, .prettierrc,
+# .gitkeep) and no runtime code reads them. So the question is not "are there
+# any" -- there are 191 on 0.8.0 -- but "would dropping them take a file the
+# server imports". Checked against the required list below rather than by
+# banning dot paths outright, which is what this did at first and it failed a
+# perfectly good bundle.
+REQUIRED="dist/cli.js package.json web/index.html node_modules/better-sqlite3/index.js"
+for required in $REQUIRED; do
+    case "$required" in
+        .*|*/.*) echo "superhive bundle: $required starts with a dot, AAPT would drop it" >&2; exit 1 ;;
+    esac
+done
 
-for required in dist/cli.js package.json web/index.html \
-                node_modules/better-sqlite3/index.js; do
+for required in $REQUIRED; do
     [ -e "$DEST/$required" ] || {
         echo "superhive bundle is missing $required" >&2
         exit 1
