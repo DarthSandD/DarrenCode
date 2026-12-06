@@ -88,6 +88,9 @@ bundletool.jar
 # showing up as untracked on machines that ran it before the bundling was dropped.
 /toolchains/claude-code/
 
+# download-superhive.sh unpacks here before copying into assets/usr/share/superhive.
+/toolchains/superhive-*/
+
 # ===== Python =====
 __pycache__/
 *.py[cod]

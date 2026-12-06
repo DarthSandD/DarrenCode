@@ -1,0 +1,7 @@
+{
+  "name": "better-sqlite3",
+  "version": "12.0.0-darrencode-shim",
+  "description": "node:sqlite-backed stand-in for better-sqlite3, used where the native module cannot be built (Android).",
+  "main": "index.js",
+  "license": "MIT"
+}
