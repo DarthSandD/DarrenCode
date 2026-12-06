@@ -47,10 +47,11 @@ Resolutions, cheapest first:
 ### Why the repo must not simply be flipped public
 
 The personal seed `MEMORY.md` was stripped in `18851b6e`, **but it is still in
-git history** in `f5159e14` and `18851b6e`. It contains, in plain text: the
-Telegram bot user id `8676019295`, the Composio key path and connected-account
-user id, the GitHub identity, and paths for `telegram-bot`, `darren-claude-config`,
-`substation-film`, `lemo-opuscar` and REA.
+git history** in `f5159e14` and `18851b6e`. It carries, in plain text: a
+Telegram user id, the key path for this machine's file-upload tool and its
+connected-account id, the GitHub identity, and the layout of the local agent
+tooling. Run `git log -S` against the seed path at that commit to see it; it is
+deliberately not reproduced here.
 
 A public repo does not become private again in any meaningful sense: forks,
 clones and caches survive the flip.
