@@ -972,6 +972,7 @@ class MaintenanceScriptsTest(unittest.TestCase):
         fixture = self.root / "build-steps"
         shutil.copytree(SOURCE / "scripts", fixture / "scripts")
         shutil.copytree(SOURCE / ".github/workflows", fixture / ".github/workflows")
+        shutil.copytree(SOURCE / "docker", fixture / "docker")
         (fixture / "android/app").mkdir(parents=True)
         shutil.copy2(SOURCE / "android/app/build.gradle.kts", fixture / "android/app")
         shutil.copy2(SOURCE / "CONTRIBUTING.md", fixture)
@@ -1005,6 +1006,7 @@ class MaintenanceScriptsTest(unittest.TestCase):
         fixture = self.root / "build-steps-js"
         shutil.copytree(SOURCE / "scripts", fixture / "scripts")
         shutil.copytree(SOURCE / ".github/workflows", fixture / ".github/workflows")
+        shutil.copytree(SOURCE / "docker", fixture / "docker")
         (fixture / "android/app").mkdir(parents=True)
         shutil.copy2(SOURCE / "android/app/build.gradle.kts", fixture / "android/app")
         shutil.copy2(SOURCE / "CONTRIBUTING.md", fixture)
@@ -1031,6 +1033,7 @@ class MaintenanceScriptsTest(unittest.TestCase):
         fixture = self.root / "build-steps-key"
         shutil.copytree(SOURCE / "scripts", fixture / "scripts")
         shutil.copytree(SOURCE / ".github/workflows", fixture / ".github/workflows")
+        shutil.copytree(SOURCE / "docker", fixture / "docker")
         (fixture / "android/app").mkdir(parents=True)
         shutil.copy2(SOURCE / "android/app/build.gradle.kts", fixture / "android/app")
         shutil.copy2(SOURCE / "CONTRIBUTING.md", fixture)
@@ -1052,10 +1055,39 @@ class MaintenanceScriptsTest(unittest.TestCase):
         self.assertNotEqual(0, unkeyed.returncode, unkeyed.stdout + unkeyed.stderr)
         self.assertIn("check-editcontext-ime.js", unkeyed.stdout)
 
+    def test_build_step_check_refuses_a_node_pin_the_workflow_stopped_reading(self):
+        """The build host's Node comes from the Dockerfile now, so it has to stay the one place that says it."""
+        fixture, check = self.step_checks_fixture("build-steps-node")
+        healthy = check("check-build-steps.py")
+        self.assertEqual(0, healthy.returncode, healthy.stdout + healthy.stderr)
+        self.assertIn("codeoss-build.yml takes the build host's Node", healthy.stdout)
+        dockerfile = fixture / "docker/codeoss-build.Dockerfile"
+        text = dockerfile.read_text()
+        arg = "ARG NODE_VERSION=24.18.0\n"
+        self.assertEqual(1, text.count(arg))
+        # Two ARG lines are worse than none: sed prints both, and setup-node then
+        # gets a version it cannot parse rather than a version that is merely old.
+        dockerfile.write_text(text.replace(arg, arg + "ARG NODE_VERSION=22.0.0\n"))
+        doubled = check("check-build-steps.py")
+        self.assertNotEqual(0, doubled.returncode, doubled.stdout + doubled.stderr)
+        self.assertIn("ARG NODE_VERSION lines", doubled.stdout)
+        # And a workflow that stopped reading it must be a failure, not a fallback.
+        dockerfile.write_text(text)
+        workflow = fixture / ".github/workflows/codeoss-build.yml"
+        wf = workflow.read_text()
+        sed = ("node_version=$(sed -n 's/^ARG NODE_VERSION=\\([0-9][0-9.]*\\)$/\\1/p' \\\n"
+               "            docker/codeoss-build.Dockerfile)")
+        self.assertEqual(1, wf.count(sed), "codeoss-build.yml no longer reads the Dockerfile")
+        workflow.write_text(wf.replace(sed, "node_version=24.18.0"))
+        reader = check("check-build-steps.py")
+        self.assertNotEqual(0, reader.returncode, reader.stdout + reader.stderr)
+        self.assertIn("no longer reads the Node version", reader.stdout)
+
     def test_build_step_check_refuses_a_guide_naming_another_npm_major(self):
         fixture = self.root / "build-steps-npm"
         shutil.copytree(SOURCE / "scripts", fixture / "scripts")
         shutil.copytree(SOURCE / ".github/workflows", fixture / ".github/workflows")
+        shutil.copytree(SOURCE / "docker", fixture / "docker")
         (fixture / "android/app").mkdir(parents=True)
         shutil.copy2(SOURCE / "android/app/build.gradle.kts", fixture / "android/app")
         shutil.copy2(SOURCE / "CONTRIBUTING.md", fixture)
@@ -1086,6 +1118,7 @@ class MaintenanceScriptsTest(unittest.TestCase):
         fixture = self.root / name
         shutil.copytree(SOURCE / "scripts", fixture / "scripts")
         shutil.copytree(SOURCE / ".github/workflows", fixture / ".github/workflows")
+        shutil.copytree(SOURCE / "docker", fixture / "docker")
         (fixture / "android/app").mkdir(parents=True)
         shutil.copy2(SOURCE / "android/app/build.gradle.kts", fixture / "android/app")
         shutil.copy2(SOURCE / "CONTRIBUTING.md", fixture)
