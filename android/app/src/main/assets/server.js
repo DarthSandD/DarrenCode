@@ -82,6 +82,53 @@ if (SOCKET_PATH) {
     } catch (_) { /* optional gateway */ }
 })();
 
+// Start the bundled SuperHive server, if present, so the app can host a Hive
+// room that the agent CLIs already installed here join. Same shape and same
+// reasoning as the 9Router launcher above: optional, non-fatal, and skipped
+// when the port is already answering.
+//
+// It runs on this Node, not a second runtime, and the vendored bundle carries a
+// better-sqlite3 stand-in over node:sqlite, so no native module is involved.
+// State goes to ~/.superhive beside the CLI's own, so an agent started from the
+// terminal and one started from the web UI share a database.
+//
+// Bound to loopback: this is the phone hosting its own room. Reaching it from
+// another device is a deliberate act (--host), not something an install does by
+// accident.
+(function startBundledSuperHive() {
+    try {
+        const hiveDir = path.join(SERVER_DIR, '..', 'usr', 'share', 'superhive');
+        const cli = path.join(hiveDir, 'dist', 'cli.js');
+        if (!fs.existsSync(cli)) return;
+        const net = require('net');
+        const port = Number(process.env.SUPERHIVE_PORT) || 8787;
+        const probe = net.connect({ host: '127.0.0.1', port });
+        probe.setTimeout(1500);
+        probe.once('connect', () => probe.destroy());
+        probe.once('timeout', () => probe.destroy());
+        probe.once('error', () => {
+            try {
+                const logDir = path.join(os.homedir(), '.superhive');
+                fs.mkdirSync(logDir, { recursive: true });
+                const log = fs.openSync(path.join(logDir, 'launcher.log'), 'a');
+                const env = Object.assign({}, process.env, {
+                    SUPERHIVE_PORT: String(port),
+                });
+                delete env.NODE_OPTIONS;
+                const child = require('child_process').spawn(
+                    process.execPath,
+                    ['--max-old-space-size=512', cli, 'start',
+                     '--port', String(port),
+                     '--host', '127.0.0.1',
+                     '--no-open'],
+                    { cwd: hiveDir, detached: true, stdio: ['ignore', log, log], env }
+                );
+                child.unref();
+            } catch (_) { /* optional room server */ }
+        });
+    } catch (_) { /* optional room server */ }
+})();
+
 // The tail of the intent address the same page navigates to, with or without the
 // package a previous start pinned into it, for the same idempotence.
 const CALLBACK_INTENT = /#Intent;scheme=vscodroid;(?:package=[A-Za-z0-9._]+;)?end/;
