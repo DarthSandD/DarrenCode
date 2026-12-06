@@ -1,7 +1,7 @@
 {
   "displayName": "DarrenCode Willkommen",
   "walkthrough.claude.title": "Claude Code ist bereit",
-  "walkthrough.claude.description": "Claude Code öffnet sich in der Seitenleiste und bearbeitet die Datei, an der Sie arbeiten.\n\nEs spricht mit dem mitgelieferten **9Router**-Gateway. Fügen Sie daher vor Ihrer ersten Sitzung einen Anbieter in 9Router hinzu: Ohne einen antwortet das Gateway mit 401 und der Chat zeigt einen Fehler.\n\nIst Claude Code noch nicht installiert, lädt die App es bei der ersten Netzwerkverbindung von Open VSX.\n\n[Anbieter hinzufügen](http://localhost:20128)",
+  "walkthrough.claude.description": "Claude Code öffnet sich in der Seitenleiste und bearbeitet die Datei, an der Sie arbeiten.\n\nEs spricht mit dem mitgelieferten **9Router**-Gateway. Fügen Sie daher vor Ihrer ersten Sitzung einen Anbieter in 9Router hinzu: Ohne einen antwortet das Gateway mit 401 und der Chat zeigt einen Fehler.\n\nIst Claude Code noch nicht installiert, lädt die App es bei der ersten Netzwerkverbindung von Open VSX.\n\n[Anbieter hinzufügen](http://localhost:20128)\n\n[Claude Code öffnen](command:claude-vscode.sidebar.open)",
   "description": "Willkommens-Rundgang für DarrenCode",
   "config.layout.autoHideSideBar": "Schließt die Seitenleiste, sobald Sie eine Datei oder ein Terminal öffnen. Mit auto ist das auf einem Smartphone an, im Hoch- wie im Querformat, und auf einem Tablet aus. Mit on oder off legen Sie es hier selbst fest.",
   "command.welcome.open": "DarrenCode: Willkommen öffnen",
