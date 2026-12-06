@@ -103,24 +103,24 @@ jobs:
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
           echo "Pinned to commit $commit"
 
-          # .nvmrc is authoritative for the build host. Reading it rather than
-          # hardcoding keeps a version bump from silently building on the wrong
-          # Node.
+          # The build host's Node, read from the Dockerfile that already pins it.
           #
-          # Read at the commit, not at the tag, for the same reason the source
-          # is fetched at the commit: a moved tag would otherwise pick the Node
-          # of a tree this build is not building.
+          # This used to be fetched from upstream's .nvmrc at build time, and
+          # that read is what failed the job: raw.githubusercontent.com answered
+          # 429 (Build #41, seven in a row), and once it went through the
+          # authenticated API the firewall answered `gh: gitmon refuses to
+          # schedule us ... (HTTP 429)` instead. Both are abuse controls on a
+          # shared runner address, and no header, retry or token can lift them.
           #
-          # Read through the contents API rather than raw.githubusercontent.com:
-          # Build #41 took seven consecutive 429s there, from the shared address a
-          # runner presents, and --retry cannot raise a limit. The API is
-          # authenticated with the token above and answers with base64.
-          node_version=$(gh api "repos/microsoft/vscode/contents/.nvmrc?ref=${commit}" \
-            --jq '.content' | base64 -d || true)
-          # setup-node with an empty version resolves to whatever Node the image
-          # happens to carry, which is the silent-wrong-runtime case this read
-          # exists to prevent. Fail here, where the message names the cause.
-          [ -n "$node_version" ] || { echo "no .nvmrc at $commit" >&2; exit 1; }
+          # So the value comes from the repository. docker/codeoss-build.Dockerfile
+          # already states it, with a comment saying nothing read it back: this
+          # is that reader, and it makes the local image and the CI runner agree
+          # instead of being two hand-written copies. A bump to VS Code has to
+          # move the Dockerfile's ARG anyway, and build-vscode-oss.sh still
+          # compares the running Node to the sourcetree's .nvmrc and warns.
+          node_version=$(sed -n 's/^ARG NODE_VERSION=\([0-9][0-9.]*\)$/\1/p' \
+            docker/codeoss-build.Dockerfile)
+          [ -n "$node_version" ] || { echo "no ARG NODE_VERSION in docker/codeoss-build.Dockerfile" >&2; exit 1; }
           echo "node=$node_version" >> "$GITHUB_OUTPUT"
           echo "Building with Node $node_version"
 
@@ -137,7 +137,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/codeoss/vscode-reh-web-linux-arm64-${{ steps.pin.outputs.version }}.tar.gz
-          key: codeoss-${{ runner.os }}-${{ runner.arch }}-${{ steps.pin.outputs.version }}-${{ steps.pin.outputs.commit }}-${{ hashFiles('VSCODE_VERSION', 'VSCODE_COMMIT', 'patches/**', 'branding/**', 'scripts/build-vscode-oss.sh', 'scripts/patch-js-debug-env.py', 'scripts/patch-language-detection.py', 'scripts/test-language-detection.py', 'scripts/check-editcontext-sync.py', 'scripts/check-editcontext-ime.js', 'scripts/check-patch-fingerprints.py', 'scripts/verify-server-tree.py', 'scripts/verify-android-elf.py', 'scripts/fetch-vscode-oss.sh', '.github/workflows/codeoss-build.yml') }}
+          key: codeoss-${{ runner.os }}-${{ runner.arch }}-${{ steps.pin.outputs.version }}-${{ steps.pin.outputs.commit }}-${{ hashFiles('VSCODE_VERSION', 'VSCODE_COMMIT', 'docker/codeoss-build.Dockerfile', 'patches/**', 'branding/**', 'scripts/build-vscode-oss.sh', 'scripts/patch-js-debug-env.py', 'scripts/patch-language-detection.py', 'scripts/test-language-detection.py', 'scripts/check-editcontext-sync.py', 'scripts/check-editcontext-ime.js', 'scripts/check-patch-fingerprints.py', 'scripts/verify-server-tree.py', 'scripts/verify-android-elf.py', 'scripts/fetch-vscode-oss.sh', '.github/workflows/codeoss-build.yml') }}
 
       # Bounded the way build.yml's "Install system dependencies" is, for the
       # reason given there: a stalled mirror holds an unbounded refresh until the

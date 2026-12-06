@@ -3,7 +3,7 @@
 
     check-build-steps.py
 
-Nine assertions, nearly all about scripts nobody notices are missing until an
+Ten assertions, nearly all about scripts nobody notices are missing until an
 app is built without them, or shipped without them having run:
 
   * every shell script a workflow runs is mentioned in CONTRIBUTING.md, so
@@ -520,6 +520,40 @@ def _main() -> int:
         failed = True
     else:
         print(f"  ok     {' and '.join(NDK_WORKFLOWS)} both set up NDK {versions.pop()}")
+
+    # The build host's Node now comes from the Dockerfile's ARG NODE_VERSION
+    # rather than a network read, and that ARG had no reader before CI took it
+    # over. Nothing compared it to the Node the image or the runner actually
+    # supplies, so a bump to VS Code that moved .nvmrc without moving this line
+    # would build the server tree on an older Node and stay green. The workflow's
+    # extraction is sed, so the pattern here is the same one, and both have to
+    # keep matching.
+    dockerfile = ROOT / "docker/codeoss-build.Dockerfile"
+    codeoss = WORKFLOWS / "codeoss-build.yml"
+    if not dockerfile.is_file():
+        print("  FAIL   docker/codeoss-build.Dockerfile is missing; the layout changed")
+        return 1
+    docker_node = re.findall(r"(?m)^ARG NODE_VERSION=([0-9][0-9.]*)$",
+                             dockerfile.read_text(encoding="utf-8"))
+    if len(docker_node) != 1:
+        print(f"  FAIL   {len(docker_node)} ARG NODE_VERSION lines in "
+              "docker/codeoss-build.Dockerfile, wanted exactly one; the pattern "
+              "stopped matching")
+        return 1
+    # The reader has to still be there. A sed that returns nothing makes the
+    # workflow fail at the step, which is what its own guard prints, but only
+    # once a build has been paid for.
+    # The call is split across two lines by a backslash in the YAML, so the
+    # pattern allows whitespace and one line break between `sed -n` and the path.
+    if not re.search(r"(?m)^\s*node_version=\$\(sed -n .*\n?\s*"
+                     r"docker/codeoss-build\.Dockerfile\)",
+                     codeoss.read_text(encoding="utf-8")):
+        print("  FAIL   codeoss-build.yml no longer reads the Node version from "
+              "docker/codeoss-build.Dockerfile")
+        failed = True
+    else:
+        print(f"  ok     codeoss-build.yml takes the build host's Node, "
+              f"{docker_node[0]}, from the Dockerfile that pins it")
 
     # The JavaScript checkers as well: check-editcontext-ime.js reads a patched
     # source tree, which lint.yml does not have, so it cannot be a test-*.js
