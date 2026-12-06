@@ -16,6 +16,7 @@ import org.json.JSONObject
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -508,15 +509,23 @@ class FirstRunEditorDefaultsTest {
 
         val updated = settingsWithLayoutDefaults(legacy, compactScreen = false)
 
+        // Asserted once, so neither of the checks below can pass by reading null:
+        // a null here means the file was left untouched, which is the failure
+        // this test exists to catch, not a reason to skip the second assertion.
+        assertNotNull(
+            updated,
+            "the file was not rewritten at all, so the old spelling is still the only one in it",
+        )
+        val text = updated!!
         assertTrue(
-            updated != null && updated.contains(""""darrencode.layout.compactScreen": false"""),
+            text.contains(""""darrencode.layout.compactScreen": false"""),
             "the device fact was never moved to its new name, so the extension reads " +
-                "a value the app no longer writes:\n$updated",
+                "a value the app no longer writes:\n$text",
         )
         assertFalse(
-            updated.contains(""""vscodroid.layout.compactScreen": true"""),
+            text.contains(""""vscodroid.layout.compactScreen": true"""),
             "the stale old-name value was left in the file, so two keys now disagree " +
-                "about the device and the extension may act on either:\n$updated",
+                "about the device and the extension may act on either:\n$text",
         )
     }
 
