@@ -15,6 +15,13 @@
     <!-- Notifications: server status in notification shade -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Lets the app offer to exempt itself from Doze and from the OEM battery
+         managers that freeze or kill a foreground service. Held (not asked for
+         at install) because the dialog that uses it is the only way to reach
+         the system page on several OEM builds, and a foreground service alone
+         does not survive them. See BatteryExemption. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
     <!-- largeHeap raises the ART heap CAP for this process and nothing else:
          it does not reserve memory and no Kotlin here reads it. On an API 33
          arm64 device with 4 GB of RAM the cap moves from

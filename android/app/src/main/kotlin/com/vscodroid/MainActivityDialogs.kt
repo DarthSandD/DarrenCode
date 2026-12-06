@@ -11,13 +11,16 @@ import android.webkit.WebView
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import com.vscodroid.MainActivity.Companion.KEY_BATTERY_PROMPT_ANSWERED
 import com.vscodroid.MainActivity.Companion.KEY_WEBVIEW_WARNED
 import com.vscodroid.util.AppNotices
+import com.vscodroid.util.BatteryExemption
 import com.vscodroid.util.CrashReporter
 import com.vscodroid.util.StorageManager
 import com.vscodroid.util.WebViewVersion
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.LinearLayoutCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.vscodroid.bridge.AndroidBridge
 import com.vscodroid.bridge.ClipboardBridge
@@ -411,6 +414,80 @@ internal fun MainActivity.checkWebViewVersion() {
         .setOnDismissListener { workspacePrefs.edit { putString(KEY_WEBVIEW_WARNED, version) } }
         .show()
     trackDialog(warning, preserveDismissListener = true)
+}
+
+/**
+ * Offers the battery-optimisation exemption the server needs to survive Doze and
+ * the OEM power managers.
+ *
+ * Asked once, and only while the exemption is actually missing. [BatteryExemption]
+ * reads the platform rather than a stored flag, so a user who grants it in Settings
+ * is not asked again, and one who revokes it later is. The "later" answer is stored
+ * per install rather than per launch: a user who said no has answered, and a dialog
+ * on every cold start is how an app gets uninstalled.
+ *
+ * Nothing here is required for the app to run. It is the difference between the
+ * server still being up when the user comes back and the editor reloading from
+ * scratch, which on a slow phone is the whole experience.
+ */
+internal fun MainActivity.checkBatteryExemption() {
+    if (BatteryExemption.isExempt(this)) {
+        Logger.i(tag, "Battery exemption already held")
+        return
+    }
+    if (workspacePrefs.getBoolean(KEY_BATTERY_PROMPT_ANSWERED, false)) return
+    // A dialog of its own rather than a notice: this one has to offer a button that opens a
+    // system page, and the notice dialog is OK-only by design. Shown after the screen has
+    // started, guarded the way the storage warning is, because `show()` on a window whose
+    // token is not ready throws.
+    if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+        batteryPromptOwed = true
+        return
+    }
+    showBatteryExemptionDialog()
+}
+
+/** Shows the prompt [checkBatteryExemption] owed a screen that had not started yet. */
+internal fun MainActivity.showOwedBatteryPrompt() {
+    if (!batteryPromptOwed) return
+    batteryPromptOwed = false
+    if (!BatteryExemption.isExempt(this)) showBatteryExemptionDialog()
+}
+
+private fun MainActivity.showBatteryExemptionDialog() {
+    val prompt = AlertDialog.Builder(this)
+        .setTitle(getString(R.string.battery_exemption_title))
+        .setMessage(getString(R.string.battery_exemption_message))
+        .setPositiveButton(getString(R.string.battery_exemption_allow)) { _, _ -> requestBatteryExemption() }
+        .setNegativeButton(getString(R.string.battery_exemption_later)) { _, _ ->
+            // Answered, not ignored. A user who declined has decided, and a dialog on every
+            // cold start is how an app gets uninstalled; the exemption is re-read from the
+            // platform each launch, so granting it later in Settings still takes effect.
+            workspacePrefs.edit { putBoolean(KEY_BATTERY_PROMPT_ANSWERED, true) }
+        }
+        // Back and a tap outside cancel without running either button, and that is a "later"
+        // too. Unanswered on purpose: the next start asks once again, which is the difference
+        // between a gesture that dismissed something and a decision that was made.
+        .setCancelable(true)
+    trackDialog(prompt.show())
+}
+
+/**
+ * Opens the system page that grants the exemption, and says so if no screen on
+ * this phone will take it.
+ *
+ * The answer is recorded here rather than when the dialog is shown: a page the
+ * user opens and then leaves without granting has still been shown to them, and
+ * asking again on the next launch would be the nag this exists to avoid. The
+ * exemption itself is re-read from the platform each launch, so a grant made at
+ * any point takes effect immediately.
+ */
+@SuppressLint("BatteryLife")
+internal fun MainActivity.requestBatteryExemption() {
+    workspacePrefs.edit { putBoolean(KEY_BATTERY_PROMPT_ANSWERED, true) }
+    if (!BatteryExemption.requestExemption(this)) {
+        AppNotices.showNotice(this, getString(R.string.battery_exemption_open_failed), Toast.LENGTH_LONG)
+    }
 }
 
 /**

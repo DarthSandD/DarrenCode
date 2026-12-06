@@ -727,4 +727,13 @@
     <string name="about_version_unknown">unknown</string>
     <string name="saf_folder_unavailable">The local copy of this device folder is no longer available. Open the folder from the device again.</string>
     <string name="saf_workspace_multiple_folders">This workspace spans more than one device folder. Only one device folder is synced at a time; edits in the others stay inside DarrenCode until those folders are opened directly.</string>
+
+    <!-- The battery-exemption prompt. Written as a dialog rather than a toast
+         because it explains a decision the user has to take, and Play's
+         BatteryLife rule wants the reason shown before the system page opens. -->
+    <string name="battery_exemption_title">Keep the server running in the background</string>
+    <string name="battery_exemption_message">DarrenCode runs an editor server on this phone. Some phones stop it while you are in another app, or after the screen has been off for a while, and the editor then has to start again when you come back.\n\nAllowing DarrenCode to run without battery restrictions keeps that server up. The app does nothing in the background except keep its own local server and terminals alive; nothing is sent anywhere.\n\nYou can undo this in Settings, under Battery, at any time.</string>
+    <string name="battery_exemption_allow">Allow</string>
+    <string name="battery_exemption_later">Not now</string>
+    <string name="battery_exemption_open_failed">This phone did not open its battery settings. Open Settings, then Battery, then find DarrenCode and allow background activity.</string>
 </resources>

@@ -23,12 +23,17 @@ VSCodroid runs a local code editor server entirely on your Android device. The e
 
 All code execution -- whether Node.js, Python, Bash, or any other bundled runtime -- happens 100% on your device.
 
-The app asks for four Android permissions of its own. `INTERNET` covers the
+The app asks for five Android permissions of its own. `INTERNET` covers the
 connections listed under **Network Access** below, and the loopback
 traffic between the editor page and the local server. `FOREGROUND_SERVICE` and
 `FOREGROUND_SERVICE_SPECIAL_USE` keep that local server alive while you are
 working. `POST_NOTIFICATIONS` is for the notification showing the server's
-status.
+status. `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` lets the app ask, once, to be
+excluded from battery restrictions: a foreground service alone is not enough on
+several phone makers' builds, which stop it once the screen has been off for a
+while. The app asks only so it can open the system page that grants this, sends
+nothing, and works whether or not you allow it; if you decline, the editor
+reloads when you come back instead of still being open.
 
 Two more are added by libraries the app is built with, and the Play listing
 shows that merged set rather than ours, so they are named here as well.
