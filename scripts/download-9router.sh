@@ -137,12 +137,17 @@ rm -rf "$DEST"
 mkdir -p "$DEST"
 cp -a "$SRC/cli/cli.js" "$SRC/cli/package.json" "$DEST/"
 cp -a "$SRC/cli/src" "$SRC/cli/hooks" "$SRC/cli/app" "$DEST/"
-cp -a "$SRC/cli/node_modules" "$DEST/node_modules"
 
-# The CLI install above included devDependencies (esbuild for the MITM
-# build); the shipped node_modules carries runtime dependencies only, the
-# same set the published npm package installed.
-rm -rf "$DEST/node_modules/esbuild" "$DEST/node_modules/nodemon"
+# The shipped node_modules carries runtime dependencies only, the same set
+# the published npm package installed. The CLI install above included
+# devDependencies (esbuild for the MITM build, whose @esbuild/linux-x64
+# platform binary is a native library the attribution check refuses to ship),
+# so install the runtime set separately into a clean directory instead of
+# copying the build-time node_modules.
+mkdir -p "$WORK/prod-deps"
+cp "$SRC/cli/package.json" "$WORK/prod-deps/package.json"
+( cd "$WORK/prod-deps" && npm install --ignore-scripts --omit=dev --no-audit --no-fund >/dev/null )
+cp -a "$WORK/prod-deps/node_modules" "$DEST/node_modules"
 
 # Guardrail: the freshly built bundle must not carry runtime state either.
 refuse_state_in_bundle "$DEST" "freshly built"
