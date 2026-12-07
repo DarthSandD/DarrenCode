@@ -32,11 +32,6 @@ raise SystemExit(0 if version == sys.argv[2] else 1)
 PY
 }
 
-if have_current; then
-    echo "9router $VERSION already unpacked at ${DEST#$ROOT_DIR/}"
-    exit 0
-fi
-
 # 9Router config guardrail (eileen/survival-guardrails, part 2 of 5):
 # runtime state must never ship inside the bundle. 9Router keeps its config
 # and database in ~/.9router on the device (see server.js), never in the
@@ -44,11 +39,13 @@ fi
 # into the tree or the published tarball carried one. Such a file would ship
 # secrets in the APK, so it is copied to a timestamped backup under
 # toolchains/9router-backups/ and the build stops for a human to decide.
-# The check runs twice: before the old tree is deleted, and after the fresh
-# tree is unpacked. The distinction: editing the config is allowed, and
-# this script never blocks an edit. What it guards against is wiping a
-# non-empty config, deleting the tree that holds it without a preserved
-# backup first. That is why it backs up before it refuses.
+# The check runs before the old tree is deleted, after the fresh tree is
+# unpacked, and on the current-version early exit below, so a current tree
+# holding state is caught too instead of exiting before the check.
+# The distinction: editing the config is allowed, and this script never
+# blocks an edit. What it guards against is wiping a non-empty config,
+# deleting the tree that holds it without a preserved backup first. That
+# is why it backs up before it refuses.
 NINE_ROUTER_STATE_FILES=(
     db/data.sqlite db/data.sqlite-wal db/data.sqlite-shm
     db.json api-keys.json config.json jwt-secret connect.env .env
@@ -77,6 +74,14 @@ refuse_state_in_bundle() {
 }
 
 refuse_state_in_bundle "$DEST" "already at ${DEST#$ROOT_DIR/}"
+
+# Current-version early exit, after the state check above: a current tree
+# holding runtime state is already backed up and refused by that check,
+# so reaching here means the tree is current and clean.
+if have_current; then
+    echo "9router $VERSION already unpacked at ${DEST#$ROOT_DIR/}"
+    exit 0
+fi
 
 rm -rf "$WORK"
 mkdir -p "$WORK"
