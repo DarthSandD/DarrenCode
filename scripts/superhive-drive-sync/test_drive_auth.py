@@ -190,7 +190,10 @@ def test_credentials_file(tmpdir):
 
 
 def test_placeholder_rejected(tmpdir):
-    placeholder = os.path.join(HERE, "drive_oauth_client.json")
+    placeholder = os.path.join(tmpdir, "placeholder-client.json")
+    with open(placeholder, "w", encoding="utf-8") as handle:
+        json.dump({"client_id": drive_auth.CLIENT_ID_PLACEHOLDER,
+                   "client_secret": ""}, handle)
     try:
         drive_auth.load_client_config(placeholder)
         check("placeholder client ID is rejected", False, "no error raised")
@@ -198,6 +201,12 @@ def test_placeholder_rejected(tmpdir):
         check("placeholder client ID is rejected",
               "placeholder" in str(exc).lower()
               and "developer" in str(exc).lower())
+    shipped = os.path.join(HERE, "drive_oauth_client.json")
+    shipped_id, shipped_secret = drive_auth.load_client_config(shipped)
+    check("shipped client config loads with a real client ID",
+          shipped_id.endswith(".apps.googleusercontent.com")
+          and shipped_id != drive_auth.CLIENT_ID_PLACEHOLDER
+          and shipped_secret == "")
     good = os.path.join(tmpdir, "client.json")
     with open(good, "w", encoding="utf-8") as handle:
         json.dump({"client_id": FAKE_CLIENT_ID, "client_secret": ""}, handle)
@@ -348,14 +357,26 @@ def test_cli(tmpdir):
           redirect.startswith("http://127.0.0.1:")
           and int(redirect.rsplit(":", 1)[1]) != 0, redirect)
 
+    placeholder_config = os.path.join(tmpdir, "placeholder-client.json")
+    with open(placeholder_config, "w", encoding="utf-8") as handle:
+        json.dump({"client_id": drive_auth.CLIENT_ID_PLACEHOLDER,
+                   "client_secret": ""}, handle)
     proc = subprocess.run(
         [sys.executable, os.path.join(HERE, "drive_auth.py"), "signin",
-         "--client-config", os.path.join(HERE, "drive_oauth_client.json"),
+         "--client-config", placeholder_config,
          "--timeout", "1"],
         capture_output=True, text=True, timeout=30)
     check("signin with the placeholder config refuses before any browser",
           proc.returncode == 1 and "placeholder" in proc.stderr.lower(),
           proc.stderr[:200])
+    proc = subprocess.run(
+        [sys.executable, os.path.join(HERE, "drive_auth.py"), "signin",
+         "--client-config", os.path.join(HERE, "drive_oauth_client.json"),
+         "--timeout", "1"],
+        capture_output=True, text=True, timeout=30)
+    check("signin with the shipped real client ID gets past the config load",
+          proc.returncode == 1 and "placeholder" not in proc.stderr.lower()
+          and "timed out" in proc.stderr.lower(), proc.stderr[:200])
 
     creds = os.path.join(tmpdir, "creds.json")
     proc = subprocess.run(
