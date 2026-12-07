@@ -254,9 +254,9 @@ async function main() {
 
     check('activation registers the room view provider',
         providers.length === 1 && providers[0].viewType === 'superhive.room');
-    for (const id of ['superhive.open', 'superhive.refresh',
-        'superhive.driveSignin', 'superhive.driveBackup',
-        'superhive.driveRestore', 'superhive.driveRefresh']) {
+    for (const id of ['vscodroid.superhive.open', 'vscodroid.superhive.refresh',
+        'vscodroid.superhive.driveSignin', 'vscodroid.superhive.driveBackup',
+        'vscodroid.superhive.driveRestore', 'vscodroid.superhive.driveRefresh']) {
         check('activation registers command ' + id, commands.has(id));
     }
 
