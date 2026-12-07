@@ -1,7 +1,7 @@
 {
   "displayName": "DarrenCode Bienvenida",
   "walkthrough.claude.title": "Claude Code está listo",
-  "walkthrough.claude.description": "Claude Code se abre en la barra lateral y edita el archivo en el que estás trabajando.\n\nSe comunica con la pasarela **9Router** incluida en la app, así que añade un proveedor dentro de 9Router antes de tu primera sesión: sin uno, la pasarela responde 401 y el chat muestra un error.\n\nSi Claude Code aún no está instalado, la app lo descarga de Open VSX la primera vez que tenga conexión de red.\n\n[Añadir un proveedor](http://localhost:20128)\n\n[Abrir Claude Code](command:claude-vscode.sidebar.open)",
+  "walkthrough.claude.description": "Claude Code se abre en la barra lateral y edita el archivo en el que estás trabajando.\n\nSe comunica con la pasarela **Styx Router** incluida en la app, así que añade un proveedor dentro de Styx Router antes de tu primera sesión: sin uno, la pasarela responde 401 y el chat muestra un error.\n\nSi Claude Code aún no está instalado, la app lo descarga de Open VSX la primera vez que tenga conexión de red.\n\n[Añadir un proveedor](http://localhost:20128)\n\n[Abrir Claude Code](command:claude-vscode.sidebar.open)",
   "description": "Recorrido de bienvenida de DarrenCode",
   "config.layout.autoHideSideBar": "Cierra la barra lateral al abrir un archivo o un terminal. Con auto se activa en un teléfono, en vertical y en horizontal, y se desactiva en una tableta. Elige on u off aquí para decidirlo tú.",
   "command.welcome.open": "DarrenCode: Abrir la bienvenida",

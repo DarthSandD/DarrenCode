@@ -447,11 +447,11 @@ async function driveRestore(context) {
     if (restored.code !== 0) {
         const text = lastLines(restored);
         if (/still answering/i.test(text)) {
-            return { ok: false, text: 'SuperHive is still running. Stop it first (hive stop, or stop the app), then press Restore again.' };
+            return { ok: false, text: 'StyxRoom is still running. Stop it first (hive stop, or stop the app), then press Restore again.' };
         }
         return { ok: false, text: 'Restore failed: ' + text };
     }
-    return { ok: true, text: 'Restored from Drive. Start SuperHive to use the restored room.' };
+    return { ok: true, text: 'Restored from Drive. Start StyxRoom to use the restored room.' };
 }
 
 /**
@@ -660,7 +660,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 </style>
 </head>
 <body>
-<h2>SuperHive Room</h2>
+<h2>StyxRoom</h2>
 <p><span id="status">Checking the Hive Server&hellip;</span></p>
 <p id="detail" class="muted"></p>
 <p>
@@ -731,7 +731,7 @@ button:disabled { opacity: 0.5; cursor: default; }
         if (message.command === 'status') {
         if (message.running) {
             statusEl.textContent = 'Hive Server is running';
-            detailEl.textContent = (message.version ? 'SuperHive ' + message.version + ' at ' : 'Room at ') + message.url;
+            detailEl.textContent = (message.version ? 'StyxRoom ' + message.version + ' at ' : 'Room at ') + message.url;
             noteEl.textContent = 'The room opens in the browser. Agents started from the terminal and from the room share one database, so what you see there is the same room the CLIs joined.';
             openEl.disabled = false;
         } else if (message.starting) {
@@ -742,7 +742,7 @@ button:disabled { opacity: 0.5; cursor: default; }
         } else {
             statusEl.textContent = 'Hive Server is not running';
             detailEl.textContent = 'Nothing answers at ' + message.url;
-            noteEl.textContent = 'The server starts with the editor. If it stays down, the install has no SuperHive bundle, or the server log at ~/.superhive/launcher.log names the failure.';
+            noteEl.textContent = 'The server starts with the editor. If it stays down, the install has no StyxRoom bundle, or the server log at ~/.superhive/launcher.log names the failure.';
             openEl.disabled = true;
         }
         } else if (message.command === 'driveStatus') {

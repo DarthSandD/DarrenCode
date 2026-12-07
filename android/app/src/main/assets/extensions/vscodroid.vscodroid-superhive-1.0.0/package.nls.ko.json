@@ -1,14 +1,14 @@
 {
-  "displayName": "SuperHive",
-  "description": "Open the SuperHive room this phone hosts, from the editor side bar.",
-  "command.superhive.open": "SuperHive: Open Room",
-  "command.superhive.refresh": "SuperHive: Recheck Server Status",
-  "command.superhive.driveSignin": "SuperHive: Sign in to Google Drive",
-  "command.superhive.driveBackup": "SuperHive: Back up to Google Drive",
-  "command.superhive.driveRestore": "SuperHive: Restore from Google Drive",
-  "command.superhive.driveRefresh": "SuperHive: Recheck Drive Sync Status",
+  "displayName": "StyxRoom",
+  "description": "Open StyxRoom this phone hosts, from the editor side bar.",
+  "command.superhive.open": "StyxRoom: Open Room",
+  "command.superhive.refresh": "StyxRoom: Recheck Server Status",
+  "command.superhive.driveSignin": "StyxRoom: Sign in to Google Drive",
+  "command.superhive.driveBackup": "StyxRoom: Back up to Google Drive",
+  "command.superhive.driveRestore": "StyxRoom: Restore from Google Drive",
+  "command.superhive.driveRefresh": "StyxRoom: Recheck Drive Sync Status",
   "config.host.description": "Address of the Hive Server this phone hosts. Loopback only: any other value falls back to 127.0.0.1.",
   "config.port.description": "Port of the Hive Server this phone hosts. 8787 is the port the bundled server starts on.",
-  "view.room.name": "SuperHive Room",
-  "activitybar.title": "SuperHive"
+  "view.room.name": "StyxRoom",
+  "activitybar.title": "StyxRoom"
 }
