@@ -25,6 +25,12 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
+    <!-- Battery optimisation: the server notification carries an action
+         that asks the system to exempt this app, and firing that request
+         needs this permission declared. It is granted at install, and the
+         user still answers the system dialog. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
     <!-- largeHeap raises the ART heap CAP for this process and nothing else:
          it does not reserve memory and no Kotlin here reads it. On an API 33
          arm64 device with 4 GB of RAM the cap moves from
@@ -212,16 +218,16 @@
                 android:value="Local development server for code editor" />
         </service>
 
-        <!-- Restart the server after a reboot, an app update, or a swipe
-             from Recents. Exported because BOOT_COMPLETED and
-             MY_PACKAGE_REPLACED arrive from the system, which is another
-             UID, and a receiver that is not exported never hears them. The
-             receiver only acts on its three known actions and only when the
-             server was serving, so the exposure buys no more than a restart
-             the service would have wanted anyway. That is also why lint's
-             ExportedReceiver is ignored here rather than answered with a
-             permission: a permission the system does not hold would silence
-             the boot broadcast the receiver exists to hear. -->
+        <!-- Restart the server after a reboot, an app update, a swipe
+             from Recents, or an unlock. Exported because BOOT_COMPLETED,
+             MY_PACKAGE_REPLACED and USER_PRESENT arrive from the system,
+             which is another UID, and a receiver that is not exported never
+             hears them. The receiver only acts on its four known actions
+             and only when the server was serving, so the exposure buys no
+             more than a restart the service would have wanted anyway. That
+             is also why lint's ExportedReceiver is ignored here rather than
+             answered with a permission: a permission the system does not
+             hold would silence the boot broadcast the receiver exists to hear. -->
         <receiver
             android:name=".service.ServerRestartReceiver"
             android:exported="true"
@@ -229,6 +235,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.USER_PRESENT" />
             </intent-filter>
         </receiver>
 

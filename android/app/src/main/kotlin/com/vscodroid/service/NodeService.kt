@@ -95,7 +95,15 @@ class NodeService : Service() {
      * that has not reported ready parks this in the future rather than in the past.
      */
     private var lastReadyAt = NEVER_READY_AT
+    /**
+     * Whether the server is serving, mirrored to [isRunning] so the watchdog
+     * worker and the restart receiver can read it without binding.
+     */
     private var isServiceRunning = false
+        set(value) {
+            field = value
+            isRunning = value
+        }
     private var launchJob: Job? = null
 
     /**
@@ -238,6 +246,11 @@ class NodeService : Service() {
                 // alarm firing now would start nothing new.
                 ServerKeepAlive.markServing(this, true)
                 ServerKeepAlive.cancelRestart(this)
+                // The watchdog is the second net under the restart alarm: a
+                // periodic check that brings the server back if the one-shot
+                // alarm was lost or its start refused. Enqueued once; KEEP
+                // makes a second start a no-op.
+                ServerWatchdog.start(this)
                 // A stop still ending the last server would have this start refused as one
                 // already running; [stopEnded] launches it once that stop is over.
                 if (!stopInFlight) launchServer()
@@ -344,7 +357,8 @@ class NodeService : Service() {
         // kill is exactly what the restart path exists to recover from: the
         // record saying the server was serving is what brings it back on
         // boot and after a swipe. Only the user stopping it, in [shutdown],
-        // and the budget running out, in [enterTerminalState], clear it.
+        // clears it; the budget running out, in [enterTerminalState], no
+        // longer does, so a kill loop cannot turn into a permanent stop.
         super.onDestroy()
     }
 
@@ -374,9 +388,9 @@ class NodeService : Service() {
      * The limit this does not remove: under severe memory pressure the
      * system can kill the process again as fast as it restarts, and no code
      * in the app can prevent a kill, only recover from one. START_STICKY is
-     * the same bargain at the service level. The foreground service is
-     * what makes the kill less likely in the first place; the alarm is what
-     * recovers when it happens anyway.
+     * the same bargain at the service level. The battery optimisation
+     * exemption is what makes the kill less likely in the first place; the
+     * alarm is what recovers when it happens anyway.
      */
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
@@ -608,6 +622,9 @@ class NodeService : Service() {
         // this Stop two seconds later.
         ServerKeepAlive.markServing(this, false)
         ServerKeepAlive.cancelRestart(this)
+        // The user asked for it to end, so the watchdog stands down with it:
+        // a periodic check that revived a stopped server would undo this Stop.
+        ServerWatchdog.stop(this)
         cancelLaunch()
         // This run is over. A recovery chain already waiting out its backoff
         // cannot be cancelled from here -- it is not [launchJob] -- so it is
@@ -1281,11 +1298,17 @@ class NodeService : Service() {
     private fun enterTerminalState() {
         Logger.e(tag, "Max restarts exceeded ($MAX_RESTARTS)")
         cancelLaunch()
-        // The budget is spent, so the restart path stands down with it: a
-        // reboot must not silently revive a server the app gave up on. The
-        // next start comes from the user, through the terminal card or a
-        // relaunch, and that start sets the record again.
-        ServerKeepAlive.markServing(this, false)
+        // The budget is spent, so the tight restart loop stands down: no more
+        // attempts until something else asks. But the serving record is NOT
+        // cleared here. The record means the user wants the server running,
+        // and a crash loop does not change what the user wants; clearing it
+        // turned a temporary failure (the system killing the server faster
+        // than it could stay up) into a permanent stop that only a manual
+        // relaunch could undo, which is the state Darren found the server
+        // in. Keeping the record lets the watchdog's periodic check and the
+        // boot receiver bring the server back later, when the pressure that
+        // killed it has eased, each with a fresh budget. Only the user's own
+        // Stop, in [shutdown], clears the record.
         stopServingRecoverably()
         // Recorded as well as raised: this is the terminal state, so an activity
         // that binds after it has to be told too. The notification says the same
@@ -1492,12 +1515,54 @@ class NodeService : Service() {
             builder.addAction(0, getString(R.string.action_stop), pendingStop)
         }
 
+        // The exemption is the difference between a server that survives Doze
+        // and one the system stops once the device idles. The card is the
+        // place to ask for it, because it is the surface that is up while the
+        // server runs and it is where a user who never opens Settings will
+        // still see it. Tapping it opens the system dialog; the answer is
+        // the user's, and a refusal leaves the card as it was. Offered only
+        // while something is running behind the card: the stopped card says
+        // the server is gone, and an exemption action on it would promise a
+        // protection for nothing. Once granted the check goes true and the
+        // action disappears on the next rebuild, so it nags nobody.
+        if (serverRunning && !BatteryExemption.isExempt(this)) {
+            val pendingExemption = PendingIntent.getActivity(
+                this,
+                REQUEST_CODE_BATTERY_EXEMPTION,
+                BatteryExemption.requestIntent(this),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+            builder.addAction(
+                0,
+                getString(R.string.action_allow_unrestricted_battery),
+                pendingExemption,
+            )
+        }
+
         return builder.build()
     }
 
     companion object {
         /** Intent action to gracefully stop the server and this service. */
         const val ACTION_STOP = "com.vscodroid.action.STOP_SERVER"
+
+        /** Request code for the battery exemption action on the notification. Distinct from the open and Stop intents, which both use 0. */
+        private const val REQUEST_CODE_BATTERY_EXEMPTION = 1
+
+        /**
+         * Whether the service is running, readable without binding.
+         *
+         * The watchdog worker and the restart receiver both need this answer
+         * from outside the service: a worker that finds the server was
+         * serving but is not running schedules a restart, and a receiver
+         * that finds it running does nothing on unlock. It mirrors
+         * [isServiceRunning] through that field's setter, so there is one
+         * place that keeps them in step. Volatile because the worker reads
+         * it off the main thread.
+         */
+        @Volatile
+        var isRunning: Boolean = false
+            private set
 
         /**
          * Hold the process while first-run setup writes, without starting a server.

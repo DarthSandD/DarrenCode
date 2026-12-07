@@ -21,9 +21,10 @@
          nothing left to say. Read those two files before adding a line back;
          `NodeService.degradableNotificationText` names the same check. -->
     <string name="action_stop">Stop Server</string>
+    <string name="action_allow_unrestricted_battery">Allow unrestricted battery</string>
 
-    <!-- Shown once the automatic restart budget is spent. Replaces the
-         string above in the same notification, which then carries no Stop
+    <!-- Shown once the automatic restart budget is spent. Replaces the two
+         strings above in the same notification, which then carries no Stop
          action because there is nothing left to stop. -->
     <string name="notification_title_stopped">DarrenCode server stopped</string>
     <string name="notification_text_stopped">Server crashed repeatedly. Please restart the app.</string>

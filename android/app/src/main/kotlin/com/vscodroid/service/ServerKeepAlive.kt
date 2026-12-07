@@ -15,8 +15,10 @@ import com.vscodroid.util.Logger
  *
  * Two halves, and they are kept together because neither is useful alone.
  * The record is what stops a reboot or a swipe from resurrecting a server
- * the user asked to stop, or one the app gave up on when its restart budget
- * ran out. The alarm is what recovers the run the record says was alive.
+ * the user asked to stop. Only a user Stop clears it; the restart budget
+ * running out no longer does, because a kill loop clearing the record
+ * turned a temporary failure into a permanent stop that nothing could
+ * recover from. The alarm is what recovers the run the record says was alive.
  *
  * The record is written with commit(), not apply(), for the same reason the
  * heap latch in NodeService is: the event being recorded is a kill, and the

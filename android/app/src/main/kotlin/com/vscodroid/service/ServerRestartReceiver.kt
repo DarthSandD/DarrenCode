@@ -11,12 +11,14 @@ import com.vscodroid.util.Logger
  * update, and when the restart alarm fires after a swipe from Recents.
  *
  * Starting a foreground service from a background receiver is refused on
- * Android 12+ except in named cases, and every action this receiver answers
- * is one of them: BOOT_COMPLETED and MY_PACKAGE_REPLACED are named in the
- * platform documentation, and the restart alarm is exact, which is the
- * other named case. The inexact alarm the scheduler falls back to when the
- * user has taken exact alarms away is not one, so a start refused there is
- * caught and logged rather than crashing the receiver.
+ * Android 12+ except in named cases. BOOT_COMPLETED and MY_PACKAGE_REPLACED
+ * are named in the platform documentation, and the restart alarm is exact,
+ * which is the other named case. The inexact alarm the scheduler falls back
+ * to when the user has taken exact alarms away is not one, so a start
+ * refused there is caught and logged rather than crashing the receiver.
+ * USER_PRESENT is not one of the named cases, so it never starts the
+ * service directly: it schedules the exact-alarm restart instead, and the
+ * alarm's firing is the case that is allowed.
  *
  * The receiver never decides on its own whether a server should exist. It
  * reads the record [ServerKeepAlive] keeps, which only the service writes:
@@ -24,13 +26,13 @@ import com.vscodroid.util.Logger
  * restart budget runs out. A boot with no serving run behind it restarts
  * nothing, and neither does an alarm that fires after a Stop.
  *
- * Declared exported in the manifest because BOOT_COMPLETED and
- * MY_PACKAGE_REPLACED arrive from the system, which is another UID, and a
- * receiver that is not exported never hears them. The exposure is bounded
- * by the two checks above: only the three known actions are answered, and
- * only when the record says a server was serving. The worst another app
- * can do by sending one of those actions is ask for a restart the service
- * would have wanted anyway.
+ * Declared exported in the manifest because BOOT_COMPLETED,
+ * MY_PACKAGE_REPLACED and USER_PRESENT arrive from the system, which is
+ * another UID, and a receiver that is not exported never hears them. The
+ * exposure is bounded by the two checks above: only the four known actions
+ * are answered, and only when the record says a server was serving. The
+ * worst another app can do by sending one of those actions is ask for a
+ * restart the service would have wanted anyway.
  */
 class ServerRestartReceiver : BroadcastReceiver() {
 
@@ -38,12 +40,27 @@ class ServerRestartReceiver : BroadcastReceiver() {
         val action = intent?.action
         if (action != ACTION_RESTART_SERVER &&
             action != Intent.ACTION_BOOT_COMPLETED &&
-            action != Intent.ACTION_MY_PACKAGE_REPLACED
+            action != Intent.ACTION_MY_PACKAGE_REPLACED &&
+            action != Intent.ACTION_USER_PRESENT
         ) {
             return
         }
         if (!ServerKeepAlive.wasServing(context)) {
             Logger.i(TAG, "Server was not serving; nothing to restart for $action")
+            return
+        }
+        if (action == Intent.ACTION_USER_PRESENT) {
+            // An unlock is not one of the cases in which Android 12+ lets a
+            // background receiver start a foreground service, so this does
+            // not start one. It schedules the exact-alarm restart instead,
+            // which is an allowed case, and the alarm's firing starts the
+            // service. Skipped when the service is already running, so an
+            // unlock while serving schedules nothing.
+            if (NodeService.isRunning) {
+                return
+            }
+            Logger.i(TAG, "User unlocked while the server was serving but not running; scheduling a restart")
+            ServerKeepAlive.scheduleRestart(context)
             return
         }
         Logger.i(TAG, "Restarting the server after $action")
