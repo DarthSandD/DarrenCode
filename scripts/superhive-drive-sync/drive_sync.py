@@ -360,6 +360,9 @@ def cmd_list(args):
     token = load_access_token(args)
     folder_id = find_or_create_folder(token, args.folder_name)
     files = list_backups(token, folder_id)
+    if args.json:
+        print(json.dumps(files))
+        return 0
     if not files:
         print("no backups in Drive folder %r yet" % args.folder_name)
         return 0
@@ -422,6 +425,8 @@ def main(argv=None):
     p_upload.set_defaults(func=cmd_upload)
 
     p_list = sub.add_parser("list", help="list backups in the Drive folder")
+    p_list.add_argument("--json", action="store_true",
+                        help="print the backups as JSON instead of text")
     add_auth_args(p_list)
     p_list.set_defaults(func=cmd_list)
 

@@ -14,6 +14,41 @@ Opens the SuperHive room this phone hosts, from the editor side bar.
   `::1` only, and any other value falls back to `127.0.0.1`. The port
   setting defaults to 8787 and falls back to it when out of range.
 
+## Google Drive Sync
+
+The same view has a Drive Sync section, so the backup lives in the
+editor instead of the command line:
+
+- Status line: signed in to Google Drive as an account, or not signed
+  in, plus the last backup in Drive (name and time) or "No backup in
+  Drive yet."
+- `Sign in with Google` runs the one-tap OAuth flow: it opens the
+  Google sign-in link in the browser, catches the reply on loopback,
+  and saves the refresh token at `~/.config/darrencode/`
+  `drive-credentials.json`, mode 0600. No Cloud Console, no Playground,
+  no token to copy by hand.
+- `Backup now` exports the `~/.superhive` snapshot and uploads it to
+  the `DarrenCode SuperHive` folder in Drive.
+- `Restore` downloads the newest Drive backup, verifies its checksums
+  and row counts, and restores it into `~/.superhive` atomically, so a
+  failure before the swap leaves the live room untouched. Restore
+  refuses while the server is still answering: stop SuperHive first
+  (`hive stop`, or stop the app), then press Restore again.
+- `Refresh` re-reads the sign-in and the last backup. Drive status is
+  not polled on the 30 second room timer: every check exchanges a
+  token and calls Drive, so it runs on first show, on demand, and after
+  each Drive action.
+
+The section runs the Python scripts in `scripts/` through the phone's
+`python3`, reusing the same code as the command line (`drive_auth.py`
+for sign-in and status, `drive_sync.py` for upload, list, and
+download, `superhive_backup.py` for export, verify, and restore).
+Those four files are copies of the canonical files in
+`scripts/superhive-drive-sync/` and must stay byte-identical to them:
+the extension is the copy that actually runs on the phone, so a drift
+between the two is a live bug. `scripts/test-superhive-extension-`
+`drive.mjs` checks the identical copies as part of its run.
+
 ## Why the room opens in the browser, not inside the view
 
 The Hive Server answers every HTML response with
@@ -51,5 +86,15 @@ change is needed there either.
   exercised: activation registers the view and both commands, the probe
   reports a live server as running and a closed port as down, and a
   non-loopback host setting falls back to 127.0.0.1.
-- Not verified: the room rendering on a real phone, and the webview
-  panel itself inside the app. That needs the APK on a device.
+- `scripts/test-superhive-extension-drive.js` drives the Drive section
+  under the same stubbed `vscode`: sign-in builds a Google URL with the
+  real client ID and opens it in the browser, backup calls export then
+  upload, restore calls download then verify then restore, a restore
+  refused while the server runs says to stop it first, and the status
+  shows signed-in as an account versus not signed in. It also checks
+  the bundled scripts are byte-identical to
+  `scripts/superhive-drive-sync/`.
+- Not verified: the room rendering on a real phone, the webview panel
+  itself inside the app, and a live Google sign-in, upload, and
+  download. Those need the APK on a device and Darren tapping the
+  sign-in link.

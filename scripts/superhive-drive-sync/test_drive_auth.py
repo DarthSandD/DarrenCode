@@ -338,6 +338,54 @@ def test_token_file_mode(tmpdir):
           drive_sync.load_access_token(args) == FAKE_ACCESS)
 
 
+def test_whoami(tmpdir):
+    """whoami prints the signed-in account as JSON, never a token."""
+    import contextlib
+    import io
+
+    creds = os.path.join(tmpdir, "whoami-creds.json")
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = drive_auth.main(["whoami", "--credentials-file", creds])
+    result = json.loads(out.getvalue())
+    check("whoami reports not signed in without a credentials file",
+          code == 0 and result.get("signed_in") is False, out.getvalue())
+
+    with open(creds, "w", encoding="utf-8") as handle:
+        json.dump({"client_id": FAKE_CLIENT_ID, "client_secret": "",
+                   "refresh_token": FAKE_REFRESH}, handle)
+    os.chmod(creds, 0o600)
+    real_load = drive_sync.load_access_token
+    real_json = drive_sync.drive_json
+    try:
+        drive_sync.load_access_token = lambda args: FAKE_ACCESS
+        drive_sync.drive_json = lambda method, url, token: {
+            "user": {"emailAddress": "darren@example.com", "displayName": "Darren"}}
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = drive_auth.main(["whoami", "--credentials-file", creds])
+        result = json.loads(out.getvalue())
+        check("whoami reports the signed-in account email",
+              code == 0 and result.get("signed_in") is True
+              and result.get("email") == "darren@example.com", out.getvalue())
+        check("whoami never prints a token",
+              FAKE_ACCESS not in out.getvalue() and FAKE_REFRESH not in out.getvalue())
+
+        def failing_json(method, url, token):
+            raise drive_sync.DriveError("Drive is down")
+        drive_sync.drive_json = failing_json
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = drive_auth.main(["whoami", "--credentials-file", creds])
+        result = json.loads(out.getvalue())
+        check("whoami reports signed out when Drive fails",
+              code == 0 and result.get("signed_in") is False
+              and "Drive is down" in result.get("reason", ""), out.getvalue())
+    finally:
+        drive_sync.load_access_token = real_load
+        drive_sync.drive_json = real_json
+
+
 def test_cli(tmpdir):
     config = os.path.join(tmpdir, "client.json")
     with open(config, "w", encoding="utf-8") as handle:
@@ -400,6 +448,7 @@ def main():
         test_stray_request_ignored()
         test_malformed_config_and_credentials(tmpdir)
         test_token_file_mode(tmpdir)
+        test_whoami(tmpdir)
         test_cli(tmpdir)
     finally:
         import shutil

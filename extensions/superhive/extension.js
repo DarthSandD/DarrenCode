@@ -4,6 +4,10 @@ const vscode = require('vscode');
 const net = require('net');
 const http = require('http');
 const crypto = require('crypto');
+const cp = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 
 // The Hive Server this phone hosts, started by android/app/src/main/assets/
 // server.js on first run: `cli start --port 8787 --host 127.0.0.1 --no-open`.
@@ -30,6 +34,26 @@ const REFRESH_INTERVAL_MS = 30000;
 const VIEW_TYPE = 'superhive.room';
 const COMMAND_OPEN = 'superhive.open';
 const COMMAND_REFRESH = 'superhive.refresh';
+const COMMAND_DRIVE_SIGNIN = 'superhive.driveSignin';
+const COMMAND_DRIVE_BACKUP = 'superhive.driveBackup';
+const COMMAND_DRIVE_RESTORE = 'superhive.driveRestore';
+const COMMAND_DRIVE_REFRESH = 'superhive.driveRefresh';
+
+// Drive sync: the Python scripts ship inside this extension, under scripts/,
+// and run with the phone's python3. They are copies of the canonical files
+// in scripts/superhive-drive-sync/ and must stay byte-identical to them:
+// the extension is the copy that actually runs on the phone, so a drift
+// between the two is a live bug, not a stale comment. drive_auth.py signs
+// in with Google (one tap, PKCE, loopback callback), drive_sync.py uploads,
+// lists, and downloads snapshots in the DarrenCode SuperHive Drive folder,
+// and superhive_backup.py exports, verifies, and restores the ~/.superhive
+// snapshot. The refresh token lives at ~/.config/darrencode/
+// drive-credentials.json, mode 0600, app-private storage, and everything
+// stays loopback only.
+const DRIVE_SCRIPTS_DIRNAME = 'scripts';
+const DRIVE_SIGNIN_TIMEOUT_MS = 320000;
+const DRIVE_COMMAND_TIMEOUT_MS = 120000;
+const DRIVE_RESTORE_FILENAME = 'restore-latest.tar.gz';
 
 /**
  * The loopback address the room is opened at, from settings.
@@ -162,6 +186,275 @@ async function probeServer() {
 }
 
 /**
+ * Where the Drive scripts live, and where the token and backups live.
+ *
+ * The scripts ship inside this extension, so they are found from the
+ * extension's own install path, not from a guessed app directory: the
+ * extension is extracted to home/.vscodroid/extensions, and its scripts/
+ * folder travels with it. The token and the backups live under the home
+ * directory the app's Linux layer uses, which is the same home the Python
+ * scripts see through expanduser("~"), so the paths agree.
+ */
+function driveScriptsDir(context) {
+    return path.join(context.extensionPath, DRIVE_SCRIPTS_DIRNAME);
+}
+
+function driveCredentialsFile() {
+    return path.join(os.homedir(), '.config', 'darrencode', 'drive-credentials.json');
+}
+
+function driveClientConfig(context) {
+    return path.join(driveScriptsDir(context), 'drive_oauth_client.json');
+}
+
+function driveBackupDir() {
+    return path.join(os.homedir(), '.superhive-backups');
+}
+
+/**
+ * The last two non-empty lines of a command's output, capped for the panel.
+ *
+ * Script output is terse by design, so the tail is the error. A long
+ * traceback is cut to its last lines rather than pasted whole, so the
+ * status line stays readable on a phone.
+ */
+function lastLines(result) {
+    const text = ((result.stdout || '') + '\n' + (result.stderr || '')).trim();
+    if (!text) {
+        return 'no output';
+    }
+    const lines = text.split('\n').filter((line) => line.trim() !== '');
+    return lines.slice(-2).join(' ').slice(0, 300);
+}
+
+/**
+ * The archive path from an export run.
+ *
+ * superhive_backup.py export prints "exported <path>" on its first line.
+ * The path is relative to the backup directory when no --out is given, so
+ * it is resolved against that directory here before it is handed to the
+ * upload step.
+ */
+function parseExportedArchive(stdout, backupDir) {
+    for (const line of (stdout || '').split('\n')) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('exported ')) {
+            const printed = trimmed.slice('exported '.length).trim();
+            if (!printed) {
+                return null;
+            }
+            return path.isAbsolute(printed) ? printed : path.join(backupDir, printed);
+        }
+    }
+    return null;
+}
+
+/**
+ * Runs one Drive script and waits for it to finish.
+ *
+ * python3 is the phone's interpreter: server.js already spawns it for the
+ * backup hook, so it is on the path in the app's environment. A non-zero
+ * exit is a result, not a throw: the caller turns the tail of the output
+ * into the panel's status line, so a failed upload reads as its reason
+ * rather than a crash.
+ */
+function runDriveScript(context, script, args, options) {
+    const scriptPath = path.join(driveScriptsDir(context), script);
+    return new Promise((resolve) => {
+        const child = cp.execFile('python3', [scriptPath, ...args], {
+            cwd: (options && options.cwd) || driveScriptsDir(context),
+            timeout: (options && options.timeout) || DRIVE_COMMAND_TIMEOUT_MS,
+            maxBuffer: 4 * 1024 * 1024,
+            windowsHide: true,
+        }, (error, stdout, stderr) => {
+            resolve({
+                code: error ? (typeof error.code === 'number' ? error.code : 1) : 0,
+                stdout: stdout || '',
+                stderr: stderr || '',
+                timedOut: !!(error && error.killed),
+            });
+        });
+    });
+}
+
+/**
+ * Runs the one-tap sign-in and opens the Google link in the browser.
+ *
+ * drive_auth.py signin blocks while it waits for the sign-in, up to 300
+ * seconds, and prints the Google sign-in link to its stdout. This runner
+ * streams that output so the link is opened as soon as it appears, through
+ * vscode.env.openExternal, which is the reliable way to open a browser from
+ * the editor on the phone. The script's own opener is left to do whatever
+ * it does; the openExternal call is what the user actually taps through.
+ * The loopback callback server runs inside the script, so the code is
+ * caught and exchanged there, and the token is saved by the script at
+ * 0600. This function only reports whether the child finished signed in.
+ */
+function runDriveSignin(context, onUrl) {
+    const scriptPath = path.join(driveScriptsDir(context), 'drive_auth.py');
+    return new Promise((resolve) => {
+        let stdout = '';
+        let stderr = '';
+        let timedOut = false;
+        let urlOpened = false;
+        const child = cp.spawn('python3', [
+            scriptPath, 'signin',
+            '--client-config', driveClientConfig(context),
+            '--credentials-file', driveCredentialsFile(),
+        ], { cwd: driveScriptsDir(context) });
+        const timer = setTimeout(() => {
+            timedOut = true;
+            child.kill();
+        }, DRIVE_SIGNIN_TIMEOUT_MS);
+        child.stdout.on('data', (chunk) => {
+            stdout += chunk.toString();
+            if (!urlOpened) {
+                const match = stdout.match(/https:\/\/accounts\.google\.com\/o\/oauth2\/v2\/auth\S*/);
+                if (match) {
+                    urlOpened = true;
+                    onUrl(match[0]);
+                }
+            }
+        });
+        child.stderr.on('data', (chunk) => { stderr += chunk.toString(); });
+        child.on('error', (error) => {
+            clearTimeout(timer);
+            resolve({ code: 1, stdout, stderr: stderr + '\n' + error.message, timedOut });
+        });
+        child.on('close', (code) => {
+            clearTimeout(timer);
+            resolve({ code: code === null ? 1 : code, stdout, stderr, timedOut });
+        });
+    });
+}
+
+/**
+ * The Drive status the panel shows: sign-in, account, last backup.
+ *
+ * whoami prints one JSON object, so the account comes from Drive itself,
+ * not from a filename. list --json prints the backups newest first, so
+ * the first entry is the last backup. A missing scripts folder is reported
+ * plainly rather than probed: without the scripts there is nothing to run.
+ * A whoami failure ends the check at once, since a backup list without a
+ * sign-in would only repeat the same error.
+ */
+async function driveStatus(context) {
+    const status = {
+        signedIn: false,
+        email: '',
+        reason: '',
+        lastBackup: null,
+        scriptsMissing: false,
+    };
+    const dir = driveScriptsDir(context);
+    for (const name of ['drive_auth.py', 'drive_sync.py', 'superhive_backup.py', 'drive_oauth_client.json']) {
+        if (!fs.existsSync(path.join(dir, name))) {
+            status.scriptsMissing = true;
+            status.reason = 'Drive scripts are missing from this extension install.';
+            return status;
+        }
+    }
+    const whoami = await runDriveScript(context, 'drive_auth.py', [
+        'whoami', '--credentials-file', driveCredentialsFile(),
+    ]);
+    let who = null;
+    try {
+        who = JSON.parse(whoami.stdout);
+    } catch (e) {
+        who = null;
+    }
+    if (!who || !who.signed_in) {
+        status.reason = (who && who.reason) || 'Could not read the Drive sign-in status.';
+        return status;
+    }
+    status.signedIn = true;
+    status.email = who.email || '';
+    const listed = await runDriveScript(context, 'drive_sync.py', [
+        'list', '--json', '--credentials-file', driveCredentialsFile(),
+    ]);
+    let files = null;
+    try {
+        files = JSON.parse(listed.stdout);
+    } catch (e) {
+        files = null;
+    }
+    if (Array.isArray(files) && files.length > 0) {
+        const newest = files[0];
+        status.lastBackup = {
+            name: newest.name || '',
+            createdTime: newest.createdTime || '',
+            size: newest.size || '',
+        };
+    }
+    return status;
+}
+
+/**
+ * Exports the ~/.superhive snapshot and uploads it to Drive.
+ *
+ * The export runs in the backups directory, so the archive lands there,
+ * then the upload sends that archive to the DarrenCode SuperHive folder.
+ * Each step reports its own failure: an export failure names the export,
+ * an upload failure names the upload, and neither leaves a half-uploaded
+ * file behind, since the upload only starts after the export finished.
+ */
+async function driveBackup(context) {
+    const backupDir = driveBackupDir();
+    fs.mkdirSync(backupDir, { recursive: true });
+    const exported = await runDriveScript(context, 'superhive_backup.py', ['export'], { cwd: backupDir });
+    if (exported.code !== 0) {
+        return { ok: false, text: 'Backup failed: ' + lastLines(exported) };
+    }
+    const archive = parseExportedArchive(exported.stdout, backupDir);
+    if (!archive) {
+        return { ok: false, text: 'Backup failed: the export did not name an archive.' };
+    }
+    const uploaded = await runDriveScript(context, 'drive_sync.py', [
+        'upload', '--archive', archive, '--credentials-file', driveCredentialsFile(),
+    ]);
+    if (uploaded.code !== 0) {
+        return { ok: false, text: 'Upload failed: ' + lastLines(uploaded) };
+    }
+    return { ok: true, text: 'Backed up to Drive: ' + path.basename(archive) };
+}
+
+/**
+ * Downloads the newest Drive backup, verifies it, and restores it.
+ *
+ * The download takes the newest backup, the verify checks its checksums
+ * and row counts, and the restore swaps it into ~/.superhive atomically,
+ * so a failure before the swap leaves the live room untouched. The restore
+ * refuses while the server is still answering, so that case is reported
+ * plainly: stop SuperHive first, then press Restore again. Nothing here
+ * stops the server on its own, since that would kill the room the user
+ * may be working in.
+ */
+async function driveRestore(context) {
+    const backupDir = driveBackupDir();
+    fs.mkdirSync(backupDir, { recursive: true });
+    const outPath = path.join(backupDir, DRIVE_RESTORE_FILENAME);
+    const downloaded = await runDriveScript(context, 'drive_sync.py', [
+        'download', '--out', outPath, '--credentials-file', driveCredentialsFile(),
+    ]);
+    if (downloaded.code !== 0) {
+        return { ok: false, text: 'Download failed: ' + lastLines(downloaded) };
+    }
+    const verified = await runDriveScript(context, 'superhive_backup.py', ['verify', '--archive', outPath]);
+    if (verified.code !== 0) {
+        return { ok: false, text: 'Verify failed: ' + lastLines(verified) };
+    }
+    const restored = await runDriveScript(context, 'superhive_backup.py', ['restore', '--archive', outPath]);
+    if (restored.code !== 0) {
+        const text = lastLines(restored);
+        if (/still answering/i.test(text)) {
+            return { ok: false, text: 'SuperHive is still running. Stop it first (hive stop, or stop the app), then press Restore again.' };
+        }
+        return { ok: false, text: 'Restore failed: ' + text };
+    }
+    return { ok: true, text: 'Restored from Drive. Start SuperHive to use the restored room.' };
+}
+
+/**
  * The room view: status and an Open button, and nothing else.
  *
  * This view deliberately does not frame the web UI. The Hive Server answers
@@ -176,6 +469,8 @@ class RoomViewProvider {
         this.context = context;
         this.view = undefined;
         this.timer = undefined;
+        this.driveBusy = false;
+        this.driveResult = '';
     }
 
     resolveWebviewView(webviewView) {
@@ -187,7 +482,7 @@ class RoomViewProvider {
         });
         webviewView.onDidChangeVisibility(() => {
             if (webviewView.visible) {
-                this.refresh();
+                this.refresh(true);
                 this.startRefreshing();
             } else {
                 this.stopRefreshing();
@@ -198,11 +493,19 @@ class RoomViewProvider {
                 vscode.commands.executeCommand(COMMAND_OPEN);
             } else if (message.command === 'refresh') {
                 this.refresh();
+            } else if (message.command === 'driveSignin') {
+                this.driveSignin();
+            } else if (message.command === 'driveBackup') {
+                this.driveAction('backup');
+            } else if (message.command === 'driveRestore') {
+                this.driveAction('restore');
+            } else if (message.command === 'driveRefresh') {
+                this.refreshDrive();
             }
         });
         webviewView.webview.html = this.html(webviewView.webview);
         if (webviewView.visible) {
-            this.refresh();
+            this.refresh(true);
             this.startRefreshing();
         }
     }
@@ -219,7 +522,7 @@ class RoomViewProvider {
         }
     }
 
-    async refresh() {
+    async refresh(withDrive) {
         if (!this.view) {
             return;
         }
@@ -236,6 +539,101 @@ class RoomViewProvider {
             version: status.version,
             url: roomUrl(),
         });
+        // Drive status is checked on first show and on demand, not on the
+        // 30 second timer: every check exchanges a token and calls Drive,
+        // so polling it would spend network and rate limit for nothing.
+        if (withDrive) {
+            this.refreshDrive();
+        }
+    }
+
+    /**
+     * Reads the Drive status and posts it to the panel.
+     *
+     * The panel shows the last result line with it, so a just-finished
+     * backup or restore is not wiped by the refresh that follows it.
+     */
+    async refreshDrive() {
+        if (!this.view) {
+            return;
+        }
+        const status = await driveStatus(this.context);
+        if (!this.view) {
+            return;
+        }
+        this.view.webview.postMessage({
+            command: 'driveStatus',
+            signedIn: status.signedIn,
+            email: status.email,
+            reason: status.reason,
+            lastBackup: status.lastBackup,
+            scriptsMissing: status.scriptsMissing,
+            busy: this.driveBusy,
+            result: this.driveResult,
+        });
+    }
+
+    /**
+     * Runs the Google sign-in and reports the outcome.
+     *
+     * The sign-in opens the Google link in the browser, where Darren signs
+     * in and grants Drive access. The script catches the reply on
+     * loopback, saves the token at 0600, and exits. A non-zero exit means
+     * the sign-in did not finish: the tail of the output says why, and the
+     * panel shows it rather than claiming success.
+     */
+    async driveSignin() {
+        if (this.driveBusy) {
+            this.postDriveResult('A Drive action is already running.');
+            return;
+        }
+        this.driveBusy = true;
+        this.driveResult = 'Signing in with Google. Complete the sign-in in the browser.';
+        this.refreshDrive();
+        const result = await runDriveSignin(this.context, (url) => {
+            vscode.env.openExternal(vscode.Uri.parse(url));
+        });
+        this.driveBusy = false;
+        if (result.timedOut) {
+            this.driveResult = 'Sign-in timed out. Press Sign in with Google to try again.';
+        } else if (result.code !== 0) {
+            this.driveResult = 'Sign-in failed: ' + lastLines(result);
+        } else {
+            this.driveResult = 'Signed in. Backups can now upload to Drive.';
+        }
+        this.refreshDrive();
+    }
+
+    /**
+     * Runs one Drive action (backup or restore) behind the busy guard.
+     *
+     * Only one Drive action runs at a time: a second press while one is in
+     * flight is ignored with a plain message, since two exports or two
+     * restores racing each other would corrupt the snapshot. After the
+     * action the Drive status refreshes, so the last backup line and the
+     * sign-in line match what just happened.
+     */
+    async driveAction(kind) {
+        if (this.driveBusy) {
+            this.postDriveResult('A Drive action is already running.');
+            return;
+        }
+        this.driveBusy = true;
+        this.driveResult = kind === 'backup' ? 'Backing up to Drive.' : 'Restoring from Drive.';
+        this.refreshDrive();
+        const result = kind === 'backup'
+            ? await driveBackup(this.context)
+            : await driveRestore(this.context);
+        this.driveBusy = false;
+        this.driveResult = result.text;
+        this.refreshDrive();
+    }
+
+    postDriveResult(text) {
+        this.driveResult = text;
+        if (this.view) {
+            this.view.webview.postMessage({ command: 'driveResult', result: text, busy: this.driveBusy });
+        }
     }
 
     html(webview) {
@@ -270,6 +668,16 @@ button:disabled { opacity: 0.5; cursor: default; }
 <button id="refresh" class="secondary">Recheck</button>
 </p>
 <p id="note" class="muted"></p>
+<h2>Google Drive Sync</h2>
+<p><span id="driveStatus">Checking Drive&hellip;</span></p>
+<p id="driveBackup" class="muted"></p>
+<p>
+<button id="driveSignin">Sign in with Google</button>
+<button id="driveBackupBtn">Backup now</button>
+<button id="driveRestoreBtn">Restore</button>
+<button id="driveRefreshBtn" class="secondary">Refresh</button>
+</p>
+<p id="driveResult" class="muted"></p>
 <script nonce="${nonce}">
 (function () {
     var vscode = acquireVsCodeApi();
@@ -278,6 +686,19 @@ button:disabled { opacity: 0.5; cursor: default; }
     var openEl = document.getElementById('open');
     var refreshEl = document.getElementById('refresh');
     var noteEl = document.getElementById('note');
+    var driveStatusEl = document.getElementById('driveStatus');
+    var driveBackupEl = document.getElementById('driveBackup');
+    var driveSigninEl = document.getElementById('driveSignin');
+    var driveBackupBtnEl = document.getElementById('driveBackupBtn');
+    var driveRestoreBtnEl = document.getElementById('driveRestoreBtn');
+    var driveRefreshBtnEl = document.getElementById('driveRefreshBtn');
+    var driveResultEl = document.getElementById('driveResult');
+    function setDriveBusy(busy) {
+        driveSigninEl.disabled = busy;
+        driveBackupBtnEl.disabled = busy;
+        driveRestoreBtnEl.disabled = busy;
+        driveRefreshBtnEl.disabled = busy;
+    }
     openEl.addEventListener('click', function () {
         vscode.postMessage({ command: 'open' });
     });
@@ -286,9 +707,28 @@ button:disabled { opacity: 0.5; cursor: default; }
         openEl.disabled = true;
         vscode.postMessage({ command: 'refresh' });
     });
+    driveSigninEl.addEventListener('click', function () {
+        driveResultEl.textContent = 'Signing in with Google. Complete the sign-in in the browser.';
+        setDriveBusy(true);
+        vscode.postMessage({ command: 'driveSignin' });
+    });
+    driveBackupBtnEl.addEventListener('click', function () {
+        driveResultEl.textContent = 'Backing up to Drive.';
+        setDriveBusy(true);
+        vscode.postMessage({ command: 'driveBackup' });
+    });
+    driveRestoreBtnEl.addEventListener('click', function () {
+        driveResultEl.textContent = 'Restoring from Drive.';
+        setDriveBusy(true);
+        vscode.postMessage({ command: 'driveRestore' });
+    });
+    driveRefreshBtnEl.addEventListener('click', function () {
+        driveStatusEl.textContent = 'Checking Drive\u2026';
+        vscode.postMessage({ command: 'driveRefresh' });
+    });
     window.addEventListener('message', function (event) {
         var message = event.data;
-        if (message.command !== 'status') { return; }
+        if (message.command === 'status') {
         if (message.running) {
             statusEl.textContent = 'Hive Server is running';
             detailEl.textContent = (message.version ? 'SuperHive ' + message.version + ' at ' : 'Room at ') + message.url;
@@ -304,6 +744,27 @@ button:disabled { opacity: 0.5; cursor: default; }
             detailEl.textContent = 'Nothing answers at ' + message.url;
             noteEl.textContent = 'The server starts with the editor. If it stays down, the install has no SuperHive bundle, or the server log at ~/.superhive/launcher.log names the failure.';
             openEl.disabled = true;
+        }
+        } else if (message.command === 'driveStatus') {
+            setDriveBusy(!!message.busy);
+            if (message.scriptsMissing) {
+                driveStatusEl.textContent = 'Drive sync is not available';
+                driveBackupEl.textContent = message.reason || '';
+            } else if (message.signedIn) {
+                driveStatusEl.textContent = 'Signed in to Google Drive as ' + message.email;
+                driveBackupEl.textContent = message.lastBackup
+                    ? 'Last backup: ' + message.lastBackup.name + ' at ' + message.lastBackup.createdTime
+                    : 'No backup in Drive yet.';
+            } else {
+                driveStatusEl.textContent = 'Not signed in to Google Drive';
+                driveBackupEl.textContent = message.reason || 'Press Sign in with Google to connect Drive.';
+            }
+            if (typeof message.result === 'string') {
+                driveResultEl.textContent = message.result;
+            }
+        } else if (message.command === 'driveResult') {
+            setDriveBusy(!!message.busy);
+            driveResultEl.textContent = message.result || '';
         }
     });
 })();
@@ -323,7 +784,11 @@ function activate(context) {
             // the workbench matcher answers loopback before consulting the list.
             await vscode.env.openExternal(vscode.Uri.parse(roomUrl()));
         }),
-        vscode.commands.registerCommand(COMMAND_REFRESH, () => provider.refresh())
+        vscode.commands.registerCommand(COMMAND_REFRESH, () => provider.refresh()),
+        vscode.commands.registerCommand(COMMAND_DRIVE_SIGNIN, () => provider.driveSignin()),
+        vscode.commands.registerCommand(COMMAND_DRIVE_BACKUP, () => provider.driveAction('backup')),
+        vscode.commands.registerCommand(COMMAND_DRIVE_RESTORE, () => provider.driveAction('restore')),
+        vscode.commands.registerCommand(COMMAND_DRIVE_REFRESH, () => provider.refreshDrive())
     );
 }
 

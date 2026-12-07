@@ -339,6 +339,62 @@ def confirm_drive_access(access_token):
     return True
 
 
+def cmd_whoami(args):
+    """Print the signed-in Google account as JSON, for the editor UI.
+
+    Always prints one JSON object and exits 0, so the caller can read the
+    status without parsing error text. {"signed_in": false} with a reason
+    covers every failure: no credentials file, an incomplete file, a
+    revoked refresh token, or no network. No token is ever printed.
+    """
+    path = args.credentials_file
+    if not os.path.isfile(path):
+        print(json.dumps({
+            "signed_in": False,
+            "reason": "no credentials file at %s. Run: python3 drive_auth.py signin" % path,
+        }))
+        return 0
+    try:
+        creds = load_stored_credentials(path)
+    except AuthError as exc:
+        print(json.dumps({"signed_in": False, "reason": str(exc)}))
+        return 0
+    if creds is None:
+        print(json.dumps({
+            "signed_in": False,
+            "reason": "credentials file at %s is incomplete. Run: python3 drive_auth.py signin" % path,
+        }))
+        return 0
+    sys.path.insert(0, HERE)
+    import drive_sync  # noqa: E402 - local import after path setup
+
+    sync_args = argparse.Namespace(token_file=None, credentials_file=path)
+    try:
+        token = drive_sync.load_access_token(sync_args)
+        about = drive_sync.drive_json(
+            "GET",
+            drive_sync.DRIVE_API + "/about?fields=user(emailAddress,displayName)",
+            token,
+        )
+        user = about.get("user") or {}
+        email = user.get("emailAddress")
+        if not email:
+            print(json.dumps({
+                "signed_in": False,
+                "reason": "Drive answered without an account email. Run: python3 drive_auth.py signin",
+            }))
+            return 0
+        print(json.dumps({
+            "signed_in": True,
+            "email": email,
+            "display_name": user.get("displayName") or "",
+        }))
+        return 0
+    except Exception as exc:
+        print(json.dumps({"signed_in": False, "reason": str(exc)}))
+        return 0
+
+
 def cmd_signin(args):
     client_id, client_secret = load_client_config(args.client_config)
     verifier = new_code_verifier()
@@ -474,6 +530,10 @@ def main(argv=None):
                           help="exchange the token and confirm Drive answers")
     add_common_args(p_status)
     p_status.set_defaults(func=cmd_status)
+
+    p_whoami = sub.add_parser("whoami", help="print the signed-in Google account as JSON")
+    add_common_args(p_whoami)
+    p_whoami.set_defaults(func=cmd_whoami)
 
     args = parser.parse_args(argv)
     try:
