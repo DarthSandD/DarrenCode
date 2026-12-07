@@ -45,9 +45,12 @@ API=29
 
 # The names a glibc-linked binary carries in DT_NEEDED. Every stub finds its
 # targets through the shim's resolver, whichever Bionic library holds them, so
-# the stubs differ only in the names they carry.
+# the stubs differ only in the names they carry. libasound.so.2 is here for the
+# Claude Code extension's audio-capture node module, which links ALSA; the
+# stub lets it load, and audio capture itself does not run on Android's audio
+# stack.
 STUBS=(libc.so.6 libdl.so.2 libpthread.so.0 libm.so.6 librt.so.1 libutil.so.1
-       libgcc_s.so.1 libresolv.so.2 libcrypt.so.1 ld-linux-aarch64.so.1)
+       libgcc_s.so.1 libresolv.so.2 libcrypt.so.1 ld-linux-aarch64.so.1 libasound.so.2)
 
 echo "=== glibc compatibility shim ==="
 
