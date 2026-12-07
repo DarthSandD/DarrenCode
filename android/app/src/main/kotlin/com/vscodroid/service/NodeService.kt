@@ -231,6 +231,13 @@ class NodeService : Service() {
 
             StartCommand.SERVE -> {
                 isServiceRunning = true
+                // The record the restart path reads: a run is serving from
+                // here until the user stops it or the budget runs out, and
+                // only those two clear it. A restart alarm left over from a
+                // swipe is cancelled with it: the user is back, and the
+                // alarm firing now would start nothing new.
+                ServerKeepAlive.markServing(this, true)
+                ServerKeepAlive.cancelRestart(this)
                 // A stop still ending the last server would have this start refused as one
                 // already running; [stopEnded] launches it once that stop is over.
                 if (!stopInFlight) launchServer()
@@ -331,7 +338,54 @@ class NodeService : Service() {
         // than removed. Its Stop action starts the process again and clears it,
         // which is measured to work; taking the card down here would remove the
         // trace and the lever together.
+        //
+        // Deliberately does NOT clear the serving record either. This is the
+        // path a system kill takes when it bothers to call it at all, and a
+        // kill is exactly what the restart path exists to recover from: the
+        // record saying the server was serving is what brings it back on
+        // boot and after a swipe. Only the user stopping it, in [shutdown],
+        // and the budget running out, in [enterTerminalState], clear it.
         super.onDestroy()
+    }
+
+    /**
+     * The user swiped the app from Recents.
+     *
+     * What this cannot do, and what it does instead.
+     *
+     * Nothing in an app can keep its task in Recents once the user removes
+     * it, and nothing can stop the system killing the process afterwards:
+     * the swipe is the user saying the app is done, and on some devices
+     * (Samsung's background limits do it even with a foreground service
+     * running) the process goes with the task. What survives the swipe is
+     * the restart: this schedules an exact alarm two seconds out, and the
+     * receiver it fires starts the service again. An exact alarm is one of
+     * the cases in which Android 12+ lets a background receiver start a
+     * foreground service, so the restart is allowed rather than refused.
+     *
+     * A user Stop is not undone. [shutdown] clears the serving record and
+     * cancels the alarm, so a swipe after a Stop schedules nothing, and the
+     * same guard below keeps a swipe during a stop still running from
+     * scheduling one behind it. A force-stop from Settings cancels the
+     * alarm too, and the system blocks restarts after one until the user
+     * opens the app again, which is the platform's decision and this code
+     * does not fight it.
+     *
+     * The limit this does not remove: under severe memory pressure the
+     * system can kill the process again as fast as it restarts, and no code
+     * in the app can prevent a kill, only recover from one. START_STICKY is
+     * the same bargain at the service level. The battery optimisation
+     * exemption is what makes the kill less likely in the first place; the
+     * alarm is what recovers when it happens anyway.
+     */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        if (!shouldRestartAfterTaskRemoved(isServiceRunning, stopInFlight)) {
+            Logger.i(tag, "Task removed; no restart (server not serving or stopping)")
+            return
+        }
+        Logger.w(tag, "Task removed from Recents while serving; scheduling a restart")
+        ServerKeepAlive.scheduleRestart(this)
     }
 
     // -- Public API for bound clients --
@@ -547,6 +601,13 @@ class NodeService : Service() {
     private fun shutdown() {
         Logger.i(tag, "Stop requested from the notification")
         isServiceRunning = false
+        // The user asked for it to end, so the restart path stands down with
+        // it: the serving record is cleared, so a reboot or an alarm does not
+        // bring back a server that was stopped on purpose, and a pending
+        // restart alarm is cancelled, so a swipe from Recents does not undo
+        // this Stop two seconds later.
+        ServerKeepAlive.markServing(this, false)
+        ServerKeepAlive.cancelRestart(this)
         cancelLaunch()
         // This run is over. A recovery chain already waiting out its backoff
         // cannot be cancelled from here -- it is not [launchJob] -- so it is
@@ -1220,6 +1281,11 @@ class NodeService : Service() {
     private fun enterTerminalState() {
         Logger.e(tag, "Max restarts exceeded ($MAX_RESTARTS)")
         cancelLaunch()
+        // The budget is spent, so the restart path stands down with it: a
+        // reboot must not silently revive a server the app gave up on. The
+        // next start comes from the user, through the terminal card or a
+        // relaunch, and that start sets the record again.
+        ServerKeepAlive.markServing(this, false)
         stopServingRecoverably()
         // Recorded as well as raised: this is the terminal state, so an activity
         // that binds after it has to be told too. The notification says the same
@@ -1426,12 +1492,39 @@ class NodeService : Service() {
             builder.addAction(0, getString(R.string.action_stop), pendingStop)
         }
 
+        // The exemption is the difference between a server that survives Doze
+        // and one the system stops once the device idles. The card is the
+        // place to ask for it, because it is the surface that is up while the
+        // server runs and it is where a user who never opens Settings will
+        // still see it. Tapping it opens the system dialog; the answer is
+        // the user's, and a refusal leaves the card as it was. Offered only
+        // while something is running behind the card: the stopped card says
+        // the server is gone, and an exemption action on it would promise a
+        // protection for nothing. Once granted the check goes true and the
+        // action disappears on the next rebuild, so it nags nobody.
+        if (serverRunning && !BatteryExemption.isExempt(this)) {
+            val pendingExemption = PendingIntent.getActivity(
+                this,
+                REQUEST_CODE_BATTERY_EXEMPTION,
+                BatteryExemption.requestIntent(this),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+            builder.addAction(
+                0,
+                getString(R.string.action_allow_unrestricted_battery),
+                pendingExemption,
+            )
+        }
+
         return builder.build()
     }
 
     companion object {
         /** Intent action to gracefully stop the server and this service. */
         const val ACTION_STOP = "com.vscodroid.action.STOP_SERVER"
+
+        /** Request code for the battery exemption action on the notification. Distinct from the open and Stop intents, which both use 0. */
+        private const val REQUEST_CODE_BATTERY_EXEMPTION = 1
 
         /**
          * Hold the process while first-run setup writes, without starting a server.
@@ -1766,6 +1859,23 @@ private fun reapOffMainThread(reap: () -> Unit) {
         start()
     }
 }
+
+/**
+ * Whether a swipe from Recents earns a restart.
+ *
+ * Two conditions and they catch different things. A server that is not
+ * serving has nothing to bring back: the terminal state stays terminal and
+ * a setup hold is activity-driven. A stop still ending the last server is
+ * the user having asked for it to end, and [NodeService.shutdown] clears
+ * the serving record and cancels the alarm as well, so this is the guard
+ * that keeps a swipe during that stop from scheduling a restart behind it.
+ *
+ * Pure, and separate from [NodeService.onTaskRemoved] for the reason
+ * [crashAction] is: the decision is the part worth pinning, and the caller
+ * around it needs a Service to exist.
+ */
+internal fun shouldRestartAfterTaskRemoved(serviceRunning: Boolean, stopInFlight: Boolean): Boolean =
+    serviceRunning && !stopInFlight
 
 /** What a crash report gets. */
 internal enum class CrashAction {
