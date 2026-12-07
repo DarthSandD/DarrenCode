@@ -312,6 +312,36 @@ class NodeService : Service() {
         }
     }
 
+    /**
+     * Called when the user swipes the app from Recents.
+     *
+     * The manifest declares `android:stopWithTask="false"`, which is what keeps
+     * the service, its foreground card and the server alive through the swipe.
+     * Without it the platform stops a started service as part of removing the
+     * task, by design, and no battery exemption changes that: measured, the
+     * server died within a second of a swipe on a phone where every other
+     * measure to keep it alive had been taken.
+     *
+     * Nothing is stopped here, on purpose. Swiping the card is the user closing
+     * a window, not asking for the server to end; the notification's Stop action
+     * is the way to ask, and it says so. A user who wants the server down has a
+     * button that says Stop, and one who swiped to get the card out of the way
+     * has said nothing about the server.
+     *
+     * Re-asserted with `startForeground` because a task removal that the system
+     * does honour stops the foreground state, and a service still running
+     * without its card is the case the platform kills next.
+     */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        Logger.i(tag, "Task removed; keeping the server and its notification")
+        // Already a no-op when the service is not running, which is why there is
+        // no guard here: the check belongs in one place, and [refreshNotification]
+        // is where the rest of this class reads it.
+        runCatching { refreshNotification() }
+            .onFailure { Logger.w(tag, "Could not re-post the card after task removal: ${it.message}") }
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onDestroy() {
         Logger.i(tag, "Service destroying")
         isServiceRunning = false
