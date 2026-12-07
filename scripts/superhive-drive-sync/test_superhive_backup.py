@@ -3,8 +3,10 @@
 
 Builds a fake ~/.superhive with a sample SQLite database (rooms, messages,
 memories), plus a config file, then proves: export, delete the original,
-restore, and the data matches. No real user data is touched: everything
-lives in a temporary directory that is removed at the end.
+restore, and the data matches. It also proves a failed restore leaves the
+prior state intact: a corrupt archive, and a write error mid-copy. No real
+user data is touched: everything lives in a temporary directory that is
+removed at the end.
 
 Run from this directory:
   python3 test_superhive_backup.py
@@ -22,6 +24,10 @@ import sys
 import tarfile
 import tempfile
 import threading
+import types
+from unittest import mock
+
+import superhive_backup
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BACKUP = os.path.join(HERE, "superhive_backup.py")
@@ -183,6 +189,50 @@ def main():
                     result.stderr.strip())
         after_forced = dump_database(os.path.join(state_dir, "hive.db"))
         ok &= check("data still identical after forced restore", before == after_forced)
+
+        # D5: a corrupt archive must fail restore and leave prior state intact.
+        corrupt = os.path.join(work, "corrupt.tar.gz")
+        shutil.copyfile(archive, corrupt)
+        with open(corrupt, "r+b") as handle:
+            handle.seek(100)
+            handle.write(b"\x00\x00\x00\x00")
+        result = run_cli("restore", "--archive", corrupt, "--state-dir", state_dir,
+                         "--port", "18787", "--force")
+        ok &= check("corrupt archive restore exits non-zero",
+                    result.returncode != 0, result.stderr.strip().splitlines()[-1] if result.stderr else "")
+        ok &= check("prior state intact after corrupt archive restore",
+                    dump_database(os.path.join(state_dir, "hive.db")) == before
+                    and sha256_file(os.path.join(state_dir, "config.json")) == config_before)
+
+        # D5: a write error mid-copy must leave the prior state intact and
+        # usable. The copy runs into a staging dir, so the live dir is never
+        # touched; fail the second copy to prove the first one is rolled
+        # back with it instead of leaving a half-restored state dir.
+        calls = {"n": 0}
+        real_copy2 = shutil.copy2
+
+        def flaky_copy2(src, dst, *args, **kwargs):
+            calls["n"] += 1
+            if calls["n"] == 2:
+                raise OSError("simulated disk write error mid-copy")
+            return real_copy2(src, dst, *args, **kwargs)
+
+        before_failed = set(os.listdir(work))
+        with mock.patch("shutil.copy2", side_effect=flaky_copy2):
+            rc = superhive_backup.cmd_restore(types.SimpleNamespace(
+                archive=archive, state_dir=state_dir, port=18787, force=True))
+        ok &= check("mid-copy failure restore returns non-zero", rc != 0,
+                    "copy calls: %d" % calls["n"])
+        ok &= check("prior state intact after mid-copy failure",
+                    dump_database(os.path.join(state_dir, "hive.db")) == before
+                    and sha256_file(os.path.join(state_dir, "config.json")) == config_before)
+        leftovers = [n for n in os.listdir(work) if "restore-staging" in n]
+        ok &= check("no staging dir left behind after failed restore",
+                    leftovers == [], ", ".join(leftovers))
+        new_safety = [n for n in set(os.listdir(work)) - before_failed
+                      if "pre-restore" in n]
+        ok &= check("no new safety dir created by failed restore",
+                    new_safety == [], ", ".join(new_safety))
 
         print("ROUND TRIP: %s" % (PASS if ok else FAIL))
         return 0 if ok else 1

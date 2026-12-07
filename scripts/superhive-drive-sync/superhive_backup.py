@@ -13,6 +13,10 @@ Model: full-state snapshot, not row-level merge. One export is one
 self-contained .tar.gz with a manifest. Restore replaces local state with the
 backup, after checks, and keeps a safety copy of what was there. Last backup
 wins; restore refuses to overwrite newer local state unless --force is given.
+Restore is atomic: the backup is first copied into a staging directory next
+to the live state dir and fully verified there, and only then swapped into
+place. A failure at any point before the swap leaves the live state
+untouched; a failure during the swap moves the prior state back.
 
 Safety rules this script follows:
 - A live SQLite database is never copied file by file. Each database is
@@ -268,44 +272,78 @@ def cmd_restore(args):
         print("Stop it first (hive stop, or stop the app), then run restore again.",
               file=sys.stderr)
         return 1
-    with tempfile.TemporaryDirectory(prefix="superhive-restore-") as staged:
-        with tarfile.open(args.archive, "r:gz") as archive:
-            archive.extractall(staged)
-        manifest = check_archive_contents(staged, read_manifest(staged))
-        state_dir = args.state_dir
-        if os.path.isdir(state_dir) and not args.force:
-            backup_time = datetime.strptime(
-                manifest["created_utc"], "%Y-%m-%dT%H:%M:%SZ"
-            ).replace(tzinfo=timezone.utc).timestamp()
-            if newest_mtime(state_dir) > backup_time:
-                print(
-                    "Local state in %s is newer than this backup (%s)."
-                    % (state_dir, manifest["created_utc"]),
-                    file=sys.stderr,
-                )
-                print("Restore would throw away newer memories.",
-                      file=sys.stderr)
-                print("Re-run with --force only if that is what you mean.",
-                      file=sys.stderr)
-                return 1
-        safety_dir = None
-        if os.path.isdir(state_dir) and os.listdir(state_dir):
-            safety_dir = "%s.pre-restore-%s" % (
-                state_dir, utc_now().replace(":", "").replace("-", "")
-            )
-            os.rename(state_dir, safety_dir)
-        try:
-            os.makedirs(state_dir, exist_ok=True)
+    state_dir = args.state_dir
+    if os.path.lexists(state_dir) and not os.path.isdir(state_dir):
+        print("state path exists and is not a directory: %s" % state_dir,
+              file=sys.stderr)
+        return 1
+    parent = os.path.dirname(os.path.abspath(state_dir))
+    stamp = "%s-%d" % (utc_now().replace(":", "").replace("-", ""), os.getpid())
+    base = os.path.basename(os.path.abspath(state_dir))
+    staging_dir = os.path.join(parent, ".%s.restore-staging-%s" % (base, stamp))
+    safety_dir = None
+    if os.path.isdir(state_dir) and os.listdir(state_dir):
+        safety_dir = "%s.pre-restore-%s" % (state_dir, stamp)
+    try:
+        with tempfile.TemporaryDirectory(prefix="superhive-restore-") as staged:
+            with tarfile.open(args.archive, "r:gz") as archive:
+                archive.extractall(staged)
+            manifest = check_archive_contents(staged, read_manifest(staged))
+            if os.path.isdir(state_dir) and not args.force:
+                backup_time = datetime.strptime(
+                    manifest["created_utc"], "%Y-%m-%dT%H:%M:%SZ"
+                ).replace(tzinfo=timezone.utc).timestamp()
+                if newest_mtime(state_dir) > backup_time:
+                    print(
+                        "Local state in %s is newer than this backup (%s)."
+                        % (state_dir, manifest["created_utc"]),
+                        file=sys.stderr,
+                    )
+                    print("Restore would throw away newer memories.",
+                          file=sys.stderr)
+                    print("Re-run with --force only if that is what you mean.",
+                          file=sys.stderr)
+                    return 1
+            # Build the restored tree in a sibling staging directory and
+            # verify it fully BEFORE touching the live state dir. The
+            # staging dir is a sibling, so the final swap is a rename on
+            # the same filesystem. Any failure here (bad archive, missing
+            # file, write error, interrupted copy, failed verification)
+            # leaves the live state untouched.
+            os.makedirs(parent, exist_ok=True)
+            os.makedirs(staging_dir)
             for entry in manifest["files"]:
                 source = os.path.join(staged, entry["path"])
-                dest = os.path.join(state_dir, entry["path"])
-                os.makedirs(os.path.dirname(dest) or state_dir, exist_ok=True)
+                dest = os.path.join(staging_dir, entry["path"])
+                os.makedirs(os.path.dirname(dest) or staging_dir, exist_ok=True)
                 shutil.copy2(source, dest)
+            check_archive_contents(staging_dir, manifest)
+        # Swap the verified staging tree into place. The live dir is moved
+        # aside first so the staging rename always has a clear target; if
+        # the staging rename fails, the prior state is moved back.
+        moved_live = False
+        try:
+            if safety_dir:
+                os.rename(state_dir, safety_dir)
+                moved_live = True
+            elif os.path.isdir(state_dir):
+                os.rmdir(state_dir)
+            os.rename(staging_dir, state_dir)
         except Exception:
-            if safety_dir and not os.path.isdir(state_dir):
+            if moved_live and os.path.isdir(safety_dir) and not os.path.isdir(state_dir):
                 os.rename(safety_dir, state_dir)
             raise
-        restored = check_archive_contents(state_dir, manifest)
+    except Exception as exc:
+        shutil.rmtree(staging_dir, ignore_errors=True)
+        print("restore failed: %s" % exc, file=sys.stderr)
+        if safety_dir and os.path.isdir(safety_dir) and not os.path.isdir(state_dir):
+            print("Previous state is still at: %s" % safety_dir, file=sys.stderr)
+            print("Move it back to %s to recover." % state_dir, file=sys.stderr)
+        else:
+            print("Previous state in %s was left untouched." % state_dir,
+                  file=sys.stderr)
+        return 1
+    restored = manifest
     total_rows = sum(db["total_rows"] for db in restored["databases"].values())
     print("restored %s into %s" % (args.archive, state_dir))
     print("  files: %d, databases: %d, total rows: %d"
