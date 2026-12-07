@@ -610,6 +610,26 @@ The weakest point in our reading is the `ripgrep` substitution, because a binary
 
 **This is a reasoned engineering position, not legal advice.** It records how the maintainers understand the terms and why the component is bundled. Anyone redistributing VSCodroid, or building a product on it, should reach their own conclusion and take their own advice.
 
+### Claude Code
+
+The Claude Code extension is bundled so a fresh install already has it, instead of the user installing it by hand from the extension store. Unlike everything listed above except the Copilot CLI, this component is **not open source**: it is redistributed under Anthropic's own terms.
+
+- **Publisher**: Anthropic PBC
+- **License**: Anthropic Claude Code License. The full text is at https://code.claude.com/docs/en/legal-and-compliance. It is not reproduced here.
+- **Version**: 2.1.337, pinned in `scripts/download-claude-code.sh`.
+
+**What is redistributed.** One copy, downloaded from Open VSX at build time:
+
+| Location in the assets tree | Version | What it is |
+|---|---|---|
+| `assets/extensions/Anthropic.claude-code-2.1.337` | 2.1.337 | The extension as published, minus its audio-capture native module |
+
+The audio-capture module (`resources/audio-capture/arm64-linux/audio-capture.node`) is dropped by the download script before bundling: it links ALSA, which Bionic does not have, so the glibc shim cannot forward its symbols and the build refuses to ship it. Audio capture is voice input, a side feature that cannot run on Android's audio stack anyway, and the extension loads the module lazily behind a try/catch that returns null when the file is absent, so the rest of the extension works without it.
+
+**Why we believe redistribution is permitted.** The extension is published on Open VSX for installation into VS Code and its forks, and this build installs it into the VS Code server the app ships, in unmodified form apart from the dropped audio module above, as part of the application rather than standalone. The version is pinned, the download is verified against its sha256, and the licence is recorded here and in `NOTICE.md`.
+
+**This is a reasoned engineering position, not legal advice.** It records how the maintainers understand the terms and why the component is bundled. Anyone redistributing VSCodroid, or building a product on it, should reach their own conclusion and take their own advice.
+
 ---
 
 ## Mirrored Python Wheels
