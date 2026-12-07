@@ -320,9 +320,9 @@ SHIM_STUB_COUNT=$(printf '%s\n' "$SHIM_STUBS" | grep -c . || true)
 # half the array is the failure this whole block exists to prevent, wearing the
 # shape of success: the names it missed would be swept away exactly as before.
 # Bump this deliberately when build-glibc-shim.sh gains or loses a stub.
-if [ "$SHIM_STUB_COUNT" -ne 11 ]; then
+if [ "$SHIM_STUB_COUNT" -ne 10 ]; then
     echo "  ERROR: read $SHIM_STUB_COUNT stub names from build-glibc-shim.sh," >&2
-    echo "         expected 11. Refusing to sweep usr/lib rather than delete" >&2
+    echo "         expected 10. Refusing to sweep usr/lib rather than delete" >&2
     echo "         part of a shim this script does not own and cannot rebuild." >&2
     exit 1
 fi
