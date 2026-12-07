@@ -1,31 +1,42 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Bundles the SuperHive CLI so a DarrenCode install can host a Hive Server and
-# bring the agent CLIs it already runs into a shared room.
+# Bundles the StyxRoom CLI so a DarrenCode install can host a Hive Server and
+# bring the agent CLIs it already runs into a shared room. StyxRoom is Darren
+# Labs' fork of SuperHive (AGPL-3.0; fork at DarthSandD/styxroom), built from
+# source so the bundle carries our theme and improvements.
 #
-# Why a vendored copy rather than `npm install superhive` on device: the app has
-# no npm registry access on first run, and the package pulls one native module
+# Why a vendored copy rather than installing on device: the app has no npm
+# registry access on first run, and the package pulls one native module
 # (`better-sqlite3`) whose prebuilt binding is glibc-only. That module is
 # replaced below by a stand-in over Node 24's built-in `node:sqlite`, which is
-# what `assets/server.js` already uses for the bundled 9Router for the same
+# what `assets/server.js` already uses for the bundled router for the same
 # reason. Nothing native is pulled into the build host.
 #
 # Output: android/app/src/main/assets/usr/share/superhive/, which the ordinary
-# `usr` extraction on first run copies to filesDir/usr/share/superhive.
+# `usr` extraction on first run copies to filesDir/usr/share/superhive. The
+# bundle path stays `superhive` because server.js starts the Hive Server from
+# there; only the source of the bundle changed, from upstream SuperHive to the
+# StyxRoom fork.
 #
-# Pinned to an exact version: SuperHive's Bridge protocol and its MCP tool
-# surface change between minor releases, so an unpinned install would make the
-# APK's behaviour depend on the day it was built.
+# Pinned to an exact fork commit: StyxRoom's Bridge protocol and its MCP tool
+# surface change between minor releases, so an unpinned fetch would make the
+# APK's behaviour depend on the day it was built. When the fork advances,
+# update REF (and VERSION if the fork bumped it) together.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(dirname "$SCRIPT_DIR")"
 
-VERSION="0.8.0"
+REPO="DarthSandD/styxroom"
+BRANCH="main"
+REF="dac84eb8ccd30235a664f350f83f4efd478223f5"
+VERSION="0.8.1"
 DEST="$ROOT_DIR/android/app/src/main/assets/usr/share/superhive"
-WORK="$ROOT_DIR/toolchains/superhive-$VERSION"
+WORK="$ROOT_DIR/toolchains/styxroom-$VERSION"
+SRC="$WORK/src"
+INSTALL="$WORK/install"
 
-# The one module SuperHive imports that cannot ship on Android. Kept beside this
+# The one module StyxRoom imports that cannot ship on Android. Kept beside this
 # script so the substitution is reviewable rather than generated inline.
 SHIM_DIR="$ROOT_DIR/scripts/superhive-sqlite-shim"
 
@@ -34,6 +45,8 @@ have_current() {
     [ -f "$DEST/package.json" ] || return 1
     [ -f "$DEST/web/index.html" ] || return 1
     [ -f "$DEST/node_modules/better-sqlite3/index.js" ] || return 1
+    [ -f "$DEST/.styxroom-ref" ] || return 1
+    [ "$(cat "$DEST/.styxroom-ref")" = "$REF" ] || return 1
     python3 - "$DEST/package.json" "$VERSION" <<'PY'
 import json, sys
 try:
@@ -45,33 +58,64 @@ PY
 }
 
 if have_current; then
-    echo "superhive $VERSION already unpacked at ${DEST#$ROOT_DIR/}"
+    echo "styxroom $VERSION ($REF) already unpacked at ${DEST#$ROOT_DIR/}"
     exit 0
 fi
 
 rm -rf "$WORK"
-mkdir -p "$WORK"
-echo "Installing superhive@$VERSION"
-# --ignore-scripts on purpose: better-sqlite3's install hook runs
-# prebuild-install/node-gyp and would either download a glibc binding or try to
-# compile on the build host. The shim below replaces the module outright.
-( cd "$WORK" && npm install --ignore-scripts --omit=dev --no-audit --no-fund \
-    "superhive@$VERSION" >/dev/null )
+mkdir -p "$SRC" "$INSTALL"
+echo "Downloading $REPO@$REF"
+curl -fsSL -o "$WORK/styxroom.tar.gz" "https://codeload.github.com/$REPO/tar.gz/$REF"
+tar -xzf "$WORK/styxroom.tar.gz" -C "$SRC" --strip-components=1
 
-[ -f "$WORK/node_modules/superhive/dist/cli.js" ] || {
-    echo "superhive install produced no dist/cli.js" >&2
+# The fork is a pnpm monorepo. Use corepack's bundled pnpm if pnpm is not
+# already on PATH; the build below is the same one the fork's own CI runs.
+if ! command -v pnpm >/dev/null 2>&1; then
+    corepack enable
+    corepack prepare pnpm@10.33.0 --activate
+fi
+
+# Install the workspace dependencies. --ignore-scripts on purpose: the root
+# prepare hook installs git hooks, and better-sqlite3's install hook runs
+# prebuild-install/node-gyp and would either download a glibc binding or try
+# to compile on the build host. The shim below replaces the module outright.
+echo "Installing styxroom dependencies"
+( cd "$SRC" && pnpm install --frozen-lockfile --ignore-scripts >/dev/null )
+
+# Build the distribution: compiles the CLI (tsc), builds the protocol and
+# web app, bundles the server (esbuild), and copies web/ and skills/ into
+# the package. This produces packages/superhive/dist/cli.js, the entry
+# server.js starts on port 8787.
+echo "Building styxroom $VERSION"
+( cd "$SRC/packages/superhive" && pnpm run build >/dev/null )
+
+[ -f "$SRC/packages/superhive/dist/cli.js" ] || {
+    echo "styxroom build produced no dist/cli.js" >&2
     exit 1
 }
-[ -d "$WORK/node_modules/superhive/web" ] || {
-    echo "superhive install produced no web/ UI bundle" >&2
+[ -d "$SRC/packages/superhive/web" ] || {
+    echo "styxroom build produced no web/ UI bundle" >&2
+    exit 1
+}
+
+# Install the built package from the local directory so its runtime
+# dependencies land as plain files (no pnpm symlinks) in node_modules,
+# exactly as `npm install superhive@VERSION` did before. --ignore-scripts
+# keeps better-sqlite3's install hook from running; the shim replaces it.
+echo "Installing styxroom@$VERSION"
+( cd "$INSTALL" && npm install --ignore-scripts --omit=dev --no-audit --no-fund \
+    "$SRC/packages/superhive" >/dev/null )
+
+[ -f "$INSTALL/node_modules/styxroom/dist/cli.js" ] || {
+    echo "styxroom install produced no dist/cli.js" >&2
     exit 1
 }
 
 rm -rf "$DEST"
 mkdir -p "$DEST"
-cp -a "$WORK/node_modules/superhive/." "$DEST/"
-cp -a "$WORK/node_modules" "$DEST/node_modules"
-rm -rf "$DEST/node_modules/superhive"
+cp -a "$INSTALL/node_modules/styxroom/." "$DEST/"
+cp -a "$INSTALL/node_modules" "$DEST/node_modules"
+rm -rf "$DEST/node_modules/styxroom"
 
 # Replace the native module with the node:sqlite-backed stand-in. The directory
 # is removed first so no glibc .node binding can be picked up by a later step
@@ -87,7 +131,7 @@ cp "$SHIM_DIR/package.json" "$DEST/node_modules/better-sqlite3/package.json"
 rm -rf "$DEST/node_modules/.bin"
 find "$DEST" -type l -delete
 if [ -n "$(find "$DEST" -type l -print -quit)" ]; then
-    echo "superhive bundle still contains a symlink" >&2
+    echo "styxroom bundle still contains a symlink" >&2
     exit 1
 fi
 
@@ -99,7 +143,7 @@ fi
 # keep only the files the server actually serves.
 find "$DEST" -name '*.gz' -delete
 
-# AAPT drops dot-prefixed asset directories. Everything SuperHive needs to run
+# AAPT drops dot-prefixed asset directories. Everything StyxRoom needs to run
 # lives under dist/, web/ and the root, none of which has a dot at the front;
 # the dot paths that do appear are inside node_modules (.github, .prettierrc,
 # .gitkeep) and no runtime code reads them. So the question is not "are there
@@ -110,13 +154,13 @@ find "$DEST" -name '*.gz' -delete
 REQUIRED="dist/cli.js package.json web/index.html node_modules/better-sqlite3/index.js"
 for required in $REQUIRED; do
     case "$required" in
-        .*|*/.*) echo "superhive bundle: $required starts with a dot, AAPT would drop it" >&2; exit 1 ;;
+        .*|*/.*) echo "styxroom bundle: $required starts with a dot, AAPT would drop it" >&2; exit 1 ;;
     esac
 done
 
 for required in $REQUIRED; do
     [ -e "$DEST/$required" ] || {
-        echo "superhive bundle is missing $required" >&2
+        echo "styxroom bundle is missing $required" >&2
         exit 1
     }
 done
@@ -130,4 +174,8 @@ else
     exit 1
 fi
 
-echo "Unpacked superhive $VERSION to ${DEST#$ROOT_DIR/} ($(du -sh "$DEST" | cut -f1))"
+# Pin marker so have_current() rebuilds when the fork advances even if the
+# package version did not bump.
+printf '%s\n' "$REF" > "$DEST/.styxroom-ref"
+
+echo "Unpacked styxroom $VERSION ($REF) to ${DEST#$ROOT_DIR/} ($(du -sh "$DEST" | cut -f1))"
