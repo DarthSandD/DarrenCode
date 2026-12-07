@@ -66,6 +66,17 @@ step 9/12 "Downloading 9Router..."
 step 9b/12 "Downloading SuperHive..."
 "$SCRIPT_DIR/download-superhive.sh"
 
+# Beside SuperHive and for the same reason: a vendored extension that
+# extracts into assets/extensions on first run, so a fresh install already
+# has Claude Code. Nothing downstream reads this one, so its position among
+# the downloads does not matter; it is here so the local build and build.yml
+# run it in the same place. It runs after download-extensions.sh on purpose:
+# that script sweeps any extension directory it does not manage and that git
+# does not track, and this one is neither, so running it first would have the
+# sweep delete the tree this script just placed.
+step 9c/12 "Downloading Claude Code..."
+"$SCRIPT_DIR/download-claude-code.sh"
+
 step 10/12 "Downloading the musl loader..."
 "$SCRIPT_DIR/download-musl-loader.sh"
 
