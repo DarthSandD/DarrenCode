@@ -705,6 +705,13 @@ jobs:
       - name: Download 9Router
         run: bash scripts/download-9router.sh
 
+      # DarrenCode only: ships the SuperHive CLI inside usr/ so a fresh
+      # install can host a Hive Server the agent CLIs join. Beside 9Router
+      # and for the same reason: both are vendored npm bundles that extract
+      # into usr/share on first run.
+      - name: Download SuperHive
+        run: bash scripts/download-superhive.sh
+
       # Claude Code is no longer bundled: the user installs the extension from
       # the marketplace and the CLI comes inside it, so nothing of Anthropic's is
       # redistributed here and the version is theirs to update. What this ships
