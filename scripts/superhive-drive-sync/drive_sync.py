@@ -91,6 +91,11 @@ def load_access_token(args):
         if path:
             # A token file is a credential like the credentials file: it
             # must be readable by its owner only, and it must hold a token.
+            if not os.path.exists(path):
+                raise DriveError(
+                    "token file %s does not exist. Run: "
+                    "python3 drive_auth.py signin" % path
+                )
             mode = os.stat(path).st_mode
             if mode & (stat.S_IRGRP | stat.S_IWGRP | stat.S_IROTH | stat.S_IWOTH):
                 raise DriveError(
