@@ -71,7 +71,7 @@ class StartColorTest {
     @Test
     fun `the loading page takes the kept colour, with text that reads on it`() {
         for ((where, background) in EDITOR_COLORS + BOUNDS) {
-            val page = loadingPageHtml(background, "Starting server...")
+            val page = loadingPageHtml(background, "Starting server...", "DarrenCode")
             val hex = "#%06x".format(background and 0xFFFFFF)
             assertTrue("<body style=\"background:$hex;" in page) { "the loading page is not painted $hex" }
             // The heading and the line under it, each against that colour.
