@@ -374,9 +374,9 @@ class NodeService : Service() {
      * The limit this does not remove: under severe memory pressure the
      * system can kill the process again as fast as it restarts, and no code
      * in the app can prevent a kill, only recover from one. START_STICKY is
-     * the same bargain at the service level. The battery optimisation
-     * exemption is what makes the kill less likely in the first place; the
-     * alarm is what recovers when it happens anyway.
+     * the same bargain at the service level. The foreground service is
+     * what makes the kill less likely in the first place; the alarm is what
+     * recovers when it happens anyway.
      */
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
@@ -1492,39 +1492,12 @@ class NodeService : Service() {
             builder.addAction(0, getString(R.string.action_stop), pendingStop)
         }
 
-        // The exemption is the difference between a server that survives Doze
-        // and one the system stops once the device idles. The card is the
-        // place to ask for it, because it is the surface that is up while the
-        // server runs and it is where a user who never opens Settings will
-        // still see it. Tapping it opens the system dialog; the answer is
-        // the user's, and a refusal leaves the card as it was. Offered only
-        // while something is running behind the card: the stopped card says
-        // the server is gone, and an exemption action on it would promise a
-        // protection for nothing. Once granted the check goes true and the
-        // action disappears on the next rebuild, so it nags nobody.
-        if (serverRunning && !BatteryExemption.isExempt(this)) {
-            val pendingExemption = PendingIntent.getActivity(
-                this,
-                REQUEST_CODE_BATTERY_EXEMPTION,
-                BatteryExemption.requestIntent(this),
-                PendingIntent.FLAG_IMMUTABLE,
-            )
-            builder.addAction(
-                0,
-                getString(R.string.action_allow_unrestricted_battery),
-                pendingExemption,
-            )
-        }
-
         return builder.build()
     }
 
     companion object {
         /** Intent action to gracefully stop the server and this service. */
         const val ACTION_STOP = "com.vscodroid.action.STOP_SERVER"
-
-        /** Request code for the battery exemption action on the notification. Distinct from the open and Stop intents, which both use 0. */
-        private const val REQUEST_CODE_BATTERY_EXEMPTION = 1
 
         /**
          * Hold the process while first-run setup writes, without starting a server.
