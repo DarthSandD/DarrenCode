@@ -1,0 +1,354 @@
+#!/usr/bin/env python3
+"""Export, verify, and restore SuperHive state for DarrenCode.
+
+SuperHive state lives in ~/.superhive in the phone Linux home. That path is
+what android/app/src/main/assets/server.js uses: the startBundledSuperHive
+section creates os.homedir() + '.superhive' and the SuperHive CLI keeps its
+SQLite database and state files there. The exact database filename is not
+named anywhere in this repo (the vendored bundle is not unpacked here), so
+this script backs up the whole directory and snapshots every SQLite file it
+finds, instead of guessing one filename.
+
+Model: full-state snapshot, not row-level merge. One export is one
+self-contained .tar.gz with a manifest. Restore replaces local state with the
+backup, after checks, and keeps a safety copy of what was there. Last backup
+wins; restore refuses to overwrite newer local state unless --force is given.
+
+Safety rules this script follows:
+- A live SQLite database is never copied file by file. Each database is
+  snapshotted with the sqlite3 backup API, which gives a consistent copy
+  even while the Hive server is running, so export does not need a stop.
+- Stale write-ahead log files (-wal, -shm, -journal) are excluded from the
+  archive. The backup API folds committed WAL data into the snapshot, and a
+  stale WAL from another machine would only corrupt a restore.
+- Restore runs only when the Hive server is not answering on its port, and
+  only after the archive passes checksum and integrity checks.
+- launcher.log is excluded. It is an append-only launcher log, not memory
+  or knowledge, and it grows without bound.
+
+Usage (run in the phone Linux layer, or on any machine holding the state):
+  python3 superhive_backup.py export --out ~/superhive-backup.tar.gz
+  python3 superhive_backup.py verify --archive ~/superhive-backup.tar.gz
+  python3 superhive_backup.py restore --archive ~/superhive-backup.tar.gz
+
+Standard library only. No network, no credentials, no third-party packages.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import socket
+import sqlite3
+import sys
+import tarfile
+import tempfile
+from datetime import datetime, timezone
+
+FORMAT_VERSION = 1
+ARCHIVE_PREFIX = "superhive-backup"
+DEFAULT_STATE_DIR = os.path.join(os.path.expanduser("~"), ".superhive")
+DEFAULT_PORT = int(os.environ.get("SUPERHIVE_PORT", "8787"))
+DB_SUFFIXES = (".db", ".sqlite", ".sqlite3")
+WAL_SUFFIXES = ("-wal", "-shm", "-journal")
+EXCLUDED_NAMES = {"launcher.log"}
+EXCLUDED_SUFFIXES = (".tmp",)
+MANIFEST_NAME = "manifest.json"
+
+
+def utc_now():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def is_database_file(name):
+    lower = name.lower()
+    if lower.endswith(WAL_SUFFIXES):
+        return False
+    return lower.endswith(DB_SUFFIXES)
+
+
+def snapshot_database(source_path, dest_path):
+    """Consistent snapshot of one SQLite file via the backup API.
+
+    Returns (tables, total_rows). Raises on any integrity failure.
+    """
+    source = sqlite3.connect("file:%s?mode=ro" % source_path, uri=True)
+    dest = sqlite3.connect(dest_path)
+    try:
+        source.backup(dest)
+    finally:
+        source.close()
+    try:
+        rows = dest.execute("PRAGMA integrity_check").fetchall()
+        if [row[0] for row in rows] != ["ok"]:
+            raise ValueError("integrity_check failed for %s: %s" % (source_path, rows))
+        tables = {}
+        total = 0
+        for (name,) in dest.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+            " AND name NOT LIKE 'sqlite_%' ORDER BY name"
+        ).fetchall():
+            count = dest.execute('SELECT COUNT(*) FROM "%s"' % name).fetchone()[0]
+            tables[name] = count
+            total += count
+        return tables, total
+    finally:
+        dest.close()
+
+
+def collect_state_files(state_dir):
+    """All files under the state dir, minus excluded logs, temp, and WAL sidecars."""
+    found = []
+    for root, _dirs, names in os.walk(state_dir):
+        for name in sorted(names):
+            if name in EXCLUDED_NAMES or name.endswith(EXCLUDED_SUFFIXES):
+                continue
+            if name.endswith(WAL_SUFFIXES):
+                continue
+            found.append(os.path.join(root, name))
+    return sorted(found)
+
+
+def build_manifest(state_dir, staged, device, superhive_version):
+    entries = []
+    databases = {}
+    for path in collect_state_files(state_dir):
+        rel = os.path.relpath(path, state_dir)
+        staged_path = os.path.join(staged, rel)
+        os.makedirs(os.path.dirname(staged_path) or staged, exist_ok=True)
+        if is_database_file(os.path.basename(path)):
+            tables, total = snapshot_database(path, staged_path)
+            databases[rel] = {"tables": tables, "total_rows": total}
+        else:
+            shutil.copy2(path, staged_path)
+        entries.append(
+            {
+                "path": rel,
+                "size": os.path.getsize(staged_path),
+                "sha256": sha256_file(staged_path),
+            }
+        )
+    manifest = {
+        "format_version": FORMAT_VERSION,
+        "created_utc": utc_now(),
+        "device": device,
+        "superhive_version": superhive_version,
+        "state_dir": state_dir,
+        "databases": databases,
+        "files": entries,
+    }
+    with open(os.path.join(staged, MANIFEST_NAME), "w", encoding="utf-8") as handle:
+        json.dump(manifest, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    return manifest
+
+
+def read_manifest(staged):
+    with open(os.path.join(staged, MANIFEST_NAME), encoding="utf-8") as handle:
+        manifest = json.load(handle)
+    if manifest.get("format_version") != FORMAT_VERSION:
+        raise ValueError(
+            "unsupported manifest format_version: %r" % manifest.get("format_version")
+        )
+    return manifest
+
+
+def check_archive_contents(staged, manifest):
+    """Checksum every archived file and integrity-check every database.
+
+    Returns the manifest. Raises on the first failure.
+    """
+    for entry in manifest["files"]:
+        path = os.path.join(staged, entry["path"])
+        if not os.path.isfile(path):
+            raise ValueError("archived file missing: %s" % entry["path"])
+        actual_size = os.path.getsize(path)
+        if actual_size != entry["size"]:
+            raise ValueError(
+                "size mismatch for %s: manifest %d, actual %d"
+                % (entry["path"], entry["size"], actual_size)
+            )
+        actual_hash = sha256_file(path)
+        if actual_hash != entry["sha256"]:
+            raise ValueError("sha256 mismatch for %s" % entry["path"])
+    for rel, recorded in manifest.get("databases", {}).items():
+        path = os.path.join(staged, rel)
+        conn = sqlite3.connect("file:%s?mode=ro" % path, uri=True)
+        try:
+            rows = conn.execute("PRAGMA integrity_check").fetchall()
+            if [row[0] for row in rows] != ["ok"]:
+                raise ValueError("integrity_check failed for %s: %s" % (rel, rows))
+            for table, expected in recorded["tables"].items():
+                actual = conn.execute(
+                    'SELECT COUNT(*) FROM "%s"' % table
+                ).fetchone()[0]
+                if actual != expected:
+                    raise ValueError(
+                        "row count mismatch for %s.%s: manifest %d, actual %d"
+                        % (rel, table, expected, actual)
+                    )
+        finally:
+            conn.close()
+    return manifest
+
+
+def cmd_export(args):
+    state_dir = args.state_dir
+    if not os.path.isdir(state_dir):
+        print("state dir not found: %s" % state_dir, file=sys.stderr)
+        print("Nothing to back up. Start SuperHive once first.", file=sys.stderr)
+        return 1
+    out_path = args.out
+    if out_path is None:
+        stamp = utc_now().replace(":", "").replace("-", "")
+        out_path = "%s-%s-%s.tar.gz" % (ARCHIVE_PREFIX, args.device, stamp)
+    with tempfile.TemporaryDirectory(prefix="superhive-export-") as staged:
+        manifest = build_manifest(
+            state_dir, staged, args.device, args.superhive_version
+        )
+        with tarfile.open(out_path, "w:gz") as archive:
+            archive.add(staged, arcname=".")
+    total_bytes = os.path.getsize(out_path)
+    total_rows = sum(db["total_rows"] for db in manifest["databases"].values())
+    print("exported %s" % out_path)
+    print("  files: %d, archive bytes: %d" % (len(manifest["files"]), total_bytes))
+    print("  databases: %d, total rows: %d" % (len(manifest["databases"]), total_rows))
+    for rel, info in sorted(manifest["databases"].items()):
+        print("    %s: %d rows across %d tables" % (rel, info["total_rows"], len(info["tables"])))
+    print("  created: %s (device %s)" % (manifest["created_utc"], manifest["device"]))
+    return 0
+
+
+def cmd_verify(args):
+    with tempfile.TemporaryDirectory(prefix="superhive-verify-") as staged:
+        with tarfile.open(args.archive, "r:gz") as archive:
+            archive.extractall(staged)
+        manifest = check_archive_contents(staged, read_manifest(staged))
+    total_rows = sum(db["total_rows"] for db in manifest["databases"].values())
+    print("archive OK: %s" % args.archive)
+    print("  files: %d, databases: %d, total rows: %d"
+          % (len(manifest["files"]), len(manifest["databases"]), total_rows))
+    print("  created: %s (device %s)" % (manifest["created_utc"], manifest["device"]))
+    return 0
+
+
+def server_is_listening(port):
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock.settimeout(1.5)
+    try:
+        return sock.connect_ex(("127.0.0.1", port)) == 0
+    finally:
+        sock.close()
+
+
+def newest_mtime(state_dir):
+    newest = 0.0
+    for root, _dirs, names in os.walk(state_dir):
+        for name in names:
+            mtime = os.path.getmtime(os.path.join(root, name))
+            newest = max(newest, mtime)
+    return newest
+
+
+def cmd_restore(args):
+    if server_is_listening(args.port):
+        print(
+            "SuperHive is still answering on 127.0.0.1:%d." % args.port,
+            file=sys.stderr,
+        )
+        print("Stop it first (hive stop, or stop the app), then run restore again.",
+              file=sys.stderr)
+        return 1
+    with tempfile.TemporaryDirectory(prefix="superhive-restore-") as staged:
+        with tarfile.open(args.archive, "r:gz") as archive:
+            archive.extractall(staged)
+        manifest = check_archive_contents(staged, read_manifest(staged))
+        state_dir = args.state_dir
+        if os.path.isdir(state_dir) and not args.force:
+            backup_time = datetime.strptime(
+                manifest["created_utc"], "%Y-%m-%dT%H:%M:%SZ"
+            ).replace(tzinfo=timezone.utc).timestamp()
+            if newest_mtime(state_dir) > backup_time:
+                print(
+                    "Local state in %s is newer than this backup (%s)."
+                    % (state_dir, manifest["created_utc"]),
+                    file=sys.stderr,
+                )
+                print("Restore would throw away newer memories.",
+                      file=sys.stderr)
+                print("Re-run with --force only if that is what you mean.",
+                      file=sys.stderr)
+                return 1
+        safety_dir = None
+        if os.path.isdir(state_dir) and os.listdir(state_dir):
+            safety_dir = "%s.pre-restore-%s" % (
+                state_dir, utc_now().replace(":", "").replace("-", "")
+            )
+            os.rename(state_dir, safety_dir)
+        try:
+            os.makedirs(state_dir, exist_ok=True)
+            for entry in manifest["files"]:
+                source = os.path.join(staged, entry["path"])
+                dest = os.path.join(state_dir, entry["path"])
+                os.makedirs(os.path.dirname(dest) or state_dir, exist_ok=True)
+                shutil.copy2(source, dest)
+        except Exception:
+            if safety_dir and not os.path.isdir(state_dir):
+                os.rename(safety_dir, state_dir)
+            raise
+        restored = check_archive_contents(state_dir, manifest)
+    total_rows = sum(db["total_rows"] for db in restored["databases"].values())
+    print("restored %s into %s" % (args.archive, state_dir))
+    print("  files: %d, databases: %d, total rows: %d"
+          % (len(restored["files"]), len(restored["databases"]), total_rows))
+    if safety_dir:
+        print("  previous state kept at: %s" % safety_dir)
+        print("  Delete that directory only after SuperHive starts cleanly.")
+    print("  backup created: %s (device %s)"
+          % (restored["created_utc"], restored["device"]))
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Export, verify, and restore SuperHive state (~/.superhive)."
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_export = sub.add_parser("export", help="snapshot state into a .tar.gz archive")
+    p_export.add_argument("--state-dir", default=DEFAULT_STATE_DIR)
+    p_export.add_argument("--out", default=None, help="archive path (default: auto name)")
+    p_export.add_argument("--device", default=socket.gethostname(),
+                          help="device label recorded in the manifest")
+    p_export.add_argument("--superhive-version", default="0.8.0",
+                          help="pinned SuperHive version (see scripts/download-superhive.sh)")
+    p_export.set_defaults(func=cmd_export)
+
+    p_verify = sub.add_parser("verify", help="check an archive: checksums, integrity, row counts")
+    p_verify.add_argument("--archive", required=True)
+    p_verify.set_defaults(func=cmd_verify)
+
+    p_restore = sub.add_parser("restore", help="restore an archive into the state dir")
+    p_restore.add_argument("--archive", required=True)
+    p_restore.add_argument("--state-dir", default=DEFAULT_STATE_DIR)
+    p_restore.add_argument("--port", type=int, default=DEFAULT_PORT,
+                           help="SuperHive port to check before restoring")
+    p_restore.add_argument("--force", action="store_true",
+                           help="allow overwriting newer local state")
+    p_restore.set_defaults(func=cmd_restore)
+
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

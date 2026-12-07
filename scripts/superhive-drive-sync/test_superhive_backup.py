@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Round-trip test for superhive_backup.py against a sample database.
+
+Builds a fake ~/.superhive with a sample SQLite database (rooms, messages,
+memories), plus a config file, then proves: export, delete the original,
+restore, and the data matches. No real user data is touched: everything
+lives in a temporary directory that is removed at the end.
+
+Run from this directory:
+  python3 test_superhive_backup.py
+Exit code 0 means the round trip passed.
+"""
+
+import hashlib
+import json
+import os
+import shutil
+import socket
+import sqlite3
+import subprocess
+import sys
+import tarfile
+import tempfile
+import threading
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BACKUP = os.path.join(HERE, "superhive_backup.py")
+PASS = "PASS"
+FAIL = "FAIL"
+
+
+def run_cli(*argv):
+    result = subprocess.run(
+        [sys.executable, BACKUP, *argv],
+        capture_output=True, text=True, timeout=120,
+    )
+    return result
+
+
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def build_sample_state(state_dir):
+    """A small stand-in for a real SuperHive state directory."""
+    os.makedirs(state_dir, exist_ok=True)
+    db_path = os.path.join(state_dir, "hive.db")
+    conn = sqlite3.connect(db_path)
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("CREATE TABLE rooms (id TEXT PRIMARY KEY, name TEXT, created_at TEXT)")
+    conn.execute(
+        "CREATE TABLE messages (id INTEGER PRIMARY KEY, room_id TEXT, author TEXT, body TEXT)"
+    )
+    conn.execute(
+        "CREATE TABLE memories (id INTEGER PRIMARY KEY, room_id TEXT, key TEXT, value TEXT)"
+    )
+    conn.executemany(
+        "INSERT INTO rooms VALUES (?, ?, ?)",
+        [("room-1", "DarrenCode agents", "2026-12-01T10:00:00Z"),
+         ("room-2", "Camellia notes", "2026-12-03T09:30:00Z")],
+    )
+    conn.executemany(
+        "INSERT INTO messages VALUES (?, ?, ?, ?)",
+        [(1, "room-1", "claude", "SuperHive is up on 8787."),
+         (2, "room-1", "hermes", "Joined the room."),
+         (3, "room-2", "claude", "Camellia quality target is GCam parity.")],
+    )
+    conn.executemany(
+        "INSERT INTO memories VALUES (?, ?, ?, ?)",
+        [(1, "room-1", "project", "DarrenCode"),
+         (2, "room-1", "port", "8787"),
+         (3, "room-2", "camera", "Camellia")],
+    )
+    conn.commit()
+    # Leave data in the WAL without a checkpoint, the way a live server does.
+    conn.execute("INSERT INTO memories VALUES (4, 'room-2', 'lens', '50mm')")
+    conn.commit()
+    conn.close()
+    with open(os.path.join(state_dir, "config.json"), "w", encoding="utf-8") as handle:
+        json.dump({"port": 8787, "host": "127.0.0.1"}, handle)
+    # launcher.log must be excluded from the archive, not backed up.
+    with open(os.path.join(state_dir, "launcher.log"), "w", encoding="utf-8") as handle:
+        handle.write("launcher started\n")
+
+
+def dump_database(db_path):
+    conn = sqlite3.connect("file:%s?mode=ro" % db_path, uri=True)
+    try:
+        dump = {}
+        for (table,) in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+            " AND name NOT LIKE 'sqlite_%' ORDER BY name"
+        ).fetchall():
+            dump[table] = conn.execute(
+                'SELECT * FROM "%s" ORDER BY 1' % table
+            ).fetchall()
+        return dump
+    finally:
+        conn.close()
+
+
+def check(name, condition, detail=""):
+    print("%s: %s%s" % (PASS if condition else FAIL, name, (" - " + detail) if detail else ""))
+    return bool(condition)
+
+
+def main():
+    ok = True
+    work = tempfile.mkdtemp(prefix="superhive-roundtrip-")
+    try:
+        state_dir = os.path.join(work, ".superhive")
+        build_sample_state(state_dir)
+        before = dump_database(os.path.join(state_dir, "hive.db"))
+        config_before = sha256_file(os.path.join(state_dir, "config.json"))
+        archive = os.path.join(work, "superhive-backup-test.tar.gz")
+
+        result = run_cli("export", "--state-dir", state_dir, "--out", archive,
+                         "--device", "test-phone")
+        ok &= check("export exits 0", result.returncode == 0, result.stderr.strip())
+        ok &= check("archive exists", os.path.isfile(archive))
+        print(result.stdout.strip())
+
+        with tarfile.open(archive, "r:gz") as tar:
+            members = tar.getnames()
+        ok &= check("launcher.log excluded", not any("launcher.log" in m for m in members))
+        ok &= check("no WAL sidecars archived",
+                    not any(m.endswith(("-wal", "-shm", "-journal")) for m in members),
+                    ", ".join(members))
+        ok &= check("manifest archived", "./manifest.json" in members)
+
+        result = run_cli("verify", "--archive", archive)
+        ok &= check("verify exits 0", result.returncode == 0, result.stderr.strip())
+        print(result.stdout.strip())
+
+        # Simulate the app being deleted on one phone: remove all state.
+        shutil.rmtree(state_dir)
+        ok &= check("original deleted", not os.path.exists(state_dir))
+
+        result = run_cli("restore", "--archive", archive, "--state-dir", state_dir,
+                         "--port", "18787")
+        ok &= check("restore exits 0", result.returncode == 0, result.stderr.strip())
+        print(result.stdout.strip())
+
+        after = dump_database(os.path.join(state_dir, "hive.db"))
+        ok &= check("row data identical after round trip", before == after,
+                    "before %d rows, after %d rows"
+                    % (sum(len(v) for v in before.values()),
+                       sum(len(v) for v in after.values())))
+        ok &= check("WAL row survived (memory id 4)",
+                    (4, "room-2", "lens", "50mm") in after["memories"])
+        ok &= check("config file identical",
+                    sha256_file(os.path.join(state_dir, "config.json")) == config_before)
+        ok &= check("launcher.log not restored",
+                    not os.path.exists(os.path.join(state_dir, "launcher.log")))
+
+        # Guard: restore must refuse while the server port answers.
+        listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        listener.bind(("127.0.0.1", 18787))
+        listener.listen(1)
+        try:
+            result = run_cli("restore", "--archive", archive, "--state-dir", state_dir,
+                             "--port", "18787")
+            ok &= check("restore refuses while server listens",
+                        result.returncode != 0, result.stderr.strip().splitlines()[0] if result.stderr else "")
+        finally:
+            listener.close()
+
+        # Guard: restore must refuse to overwrite newer local state, unless forced.
+        with open(os.path.join(state_dir, "newer-note.txt"), "w", encoding="utf-8") as handle:
+            handle.write("written after the backup\n")
+        result = run_cli("restore", "--archive", archive, "--state-dir", state_dir,
+                         "--port", "18787")
+        ok &= check("restore refuses newer local state without --force",
+                    result.returncode != 0)
+        result = run_cli("restore", "--archive", archive, "--state-dir", state_dir,
+                         "--port", "18787", "--force")
+        ok &= check("restore succeeds with --force", result.returncode == 0,
+                    result.stderr.strip())
+        after_forced = dump_database(os.path.join(state_dir, "hive.db"))
+        ok &= check("data still identical after forced restore", before == after_forced)
+
+        print("ROUND TRIP: %s" % (PASS if ok else FAIL))
+        return 0 if ok else 1
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
