@@ -274,14 +274,16 @@ internal object ClaudeExtensionInstaller {
     }
 
     /**
-     * Points the shipped combo override at the 9Router combo that serves Opus 5.5.
+     * Points the shipped combo override at the 9Router combo Darren uses.
      *
      * Runs on every launch, because the router is the thing that knows the combo
      * names and it may not have been up, or the combo may not have existed, when
      * the migration above ran. It only ever replaces the shipped name `claude1`:
      * any other value is the user's own combo and stays. When the router cannot
-     * be reached, or holds no combo that serves Opus 5.5, the file is left
-     * exactly as it is, so Claude keeps working on the combo it already had.
+     * be reached, or holds no combo at all, the file is left exactly as it is,
+     * so Claude keeps working on the combo it already had. Any model inside the
+     * combo serves the request; the combo is the Opus 5.5 endpoint, whatever AI
+     * it actually holds.
      */
     private fun refreshShippedCombo(context: Context) {
         val settingsFile = File(context.filesDir, "home/.claude/settings.json")
@@ -295,7 +297,7 @@ internal object ClaudeExtensionInstaller {
         }
         val combo = discoverOpusCombo()
         if (combo == null) {
-            Logger.i(TAG, "No 9Router combo serving Opus 5.5 was found; leaving the Claude Code model at $DEFAULT_MODEL")
+            Logger.i(TAG, "No 9Router combo was found; leaving the Claude Code model at $DEFAULT_MODEL")
             return
         }
         if (combo == SHIPPED_COMBO_NAME) return
@@ -323,19 +325,20 @@ internal object ClaudeExtensionInstaller {
     }
 
     /**
-     * The name of a 9Router combo that serves Opus 5.5, read from the router
-     * itself rather than from a name baked into the app.
+     * The name of the 9Router combo Darren uses, read from the router itself
+     * rather than from a name baked into the app.
      *
-     * One endpoint only: `/api/combos` answers with each combo and its
-     * members, so the pick can be the combo whose members include an Opus 5.5
-     * model. `/v1/models` is deliberately not used as a fallback: it lists
-     * combos without their members, so it cannot prove a combo serves Opus
-     * 5.5, and picking the single combo it holds would rewire Opus 5.5
-     * through a combo that may serve a different model entirely. A router
-     * that answers and holds no Opus 5.5 combo is a final answer, not a
-     * reason to retry; only a router that cannot be reached at all is tried
-     * again, a bounded number of times, because the server starts it beside
-     * the editor and it may only be seconds away.
+     * One endpoint only: `/api/combos` answers with each combo. Any combo
+     * works, whatever AI model it holds: the combo is the endpoint for the
+     * Opus 5.5 model label, and the model inside it is what actually
+     * answers. When the router holds several combos, the one marked default
+     * wins; with no default marked, the first combo wins. `/v1/models` is
+     * deliberately not used as a fallback: it lists combos without the
+     * default mark, so it cannot tell which one Darren chose. A router that
+     * answers and holds no combo is a final answer, not a reason to retry;
+     * only a router that cannot be reached at all is tried again, a bounded
+     * number of times, because the server starts it beside the editor and it
+     * may only be seconds away.
      */
     private fun discoverOpusCombo(): String? {
         var attempt = 0
@@ -356,7 +359,7 @@ internal object ClaudeExtensionInstaller {
     private data class ComboProbe(val combo: String?, val serverUp: Boolean)
 
     private fun probeCombosApi(): ComboProbe {
-        return probeNineRouter("/api/combos") { body -> comboServingOpus55(body) }
+        return probeNineRouter("/api/combos") { body -> pickCombo(body) }
     }
 
     /**
@@ -386,25 +389,29 @@ internal object ClaudeExtensionInstaller {
     }
 
     /**
-     * The first combo in a `/api/combos` body whose members include an Opus 5.5
-     * model, or null. The body is an array of combos, or an object holding one
-     * under `combos` or `data`; each combo names itself with `name` and lists
-     * its members with `models`. A name that is not one word of letters,
-     * digits, underscore or hyphen is not a combo name and is skipped, so a
-     * surprising answer cannot write an arbitrary string into the settings.
+     * The combo to use from a `/api/combos` body, or null when it holds none.
+     * The body is an array of combos, or an object holding one under `combos`
+     * or `data`; each combo names itself with `name`. Any combo works,
+     * whatever AI model its members hold: the combo is the endpoint for the
+     * Opus 5.5 model label, and the model inside it is what actually
+     * answers, so members are never checked. When several combos are
+     * present, the one marked default wins (`default`, `isDefault` or
+     * `is_default`); with no default marked, the first combo wins. A name
+     * that is not one word of letters, digits, underscore or hyphen is not a
+     * combo name and is skipped, so a surprising answer cannot write an
+     * arbitrary string into the settings.
      */
-    private fun comboServingOpus55(body: String): String? {
+    private fun pickCombo(body: String): String? {
         val array = combosArray(body) ?: return null
+        var first: String? = null
         for (i in 0 until array.length()) {
             val combo = array.optJSONObject(i) ?: continue
             val name = combo.optString("name")
             if (!COMBO_NAME.matches(name)) continue
-            val models = combo.optJSONArray("models") ?: continue
-            for (j in 0 until models.length()) {
-                if (models.optString(j).contains("opus-5-5", ignoreCase = true)) return name
-            }
+            if (first == null) first = name
+            if (combo.optBoolean("default") || combo.optBoolean("isDefault") || combo.optBoolean("is_default")) return name
         }
-        return null
+        return first
     }
 
     /** The combo array in a `/api/combos` body, whether it stands alone or sits under `combos` or `data`. */
