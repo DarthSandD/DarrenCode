@@ -67,10 +67,16 @@ ANDROID_INTERP = "/system/bin/linker64"
 # path because they ship and cannot run. A path belongs here only if it ships,
 # cannot run, and cannot be pruned.
 #
-# Empty. The last entry, @microsoft/mxc-sdk's bin/arm64/lxc-exec, is removed by
-# build-vscode-oss.sh's Prune stage along with the rest of that directory, so
-# any glibc executable a VS Code bump brings in now fails the sweep.
-FOREIGN_INTERP_ALLOWED = set()
+# The Claude Code CLI binary. It names musl's loader
+# (/lib/ld-musl-aarch64.so.1), not Android's, so the system cannot start it
+# directly; it runs through the musl loader the app ships, exec'd by
+# libclaude-launch.so, which is the sanctioned indirection for it. It cannot
+# be pruned: it is the CLI the bundled extension runs. The path carries the
+# extension version, so a version bump in download-claude-code.sh must move
+# this entry with it, or the sweep reports the stale entry and fails.
+FOREIGN_INTERP_ALLOWED = {
+    "extensions/Anthropic.claude-code-2.1.337/resources/native-binary/claude",
+}
 
 # Provided by the system on every supported device, so they never need bundling.
 BIONIC = {
