@@ -293,7 +293,11 @@ internal object ClaudeExtensionInstaller {
             overrides.optString(LEGACY_MODEL) == SHIPPED_COMBO_NAME -> LEGACY_MODEL
             else -> return
         }
-        val combo = discoverOpusCombo() ?: return
+        val combo = discoverOpusCombo()
+        if (combo == null) {
+            Logger.i(TAG, "No 9Router combo serving Opus 5.5 was found; leaving the Claude Code model at $DEFAULT_MODEL")
+            return
+        }
         if (combo == SHIPPED_COMBO_NAME) return
         overrides.put(key, combo)
         if (writeSettingsAtomically(settingsFile, settings)) {
@@ -322,24 +326,23 @@ internal object ClaudeExtensionInstaller {
      * The name of a 9Router combo that serves Opus 5.5, read from the router
      * itself rather than from a name baked into the app.
      *
-     * Two endpoints, in order. `/api/combos` answers with each combo and its
+     * One endpoint only: `/api/combos` answers with each combo and its
      * members, so the pick can be the combo whose members include an Opus 5.5
-     * model. `/v1/models` answers without a key and lists every model and combo
-     * the router can serve, with combos marked `owned_by: "combo"`, but it does
-     * not carry members, so it can only name a combo when the router holds
-     * exactly one. A router that answers and holds no Opus 5.5 combo is a final
-     * answer, not a reason to retry; only a router that cannot be reached at
-     * all is tried again, a bounded number of times, because the server starts
-     * it beside the editor and it may only be seconds away.
+     * model. `/v1/models` is deliberately not used as a fallback: it lists
+     * combos without their members, so it cannot prove a combo serves Opus
+     * 5.5, and picking the single combo it holds would rewire Opus 5.5
+     * through a combo that may serve a different model entirely. A router
+     * that answers and holds no Opus 5.5 combo is a final answer, not a
+     * reason to retry; only a router that cannot be reached at all is tried
+     * again, a bounded number of times, because the server starts it beside
+     * the editor and it may only be seconds away.
      */
     private fun discoverOpusCombo(): String? {
         var attempt = 0
         while (true) {
             val combos = probeCombosApi()
             if (combos.combo != null) return combos.combo
-            val models = probeModelsApi()
-            if (models.combo != null) return models.combo
-            if (combos.serverUp || models.serverUp) return null
+            if (combos.serverUp) return null
             if (++attempt >= COMBO_PROBE_ATTEMPTS) return null
             try {
                 Thread.sleep(COMBO_PROBE_RETRY_DELAY_MS)
@@ -354,10 +357,6 @@ internal object ClaudeExtensionInstaller {
 
     private fun probeCombosApi(): ComboProbe {
         return probeNineRouter("/api/combos") { body -> comboServingOpus55(body) }
-    }
-
-    private fun probeModelsApi(): ComboProbe {
-        return probeNineRouter("/v1/models") { body -> singleComboFromModels(body) }
     }
 
     /**
@@ -413,27 +412,6 @@ internal object ClaudeExtensionInstaller {
         runCatching { JSONArray(body) }.getOrNull()?.let { return it }
         val parsed = runCatching { JSONObject(body) }.getOrNull() ?: return null
         return parsed.optJSONArray("combos") ?: parsed.optJSONArray("data")
-    }
-
-    /**
-     * The combo in a `/v1/models` body, but only when the router holds exactly
-     * one: the list names combos without their members, so with two or more
-     * there is no way to tell which one serves Opus 5.5, and guessing would
-     * route the user through a combo they did not choose.
-     */
-    private fun singleComboFromModels(body: String): String? {
-        val parsed = runCatching { JSONObject(body) }.getOrNull() ?: return null
-        val data = parsed.optJSONArray("data") ?: return null
-        var found: String? = null
-        for (i in 0 until data.length()) {
-            val entry = data.optJSONObject(i) ?: continue
-            if (entry.optString("owned_by") != "combo") continue
-            val name = entry.optString("id")
-            if (!COMBO_NAME.matches(name)) continue
-            if (found != null) return null
-            found = name
-        }
-        return found
     }
 
     private fun extensionsDir(context: Context) =
