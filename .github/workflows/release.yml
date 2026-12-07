@@ -712,10 +712,14 @@ jobs:
       - name: Download SuperHive
         run: bash scripts/download-superhive.sh
 
-      # Claude Code is no longer bundled: the user installs the extension from
-      # the marketplace and the CLI comes inside it, so nothing of Anthropic's is
-      # redistributed here and the version is theirs to update. What this ships
-      # is musl's loader, which is the only way that CLI starts on Android.
+      # DarrenCode only: ships the Claude Code extension inside assets/extensions
+      # so a fresh install already has it. Beside SuperHive and for the same
+      # reason: a vendored bundle that extracts on first run.
+      - name: Download Claude Code
+        run: bash scripts/download-claude-code.sh
+
+      # What this ships is musl's loader, which is the only way the Claude Code
+      # CLI inside the bundled extension starts on Android.
       - name: Download musl loader
         run: bash scripts/download-musl-loader.sh
 
