@@ -246,11 +246,15 @@ class NodeService : Service() {
                 // alarm firing now would start nothing new.
                 ServerKeepAlive.markServing(this, true)
                 ServerKeepAlive.cancelRestart(this)
-                // The watchdog is the second net under the restart alarm: a
-                // periodic check that brings the server back if the one-shot
-                // alarm was lost or its start refused. Enqueued once; KEEP
-                // makes a second start a no-op.
-                ServerWatchdog.start(this)
+                // The heartbeat is the second net under the restart alarm: a
+                // standing exact alarm, owned by the system rather than by
+                // this process, that checks every fifteen minutes whether a
+                // serving run is still alive and restarts it when it is not.
+                // It replaces the WorkManager watchdog, which lived in this
+                // process and could be deferred or never run on Samsung:
+                // a watchdog that dies with the process it watches cannot
+                // be the thing that brings that process back.
+                ServerKeepAlive.scheduleHeartbeat(this)
                 // A stop still ending the last server would have this start refused as one
                 // already running; [stopEnded] launches it once that stop is over.
                 if (!stopInFlight) launchServer()
@@ -622,9 +626,9 @@ class NodeService : Service() {
         // this Stop two seconds later.
         ServerKeepAlive.markServing(this, false)
         ServerKeepAlive.cancelRestart(this)
-        // The user asked for it to end, so the watchdog stands down with it:
+        // The user asked for it to end, so the heartbeat stands down with it:
         // a periodic check that revived a stopped server would undo this Stop.
-        ServerWatchdog.stop(this)
+        ServerKeepAlive.cancelHeartbeat(this)
         cancelLaunch()
         // This run is over. A recovery chain already waiting out its backoff
         // cannot be cancelled from here -- it is not [launchJob] -- so it is
@@ -1305,7 +1309,7 @@ class NodeService : Service() {
         // turned a temporary failure (the system killing the server faster
         // than it could stay up) into a permanent stop that only a manual
         // relaunch could undo, which is the state Darren found the server
-        // in. Keeping the record lets the watchdog's periodic check and the
+        // in. Keeping the record lets the heartbeat alarm's periodic check and the
         // boot receiver bring the server back later, when the pressure that
         // killed it has eased, each with a fresh budget. Only the user's own
         // Stop, in [shutdown], clears the record.

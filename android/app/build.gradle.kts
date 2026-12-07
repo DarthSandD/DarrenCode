@@ -519,10 +519,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.service)
 
-    // WorkManager: periodic watchdog that brings the server back if the
-    // one-shot restart alarm was lost or its start refused.
-    implementation(libs.androidx.work.runtime.ktx)
-
     // Material Design
     implementation(libs.google.material)
 

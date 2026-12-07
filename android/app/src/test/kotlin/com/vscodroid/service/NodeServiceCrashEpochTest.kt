@@ -219,13 +219,8 @@ class NodeServiceCrashEpochTest {
         mockkObject(ServerKeepAlive)
         every { ServerKeepAlive.markServing(any(), any()) } just Runs
         every { ServerKeepAlive.cancelRestart(any()) } just Runs
-        // The SERVE branch starts the WorkManager watchdog and shutdown()
-        // stops it; WorkManager is not initialised in a unit test, so the
-        // watchdog is a no-op here. Its schedule is the survival net, not
-        // the crash budget these tests verify.
-        mockkObject(ServerWatchdog)
-        every { ServerWatchdog.start(any()) } just Runs
-        every { ServerWatchdog.stop(any()) } just Runs
+        every { ServerKeepAlive.scheduleHeartbeat(any()) } just Runs
+        every { ServerKeepAlive.cancelHeartbeat(any()) } just Runs
 
         val context = mockk<Context>(relaxed = true)
         every { context.filesDir } returns files

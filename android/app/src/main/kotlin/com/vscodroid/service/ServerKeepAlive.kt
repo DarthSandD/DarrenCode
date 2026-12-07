@@ -20,6 +20,19 @@ import com.vscodroid.util.Logger
  * turned a temporary failure into a permanent stop that nothing could
  * recover from. The alarm is what recovers the run the record says was alive.
  *
+ * A second alarm, the heartbeat, stands beside the one-shot restart alarm.
+ * The restart alarm is scheduled reactively -- on a swipe, or by a check
+ * that found the server dead -- so a kill that schedules nothing (the system
+ * taking the process for memory, with no swipe and no callback) leaves
+ * nothing to recover it. The heartbeat is scheduled proactively, every
+ * fifteen minutes while a run serves, and it re-schedules itself each time
+ * it fires, so the chain outlives any single death of the process. It is
+ * what replaces the WorkManager watchdog: a periodic check that lived in
+ * this process, which the system could defer or never run on Samsung, and
+ * which died with the process it was meant to watch. The heartbeat is owned
+ * by the system, not by the app: AlarmManager holds it, and it fires even
+ * when the app process is gone.
+ *
  * The record is written with commit(), not apply(), for the same reason the
  * heap latch in NodeService is: the event being recorded is a kill, and the
  * kill of this process often follows the one it is reacting to. A deferred
@@ -46,6 +59,17 @@ object ServerKeepAlive {
     private const val PREFS_NAME = "server_keep_alive"
     private const val PREF_WAS_SERVING = "was_serving"
     private const val REQUEST_CODE_RESTART = 1
+    private const val REQUEST_CODE_HEARTBEAT = 2
+
+    /**
+     * How often the heartbeat checks that a serving run is still alive.
+     *
+     * Fifteen minutes, the same interval the WorkManager watchdog used, and
+     * outside the nine-minute window Android enforces between
+     * `setExactAndAllowWhileIdle` alarms for one app, so the heartbeat is
+     * delivered on schedule rather than deferred behind the restart alarm.
+     */
+    internal const val HEARTBEAT_INTERVAL_MS = 15 * 60 * 1000L
 
     /**
      * How long after a swipe from Recents the restart is due.
@@ -83,6 +107,20 @@ object ServerKeepAlive {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
+    /** The intent the heartbeat alarm fires, aimed at [ServerRestartReceiver] by component. */
+    fun heartbeatIntent(context: Context): Intent =
+        Intent(context, ServerRestartReceiver::class.java).apply {
+            action = ServerRestartReceiver.ACTION_HEARTBEAT
+        }
+
+    private fun heartbeatPendingIntent(context: Context): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            REQUEST_CODE_HEARTBEAT,
+            heartbeatIntent(context),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
     /**
      * Schedules the restart [RESTART_ALARM_DELAY_MS] from now.
      *
@@ -95,8 +133,53 @@ object ServerKeepAlive {
      */
     fun scheduleRestart(context: Context) {
         val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
-        val pending = restartPendingIntent(context)
-        val triggerAt = SystemClock.elapsedRealtime() + RESTART_ALARM_DELAY_MS
+        scheduleAlarm(
+            alarmManager,
+            restartPendingIntent(context),
+            SystemClock.elapsedRealtime() + RESTART_ALARM_DELAY_MS,
+            "Restart scheduled in ${RESTART_ALARM_DELAY_MS}ms",
+            "Could not schedule the restart at all",
+        )
+    }
+
+    /**
+     * Schedules the heartbeat [HEARTBEAT_INTERVAL_MS] from now.
+     *
+     * The standing check that replaces the WorkManager watchdog. It is
+     * scheduled when a run starts serving and re-scheduled every time it
+     * fires, so the chain is unbroken for as long as the record says a
+     * server should exist. The receiver that answers it restarts a dead
+     * server and re-arms the next heartbeat; a Stop cancels it, so a
+     * stopped server is never revived. Same exact/inexact fallback as
+     * [scheduleRestart]: an inexact heartbeat still fires, and its start
+     * may still be refused, which the receiver logs rather than crashing
+     * over.
+     */
+    fun scheduleHeartbeat(context: Context) {
+        val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
+        scheduleAlarm(
+            alarmManager,
+            heartbeatPendingIntent(context),
+            SystemClock.elapsedRealtime() + HEARTBEAT_INTERVAL_MS,
+            "Heartbeat scheduled in ${HEARTBEAT_INTERVAL_MS}ms",
+            "Could not schedule the heartbeat at all",
+        )
+    }
+
+    /**
+     * One alarm, exact while the permission holds and inexact when it does
+     * not, so the restart and the heartbeat schedule the same way and a
+     * change to the fallback reaches both. The [label] is what is logged
+     * on success; the [failureLabel] what is logged when even the inexact
+     * fallback cannot be scheduled.
+     */
+    private fun scheduleAlarm(
+        alarmManager: AlarmManager,
+        pending: PendingIntent,
+        triggerAt: Long,
+        label: String,
+        failureLabel: String,
+    ) {
         try {
             if (canScheduleExactAlarms(alarmManager)) {
                 alarmManager.setExactAndAllowWhileIdle(
@@ -107,7 +190,7 @@ object ServerKeepAlive {
                     AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pending,
                 )
             }
-            Logger.i(TAG, "Restart scheduled in ${RESTART_ALARM_DELAY_MS}ms")
+            Logger.i(TAG, label)
         } catch (e: SecurityException) {
             // The permission went away between the check and the call.
             Logger.w(TAG, "Exact alarm refused; falling back to an inexact one", e)
@@ -116,7 +199,7 @@ object ServerKeepAlive {
                     AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pending,
                 )
             } catch (fallback: Exception) {
-                Logger.e(TAG, "Could not schedule the restart at all", fallback)
+                Logger.e(TAG, failureLabel, fallback)
             }
         }
     }
@@ -125,6 +208,12 @@ object ServerKeepAlive {
     fun cancelRestart(context: Context) {
         val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
         alarmManager.cancel(restartPendingIntent(context))
+    }
+
+    /** Cancels a heartbeat that was scheduled and has not fired. A no-op when there is none. */
+    fun cancelHeartbeat(context: Context) {
+        val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
+        alarmManager.cancel(heartbeatPendingIntent(context))
     }
 
     private fun canScheduleExactAlarms(alarmManager: AlarmManager): Boolean =
