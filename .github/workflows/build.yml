@@ -157,7 +157,7 @@ jobs:
             android/app/src/main/assets/nls/
             android/app/src/main/jniLibs/arm64-v8a/
             server/vscode-reh/
-          key: assets-${{ env.NDK_VERSION }}-${{ hashFiles('VSCODE_VERSION', 'VSCODE_COMMIT', 'VSCODE_LOC_COMMIT', 'patches/**', 'branding/**', 'scripts/build-vscode-oss.sh', 'scripts/patch-js-debug-env.py', 'scripts/patch-language-detection.py', 'scripts/test-language-detection.py', '.github/workflows/build-vscode-oss.yml', '.github/workflows/codeoss-build.yml', 'scripts/fetch-vscode-oss.sh', 'scripts/package-assets.sh', 'scripts/build-nls-bundles.py', 'scripts/verify-nls-parity.py', 'scripts/verify-server-tree.py', 'scripts/check-patch-fingerprints.py', 'scripts/check-editcontext-sync.py', 'scripts/check-editcontext-ime.js', 'scripts/lib/termux-packages.sh', 'scripts/download-termux-tools.sh', 'scripts/download-node.sh', 'scripts/patch-default-shell.py', 'scripts/patch-ssh-program.py', 'scripts/download-npm.sh', 'scripts/download-python.sh', 'scripts/patch-venv-home.py', 'scripts/download-extensions.sh', 'scripts/download-musl-loader.sh', 'scripts/download-superhive.sh', 'scripts/superhive-sqlite-shim/**', 'scripts/build-native-addons.sh', 'scripts/cond-clockwait.c', 'scripts/build-glibc-shim.sh', 'scripts/glibc-shim.c', 'scripts/gen-glibc-forwarders.py', 'scripts/build-termux-exec.sh', 'scripts/termux-exec.patch', 'scripts/build-exec-trampoline.sh', 'scripts/exec-trampoline.c', 'scripts/build-claude-shim.sh', 'scripts/seccomp-shim.c', 'scripts/claude-launch.c', 'android/app/src/main/assets/extensions/**', 'licenses/**', 'scripts/verify-termux-index.sh', 'scripts/termux-repo-key.asc', 'scripts/alpine-devel-616ae350.rsa.pub', 'scripts/verify-android-elf.py', 'scripts/patch-python-platform.py', 'scripts/check-extension.py') }}
+          key: assets-${{ env.NDK_VERSION }}-${{ hashFiles('VSCODE_VERSION', 'VSCODE_COMMIT', 'VSCODE_LOC_COMMIT', 'patches/**', 'branding/**', 'scripts/build-vscode-oss.sh', 'scripts/patch-js-debug-env.py', 'scripts/patch-language-detection.py', 'scripts/test-language-detection.py', '.github/workflows/build-vscode-oss.yml', '.github/workflows/codeoss-build.yml', 'scripts/fetch-vscode-oss.sh', 'scripts/package-assets.sh', 'scripts/build-nls-bundles.py', 'scripts/verify-nls-parity.py', 'scripts/verify-server-tree.py', 'scripts/check-patch-fingerprints.py', 'scripts/check-editcontext-sync.py', 'scripts/check-editcontext-ime.js', 'scripts/lib/termux-packages.sh', 'scripts/download-termux-tools.sh', 'scripts/download-node.sh', 'scripts/patch-default-shell.py', 'scripts/patch-ssh-program.py', 'scripts/download-npm.sh', 'scripts/download-python.sh', 'scripts/patch-venv-home.py', 'scripts/download-extensions.sh', 'scripts/download-musl-loader.sh', 'scripts/download-superhive.sh', 'scripts/superhive-sqlite-shim/**', 'scripts/download-claude-code.sh', 'scripts/build-native-addons.sh', 'scripts/cond-clockwait.c', 'scripts/build-glibc-shim.sh', 'scripts/glibc-shim.c', 'scripts/gen-glibc-forwarders.py', 'scripts/build-termux-exec.sh', 'scripts/termux-exec.patch', 'scripts/build-exec-trampoline.sh', 'scripts/exec-trampoline.c', 'scripts/build-claude-shim.sh', 'scripts/seccomp-shim.c', 'scripts/claude-launch.c', 'android/app/src/main/assets/extensions/**', 'licenses/**', 'scripts/verify-termux-index.sh', 'scripts/termux-repo-key.asc', 'scripts/alpine-devel-616ae350.rsa.pub', 'scripts/verify-android-elf.py', 'scripts/patch-python-platform.py', 'scripts/check-extension.py') }}
           # The fallback is what let a removed extension come back: it restores
           # any earlier tree, and the run then saves that tree forward under its
           # own key. It stays, because a partial hit still saves most of a build
@@ -272,10 +272,20 @@ jobs:
         if: steps.cache-assets.outputs.cache-hit != 'true'
         run: bash scripts/download-superhive.sh
 
-      # Claude Code is no longer bundled: the user installs the extension from
-      # the marketplace and the CLI comes inside it, so nothing of Anthropic's is
-      # redistributed here and the version is theirs to update. What this ships
-      # is musl's loader, which is the only way that CLI starts on Android.
+      # DarrenCode only: ships the Claude Code extension inside assets/extensions
+      # so a fresh install already has it, instead of Darren installing it by
+      # hand from the extension store every time. Beside SuperHive and for the
+      # same reason: a vendored bundle that extracts on first run. It runs after
+      # Download extensions on purpose: that script sweeps any extension
+      # directory it does not manage and that git does not track, and this one
+      # is neither, so running it first would have the sweep delete the tree
+      # this script just placed.
+      - name: Download Claude Code
+        if: steps.cache-assets.outputs.cache-hit != 'true'
+        run: bash scripts/download-claude-code.sh
+
+      # What this ships is musl's loader, which is the only way the Claude Code
+      # CLI inside the bundled extension starts on Android.
       - name: Download musl loader
         if: steps.cache-assets.outputs.cache-hit != 'true'
         run: bash scripts/download-musl-loader.sh
