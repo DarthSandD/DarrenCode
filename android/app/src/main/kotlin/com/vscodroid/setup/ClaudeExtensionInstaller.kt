@@ -39,6 +39,25 @@ internal object ClaudeExtensionInstaller {
     private const val MAX_REDIRECTS = 5
     private const val MAX_RESTARTS = 2
 
+    /** The model new Claude Code sessions start with. A fixed id, no date suffix, so the model behind it does not change silently. */
+    private const val DEFAULT_MODEL = "claude-opus-5-5"
+    /** The model the seed shipped before this change. */
+    private const val LEGACY_MODEL = "claude-opus-4-8"
+    /**
+     * The 9Router combo name the seed shipped. A value of this in the live
+     * settings is the app's own default, not the user's choice, so it may be
+     * replaced with the combo the router actually serves. Any other value is
+     * the user's and is never touched.
+     */
+    private const val SHIPPED_COMBO_NAME = "claude1"
+    private const val NINE_ROUTER_HOST = "127.0.0.1"
+    private const val NINE_ROUTER_PORT = 20128
+    private const val COMBO_PROBE_TIMEOUT_MS = 3_000
+    private const val COMBO_PROBE_ATTEMPTS = 3
+    private const val COMBO_PROBE_RETRY_DELAY_MS = 5_000L
+    /** A combo name is one word of letters, digits, underscore or hyphen, which is the shape 9Router itself enforces. */
+    private val COMBO_NAME = Regex("^[A-Za-z0-9_-]+$")
+
     private val DOWNLOAD_URL =
         "https://open-vsx.org/api/Anthropic/claude-code/$TARGET_PLATFORM/" +
             "$EXTENSION_VERSION/file/Anthropic.claude-code-$EXTENSION_VERSION@$TARGET_PLATFORM.vsix"
@@ -56,6 +75,9 @@ internal object ClaudeExtensionInstaller {
      */
     private val started = java.util.concurrent.atomic.AtomicBoolean(false)
 
+    /** At most one default-model migration per process, and none after one has been started. */
+    private val modelStarted = java.util.concurrent.atomic.AtomicBoolean(false)
+
     /**
      * Starts [installIfAbsent] on a background thread and returns immediately.
      *
@@ -66,6 +88,7 @@ internal object ClaudeExtensionInstaller {
      * launch picks it up from where the file on disk says it got to.
      */
     fun startBackgroundInstall(context: Context) {
+        ensureDefaultModel(context)
         if (isInstalled(context) || wasOfferedBefore(context)) return
         if (!started.compareAndSet(false, true)) return
         val app = context.applicationContext
@@ -186,6 +209,216 @@ internal object ClaudeExtensionInstaller {
         } finally {
             staging.deleteRecursively()
         }
+    }
+
+    /**
+     * Starts the default-model migration on a background thread and returns immediately.
+     *
+     * Called from [startBackgroundInstall] before its early returns, so it runs on
+     * every launch whether the extension still needs installing or not: the model
+     * default is the CLI's, not the install's, and an upgrade that already has the
+     * extension still carries the old default. At most one migration per process.
+     */
+    fun ensureDefaultModel(context: Context) {
+        if (!modelStarted.compareAndSet(false, true)) return
+        val app = context.applicationContext
+        Thread({
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+            migrateDefaultModel(app)
+            refreshShippedCombo(app)
+        }, "claude-default-model").apply { isDaemon = true }.start()
+    }
+
+    /**
+     * Moves the shipped Claude Code default from Opus 4.8 to Opus 5.5, once.
+     *
+     * The model is chosen by the Claude Code CLI, in `~/.claude/settings.json`:
+     * its `model` key names what every new session starts with, `modelOverrides`
+     * maps that id to the provider-side id the request is actually sent with
+     * (here, a 9Router combo name), and `modelSettings` holds the per-model
+     * effort level. The VS Code extension has no model setting of its own: its
+     * `claudeCode.*` keys name the process wrapper, the permission mode and the
+     * environment variables, and its bundled CLI reads this same file, as does
+     * the `claude()` in the terminal. So this file is the one place the default
+     * can be set for both.
+     *
+     * Only a file that still carries the shipped default is touched: `model`
+     * exactly `claude-opus-4-8`. A file naming another model, or none, is the
+     * user's choice and is left alone. The override and the effort entry are
+     * re-keyed under the new model id with their values kept, so a combo the
+     * user set keeps routing and an effort level they set keeps applying. A
+     * marker file records that the migration ran, so a user who puts Opus 4.8
+     * back afterwards is not fought on the next launch.
+     */
+    private fun migrateDefaultModel(context: Context) {
+        val settingsFile = File(context.filesDir, "home/.claude/settings.json")
+        val marker = File(settingsFile.parentFile, ".darrencode-opus55-default")
+        if (marker.isFile || !settingsFile.isFile) return
+        val settings = runCatching { JSONObject(settingsFile.readText()) }.getOrNull() ?: run {
+            Logger.w(TAG, "Could not read the Claude Code settings; leaving the model as it is")
+            return
+        }
+        if (settings.optString("model") != LEGACY_MODEL) return
+        settings.put("model", DEFAULT_MODEL)
+        rekey(settings.optJSONObject("modelOverrides"), LEGACY_MODEL, DEFAULT_MODEL)
+        rekey(settings.optJSONObject("modelSettings"), LEGACY_MODEL, DEFAULT_MODEL)
+        if (!writeSettingsAtomically(settingsFile, settings)) return
+        runCatching { marker.createNewFile() }
+        Logger.i(TAG, "Claude Code default model moved to $DEFAULT_MODEL")
+    }
+
+    /** Moves [oldKey] to [newKey] inside [obj], keeping its value, unless the new key is already there. */
+    private fun rekey(obj: JSONObject?, oldKey: String, newKey: String) {
+        if (obj == null || !obj.has(oldKey) || obj.has(newKey)) return
+        obj.put(newKey, obj.remove(oldKey))
+    }
+
+    /**
+     * Points the shipped combo override at the 9Router combo Darren uses.
+     *
+     * Runs on every launch, because the router is the thing that knows the combo
+     * names and it may not have been up, or the combo may not have existed, when
+     * the migration above ran. It only ever replaces the shipped name `claude1`:
+     * any other value is the user's own combo and stays. When the router cannot
+     * be reached, or holds no combo at all, the file is left exactly as it is,
+     * so Claude keeps working on the combo it already had. Any model inside the
+     * combo serves the request; the combo is the Opus 5.5 endpoint, whatever AI
+     * it actually holds.
+     */
+    private fun refreshShippedCombo(context: Context) {
+        val settingsFile = File(context.filesDir, "home/.claude/settings.json")
+        if (!settingsFile.isFile) return
+        val settings = runCatching { JSONObject(settingsFile.readText()) }.getOrNull() ?: return
+        val overrides = settings.optJSONObject("modelOverrides") ?: return
+        val key = when {
+            overrides.optString(DEFAULT_MODEL) == SHIPPED_COMBO_NAME -> DEFAULT_MODEL
+            overrides.optString(LEGACY_MODEL) == SHIPPED_COMBO_NAME -> LEGACY_MODEL
+            else -> return
+        }
+        val combo = discoverOpusCombo()
+        if (combo == null) {
+            Logger.i(TAG, "No 9Router combo was found; leaving the Claude Code model at $DEFAULT_MODEL")
+            return
+        }
+        if (combo == SHIPPED_COMBO_NAME) return
+        overrides.put(key, combo)
+        if (writeSettingsAtomically(settingsFile, settings)) {
+            Logger.i(TAG, "Claude Code now routes $DEFAULT_MODEL through the 9Router combo $combo")
+        }
+    }
+
+    /**
+     * Writes [settings] beside [file] and renames, so a kill mid-write leaves the
+     * previous file rather than a truncated one the CLI refuses to read.
+     */
+    private fun writeSettingsAtomically(file: File, settings: JSONObject): Boolean {
+        return runCatching {
+            val temp = File(file.parentFile, "${file.name}.tmp")
+            temp.writeText(settings.toString(2))
+            if (!temp.renameTo(file)) {
+                Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
+            true
+        }.onFailure {
+            Logger.w(TAG, "Could not write the Claude Code settings: ${it.message}")
+        }.getOrDefault(false)
+    }
+
+    /**
+     * The name of the 9Router combo Darren uses, read from the router itself
+     * rather than from a name baked into the app.
+     *
+     * One endpoint only: `/api/combos` answers with each combo. Any combo
+     * works, whatever AI model it holds: the combo is the endpoint for the
+     * Opus 5.5 model label, and the model inside it is what actually
+     * answers. When the router holds several combos, the one marked default
+     * wins; with no default marked, the first combo wins. `/v1/models` is
+     * deliberately not used as a fallback: it lists combos without the
+     * default mark, so it cannot tell which one Darren chose. A router that
+     * answers and holds no combo is a final answer, not a reason to retry;
+     * only a router that cannot be reached at all is tried again, a bounded
+     * number of times, because the server starts it beside the editor and it
+     * may only be seconds away.
+     */
+    private fun discoverOpusCombo(): String? {
+        var attempt = 0
+        while (true) {
+            val combos = probeCombosApi()
+            if (combos.combo != null) return combos.combo
+            if (combos.serverUp) return null
+            if (++attempt >= COMBO_PROBE_ATTEMPTS) return null
+            try {
+                Thread.sleep(COMBO_PROBE_RETRY_DELAY_MS)
+            } catch (e: InterruptedException) {
+                return null
+            }
+        }
+    }
+
+    /** What one probe of the router found: a combo name, and whether the router answered at all. */
+    private data class ComboProbe(val combo: String?, val serverUp: Boolean)
+
+    private fun probeCombosApi(): ComboProbe {
+        return probeNineRouter("/api/combos") { body -> pickCombo(body) }
+    }
+
+    /**
+     * GETs [path] from the bundled 9Router and hands the body to [pick].
+     * A connection the router refused, or a read that timed out, is reported as
+     * the router not being up; any HTTP answer, usable or not, is reported as
+     * up, because the router is there and the answer is its own.
+     */
+    private fun probeNineRouter(path: String, pick: (String) -> String?): ComboProbe {
+        val url = URL("http://$NINE_ROUTER_HOST:$NINE_ROUTER_PORT$path")
+        return try {
+            val connection = (url.openConnection() as HttpURLConnection).apply {
+                connectTimeout = COMBO_PROBE_TIMEOUT_MS
+                readTimeout = COMBO_PROBE_TIMEOUT_MS
+                setRequestProperty("Accept", "application/json")
+            }
+            try {
+                if (connection.responseCode != HttpURLConnection.HTTP_OK) return ComboProbe(null, true)
+                val body = connection.inputStream.bufferedReader().use { it.readText() }
+                ComboProbe(runCatching { pick(body) }.getOrNull(), true)
+            } finally {
+                connection.disconnect()
+            }
+        } catch (e: Exception) {
+            ComboProbe(null, false)
+        }
+    }
+
+    /**
+     * The combo to use from a `/api/combos` body, or null when it holds none.
+     * The body is an array of combos, or an object holding one under `combos`
+     * or `data`; each combo names itself with `name`. Any combo works,
+     * whatever AI model its members hold: the combo is the endpoint for the
+     * Opus 5.5 model label, and the model inside it is what actually
+     * answers, so members are never checked. When several combos are
+     * present, the one marked default wins (`default`, `isDefault` or
+     * `is_default`); with no default marked, the first combo wins. A name
+     * that is not one word of letters, digits, underscore or hyphen is not a
+     * combo name and is skipped, so a surprising answer cannot write an
+     * arbitrary string into the settings.
+     */
+    private fun pickCombo(body: String): String? {
+        val array = combosArray(body) ?: return null
+        var first: String? = null
+        for (i in 0 until array.length()) {
+            val combo = array.optJSONObject(i) ?: continue
+            val name = combo.optString("name")
+            if (!COMBO_NAME.matches(name)) continue
+            if (first == null) first = name
+            if (combo.optBoolean("default") || combo.optBoolean("isDefault") || combo.optBoolean("is_default")) return name
+        }
+        return first
+    }
+
+    /** The combo array in a `/api/combos` body, whether it stands alone or sits under `combos` or `data`. */
+    private fun combosArray(body: String): JSONArray? {
+        runCatching { JSONArray(body) }.getOrNull()?.let { return it }
+        val parsed = runCatching { JSONObject(body) }.getOrNull() ?: return null
+        return parsed.optJSONArray("combos") ?: parsed.optJSONArray("data")
     }
 
     private fun extensionsDir(context: Context) =

@@ -444,6 +444,7 @@ jobs:
           node scripts/test-page-scripts.js
           node scripts/test-server-serve-file.js
           node scripts/test-worker-thread-patches.js
+          node scripts/test-superhive-extension-drive.js
 
       - name: Run lint
         working-directory: android

@@ -21,9 +21,10 @@
          nothing left to say. Read those two files before adding a line back;
          `NodeService.degradableNotificationText` names the same check. -->
     <string name="action_stop">Arresta server</string>
+    <string name="action_allow_unrestricted_battery">Consenti uso illimitato della batteria</string>
 
-    <!-- Shown once the automatic restart budget is spent. Replaces the two
-         strings above in the same notification, which then carries no Stop
+    <!-- Shown once the automatic restart budget is spent. Replaces the
+         string above in the same notification, which then carries no Stop
          action because there is nothing left to stop. -->
     <string name="notification_title_stopped">Server DarrenCode arrestato</string>
     <string name="notification_text_stopped">Arresti anomali ripetuti del server. Riavvia l\'app.</string>
@@ -738,12 +739,4 @@
     <string name="about_version_unknown">sconosciuta</string>
     <string name="saf_folder_unavailable">La copia locale di questa cartella del dispositivo non è più disponibile. Apri di nuovo la cartella dal dispositivo.</string>
     <string name="saf_workspace_multiple_folders">Questa area di lavoro comprende più di una cartella del dispositivo. Viene sincronizzata solo una cartella del dispositivo alla volta; le modifiche nelle altre restano in DarrenCode finché quelle cartelle non vengono aperte direttamente.</string>
-    <!-- The battery-exemption prompt. Written as a dialog rather than a toast
-         because it explains a decision the user has to take, and Play's
-         BatteryLife rule wants the reason shown before the system page opens. -->
-    <string name="battery_exemption_title">Keep the server running in the background</string>
-    <string name="battery_exemption_message">DarrenCode runs an editor server on this phone. Some phones stop it while you are in another app, or after the screen has been off for a while, and the editor then has to start again when you come back.\n\nAllowing DarrenCode to run without battery restrictions keeps that server up. The app does nothing in the background except keep its own local server and terminals alive; nothing is sent anywhere.\n\nYou can undo this in Settings, under Battery, at any time.</string>
-    <string name="battery_exemption_allow">Allow</string>
-    <string name="battery_exemption_later">Not now</string>
-    <string name="battery_exemption_open_failed">This phone did not open its battery settings. Open Settings, then Battery, then find DarrenCode and allow background activity.</string>
 </resources>

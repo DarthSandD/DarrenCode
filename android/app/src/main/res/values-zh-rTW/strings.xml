@@ -21,9 +21,10 @@
          nothing left to say. Read those two files before adding a line back;
          `NodeService.degradableNotificationText` names the same check. -->
     <string name="action_stop">停止伺服器</string>
+    <string name="action_allow_unrestricted_battery">允許不受限制地使用電池</string>
 
-    <!-- Shown once the automatic restart budget is spent. Replaces the two
-         strings above in the same notification, which then carries no Stop
+    <!-- Shown once the automatic restart budget is spent. Replaces the
+         string above in the same notification, which then carries no Stop
          action because there is nothing left to stop. -->
     <string name="notification_title_stopped">DarrenCode 伺服器已停止</string>
     <string name="notification_text_stopped">伺服器多次當機，請重新啟動應用程式。</string>
@@ -716,12 +717,4 @@
     <string name="about_version_unknown">不明</string>
     <string name="saf_folder_unavailable">此裝置資料夾的本機副本已無法使用。請從裝置重新開啟該資料夾。</string>
     <string name="saf_workspace_multiple_folders">此工作區包含多個裝置資料夾。每次僅同步一個裝置資料夾；其他資料夾中的修改會保留在 DarrenCode 內，直到直接開啟這些資料夾。</string>
-    <!-- The battery-exemption prompt. Written as a dialog rather than a toast
-         because it explains a decision the user has to take, and Play's
-         BatteryLife rule wants the reason shown before the system page opens. -->
-    <string name="battery_exemption_title">Keep the server running in the background</string>
-    <string name="battery_exemption_message">DarrenCode runs an editor server on this phone. Some phones stop it while you are in another app, or after the screen has been off for a while, and the editor then has to start again when you come back.\n\nAllowing DarrenCode to run without battery restrictions keeps that server up. The app does nothing in the background except keep its own local server and terminals alive; nothing is sent anywhere.\n\nYou can undo this in Settings, under Battery, at any time.</string>
-    <string name="battery_exemption_allow">Allow</string>
-    <string name="battery_exemption_later">Not now</string>
-    <string name="battery_exemption_open_failed">This phone did not open its battery settings. Open Settings, then Battery, then find DarrenCode and allow background activity.</string>
 </resources>

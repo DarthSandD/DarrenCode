@@ -1529,7 +1529,7 @@ internal fun hiveBashFunctions(): String = """
 __vscodroid_hive_cli="${'$'}PREFIX/share/superhive/dist/cli.js"
 function hive {
     if [ ! -f "${'$'}__vscodroid_hive_cli" ]; then
-        echo "hive: SuperHive is not bundled in this build" >&2
+        echo "hive: StyxRoom is not bundled in this build" >&2
         return 127
     fi
     node "${'$'}__vscodroid_hive_cli" "${'$'}@"

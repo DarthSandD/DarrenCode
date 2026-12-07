@@ -587,6 +587,7 @@ jobs:
           node scripts/test-page-scripts.js
           node scripts/test-server-serve-file.js
           node scripts/test-worker-thread-patches.js
+          node scripts/test-superhive-extension-drive.js
 
       # What lint.yml runs beyond the block above, for the reason its header gives: a tag may
       # name a commit that reached main through neither pull_request nor push. These ask the
@@ -704,16 +705,21 @@ jobs:
       - name: Download 9Router
         run: bash scripts/download-9router.sh
 
-      # Beside 9Router: both are vendored npm bundles that land in
-      # assets/usr/share. A tag must not produce a thinner tree than a PR build,
-      # which is what check-build-steps.py failed on when this was missing here.
+      # DarrenCode only: ships the SuperHive CLI inside usr/ so a fresh
+      # install can host a Hive Server the agent CLIs join. Beside 9Router
+      # and for the same reason: both are vendored npm bundles that extract
+      # into usr/share on first run.
       - name: Download SuperHive
         run: bash scripts/download-superhive.sh
 
-      # Claude Code is no longer bundled: the user installs the extension from
-      # the marketplace and the CLI comes inside it, so nothing of Anthropic's is
-      # redistributed here and the version is theirs to update. What this ships
-      # is musl's loader, which is the only way that CLI starts on Android.
+      # DarrenCode only: ships the Claude Code extension inside assets/extensions
+      # so a fresh install already has it. Beside SuperHive and for the same
+      # reason: a vendored bundle that extracts on first run.
+      - name: Download Claude Code
+        run: bash scripts/download-claude-code.sh
+
+      # What this ships is musl's loader, which is the only way the Claude Code
+      # CLI inside the bundled extension starts on Android.
       - name: Download musl loader
         run: bash scripts/download-musl-loader.sh
 

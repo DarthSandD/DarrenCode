@@ -40,7 +40,7 @@ Versions are deliberately not listed unless pinned in this repository: most comp
 | PSReadLine | BSD-2-Clause | https://github.com/PowerShell/PSReadLine. Prebuilt .NET assemblies carried by the terminal's PowerShell shell integration; they have no use on Android and are listed because they are redistributed |
 | distlib | PSF-2.0 | https://github.com/pypa/distlib, vendored inside the bundled pip. Ships six prebuilt Windows launchers, redistributed unused |
 | @github/copilot (GitHub Copilot CLI) | GitHub Copilot CLI License, proprietary | Redistributed under GitHub, Inc.'s own terms as a dependency of the Copilot extension. The full text ships in the server tree; the reasoning is in `docs/LEGAL_NOTICES.md` |
-| musl (dynamic loader) | MIT | Alpine Linux package, https://musl.libc.org, bundled so the Claude Code CLI can run; the CLI itself is installed by the user and is not redistributed here |
+| musl (dynamic loader) | MIT | Alpine Linux package, https://musl.libc.org, bundled so the Claude Code CLI can run; the CLI ships inside the bundled Claude Code extension, under Anthropic's own terms (see the note below the Bundled VS Code Extensions table) |
 
 ## Bundled Native Components
 
@@ -233,6 +233,20 @@ against the download script's list on, so a bundled extension cannot lose its
 row here and a row cannot outlive the extension it describes.
 
 VSCodroid's own bundled extensions (`vscodroid.*`) are covered by this repository's MIT `LICENSE`.
+
+### Claude Code
+
+Claude Code (`Anthropic.claude-code`, version 2.1.337) is bundled separately, by
+`scripts/download-claude-code.sh` at build time, so a fresh install already has
+it. It is not a row in the table above, because that table is the one
+`scripts/check-bundled-extensions.py` matches against the download script's
+list, and its licence rule only admits MIT, Apache-2.0, BSD-2-Clause,
+BSD-3-Clause and ISC. Claude Code is proprietary: "© Anthropic PBC. All rights
+reserved. Use is subject to the Legal Agreements outlined here:
+https://code.claude.com/docs/en/legal-and-compliance." It ships under
+Anthropic's own terms, at Darren's request, because he installs the extension
+from the store on every fresh install anyway; the version is pinned in the
+download script, not left to the store. See also `docs/LEGAL_NOTICES.md`.
 
 ## Termux Project
 

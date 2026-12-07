@@ -1,7 +1,7 @@
 {
   "displayName": "DarrenCode ようこそ",
   "walkthrough.claude.title": "Claude Code の準備ができました",
-  "walkthrough.claude.description": "Claude Code はサイドバーで開き、作業中のファイルを編集します。\n\nアプリに同梱された **9Router** ゲートウェイと通信するため、最初のセッションの前に 9Router でプロバイダーを追加してください。プロバイダーがないとゲートウェイは 401 を返し、チャットにエラーが表示されます。\n\nClaude Code がまだインストールされていない場合、アプリは最初にネットワークに接続したときに Open VSX から取得します。\n\n[プロバイダーを追加](http://localhost:20128)\n\n[Claude Code を開く](command:claude-vscode.sidebar.open)",
+  "walkthrough.claude.description": "Claude Code はサイドバーで開き、作業中のファイルを編集します。\n\nアプリに同梱された **Styx Router** ゲートウェイと通信するため、最初のセッションの前に Styx Router でプロバイダーを追加してください。プロバイダーがないとゲートウェイは 401 を返し、チャットにエラーが表示されます。\n\nClaude Code がまだインストールされていない場合、アプリは最初にネットワークに接続したときに Open VSX から取得します。\n\n[プロバイダーを追加](http://localhost:20128)\n\n[Claude Code を開く](command:claude-vscode.sidebar.open)",
   "description": "DarrenCode のようこそガイド",
   "config.layout.autoHideSideBar": "ファイルやターミナルを開いたときにサイドバーを閉じます。auto ならスマートフォンでは縦向きでも横向きでもオン、タブレットではオフです。自分で決めたいときはここで on か off を選んでください。",
   "command.welcome.open": "DarrenCode: ようこそページを開く",

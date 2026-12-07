@@ -1,7 +1,7 @@
 {
   "displayName": "DarrenCode Vítejte",
   "walkthrough.claude.title": "Claude Code je připraven",
-  "walkthrough.claude.description": "Claude Code se otevírá v postranním panelu a upravuje soubor, na kterém pracujete.\n\nKomunikuje s bránou **9Router**, která je součástí aplikace, takže si před prvním sezením přidejte poskytovatele v 9Routeru: bez něj brána odpovídá 401 a v chatu se zobrazí chyba.\n\nPokud Claude Code ještě není nainstalován, aplikace jej stáhne z Open VSX při prvním připojení k síti.\n\n[Přidat poskytovatele](http://localhost:20128)\n\n[Otevřít Claude Code](command:claude-vscode.sidebar.open)",
+  "walkthrough.claude.description": "Claude Code se otevírá v postranním panelu a upravuje soubor, na kterém pracujete.\n\nKomunikuje s bránou **Styx Router**, která je součástí aplikace, takže si před prvním sezením přidejte poskytovatele v Styx Routeru: bez něj brána odpovídá 401 a v chatu se zobrazí chyba.\n\nPokud Claude Code ještě není nainstalován, aplikace jej stáhne z Open VSX při prvním připojení k síti.\n\n[Přidat poskytovatele](http://localhost:20128)\n\n[Otevřít Claude Code](command:claude-vscode.sidebar.open)",
   "description": "Uvítací průvodce DarrenCodeem",
   "config.layout.autoHideSideBar": "Zavře postranní panel, když otevřete soubor nebo terminál. Volba auto to zapne na telefonu, na výšku i na šířku, a vypne na tabletu. Volbou on nebo off si to tady můžete určit sami.",
   "command.welcome.open": "DarrenCode: Otevřít uvítání",

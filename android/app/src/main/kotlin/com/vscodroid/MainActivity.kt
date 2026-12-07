@@ -174,16 +174,6 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
     private var backgroundedAt = 0L
     private var bridgeInitialized = false
 
-    /**
-     * True when the battery prompt was owed a screen that had not started yet.
-     *
-     * `onCreate` runs before the window has a token, and `show()` on a dialog whose
-     * window token is dead throws on the main thread. The other startup warnings go
-     * through `AppNotices`, which holds a notice for the next `onStart`; this one
-     * needs its own dialog with an action, so it holds the fact itself. See
-     * [showOwedBatteryPrompt].
-     */
-    internal var batteryPromptOwed = false
 
     /**
      * The TLS refusals already put on screen, so a page failing many requests to
@@ -1110,10 +1100,6 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         // show before it has started: with its once key it is held, unspent, and shown at onStart.
         checkStorageHealth()
         checkWebViewVersion()
-        // The one prompt that changes whether the server is still up when the user
-        // comes back. Held for onStart when this screen has not started yet, which is
-        // the usual case: onCreate runs before the window has a token.
-        checkBatteryExemption()
         // Reading it here, and not only in onNewIntent, serves a callback that
         // starts this screen with nothing of it left to restore. A screen restored
         // after the app was killed while the browser had it gets the callback in
@@ -1562,9 +1548,6 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         handleResumeFromBackground()
         refreshToolchainCommands()
         AppNotices.flush(this)
-        // The question onCreate could not show yet. Answering it once is all this is
-        // for; see KEY_BATTERY_PROMPT_ANSWERED.
-        showOwedBatteryPrompt()
         // The question that was raised while this screen was stopped.
         showOwedWorkspaceQuestion(starting = true)
     }
@@ -4069,15 +4052,6 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         /** The WebView version the user was last warned is below the floor. */
         internal const val KEY_WEBVIEW_WARNED = "webview_below_minimum_warned"
 
-        /**
-         * Whether the battery-optimisation prompt has been answered, either way.
-         *
-         * Set by the dialog's two buttons, never by merely showing it: a screen that
-         * ends under the dialog, or a process the system kills on a cold start, must
-         * not leave an unanswered question marked as answered. The exemption itself
-         * is read from the platform each launch, so this only bounds the asking.
-         */
-        internal const val KEY_BATTERY_PROMPT_ANSWERED = "battery_exemption_prompted"
 
         /** The build that last dropped the WebView's HTTP cache, `versionName/versionCode`. */
         private const val KEY_WEBVIEW_CACHE_BUILD = "webview_cache_build"
