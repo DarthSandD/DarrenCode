@@ -43,12 +43,46 @@ local state with the backup, after checks. Last backup wins.
 
 - `superhive_backup.py`: export, verify, restore. Python 3 standard
   library only.
+- `drive_auth.py`: the one-tap Google sign-in. Opens the Google sign-in
+  page, catches the authorization code on a loopback address, exchanges
+  it for tokens, and stores the refresh token at 0600. Python 3
+  standard library only.
+- `drive_oauth_client.json`: the OAuth client ID, filled once by the
+  developer (see "One-time developer setup" below). Darren never edits
+  this file.
 - `drive_sync.py`: upload, list, download against the Google Drive API
-  v3. Python 3 standard library only (urllib). Takes an
-  already-authorized credential; it performs no sign-in itself.
+  v3. Python 3 standard library only (urllib). Takes the credential
+  written by `drive_auth.py signin`; it performs no sign-in itself.
 - `test_superhive_backup.py`: round-trip test on a sample database.
   Run it with `python3 test_superhive_backup.py`.
+- `test_drive_auth.py`: tests for the sign-in flow against a local stub
+  server, no live Google call. Run it with `python3 test_drive_auth.py`.
 - `README.md`: this file.
+
+## Sign in once: Darren's only step
+
+Run in the phone Linux layer (Termux shell):
+
+```
+python3 scripts/superhive-drive-sync/drive_auth.py signin
+```
+
+It prints a Google sign-in link and opens it in the browser. Darren taps
+it, signs in with the Google account whose Drive should hold the backups,
+and grants Drive access. Google sends the browser back to this phone, the
+script catches the sign-in there, and the refresh token is stored at
+`~/.config/darrencode/drive-credentials.json` (mode 0600). That is the
+whole step. No Cloud Console, no Playground, no token to copy by hand.
+
+Check the sign-in any time with:
+
+```
+python3 scripts/superhive-drive-sync/drive_auth.py status
+python3 scripts/superhive-drive-sync/drive_auth.py status --live
+```
+
+The `--live` form also exchanges the stored token and confirms Drive
+answers. If the token was revoked, sign in again with the same command.
 
 ## Back up from the old phone
 
@@ -69,6 +103,7 @@ Install the app, run SuperHive once so `~/.superhive` exists, then stop
 it. Then, in the phone Linux layer:
 
 ```
+python3 scripts/superhive-drive-sync/drive_auth.py signin
 python3 scripts/superhive-drive-sync/drive_sync.py download --out /tmp/superhive-restore.tar.gz
 python3 scripts/superhive-drive-sync/superhive_backup.py verify --archive /tmp/superhive-restore.tar.gz
 python3 scripts/superhive-drive-sync/superhive_backup.py restore --archive /tmp/superhive-restore.tar.gz
@@ -90,35 +125,40 @@ into the `DarrenCode SuperHive` folder, download it on the new phone,
 then run `verify` and `restore` above. The archive format is identical
 either way.
 
-## The step Darren must do himself: Google sign-in
+## One-time developer setup (not Darren's step)
 
-The upload script cannot sign in to Google on its own, and no credential
-is stored in this repo. Darren does this once, in his own browser:
+The sign-in works because the OAuth client is pre-configured in
+`drive_oauth_client.json`. Darren never touches this file or this
+section. A developer does it once, before the APK is built with the
+client ID inside:
 
-1. Open Google Cloud Console and sign in with the Google account whose
-   Drive should hold the backups. Create a project (any name, for
-   example `DarrenCode SuperHive Backup`), then enable the Google Drive
-   API for it.
+1. Open Google Cloud Console and sign in with the Darren Labs Google
+   account. Create a project (any name, for example `DarrenCode
+   SuperHive Backup`), then enable the Google Drive API for it (APIs
+   and Services, Library, search "Google Drive API", Enable).
 2. In APIs and Services, Credentials, create an OAuth client ID of type
-   Web application. Add this exact authorized redirect URI, with no
-   trailing slash: `https://developers.google.com/oauthplayground`
-3. Open the Google OAuth 2.0 Playground at
-   `https://developers.google.com/oauthplayground`, open its settings
-   (gear icon), tick "Use your own OAuth credentials", and paste the
-   client ID and client secret from step 2.
-4. In the Playground's "Input your own scopes" box, enter exactly:
-   `https://www.googleapis.com/auth/drive.file`
-   Then Authorize APIs, sign in with the same Google account, and consent.
-5. Click "Exchange authorization code for tokens". Copy the
-   `refresh_token` from the response.
-6. Save a file at `~/.config/darrencode/drive-credentials.json` with
-   mode 0600, holding only these three values:
-   `{"client_id": "...", "client_secret": "...", "refresh_token": "..."}`
-   Then run: `chmod 600 ~/.config/darrencode/drive-credentials.json`
-   The upload script exchanges the refresh token for a fresh access
-   token on every run, so no further sign-in is needed while the refresh
-   token stays valid. If Google ever reports the refresh token invalid,
-   repeat steps 3 to 5.
+   Desktop app. Give it any name, for example `DarrenCode SuperHive`.
+   Google shows a client ID and a client secret.
+3. Open `scripts/superhive-drive-sync/drive_oauth_client.json` and
+   replace the placeholder value with the real client ID. The file
+   holds exactly two fields: `client_id` (required) and
+   `client_secret` (optional). Paste the secret too if one was shown;
+   if the secret is left empty, the flow uses PKCE only, which Google
+   accepts for a Desktop app client. Do not commit a real secret to a
+   public repo; fill the secret at build time from a private source
+   if the repo is public.
+4. Rebuild the APK so the filled config ships with it, then confirm
+   the placeholder is gone: `grep REPLACE-ME
+   scripts/superhive-drive-sync/drive_oauth_client.json` must print
+   nothing. If the placeholder is still there, `drive_auth.py signin`
+   refuses with a clear message instead of sending Darren to a broken
+   Google page.
+
+Why a Desktop app client: Google allows any loopback redirect URI
+(`http://127.0.0.1:<port>`) for that type, so no exact redirect URI has
+to be registered, and the phone catches the sign-in on a local port
+with no code to paste. No redirect URI, no Playground, no manual
+token for anyone.
 
 Scope note: `drive.file` is deliberately narrow. The app can only see
 and manage files it created itself, never the rest of the Drive. The
@@ -138,21 +178,33 @@ All calls are Drive API v3, as documented by Google. Upload:
 for archives up to 5 MB, and `uploadType=resumable` above that. Folder
 create and file list: `POST` and `GET
 https://www.googleapis.com/drive/v3/files`. Download: `GET
-https://www.googleapis.com/drive/v3/files/{id}?alt=media`. Token
-exchange: `POST https://www.googleapis.com/oauth2/v4/token` with
-`grant_type=refresh_token`.
+https://www.googleapis.com/drive/v3/files/{id}?alt=media`. Sign-in:
+`GET https://accounts.google.com/o/oauth2/v2/auth` with PKCE, then
+token exchange: `POST https://oauth2.googleapis.com/token` with
+`grant_type=authorization_code` (first sign-in) or
+`grant_type=refresh_token` (every later run).
 
 ## What is verified, and what is not
 
-Verified in this sandbox (see `test_superhive_backup.py`, exit code 0):
-export, verify, delete-the-original, restore, and byte-for-byte row
+Verified in this sandbox (exit code 0): `test_superhive_backup.py`
+(export, verify, delete-the-original, restore, and byte-for-byte row
 comparison, including a row left in the write-ahead log, plus the two
-restore guards (server listening, newer local state). Not verified: a
-live upload or download against Google Drive, which needs Darren's
-OAuth from the step above, and a restore on a real phone against the
-real SuperHive database filename, which this checkout does not contain.
-The export handles any SQLite filename it finds, so the unknown filename
-is covered by design, not by a guess.
+restore guards); `test_drive_auth.py` (41 checks: PKCE challenge
+matches S256 of the verifier, the sign-in URL carries the client ID,
+loopback redirect, drive.file scope, offline access, consent, and
+state, the code and refresh-token exchanges send the right bodies
+against a stub server with and without a client secret, the
+credentials file is written at 0600 with nothing printed, the
+placeholder client ID is refused, the loopback callback returns the
+code and rejects a state mismatch, and the CLI build-url, signin
+refusal, and status paths behave).
+
+Not verified: a live Google sign-in, which needs the developer client
+ID filled in and Darren tapping the link on the phone, and a live
+upload or download against Google Drive, plus a restore on a real
+phone against the real SuperHive database filename, which this
+checkout does not contain. The export handles any SQLite filename it
+finds, so the unknown filename is covered by design, not by a guess.
 
 ## Hook into the app (not applied)
 

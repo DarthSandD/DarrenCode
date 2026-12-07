@@ -17,17 +17,26 @@ Drive API v3, as documented by Google:
 - Download: GET https://www.googleapis.com/drive/v3/files/{id}?alt=media.
 - Every request carries: Authorization: Bearer <access token>.
 
-Authentication is deliberately NOT built into this script as a sign-in flow.
-Darren signs in once himself (see README.md) and this script takes an
-already-authorized credential in one of two forms:
-1. An access token, from env SUPERHIVE_DRIVE_TOKEN or a --token-file.
-   Access tokens expire, typically after one hour, so this form suits a
-   single manual run done right after getting the token.
-2. A credentials file (--credentials-file) holding client_id, client_secret,
-   and refresh_token. The script exchanges the refresh token for a fresh
-   access token at the Google token endpoint before each run, so repeated
-   backups work without another sign-in. Keep that file at 0600 outside
-   this repo; the script refuses to read one that is group or world readable.
+Authentication is a one-time Google sign-in, done by the script
+drive_auth.py next to this one. Darren runs:
+
+  python3 drive_auth.py signin
+
+taps the Google sign-in link, signs in, and grants Drive access.
+drive_auth.py stores the refresh token in the credentials file
+(~/.config/darrencode/drive-credentials.json, mode 0600). This
+script then exchanges that stored refresh token for a fresh access
+token at the Google token endpoint before each run, so repeated
+backups work without another sign-in. Keep that file at 0600
+outside this repo; this script refuses to read one that is group
+or world readable. The OAuth client ID itself is pre-configured by
+the developer in drive_oauth_client.json (see README.md, one-time
+developer setup); Darren never edits it.
+
+A plain access token also works for a single run, from env
+SUPERHIVE_DRIVE_TOKEN or a --token-file. Access tokens expire,
+typically after one hour, so this form suits a single manual run
+done right after getting the token.
 
 The script never prints a token, a client secret, or a refresh token.
 On a 401 it reports only that the token was rejected and the run must be
@@ -87,7 +96,7 @@ def load_access_token(args):
     if not os.path.isfile(path):
         raise DriveError(
             "no credentials file found at %s and no access token given. "
-            "See README.md for the one-time sign-in Darren must do." % path
+            "Run: python3 drive_auth.py signin" % path
         )
     mode = os.stat(path).st_mode
     if mode & (stat.S_IRGRP | stat.S_IWGRP | stat.S_IROTH | stat.S_IWOTH):
@@ -97,23 +106,23 @@ def load_access_token(args):
         )
     with open(path, encoding="utf-8") as handle:
         creds = json.load(handle)
-    for key in ("client_id", "client_secret", "refresh_token"):
+    for key in ("client_id", "refresh_token"):
         if not creds.get(key):
             raise DriveError("credentials file %s is missing %r" % (path, key))
     return exchange_refresh_token(creds)
 
 
-def exchange_refresh_token(creds):
-    body = urllib.parse.urlencode(
-        {
-            "client_id": creds["client_id"],
-            "client_secret": creds["client_secret"],
-            "refresh_token": creds["refresh_token"],
-            "grant_type": "refresh_token",
-        }
-    ).encode("utf-8")
+def exchange_refresh_token(creds, token_url=TOKEN_URL):
+    body = {
+        "client_id": creds["client_id"],
+        "refresh_token": creds["refresh_token"],
+        "grant_type": "refresh_token",
+    }
+    if creds.get("client_secret"):
+        body["client_secret"] = creds["client_secret"]
+    body = urllib.parse.urlencode(body).encode("utf-8")
     request = urllib.request.Request(
-        TOKEN_URL, data=body, headers={"Content-Type": "application/x-www-form-urlencoded"}
+        token_url, data=body, headers={"Content-Type": "application/x-www-form-urlencoded"}
     )
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
@@ -121,7 +130,7 @@ def exchange_refresh_token(creds):
     except urllib.error.HTTPError as exc:
         raise DriveError(
             "refresh-token exchange failed (HTTP %d). The refresh token may "
-            "be expired or revoked; Darren must sign in again (see README.md)."
+            "be expired or revoked; sign in again: python3 drive_auth.py signin"
             % exc.code
         ) from exc
     token = payload.get("access_token")
@@ -142,8 +151,8 @@ def drive_request(method, url, token, data=None, headers=None, timeout=120):
         detail = exc.read().decode("utf-8", "replace")[:500]
         if exc.code == 401:
             raise DriveError(
-                "Drive rejected the token (HTTP 401). Get a fresh access "
-                "token or re-run the sign-in in README.md."
+                "Drive rejected the token (HTTP 401). Sign in again: "
+                "python3 drive_auth.py signin"
             ) from exc
         if exc.code == 403:
             raise DriveError(
