@@ -55,6 +55,14 @@ class NodeServiceStopTest {
         every { Logger.e(any(), any(), any()) } just Runs
         mockkStatic(ServiceCompat::class)
         every { ServiceCompat.stopForeground(any(), any()) } answers { events += "stopForeground ${secondArg<Int>()}" }
+        // shutdown() records the serving state and cancels the restart alarm
+        // through ServerKeepAlive, which touches SharedPreferences and the
+        // AlarmManager: neither works on this mocked service, so the
+        // keep-alive is a no-op here. Its record and alarm are Part 1's
+        // behaviour, not the stop ordering these tests verify.
+        mockkObject(ServerKeepAlive)
+        every { ServerKeepAlive.markServing(any(), any()) } just Runs
+        every { ServerKeepAlive.cancelRestart(any()) } just Runs
         service = mockk(relaxed = true)
         processes = mockk(relaxed = true)
         every { processes.stopServer() } answers {

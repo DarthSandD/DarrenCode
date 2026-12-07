@@ -211,6 +211,14 @@ class NodeServiceCrashEpochTest {
         mockkStatic(ServiceCompat::class)
         every { ServiceCompat.startForeground(any(), any(), any(), any()) } just Runs
         every { ServiceCompat.stopForeground(any(), any<Int>()) } just Runs
+        // enterTerminalState() records that the server gave up through
+        // ServerKeepAlive, which touches SharedPreferences: that does not
+        // work on this mocked service, so the keep-alive is a no-op here.
+        // Its record is Part 1's behaviour, not the crash budget these
+        // tests verify.
+        mockkObject(ServerKeepAlive)
+        every { ServerKeepAlive.markServing(any(), any()) } just Runs
+        every { ServerKeepAlive.cancelRestart(any()) } just Runs
 
         val context = mockk<Context>(relaxed = true)
         every { context.filesDir } returns files
