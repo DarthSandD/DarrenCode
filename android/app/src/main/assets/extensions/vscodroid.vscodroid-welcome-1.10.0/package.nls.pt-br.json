@@ -1,7 +1,7 @@
 {
   "displayName": "DarrenCode Boas-vindas",
   "walkthrough.claude.title": "Claude Code está pronto",
-  "walkthrough.claude.description": "Claude Code abre na barra lateral e edita o arquivo em que você está trabalhando.\n\nEle conversa com o gateway **9Router** incluído no app, então adicione um provedor dentro do 9Router antes da primeira sessão: sem um, o gateway responde 401 e o chat mostra um erro.\n\nSe o Claude Code ainda não estiver instalado, o app o baixa do Open VSX na primeira conexão de rede.\n\n[Adicionar um provedor](http://localhost:20128)",
+  "walkthrough.claude.description": "Claude Code abre na barra lateral e edita o arquivo em que você está trabalhando.\n\nEle conversa com o gateway **9Router** incluído no app, então adicione um provedor dentro do 9Router antes da primeira sessão: sem um, o gateway responde 401 e o chat mostra um erro.\n\nSe o Claude Code ainda não estiver instalado, o app o baixa do Open VSX na primeira conexão de rede.\n\n[Adicionar um provedor](http://localhost:20128)\n\n[Abrir o Claude Code](command:claude-vscode.sidebar.open)",
   "description": "Tour de boas-vindas do DarrenCode",
   "config.layout.autoHideSideBar": "Fecha a barra lateral quando você abre um arquivo ou um terminal. Em auto, ele fica ligado em um celular, na vertical e na horizontal, e desligado em um tablet. Escolha on ou off aqui para decidir você mesmo.",
   "command.welcome.open": "DarrenCode: Abrir as boas-vindas",

@@ -32,12 +32,12 @@ const PROBE_RETRY_DELAY_MS = 500;
 const REFRESH_INTERVAL_MS = 30000;
 
 const VIEW_TYPE = 'superhive.room';
-const COMMAND_OPEN = 'superhive.open';
-const COMMAND_REFRESH = 'superhive.refresh';
-const COMMAND_DRIVE_SIGNIN = 'superhive.driveSignin';
-const COMMAND_DRIVE_BACKUP = 'superhive.driveBackup';
-const COMMAND_DRIVE_RESTORE = 'superhive.driveRestore';
-const COMMAND_DRIVE_REFRESH = 'superhive.driveRefresh';
+const COMMAND_OPEN = 'vscodroid.superhive.open';
+const COMMAND_REFRESH = 'vscodroid.superhive.refresh';
+const COMMAND_DRIVE_SIGNIN = 'vscodroid.superhive.driveSignin';
+const COMMAND_DRIVE_BACKUP = 'vscodroid.superhive.driveBackup';
+const COMMAND_DRIVE_RESTORE = 'vscodroid.superhive.driveRestore';
+const COMMAND_DRIVE_REFRESH = 'vscodroid.superhive.driveRefresh';
 
 // Drive sync: the Python scripts ship inside this extension, under scripts/,
 // and run with the phone's python3. They are copies of the canonical files
@@ -264,7 +264,7 @@ function runDriveScript(context, script, args, options) {
         const child = cp.execFile('python3', [scriptPath, ...args], {
             cwd: (options && options.cwd) || driveScriptsDir(context),
             timeout: (options && options.timeout) || DRIVE_COMMAND_TIMEOUT_MS,
-            maxBuffer: 4 * 1024 * 1024,
+            maxBuffer: 4 << 20, // 4 MiB
             windowsHide: true,
         }, (error, stdout, stderr) => {
             resolve({

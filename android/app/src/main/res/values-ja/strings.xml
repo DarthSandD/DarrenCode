@@ -22,8 +22,8 @@
          `NodeService.degradableNotificationText` names the same check. -->
     <string name="action_stop">サーバーを停止</string>
 
-    <!-- Shown once the automatic restart budget is spent. Replaces the two
-         strings above in the same notification, which then carries no Stop
+    <!-- Shown once the automatic restart budget is spent. Replaces the
+         string above in the same notification, which then carries no Stop
          action because there is nothing left to stop. -->
     <string name="notification_title_stopped">DarrenCode サーバーが停止しました</string>
     <string name="notification_text_stopped">サーバーがクラッシュを繰り返しました。アプリを再起動してください。</string>

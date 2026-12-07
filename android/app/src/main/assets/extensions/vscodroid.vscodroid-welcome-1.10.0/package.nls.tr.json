@@ -1,7 +1,7 @@
 {
   "displayName": "DarrenCode Karşılama",
   "walkthrough.claude.title": "Claude Code hazır",
-  "walkthrough.claude.description": "Claude Code yan çubukta açılır ve üzerinde çalıştığınız dosyayı düzenler.\n\nUygulamayla birlikte gelen **9Router** ağ geçidiyle konuşur, bu yüzden ilk oturumdan önce 9Router içinde bir sağlayıcı ekleyin: sağlayıcı yoksa ağ geçidi 401 döner ve sohbet hata gösterir.\n\nClaude Code henüz kurulu değilse uygulama ilk ağ bağlantısında onu Open VSX'ten indirir.\n\n[Sağlayıcı ekle](http://localhost:20128)",
+  "walkthrough.claude.description": "Claude Code yan çubukta açılır ve üzerinde çalıştığınız dosyayı düzenler.\n\nUygulamayla birlikte gelen **9Router** ağ geçidiyle konuşur, bu yüzden ilk oturumdan önce 9Router içinde bir sağlayıcı ekleyin: sağlayıcı yoksa ağ geçidi 401 döner ve sohbet hata gösterir.\n\nClaude Code henüz kurulu değilse uygulama ilk ağ bağlantısında onu Open VSX'ten indirir.\n\n[Sağlayıcı ekle](http://localhost:20128)\n\n[Claude Code'u aç](command:claude-vscode.sidebar.open)",
   "description": "DarrenCode karşılama turu",
   "config.layout.autoHideSideBar": "Bir dosya ya da terminal açtığınızda kenar çubuğunu kapatır. auto seçiliyken telefonda dikey ve yatay yönde açık, tablette kapalı olur. Kendiniz karar vermek için burada on ya da off seçin.",
   "command.welcome.open": "DarrenCode: Karşılama sayfasını aç",

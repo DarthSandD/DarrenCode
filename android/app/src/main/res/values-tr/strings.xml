@@ -22,8 +22,8 @@
          `NodeService.degradableNotificationText` names the same check. -->
     <string name="action_stop">Sunucuyu Durdur</string>
 
-    <!-- Shown once the automatic restart budget is spent. Replaces the two
-         strings above in the same notification, which then carries no Stop
+    <!-- Shown once the automatic restart budget is spent. Replaces the
+         string above in the same notification, which then carries no Stop
          action because there is nothing left to stop. -->
     <string name="notification_title_stopped">DarrenCode sunucusu durdu</string>
     <string name="notification_text_stopped">Sunucu art arda çöktü. Lütfen uygulamayı yeniden başlatın.</string>

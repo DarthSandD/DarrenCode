@@ -1,7 +1,7 @@
 {
   "displayName": "DarrenCode 欢迎",
   "walkthrough.claude.title": "Claude Code 已就绪",
-  "walkthrough.claude.description": "Claude Code 在侧边栏中打开，并编辑您正在处理的文件。\n\n它与应用内置的 **9Router** 网关通信，因此在第一次会话之前，请在 9Router 中添加一个提供商：没有提供商时，网关会返回 401，聊天中会显示错误。\n\n如果尚未安装 Claude Code，应用会在首次联网时从 Open VSX 获取它。\n\n[添加提供商](http://localhost:20128)",
+  "walkthrough.claude.description": "Claude Code 在侧边栏中打开，并编辑您正在处理的文件。\n\n它与应用内置的 **9Router** 网关通信，因此在第一次会话之前，请在 9Router 中添加一个提供商：没有提供商时，网关会返回 401，聊天中会显示错误。\n\n如果尚未安装 Claude Code，应用会在首次联网时从 Open VSX 获取它。\n\n[添加提供商](http://localhost:20128)\n\n[打开 Claude Code](command:claude-vscode.sidebar.open)",
   "description": "DarrenCode 欢迎导览",
   "config.layout.autoHideSideBar": "打开文件或终端时收起侧边栏。选择 auto 时，在手机上无论竖屏还是横屏都开启，在平板上关闭。想自己决定，就在这里选择 on 或 off。",
   "command.welcome.open": "DarrenCode: 打开欢迎页",

@@ -1,7 +1,7 @@
 {
   "displayName": "DarrenCode 歡迎",
   "walkthrough.claude.title": "Claude Code 已就緒",
-  "walkthrough.claude.description": "Claude Code 在側邊欄中開啟，並編輯您正在處理的檔案。\n\n它與應用程式內建的 **9Router** 閘道通訊，因此在第一次工作階段之前，請在 9Router 中新增一個提供者：沒有提供者時，閘道會回應 401，聊天中會顯示錯誤。\n\n如果尚未安裝 Claude Code，應用程式會在首次連線網路時從 Open VSX 取得它。\n\n[新增提供者](http://localhost:20128)",
+  "walkthrough.claude.description": "Claude Code 在側邊欄中開啟，並編輯您正在處理的檔案。\n\n它與應用程式內建的 **9Router** 閘道通訊，因此在第一次工作階段之前，請在 9Router 中新增一個提供者：沒有提供者時，閘道會回應 401，聊天中會顯示錯誤。\n\n如果尚未安裝 Claude Code，應用程式會在首次連線網路時從 Open VSX 取得它。\n\n[新增提供者](http://localhost:20128)\n\n[開啟 Claude Code](command:claude-vscode.sidebar.open)",
   "description": "DarrenCode 歡迎導覽",
   "config.layout.autoHideSideBar": "開啟檔案或終端機時收合側邊欄。選擇 auto 時，在手機上無論直向或橫向都開啟，在平板上關閉。想自己決定就在這裡選擇 on 或 off。",
   "command.welcome.open": "DarrenCode: 開啟歡迎頁",
