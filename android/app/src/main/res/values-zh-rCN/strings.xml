@@ -21,6 +21,7 @@
          nothing left to say. Read those two files before adding a line back;
          `NodeService.degradableNotificationText` names the same check. -->
     <string name="action_stop">停止服务器</string>
+    <string name="action_allow_unrestricted_battery">允许不受限制地使用电池</string>
 
     <!-- Shown once the automatic restart budget is spent. Replaces the
          string above in the same notification, which then carries no Stop

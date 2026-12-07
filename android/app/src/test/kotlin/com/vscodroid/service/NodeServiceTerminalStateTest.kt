@@ -69,6 +69,13 @@ class NodeServiceTerminalStateTest {
         mockkObject(ServerKeepAlive)
         every { ServerKeepAlive.markServing(any(), any()) } just Runs
         every { ServerKeepAlive.cancelRestart(any()) } just Runs
+        // The SERVE branch starts the WorkManager watchdog and shutdown()
+        // stops it; WorkManager is not initialised in a unit test, so the
+        // watchdog is a no-op here. Its schedule is the survival net, not
+        // the terminal state these tests verify.
+        mockkObject(ServerWatchdog)
+        every { ServerWatchdog.start(any()) } just Runs
+        every { ServerWatchdog.stop(any()) } just Runs
 
         val script = File(temp, "bootstrap.sh").apply {
             writeText("#!/bin/sh\nprintf '%s' \"\$VSCODROID_SERVER_RUN_ID\" > run-id\n")

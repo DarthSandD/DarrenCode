@@ -63,6 +63,13 @@ class NodeServiceStopTest {
         mockkObject(ServerKeepAlive)
         every { ServerKeepAlive.markServing(any(), any()) } just Runs
         every { ServerKeepAlive.cancelRestart(any()) } just Runs
+        // shutdown() also stops the WorkManager watchdog, and the SERVE branch
+        // starts it; WorkManager is not initialised in a unit test, so the
+        // watchdog is a no-op here. Its schedule is the survival net, not
+        // the stop ordering these tests verify.
+        mockkObject(ServerWatchdog)
+        every { ServerWatchdog.start(any()) } just Runs
+        every { ServerWatchdog.stop(any()) } just Runs
         service = mockk(relaxed = true)
         processes = mockk(relaxed = true)
         every { processes.stopServer() } answers {
