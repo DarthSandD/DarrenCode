@@ -37,6 +37,47 @@ if have_current; then
     exit 0
 fi
 
+# 9Router config guardrail (eileen/survival-guardrails, part 2 of 5):
+# runtime state must never ship inside the bundle. 9Router keeps its config
+# and database in ~/.9router on the device (see server.js), never in the
+# bundle tree, so any state file found under $DEST means a previous run wrote
+# into the tree or the published tarball carried one. Such a file would ship
+# secrets in the APK, so it is copied to a timestamped backup under
+# toolchains/9router-backups/ and the build stops for a human to decide.
+# The check runs twice: before the old tree is deleted, and after the fresh
+# tree is unpacked. The distinction: editing the config is allowed, and
+# this script never blocks an edit. What it guards against is wiping a
+# non-empty config, deleting the tree that holds it without a preserved
+# backup first. That is why it backs up before it refuses.
+NINE_ROUTER_STATE_FILES=(
+    db/data.sqlite db/data.sqlite-wal db/data.sqlite-shm
+    db.json api-keys.json config.json jwt-secret connect.env .env
+)
+
+refuse_state_in_bundle() {
+    local dir="$1" why="$2"
+    local found=() rel
+    for rel in "${NINE_ROUTER_STATE_FILES[@]}"; do
+        [ -s "$dir/$rel" ] && found+=("$rel")
+    done
+    if [ "${#found[@]}" -gt 0 ]; then
+        local stamp backup
+        stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+        backup="$ROOT_DIR/toolchains/9router-backups/$stamp"
+        mkdir -p "$backup"
+        for rel in "${found[@]}"; do
+            mkdir -p "$backup/$(dirname "$rel")"
+            cp -a "$dir/$rel" "$backup/$rel"
+        done
+        echo "9router bundle $why holds config/state (${found[*]}); backed up to ${backup#$ROOT_DIR/}, refusing to continue: wiping this tree would delete a non-empty config." >&2
+        echo "Editing the config is allowed; this guard only stops deleting or wiping a non-empty config without a preserved backup." >&2
+        echo "Remove the state from the bundle tree yourself; it must never ship in the APK." >&2
+        exit 1
+    fi
+}
+
+refuse_state_in_bundle "$DEST" "already at ${DEST#$ROOT_DIR/}"
+
 rm -rf "$WORK"
 mkdir -p "$WORK"
 echo "Installing 9router@$VERSION"
@@ -53,6 +94,9 @@ mkdir -p "$DEST"
 cp -a "$WORK/node_modules/9router/." "$DEST/"
 cp -a "$WORK/node_modules" "$DEST/node_modules"
 rm -rf "$DEST/node_modules/9router"
+
+# Guardrail: the published tarball must not carry runtime state either.
+refuse_state_in_bundle "$DEST" "freshly unpacked"
 
 # Gradle refuses to package a symlink ("Couldn't follow symbolic link"), and
 # npm's only symlinks here are the .bin shims nothing at runtime invokes.
