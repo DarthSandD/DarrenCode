@@ -511,6 +511,15 @@ NESTED_LIBRARIES = {
         ("@github/copilot (GitHub Copilot CLI)", "GitHub Copilot CLI License (proprietary)"),
     "vscode-reh/extensions/copilot/node_modules/@github/copilot/*":
         ("@github/copilot (GitHub Copilot CLI)", "GitHub Copilot CLI License (proprietary)"),
+    # --- redistributed under Anthropic's own terms, not an open source licence ---
+    # The Claude Code extension's bundled CLI binary. Its full reasoning is the
+    # "Proprietary Redistributed Components" section of LEGAL_NOTICES.md; what
+    # this line adds is that the binary is counted. The audio-capture native
+    # module the extension also ships is dropped by download-claude-code.sh
+    # before bundling (it links ALSA, which Bionic does not have), so there is
+    # no second binary to count here.
+    "extensions/Anthropic.claude-code-*/resources/native-binary/*":
+        ("Claude Code", "Anthropic Claude Code License (proprietary)"),
     # --- the Copilot Chat extension's own bundle ---
     # MIT, and a different component from the proprietary CLI two lines up
     # despite sharing a directory tree. `dist/` holds the tree-sitter grammars
