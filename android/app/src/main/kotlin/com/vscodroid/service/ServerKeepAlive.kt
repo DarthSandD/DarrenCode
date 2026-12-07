@@ -1,0 +1,130 @@
+package com.vscodroid.service
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.SystemClock
+import androidx.core.content.edit
+import com.vscodroid.util.Logger
+
+/**
+ * Whether the server was serving when the process last had a say, and the
+ * alarm that brings it back after the system takes the process.
+ *
+ * Two halves, and they are kept together because neither is useful alone.
+ * The record is what stops a reboot or a swipe from resurrecting a server
+ * the user asked to stop, or one the app gave up on when its restart budget
+ * ran out. The alarm is what recovers the run the record says was alive.
+ *
+ * The record is written with commit(), not apply(), for the same reason the
+ * heap latch in NodeService is: the event being recorded is a kill, and the
+ * kill of this process often follows the one it is reacting to. A deferred
+ * write is exactly what loses that race, and a record that does not survive
+ * is a restart that cannot tell a serving run from a stopped one.
+ *
+ * The alarm is exact, and the exactness is load-bearing rather than a
+ * preference. Android 12+ refuses a foreground service start from the
+ * background except in named cases, and "the app invokes an exact alarm to
+ * complete an action the user requests" is one of them. An inexact alarm
+ * carries no such exemption, so when the user has taken the exact-alarm
+ * permission away the fallback alarm may still fire and its start may still
+ * be refused; the receiver logs that refusal rather than crashing.
+ *
+ * A force-stop from Settings cancels the alarm and the system blocks
+ * restarts after one until the user opens the app again. That is the
+ * platform's decision, and this code does not fight it: a force-stop is the
+ * user saying stop, and the record agrees, because [NodeService.shutdown]
+ * is not what runs there. The alarm is gone, the record still says
+ * serving, and the next launch starts the server as usual.
+ */
+object ServerKeepAlive {
+    private const val TAG = "ServerKeepAlive"
+    private const val PREFS_NAME = "server_keep_alive"
+    private const val PREF_WAS_SERVING = "was_serving"
+    private const val REQUEST_CODE_RESTART = 1
+
+    /**
+     * How long after a swipe from Recents the restart is due.
+     *
+     * Two seconds, not zero: the swipe is still settling when
+     * [NodeService.onTaskRemoved] runs, and a restart asked for in the same
+     * breath can land before the system has finished taking the process.
+     * Short enough that the editor is back before the user has found the
+     * launcher icon.
+     */
+    internal const val RESTART_ALARM_DELAY_MS = 2_000L
+
+    /** Records whether a server is serving now. Written with commit(); see the class doc. */
+    fun markServing(context: Context, serving: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit(commit = true) { putBoolean(PREF_WAS_SERVING, serving) }
+    }
+
+    /** Whether a server was serving when the record was last written. False when nothing ever wrote it. */
+    fun wasServing(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(PREF_WAS_SERVING, false)
+
+    /** The intent the restart alarm fires, aimed at [ServerRestartReceiver] by component. */
+    fun restartIntent(context: Context): Intent =
+        Intent(context, ServerRestartReceiver::class.java).apply {
+            action = ServerRestartReceiver.ACTION_RESTART_SERVER
+        }
+
+    private fun restartPendingIntent(context: Context): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            REQUEST_CODE_RESTART,
+            restartIntent(context),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    /**
+     * Schedules the restart [RESTART_ALARM_DELAY_MS] from now.
+     *
+     * Exact while the permission holds, inexact when it does not. The
+     * permission is checked rather than assumed, because the user can take
+     * exact alarms away in Settings, and on Android 12+ asking for one
+     * without it throws. `canScheduleExactAlarms` is an API 31 call, so
+     * below that the answer is taken as yes: exact alarms needed no
+     * permission there.
+     */
+    fun scheduleRestart(context: Context) {
+        val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
+        val pending = restartPendingIntent(context)
+        val triggerAt = SystemClock.elapsedRealtime() + RESTART_ALARM_DELAY_MS
+        try {
+            if (canScheduleExactAlarms(alarmManager)) {
+                alarmManager.setExactAndAllowWhileIdle(
+                    AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pending,
+                )
+            } else {
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pending,
+                )
+            }
+            Logger.i(TAG, "Restart scheduled in ${RESTART_ALARM_DELAY_MS}ms")
+        } catch (e: SecurityException) {
+            // The permission went away between the check and the call.
+            Logger.w(TAG, "Exact alarm refused; falling back to an inexact one", e)
+            try {
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pending,
+                )
+            } catch (fallback: Exception) {
+                Logger.e(TAG, "Could not schedule the restart at all", fallback)
+            }
+        }
+    }
+
+    /** Cancels a restart that was scheduled and has not fired. A no-op when there is none. */
+    fun cancelRestart(context: Context) {
+        val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
+        alarmManager.cancel(restartPendingIntent(context))
+    }
+
+    private fun canScheduleExactAlarms(alarmManager: AlarmManager): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+}

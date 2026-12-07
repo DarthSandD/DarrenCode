@@ -15,6 +15,22 @@
     <!-- Notifications: server status in notification shade -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Restart after a reboot and after a swipe from Recents: the restart
+         receiver needs to hear the boot broadcast, and the restart alarm
+         needs to be exact, because only an exact alarm is one of the cases
+         in which Android 12+ lets a background receiver start a foreground
+         service. SCHEDULE_EXACT_ALARM is a permission the user can take
+         away in Settings; the scheduler checks and falls back to an
+         inexact alarm when it is gone. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <!-- Battery optimisation: the server notification carries an action
+         that asks the system to exempt this app, and firing that request
+         needs this permission declared. It is granted at install, and the
+         user still answers the system dialog. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
     <!-- largeHeap raises the ART heap CAP for this process and nothing else:
          it does not reserve memory and no Kotlin here reads it. On an API 33
          arm64 device with 4 GB of RAM the cap moves from
@@ -187,14 +203,40 @@
             android:theme="@style/Theme.DarrenCode" />
 
         <!-- Node.js server service: runs the Code - OSS server locally -->
+        <!-- stopWithTask is false by default and is written down rather than
+             left to it: with it false the service keeps running when the user
+             swipes the app from Recents, and onTaskRemoved gets the chance to
+             schedule the restart for the cases where the process goes with
+             the task anyway. -->
         <service
             android:name=".service.NodeService"
             android:exported="false"
+            android:stopWithTask="false"
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Local development server for code editor" />
         </service>
+
+        <!-- Restart the server after a reboot, an app update, or a swipe
+             from Recents. Exported because BOOT_COMPLETED and
+             MY_PACKAGE_REPLACED arrive from the system, which is another
+             UID, and a receiver that is not exported never hears them. The
+             receiver only acts on its three known actions and only when the
+             server was serving, so the exposure buys no more than a restart
+             the service would have wanted anyway. That is also why lint's
+             ExportedReceiver is ignored here rather than answered with a
+             permission: a permission the system does not hold would silence
+             the boot broadcast the receiver exists to hear. -->
+        <receiver
+            android:name=".service.ServerRestartReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
     </application>
 
