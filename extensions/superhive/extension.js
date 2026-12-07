@@ -11,9 +11,17 @@ const http = require('http');
 const DEFAULT_HOST = '127.0.0.1';
 const DEFAULT_PORT = 8787;
 
-// How long a status probe waits before the server counts as not answering.
-// server.js gives its own port probe the same 1500 ms.
-const PROBE_TIMEOUT_MS = 1500;
+// How long one status probe attempt waits before the server counts as not
+// answering. server.js gives its own port probe 1500 ms, but a slow Hive
+// Server can take longer than that to answer /health while still being up,
+// so one attempt waits 5000 ms here.
+const PROBE_TIMEOUT_MS = 5000;
+
+// How many times the probe tries before reporting the server as down, and
+// the pause between tries. A single slow or stalled attempt must not report
+// a live server as down: only after every attempt fails is it down.
+const PROBE_ATTEMPTS = 2;
+const PROBE_RETRY_DELAY_MS = 500;
 
 // How often the room view re-checks the server while it is visible.
 const REFRESH_INTERVAL_MS = 30000;
@@ -65,12 +73,15 @@ function roomUrl() {
  *
  * A TCP connect first, then GET /health, which the server answers with
  * {"status": "ok", ...} once its services have started and 503 while they are
- * still starting. Either step failing, or timing out, means the room is not
- * there to open: the server starts on editor launch, so a miss is usually a
- * start still in progress or a build without the bundle, and the view says so
- * rather than opening a dead page.
+ * still starting. Any HTTP answer, 200 or 503, proves the server is there
+ * and ends the probe at once. Only a connect failure, an error, or a
+ * timeout is retried, up to PROBE_ATTEMPTS times with a short pause
+ * between tries, so a slow but live server is not reported as down on
+ * one stalled attempt. The server starts on editor launch, so a miss
+ * after every attempt is usually a start still in progress or a build
+ * without the bundle, and the view says so rather than opening a dead page.
  */
-function probeServer() {
+function probeOnce() {
     const address = roomAddress();
     const hostForSocket = address.host === '[::1]' ? '::1' : address.host;
     return new Promise((resolve) => {
@@ -126,6 +137,27 @@ function probeServer() {
             done({ running: false, starting: false });
         });
     });
+}
+
+/**
+ * Probes the server, retrying a failed attempt before reporting it down.
+ *
+ * Any HTTP answer ends the probe at once, since it proves the server is
+ * there. A failed attempt waits PROBE_RETRY_DELAY_MS, then tries again,
+ * until PROBE_ATTEMPTS attempts are used up. Only then is the server
+ * reported as down. The probe stays loopback only: probeOnce connects
+ * to the address roomAddress() resolved, which is always 127.0.0.1 or ::1.
+ */
+async function probeServer() {
+    let result = { running: false, starting: false };
+    for (let attempt = 1; attempt <= PROBE_ATTEMPTS; attempt++) {
+        result = await probeOnce();
+        if (result.running || result.starting || attempt === PROBE_ATTEMPTS) {
+            return result;
+        }
+        await new Promise((resolve) => setTimeout(resolve, PROBE_RETRY_DELAY_MS));
+    }
+    return result;
 }
 
 /**
