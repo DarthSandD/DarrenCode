@@ -3,6 +3,7 @@
 const vscode = require('vscode');
 const net = require('net');
 const http = require('http');
+const crypto = require('crypto');
 
 // The Hive Server this phone hosts, started by android/app/src/main/assets/
 // server.js on first run: `cli start --port 8787 --host 127.0.0.1 --no-open`.
@@ -223,6 +224,11 @@ class RoomViewProvider {
             return;
         }
         const status = await probeServer();
+        // The view can be disposed while the probe is in flight; posting
+        // to a disposed webview throws, so check again after the await.
+        if (!this.view) {
+            return;
+        }
         this.view.webview.postMessage({
             command: 'status',
             running: status.running,
@@ -233,7 +239,9 @@ class RoomViewProvider {
     }
 
     html(webview) {
-        const nonce = String(Date.now()) + Math.floor(Math.random() * 1000000);
+        // A CSP nonce must be unpredictable: Date.now plus Math.random is
+        // guessable, so the nonce comes from the crypto module instead.
+        const nonce = crypto.randomBytes(16).toString('base64');
         return `<!DOCTYPE html>
 <html lang="en">
 <head>

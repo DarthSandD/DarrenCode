@@ -206,10 +206,13 @@ phone against the real SuperHive database filename, which this
 checkout does not contain. The export handles any SQLite filename it
 finds, so the unknown filename is covered by design, not by a guess.
 
-## Hook into the app (not applied)
+## Hook into the app
 
-No hook was added to any existing file. If the coordinator wants backup
-to happen without a manual run, the snippet for it is in the delivery
-report for this work, for the coordinator to apply. Until then, backup
-is a manual command, which is the safe default: nothing uploads Darren's
-Hive state anywhere until he runs it.
+The hook is applied in `android/app/src/main/assets/server.js`, in the
+SuperHive launcher: when `SUPERHIVE_BACKUP_ON_START=1`, the server start
+exports `~/.superhive` to a timestamped archive in
+`~/.superhive-backups`, at most one export a day, so frequent editor
+starts do not fill the disk. The hook only runs when this start actually
+launched the server. It exports only; nothing uploads to Drive until
+Darren runs `drive_sync.py upload` by hand, so no Hive state leaves the
+phone on its own.

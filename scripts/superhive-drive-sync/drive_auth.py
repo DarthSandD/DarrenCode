@@ -87,8 +87,13 @@ def load_client_config(path):
             "no OAuth client config at %s. The developer fills it once "
             "(see README.md, one-time developer setup)." % path
         )
-    with open(path, encoding="utf-8") as handle:
-        config = json.load(handle)
+    try:
+        with open(path, encoding="utf-8") as handle:
+            config = json.load(handle)
+    except (OSError, ValueError) as exc:
+        raise AuthError(
+            "OAuth client config at %s cannot be read: %s" % (path, exc)
+        ) from exc
     client_id = (config.get("client_id") or "").strip()
     if not client_id or client_id == CLIENT_ID_PLACEHOLDER:
         raise AuthError(
@@ -133,6 +138,18 @@ class _CallbackHandler(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):  # noqa: N802 - http.server naming
         query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        # Only a real sign-in reply counts. A stray request (a favicon fetch,
+        # a probe, a mistyped URL) carries no code and no error, so it is
+        # answered 404 and the wait goes on; accepting it would end the run
+        # with an empty code before Google ever replied.
+        if "code" not in query and "error" not in query:
+            body = b"Not found."
+            self.send_response(404)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         result = {}
         if "error" in query:
             result["error"] = query["error"][0]
@@ -248,6 +265,16 @@ def exchange_code(client_id, client_secret, code, redirect_uri, verifier,
             "run signin again."
             % (exc.code, (": " + detail) if detail else "")
         ) from exc
+    except (urllib.error.URLError, OSError, ValueError) as exc:
+        raise AuthError(
+            "token exchange failed: could not reach the token endpoint (%s). "
+            "Check the network and run signin again." % exc
+        ) from exc
+    except Exception as exc:
+        raise AuthError(
+            "token exchange failed: the token endpoint answer could not be "
+            "read (%s). Run signin again." % exc
+        ) from exc
     access_token = payload.get("access_token")
     if not access_token:
         raise AuthError("token endpoint returned no access_token")
@@ -290,7 +317,13 @@ def load_stored_credentials(path):
             "readable. Run: chmod 600 %s" % (path, path)
         )
     with open(path, encoding="utf-8") as handle:
-        creds = json.load(handle)
+        try:
+            creds = json.load(handle)
+        except ValueError as exc:
+            raise AuthError(
+                "credentials file %s is not valid JSON: %s. Run signin again."
+                % (path, exc)
+            ) from exc
     if not creds.get("client_id") or not creds.get("refresh_token"):
         return None
     return creds
@@ -310,7 +343,13 @@ def cmd_signin(args):
     client_id, client_secret = load_client_config(args.client_config)
     verifier = new_code_verifier()
     state = secrets.token_urlsafe(16)
-    server = http.server.HTTPServer(("127.0.0.1", 0), _CallbackHandler)
+    try:
+        server = http.server.HTTPServer(("127.0.0.1", 0), _CallbackHandler)
+    except OSError as exc:
+        raise AuthError(
+            "could not open a loopback port for the sign-in reply (%s). "
+            "Close the app holding the port and run signin again." % exc
+        ) from exc
     port = server.server_address[1]
     redirect_uri = "http://127.0.0.1:%d" % port
     url = build_auth_url(client_id, redirect_uri, verifier, state)
@@ -356,7 +395,20 @@ def cmd_build_url(args):
     client_id, _secret = load_client_config(args.client_config)
     verifier = new_code_verifier()
     state = secrets.token_urlsafe(16)
-    redirect_uri = "http://127.0.0.1:0"
+    # A real ephemeral loopback port, not port 0: the URL printed here must
+    # be one Google can actually send the browser back to, so it is built
+    # from a port this machine just held, the way signin builds its own.
+    server = None
+    try:
+        server = http.server.HTTPServer(("127.0.0.1", 0), _CallbackHandler)
+        redirect_uri = "http://127.0.0.1:%d" % server.server_address[1]
+    except OSError as exc:
+        raise AuthError(
+            "could not open a loopback port for the sign-in URL (%s)." % exc
+        ) from exc
+    finally:
+        if server is not None:
+            server.server_close()
     print(build_auth_url(client_id, redirect_uri, verifier, state))
     return 0
 

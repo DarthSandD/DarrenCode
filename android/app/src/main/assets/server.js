@@ -48,7 +48,10 @@ if (SOCKET_PATH) {
 // device that directory is filesDir/home/.9router, app-private storage, so
 // it survives an app update and a usr/ re-extraction but not an uninstall or
 // a move to another phone. The bundle under usr/share/9router holds code
-// only and must never contain state.
+// only and must never contain state. The list below must stay identical to
+// NINE_ROUTER_STATE_FILES in scripts/download-9router.sh, including .env:
+// a file one list names and the other does not is a file the delete gate
+// can allow wiping without a backup.
 //
 // The distinction this block enforces: modification is allowed, deletion
 // is limited. Darren can edit and change the 9Router config at any time,
@@ -89,6 +92,7 @@ const NINE_ROUTER_STATE_FILES = [
     'config.json',
     'jwt-secret',
     'connect.env',
+    '.env',
 ];
 
 // The data directory 9Router will use: DATA_DIR when set, ~/.9router
@@ -234,7 +238,11 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
         probe.once('timeout', () => probe.destroy());
         probe.once('error', () => {
             try {
-                const logDir = path.join(os.homedir(), '.9router');
+                // The launcher log lives beside the config it describes:
+                // in the data directory 9Router actually uses, not always
+                // in ~/.9router, so a DATA_DIR override does not split the
+                // log from the config or create a stray ~/.9router.
+                const logDir = nineRouterDataDir();
                 fs.mkdirSync(logDir, { recursive: true });
                 const logPath = path.join(logDir, 'launcher.log');
                 const appendGuardLog = (line) => {
@@ -317,27 +325,41 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
                     { cwd: hiveDir, detached: true, stdio: ['ignore', log, log], env }
                 );
                 child.unref();
+                // Optional SuperHive state backup, env-gated and non-fatal.
+                // It runs here, only when this start actually launched the
+                // server, not on every server.js load: the old spot ran
+                // before the server started, and also when the port was
+                // already answering or the bundle was absent. Upload to
+                // Drive still needs Darren's credential and a manual run
+                // of drive_sync.py; see scripts/superhive-drive-sync/README.md.
+                // At most one export a day: the editor starts often, and an
+                // export on every start would fill ~/.superhive-backups
+                // without bound. A backup made in the last 24 hours skips
+                // this one.
+                if (process.env.SUPERHIVE_BACKUP_ON_START === '1') {
+                    try {
+                        const backupScript = path.join(SERVER_DIR, 'superhive-backup', 'superhive_backup.py');
+                        const backupDir = path.join(os.homedir(), '.superhive-backups');
+                        if (fs.existsSync(backupScript)) {
+                            fs.mkdirSync(backupDir, { recursive: true });
+                            const recent = fs.readdirSync(backupDir).some((name) => {
+                                if (!name.startsWith('superhive-backup-') || !name.endsWith('.tar.gz')) return false;
+                                try {
+                                    return Date.now() - fs.statSync(path.join(backupDir, name)).mtimeMs < 24 * 60 * 60 * 1000;
+                                } catch (_) { return false; }
+                            });
+                            if (!recent) {
+                                const backup = require('child_process').spawn(
+                                    'python3', [backupScript, 'export'],
+                                    { cwd: backupDir, stdio: 'ignore', detached: true });
+                                backup.on('error', () => {});
+                                backup.unref();
+                            }
+                        }
+                    } catch (_) { /* backup is optional */ }
+                }
             } catch (_) { /* optional room server */ }
         });
-        // Optional SuperHive state backup, env-gated and non-fatal. When
-        // SUPERHIVE_BACKUP_ON_START=1, export ~/.superhive to a timestamped
-        // archive after the server starts. Upload to Drive still needs Darren's
-        // credential and a manual run of drive_sync.py; see
-        // scripts/superhive-drive-sync/README.md.
-        if (process.env.SUPERHIVE_BACKUP_ON_START === '1') {
-            try {
-                const backupScript = path.join(SERVER_DIR, 'superhive-backup', 'superhive_backup.py');
-                const backupDir = path.join(os.homedir(), '.superhive-backups');
-                if (fs.existsSync(backupScript)) {
-                    fs.mkdirSync(backupDir, { recursive: true });
-                    const backup = require('child_process').spawn(
-                        'python3', [backupScript, 'export'],
-                        { cwd: backupDir, stdio: 'ignore', detached: true });
-                    backup.on('error', () => {});
-                    backup.unref();
-                }
-            } catch (_) { /* backup is optional */ }
-        }
     } catch (_) { /* optional room server */ }
 })();
 

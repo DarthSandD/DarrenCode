@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -248,6 +249,86 @@ def test_loopback_callback():
           and "state mismatch" in str(result2["error"]), str(result2))
 
 
+def test_stray_request_ignored():
+    """A request with no code and no error must not end the sign-in wait."""
+    server = http.server.HTTPServer(("127.0.0.1", 0), drive_auth._CallbackHandler)
+    port = server.server_address[1]
+    result = {}
+
+    def run():
+        try:
+            result["code"] = drive_auth.wait_for_code(server, "state-9", 10)
+        except Exception as exc:  # noqa: BLE001 - record for the check
+            result["error"] = exc
+
+    thread = threading.Thread(target=run, daemon=True)
+    thread.start()
+    try:
+        with urllib.request.urlopen(
+                "http://127.0.0.1:%d/favicon.ico" % port, timeout=5) as response:
+            stray_status = response.status
+            response.read()
+    except urllib.error.HTTPError as exc:
+        stray_status = exc.code
+        exc.read()
+    check("stray request answers 404, not a sign-in page", stray_status == 404)
+    check("stray request does not end the wait",
+          "code" not in result and "error" not in result)
+    url = "http://127.0.0.1:%d/?code=%s&state=%s" % (port, FAKE_CODE, "state-9")
+    with urllib.request.urlopen(url, timeout=5) as response:
+        response.read()
+    thread.join(timeout=10)
+    check("real callback still returns the code after a stray request",
+          result.get("code") == FAKE_CODE, str(result))
+
+
+def test_malformed_config_and_credentials(tmpdir):
+    bad_config = os.path.join(tmpdir, "bad-client.json")
+    with open(bad_config, "w", encoding="utf-8") as handle:
+        handle.write("{not json")
+    try:
+        drive_auth.load_client_config(bad_config)
+        check("malformed client config raises AuthError, not a traceback",
+              False, "no error raised")
+    except drive_auth.AuthError as exc:
+        check("malformed client config raises AuthError, not a traceback",
+              "not valid" in str(exc).lower() or "cannot be read" in str(exc).lower())
+    bad_creds = os.path.join(tmpdir, "bad-creds.json")
+    with open(bad_creds, "w", encoding="utf-8") as handle:
+        os.chmod(bad_creds, 0o600)
+        handle.write("{not json")
+    try:
+        drive_auth.load_stored_credentials(bad_creds)
+        check("malformed credentials file raises AuthError, not a traceback",
+              False, "no error raised")
+    except drive_auth.AuthError as exc:
+        check("malformed credentials file raises AuthError, not a traceback",
+              "not valid json" in str(exc).lower())
+
+
+def test_token_file_mode(tmpdir):
+    """A group-readable token file must be refused, like the credentials file."""
+    import argparse
+    loose = os.path.join(tmpdir, "token-loose")
+    with open(loose, "w", encoding="utf-8") as handle:
+        handle.write(FAKE_ACCESS)
+    os.chmod(loose, 0o644)
+    args = argparse.Namespace(token_file=loose, credentials_file=None)
+    try:
+        drive_sync.load_access_token(args)
+        check("group-readable token file is refused", False, "no error raised")
+    except drive_sync.DriveError as exc:
+        check("group-readable token file is refused",
+              "group or world readable" in str(exc))
+    good = os.path.join(tmpdir, "token-good")
+    with open(good, "w", encoding="utf-8") as handle:
+        handle.write(FAKE_ACCESS)
+    os.chmod(good, 0o600)
+    args = argparse.Namespace(token_file=good, credentials_file=None)
+    check("a 0600 token file loads",
+          drive_sync.load_access_token(args) == FAKE_ACCESS)
+
+
 def test_cli(tmpdir):
     config = os.path.join(tmpdir, "client.json")
     with open(config, "w", encoding="utf-8") as handle:
@@ -261,6 +342,11 @@ def test_cli(tmpdir):
           proc.stdout.startswith("https://accounts.google.com/o/oauth2/v2/auth?")
           and FAKE_CLIENT_ID in proc.stdout
           and "drive.file" in urllib.parse.unquote(proc.stdout))
+    redirect = urllib.parse.parse_qs(
+        urllib.parse.urlparse(proc.stdout.strip()).query).get("redirect_uri", [""])[0]
+    check("build-url redirect is a real loopback port, not port 0",
+          redirect.startswith("http://127.0.0.1:")
+          and int(redirect.rsplit(":", 1)[1]) != 0, redirect)
 
     proc = subprocess.run(
         [sys.executable, os.path.join(HERE, "drive_auth.py"), "signin",
@@ -290,6 +376,9 @@ def main():
         test_credentials_file(tmpdir)
         test_placeholder_rejected(tmpdir)
         test_loopback_callback()
+        test_stray_request_ignored()
+        test_malformed_config_and_credentials(tmpdir)
+        test_token_file_mode(tmpdir)
         test_cli(tmpdir)
     finally:
         import shutil

@@ -67,7 +67,7 @@ import urllib.request
 
 DRIVE_API = "https://www.googleapis.com/drive/v3"
 UPLOAD_API = "https://www.googleapis.com/upload/drive/v3"
-TOKEN_URL = "https://www.googleapis.com/oauth2/v4/token"
+TOKEN_URL = "https://oauth2.googleapis.com/token"
 FOLDER_NAME = "DarrenCode SuperHive"
 FOLDER_MIME = "application/vnd.google-apps.folder"
 SCOPE = "https://www.googleapis.com/auth/drive.file"
@@ -89,9 +89,23 @@ def load_access_token(args):
     if args.token_file or (not args.credentials_file and os.environ.get("SUPERHIVE_DRIVE_TOKEN")):
         path = args.token_file
         if path:
+            # A token file is a credential like the credentials file: it
+            # must be readable by its owner only, and it must hold a token.
+            mode = os.stat(path).st_mode
+            if mode & (stat.S_IRGRP | stat.S_IWGRP | stat.S_IROTH | stat.S_IWOTH):
+                raise DriveError(
+                    "refusing to read token file %s: it is group or world "
+                    "readable. Run: chmod 600 %s" % (path, path)
+                )
             with open(path, encoding="utf-8") as handle:
-                return handle.read().strip()
-        return os.environ["SUPERHIVE_DRIVE_TOKEN"].strip()
+                token = handle.read().strip()
+            if not token:
+                raise DriveError("token file %s is empty." % path)
+            return token
+        token = os.environ["SUPERHIVE_DRIVE_TOKEN"].strip()
+        if not token:
+            raise DriveError("SUPERHIVE_DRIVE_TOKEN is set but empty.")
+        return token
     path = args.credentials_file or DEFAULT_CREDENTIALS
     if not os.path.isfile(path):
         raise DriveError(
@@ -104,8 +118,14 @@ def load_access_token(args):
             "refusing to read credentials file %s: it is group or world "
             "readable. Run: chmod 600 %s" % (path, path)
         )
-    with open(path, encoding="utf-8") as handle:
-        creds = json.load(handle)
+    try:
+        with open(path, encoding="utf-8") as handle:
+            creds = json.load(handle)
+    except ValueError as exc:
+        raise DriveError(
+            "credentials file %s is not valid JSON: %s. Run signin again: "
+            "python3 drive_auth.py signin" % (path, exc)
+        ) from exc
     for key in ("client_id", "refresh_token"):
         if not creds.get(key):
             raise DriveError("credentials file %s is missing %r" % (path, key))
@@ -132,6 +152,16 @@ def exchange_refresh_token(creds, token_url=TOKEN_URL):
             "refresh-token exchange failed (HTTP %d). The refresh token may "
             "be expired or revoked; sign in again: python3 drive_auth.py signin"
             % exc.code
+        ) from exc
+    except (urllib.error.URLError, OSError, ValueError) as exc:
+        raise DriveError(
+            "refresh-token exchange failed: could not reach the token "
+            "endpoint (%s). Check the network and try again." % exc
+        ) from exc
+    except Exception as exc:
+        raise DriveError(
+            "refresh-token exchange failed: the token endpoint answer could "
+            "not be read (%s)." % exc
         ) from exc
     token = payload.get("access_token")
     if not token:
@@ -160,11 +190,23 @@ def drive_request(method, url, token, data=None, headers=None, timeout=120):
                 "was granted. Server said: %s" % (SCOPE, detail)
             ) from exc
         raise DriveError("Drive request failed (HTTP %d): %s" % (exc.code, detail)) from exc
+    except urllib.error.URLError as exc:
+        raise DriveError(
+            "Drive request failed: could not reach Google (%s). Check the "
+            "network and try again." % exc
+        ) from exc
+    except Exception as exc:
+        raise DriveError("Drive request failed: %s" % exc) from exc
 
 
 def drive_json(method, url, token, data=None, headers=None):
     _status, body, _headers = drive_request(method, url, token, data, headers)
-    return json.loads(body.decode("utf-8")) if body else {}
+    if not body:
+        return {}
+    try:
+        return json.loads(body.decode("utf-8"))
+    except ValueError as exc:
+        raise DriveError("Drive answered with invalid JSON: %s" % exc) from exc
 
 
 def find_or_create_folder(token, folder_name=FOLDER_NAME):
@@ -267,11 +309,30 @@ def download_file(token, file_id, out_path):
                     break
                 out.write(chunk)
     except urllib.error.HTTPError as exc:
+        # A failed download must not leave a partial file behind: the next
+        # step is verify before restore, and a half-written archive at the
+        # expected path would be restored by mistake or fail confusingly.
+        try:
+            os.unlink(out_path)
+        except OSError:
+            pass
         if exc.code == 401:
             raise DriveError(
                 "Drive rejected the token (HTTP 401). Get a fresh access token."
             ) from exc
         raise DriveError("Drive download failed (HTTP %d)" % exc.code) from exc
+    except (urllib.error.URLError, OSError) as exc:
+        try:
+            os.unlink(out_path)
+        except OSError:
+            pass
+        raise DriveError("Drive download failed: %s" % exc) from exc
+    except Exception as exc:
+        try:
+            os.unlink(out_path)
+        except OSError:
+            pass
+        raise DriveError("Drive download failed: %s" % exc) from exc
     return out_path
 
 

@@ -48,12 +48,23 @@ import sqlite3
 import sys
 import tarfile
 import tempfile
+import urllib.request
 from datetime import datetime, timezone
 
 FORMAT_VERSION = 1
 ARCHIVE_PREFIX = "superhive-backup"
 DEFAULT_STATE_DIR = os.path.join(os.path.expanduser("~"), ".superhive")
-DEFAULT_PORT = int(os.environ.get("SUPERHIVE_PORT", "8787"))
+
+
+def _default_port():
+    """SuperHive port from the environment, or 8787 when it is not a number."""
+    try:
+        return int(os.environ.get("SUPERHIVE_PORT", "8787"))
+    except ValueError:
+        return 8787
+
+
+DEFAULT_PORT = _default_port()
 DB_SUFFIXES = (".db", ".sqlite", ".sqlite3")
 WAL_SUFFIXES = ("-wal", "-shm", "-journal")
 EXCLUDED_NAMES = {"launcher.log"}
@@ -63,6 +74,28 @@ MANIFEST_NAME = "manifest.json"
 
 def utc_now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def sqlite_uri(path):
+    """Read-only SQLite URI for a path, with ? # % and friends escaped.
+
+    A bare "file:<path>?mode=ro" string breaks on a filename holding ? or #:
+    SQLite reads the first ? as the start of the query string, opens a
+    different (empty) database, and the snapshot comes back with zero tables
+    and zero rows while every check still passes. Quoting the path keeps the
+    filename intact.
+    """
+    return "file:" + urllib.request.pathname2url(os.path.abspath(path)) + "?mode=ro"
+
+
+def safe_extract(archive_path, dest):
+    """Extract an archive without letting a member escape dest.
+
+    The "data" filter rejects absolute paths and .. members, so a crafted
+    archive cannot write outside the staging directory on verify or restore.
+    """
+    with tarfile.open(archive_path, "r:gz") as archive:
+        archive.extractall(dest, filter="data")
 
 
 def sha256_file(path):
@@ -85,7 +118,7 @@ def snapshot_database(source_path, dest_path):
 
     Returns (tables, total_rows). Raises on any integrity failure.
     """
-    source = sqlite3.connect("file:%s?mode=ro" % source_path, uri=True)
+    source = sqlite3.connect(sqlite_uri(source_path), uri=True)
     dest = sqlite3.connect(dest_path)
     try:
         source.backup(dest)
@@ -172,6 +205,9 @@ def check_archive_contents(staged, manifest):
     Returns the manifest. Raises on the first failure.
     """
     for entry in manifest["files"]:
+        rel = entry["path"]
+        if os.path.isabs(rel) or ".." in rel.replace("\\", "/").split("/"):
+            raise ValueError("manifest path escapes the archive: %s" % rel)
         path = os.path.join(staged, entry["path"])
         if not os.path.isfile(path):
             raise ValueError("archived file missing: %s" % entry["path"])
@@ -185,8 +221,10 @@ def check_archive_contents(staged, manifest):
         if actual_hash != entry["sha256"]:
             raise ValueError("sha256 mismatch for %s" % entry["path"])
     for rel, recorded in manifest.get("databases", {}).items():
+        if os.path.isabs(rel) or ".." in rel.replace("\\", "/").split("/"):
+            raise ValueError("manifest path escapes the archive: %s" % rel)
         path = os.path.join(staged, rel)
-        conn = sqlite3.connect("file:%s?mode=ro" % path, uri=True)
+        conn = sqlite3.connect(sqlite_uri(path), uri=True)
         try:
             rows = conn.execute("PRAGMA integrity_check").fetchall()
             if [row[0] for row in rows] != ["ok"]:
@@ -233,10 +271,13 @@ def cmd_export(args):
 
 
 def cmd_verify(args):
-    with tempfile.TemporaryDirectory(prefix="superhive-verify-") as staged:
-        with tarfile.open(args.archive, "r:gz") as archive:
-            archive.extractall(staged)
-        manifest = check_archive_contents(staged, read_manifest(staged))
+    try:
+        with tempfile.TemporaryDirectory(prefix="superhive-verify-") as staged:
+            safe_extract(args.archive, staged)
+            manifest = check_archive_contents(staged, read_manifest(staged))
+    except Exception as exc:
+        print("verify failed: %s" % exc, file=sys.stderr)
+        return 1
     total_rows = sum(db["total_rows"] for db in manifest["databases"].values())
     print("archive OK: %s" % args.archive)
     print("  files: %d, databases: %d, total rows: %d"
@@ -286,8 +327,7 @@ def cmd_restore(args):
         safety_dir = "%s.pre-restore-%s" % (state_dir, stamp)
     try:
         with tempfile.TemporaryDirectory(prefix="superhive-restore-") as staged:
-            with tarfile.open(args.archive, "r:gz") as archive:
-                archive.extractall(staged)
+            safe_extract(args.archive, staged)
             manifest = check_archive_contents(staged, read_manifest(staged))
             if os.path.isdir(state_dir) and not args.force:
                 backup_time = datetime.strptime(

@@ -114,6 +114,72 @@ def check(name, condition, detail=""):
     return bool(condition)
 
 
+def test_special_filename_state(work):
+    """A database filename holding ? or # must back up with its rows intact."""
+    state_dir = os.path.join(work, ".superhive-special")
+    os.makedirs(state_dir, exist_ok=True)
+    for name in ("room?notes.db", "room#2.db"):
+        db_path = os.path.join(state_dir, name)
+        conn = sqlite3.connect(db_path)
+        conn.execute("CREATE TABLE t (x INTEGER)")
+        conn.execute("INSERT INTO t VALUES (7)")
+        conn.commit()
+        conn.close()
+    archive = os.path.join(work, "superhive-backup-special.tar.gz")
+    result = run_cli("export", "--state-dir", state_dir, "--out", archive,
+                     "--device", "test-phone")
+    ok = check("export of ? and # filenames exits 0",
+               result.returncode == 0, result.stderr.strip())
+    if result.returncode == 0:
+        with tarfile.open(archive, "r:gz") as tar:
+            manifest = json.load(tar.extractfile("./manifest.json"))
+        rows = sum(db["total_rows"] for db in manifest["databases"].values())
+        ok &= check("? and # databases snapshot with their rows (not empty)",
+                    rows == 2, "rows %d" % rows)
+        result = run_cli("verify", "--archive", archive)
+        ok &= check("verify of special-filename archive exits 0",
+                    result.returncode == 0, result.stderr.strip())
+    return ok
+
+
+def test_traversal_archive_refused(work):
+    """An archive with a .. member must not write outside the staging dir."""
+    import hashlib as _hashlib
+    import io as _io
+    archive = os.path.join(work, "evil.tar.gz")
+    outside = os.path.join(work, "pwned.txt")
+    data = b"pwned"
+    manifest = {"format_version": 1, "created_utc": "2026-12-07T00:00:00Z",
+                "device": "x", "superhive_version": "0.8.0",
+                "state_dir": "/tmp", "databases": {},
+                "files": [{"path": "../pwned.txt", "size": len(data),
+                           "sha256": _hashlib.sha256(data).hexdigest()}]}
+    with tarfile.open(archive, "w:gz") as tar:
+        info = tarfile.TarInfo("../pwned.txt")
+        info.size = len(data)
+        tar.addfile(info, _io.BytesIO(data))
+        mb = json.dumps(manifest).encode()
+        info2 = tarfile.TarInfo("manifest.json")
+        info2.size = len(mb)
+        tar.addfile(info2, _io.BytesIO(mb))
+    result = run_cli("verify", "--archive", archive)
+    ok = check("verify refuses a traversal archive",
+               result.returncode != 0, result.stdout + result.stderr)
+    ok &= check("traversal archive wrote nothing outside staging",
+                not os.path.exists(outside))
+    return ok
+
+
+def test_bad_port_env():
+    """Importing with a non-numeric SUPERHIVE_PORT must not crash."""
+    env = dict(os.environ, SUPERHIVE_PORT="abc")
+    result = subprocess.run(
+        [sys.executable, "-c", "import superhive_backup"],
+        capture_output=True, text=True, timeout=30, env=env, cwd=HERE)
+    return check("import with SUPERHIVE_PORT=abc exits 0",
+                 result.returncode == 0, result.stderr.strip())
+
+
 def main():
     ok = True
     work = tempfile.mkdtemp(prefix="superhive-roundtrip-")
@@ -233,6 +299,10 @@ def main():
                       if "pre-restore" in n]
         ok &= check("no new safety dir created by failed restore",
                     new_safety == [], ", ".join(new_safety))
+
+        ok &= test_special_filename_state(work)
+        ok &= test_traversal_archive_refused(work)
+        ok &= test_bad_port_env()
 
         print("ROUND TRIP: %s" % (PASS if ok else FAIL))
         return 0 if ok else 1
