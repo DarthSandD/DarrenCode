@@ -98,13 +98,27 @@ echo "Building styxroom $VERSION"
     exit 1
 }
 
-# Install the built package from the local directory so its runtime
-# dependencies land as plain files (no pnpm symlinks) in node_modules,
-# exactly as `npm install superhive@VERSION` did before. --ignore-scripts
-# keeps better-sqlite3's install hook from running; the shim replaces it.
+# Install the built package so its runtime dependencies land as plain files
+# (no pnpm symlinks) in node_modules, exactly as `npm install
+# superhive@VERSION` did before. This is a two-step pack-then-install, not a
+# direct `npm install <local-dir>`: installing a local directory installs
+# only the package itself and none of its dependencies (verified on npm
+# 10.9.4: `npm install <dir>` adds 1 package, and a second bare `npm
+# install` reports "up to date"), which shipped a bundle whose node_modules
+# held only the better-sqlite3 shim and crashed at module load on the first
+# `ws` import. Installing from a tarball goes through npm's registry path
+# and installs the whole dependency tree. Pack with --ignore-scripts so the
+# package's prepack hook (which rebuilds the distribution) does not run.
+echo "Packing styxroom@$VERSION"
+( cd "$SRC/packages/superhive" && npm pack --ignore-scripts --silent >/dev/null )
+TARBALLS=( "$SRC/packages/superhive"/styxroom-*.tgz )
+[ "${#TARBALLS[@]}" -eq 1 ] || {
+    echo "expected exactly one styxroom tarball, found ${#TARBALLS[@]}" >&2
+    exit 1
+}
 echo "Installing styxroom@$VERSION"
 ( cd "$INSTALL" && npm install --ignore-scripts --omit=dev --no-audit --no-fund \
-    "$SRC/packages/superhive" >/dev/null )
+    "${TARBALLS[0]}" >/dev/null )
 
 [ -f "$INSTALL/node_modules/styxroom/dist/cli.js" ] || {
     echo "styxroom install produced no dist/cli.js" >&2
@@ -151,7 +165,7 @@ find "$DEST" -name '*.gz' -delete
 # server imports". Checked against the required list below rather than by
 # banning dot paths outright, which is what this did at first and it failed a
 # perfectly good bundle.
-REQUIRED="dist/cli.js package.json web/index.html node_modules/better-sqlite3/index.js"
+REQUIRED="dist/cli.js package.json web/index.html node_modules/better-sqlite3/index.js node_modules/ws/package.json node_modules/smol-toml/package.json node_modules/@modelcontextprotocol/sdk/package.json"
 for required in $REQUIRED; do
     case "$required" in
         .*|*/.*) echo "styxroom bundle: $required starts with a dot, AAPT would drop it" >&2; exit 1 ;;
