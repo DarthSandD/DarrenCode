@@ -19,9 +19,17 @@
          receiver needs to hear the boot broadcast, and the restart alarm
          needs to be exact, because only an exact alarm is one of the cases
          in which Android 12+ lets a background receiver start a foreground
-         service. SCHEDULE_EXACT_ALARM is a permission the user can take
-         away in Settings; the scheduler checks and falls back to an
-         inexact alarm when it is gone. -->
+         service.
+
+         SCHEDULE_EXACT_ALARM is denied by default on Android 14+ for an app
+         targeting 13 or higher that is not a calendar or alarm clock app, so
+         a fresh install cannot schedule the exact alarm until the user grants
+         it in Settings > Apps > Special app access > Alarms & reminders. The
+         scheduler checks canScheduleExactAlarms and falls back to an inexact
+         alarm meanwhile, and the server notification offers the request so
+         the user has a route to granting it. USE_EXACT_ALARM would be granted
+         at install but is restricted to calendar and alarm clock apps by Play
+         policy, which this app is not. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 

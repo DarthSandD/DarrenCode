@@ -4,8 +4,10 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
+import android.provider.Settings
 import androidx.core.content.edit
 import com.vscodroid.util.Logger
 
@@ -46,6 +48,16 @@ import com.vscodroid.util.Logger
  * carries no such exemption, so when the user has taken the exact-alarm
  * permission away the fallback alarm may still fire and its start may still
  * be refused; the receiver logs that refusal rather than crashing.
+ *
+ * That permission is not granted at install. From Android 14, an app that
+ * targets 13 or higher and is not a calendar or alarm clock app gets
+ * SCHEDULE_EXACT_ALARM denied by default, so on a new install the fallback
+ * above is not the exceptional path, it is the only path until the user
+ * grants the permission. [canScheduleExactAlarms] is therefore asked by the
+ * server notification as well as by the scheduler, and
+ * [exactAlarmRequestIntent] is what lets the user answer it. Without that
+ * answer a swipe from Recents is unrecoverable: the restart alarm fires
+ * inexactly, and its start is refused.
  *
  * A force-stop from Settings cancels the alarm and the system blocks
  * restarts after one until the user opens the app again. That is the
@@ -130,6 +142,9 @@ object ServerKeepAlive {
      * without it throws. `canScheduleExactAlarms` is an API 31 call, so
      * below that the answer is taken as yes: exact alarms needed no
      * permission there.
+     *
+     * On Android 14+ that answer is no until the user grants it, even on a
+     * fresh install; see the class doc. The notification offers the route.
      */
     fun scheduleRestart(context: Context) {
         val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
@@ -218,4 +233,39 @@ object ServerKeepAlive {
 
     private fun canScheduleExactAlarms(alarmManager: AlarmManager): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+
+    /**
+     * Whether this app may schedule exact alarms at all right now.
+     *
+     * The same question [scheduleRestart] asks before choosing between an
+     * exact and an inexact alarm, exposed because a second caller has the
+     * same stake in the answer: an exact alarm is one of the cases in which
+     * Android 12+ lets a background receiver start the service again, and an
+     * inexact one is not, so a user without this permission cannot rely on
+     * either the swipe recovery or the heartbeat. The notification offers the
+     * request when this says false.
+     *
+     * An unreachable AlarmManager answers false, which is the safe way round:
+     * offer a permission that may already be held rather than promise a
+     * protection the app does not have.
+     */
+    fun canScheduleExactAlarms(context: Context): Boolean {
+        val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return false
+        return canScheduleExactAlarms(alarmManager)
+    }
+
+    /**
+     * The system screen that asks the user to let this app schedule exact
+     * alarms, aimed at this package.
+     *
+     * Needs no permission of its own, and the answer is the user's. The
+     * platform documents this intent as the way to request the permission
+     * once `canScheduleExactAlarms` comes back false; on Android 12 the
+     * permission is granted as an app-op and this opens the same toggle.
+     */
+    fun exactAlarmRequestIntent(context: Context): Intent {
+        return Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+            data = Uri.parse("package:${context.packageName}")
+        }
+    }
 }

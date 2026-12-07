@@ -19,8 +19,16 @@ import com.vscodroid.util.Logger
  * a run serves, and each firing schedules the next, so the chain outlives
  * any single death of the process. It replaces the WorkManager watchdog,
  * which lived in the app process and could be deferred or never run on
- * Samsung: the heartbeat is an exact alarm held by the system, and it
- * fires even when the app process is gone, even in Doze.
+ * Samsung: the heartbeat is an alarm held by the system, and it fires even
+ * when the app process is gone, even in Doze.
+ *
+ * Exact while SCHEDULE_EXACT_ALARM is granted, inexact when it is not, and
+ * from Android 14 it is denied at install for an app like this one. The
+ * difference is not the firing, it is whether the start that follows is
+ * allowed: only an exact alarm is one of the cases in which Android 12+
+ * lets this receiver start the service. On a fresh install the heartbeat
+ * still runs and still finds a dead server, and its start may be refused
+ * until the user grants the permission from the notification.
  *
  * Starting a foreground service from a background receiver is refused on
  * Android 12+ except in named cases. BOOT_COMPLETED and MY_PACKAGE_REPLACED

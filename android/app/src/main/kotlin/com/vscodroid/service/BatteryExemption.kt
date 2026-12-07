@@ -3,7 +3,9 @@ package com.vscodroid.service
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import com.vscodroid.util.Logger
@@ -20,8 +22,9 @@ import com.vscodroid.util.Logger
  *
  * Nothing here can grant the exemption. It is the user's answer to a system
  * dialog, and a refusal is a refusal: the server keeps running without it and
- * the card keeps offering it. What this file owns is asking correctly, and
- * answering the one question the service asks of it.
+ * the card keeps offering it. What this file owns is asking correctly and
+ * answering the two questions the service asks: whether the exemption is
+ * already held, and which screen to open when it is not.
  *
  * Samsung's own list is outside this file's reach. There is no public intent
  * for Device care's "Never sleeping apps", so on a Samsung device the user
@@ -41,6 +44,49 @@ object BatteryExemption {
         val powerManager = context.getSystemService(PowerManager::class.java) ?: return false
         return powerManager.isIgnoringBatteryOptimizations(context.packageName)
     }
+
+    /**
+     * The action the notification offers: the request dialog, or the list
+     * when the dialog cannot be opened.
+     *
+     * REQUEST_IGNORE_BATTERY_OPTIMIZATIONS is answered by a settings screen
+     * that a given ROM may not ship. A PendingIntent built from an intent
+     * nothing resolves is still built, so the card would show the action and
+     * the tap would do nothing at all. The request is resolved here instead,
+     * and a package with no answer for it gets the list, which exists
+     * wherever the exemption itself does. One tap further, and the same
+     * answer at the end.
+     *
+     * Resolution happens here rather than in the service so the card builds
+     * its intents without branching: this is the one place that decides which
+     * screen the action opens.
+     */
+    fun offerIntent(context: Context): Intent {
+        val request = requestIntent(context)
+        if (isHandled(context, request)) return request
+        Logger.i(TAG, "No activity answers the exemption request; offering the list instead")
+        return settingsIntent(context)
+    }
+
+    /**
+     * Whether anything on this device would open [intent].
+     *
+     * Two calls rather than one because the flags overload
+     * `resolveActivity(Intent, int)` is deprecated from API 33, and this module
+     * treats lint warnings as errors. The replacement takes a ResolveInfoFlags,
+     * which cannot be built below 33, so the old call stays for the versions
+     * that have nothing else.
+     */
+    private fun isHandled(context: Context, intent: Intent): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.packageManager.resolveActivity(
+                intent,
+                PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong()),
+            ) != null
+        } else {
+            @Suppress("DEPRECATION")
+            context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY) != null
+        }
 
     /**
      * The system dialog that asks the user to exempt this app.
@@ -71,23 +117,10 @@ object BatteryExemption {
      * Needs no permission, so it is the fallback when the request intent
      * cannot be used, and the route for a user who prefers the list to the
      * dialog. One tap further than the request, same answer at the end.
+     * [offerIntent] is what chooses between them; nothing else should need
+     * to.
      */
     fun settingsIntent(context: Context): Intent =
         Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
 
-    /**
-     * Opens the exemption request from wherever the caller runs.
-     *
-     * The NEW_TASK flag is what lets a service call this at all. A refusal
-     * to open it is logged, not raised: opening a settings page is a
-     * convenience, and a convenience failing must not take down the caller.
-     * Returns false when the request could not be opened.
-     */
-    fun requestExemption(context: Context): Boolean = try {
-        context.startActivity(requestIntent(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        true
-    } catch (e: Exception) {
-        Logger.w(TAG, "Could not open the battery optimisation request", e)
-        false
-    }
 }

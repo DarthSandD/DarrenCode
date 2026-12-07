@@ -382,6 +382,13 @@ class NodeService : Service() {
      * the cases in which Android 12+ lets a background receiver start a
      * foreground service, so the restart is allowed rather than refused.
      *
+     * That holds only while the user has granted SCHEDULE_EXACT_ALARM. From
+     * Android 14 it is denied at install for an app like this one, and an
+     * inexact alarm is not one of the allowed cases, so a swipe on a fresh
+     * install fires a restart whose start is refused. The notification
+     * carries the request for the permission while it is missing; see
+     * [ServerKeepAlive].
+     *
      * A user Stop is not undone. [shutdown] clears the serving record and
      * cancels the alarm, so a swipe after a Stop schedules nothing, and the
      * same guard below keeps a swipe during a stop still running from
@@ -1534,13 +1541,37 @@ class NodeService : Service() {
             val pendingExemption = PendingIntent.getActivity(
                 this,
                 REQUEST_CODE_BATTERY_EXEMPTION,
-                BatteryExemption.requestIntent(this),
+                BatteryExemption.offerIntent(this),
                 PendingIntent.FLAG_IMMUTABLE,
             )
             builder.addAction(
                 0,
                 getString(R.string.action_allow_unrestricted_battery),
                 pendingExemption,
+            )
+        }
+
+        // Exact alarms are denied by default from Android 14 for an app that
+        // targets 13 or higher and is not a calendar or alarm clock app, so on
+        // a fresh install this is the ordinary state, not an unusual one. It
+        // matters here rather than in Settings alone because both recovery
+        // alarms fall back to inexact without it, and an inexact alarm is not
+        // one of the cases in which Android 12+ lets a background receiver
+        // start this service: a swipe from Recents fires the restart and the
+        // start is refused. The card is the one surface up while the server
+        // runs, so it is where the user can find out. Disappears on the next
+        // rebuild once granted, like the battery action beside it.
+        if (serverRunning && !ServerKeepAlive.canScheduleExactAlarms(this)) {
+            val pendingExactAlarm = PendingIntent.getActivity(
+                this,
+                REQUEST_CODE_EXACT_ALARM,
+                ServerKeepAlive.exactAlarmRequestIntent(this),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+            builder.addAction(
+                0,
+                getString(R.string.action_allow_exact_alarms),
+                pendingExactAlarm,
             )
         }
 
@@ -1553,6 +1584,9 @@ class NodeService : Service() {
 
         /** Request code for the battery exemption action on the notification. Distinct from the open and Stop intents, which both use 0. */
         private const val REQUEST_CODE_BATTERY_EXEMPTION = 1
+
+        /** Request code for the exact-alarm action on the notification. Distinct from every other intent this card carries. */
+        private const val REQUEST_CODE_EXACT_ALARM = 2
 
         /**
          * Whether the service is running, readable without binding.

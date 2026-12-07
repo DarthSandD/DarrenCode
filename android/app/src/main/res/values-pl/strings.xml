@@ -22,9 +22,9 @@
          `NodeService.degradableNotificationText` names the same check. -->
     <string name="action_stop">Zatrzymaj serwer</string>
     <string name="action_allow_unrestricted_battery">Zezwalaj na nieograniczone użycie baterii</string>
+    <string name="action_allow_exact_alarms">Zezwalaj na dokładne alarmy</string>
 
-    <!-- Shown once the automatic restart budget is spent. Replaces the
-         string above in the same notification, which then carries no Stop
+    <!-- Shown once the automatic restart budget is spent. Replaces the two strings above in the same notification, which then carries no Stop
          action because there is nothing left to stop. -->
     <string name="notification_title_stopped">Serwer DarrenCode zatrzymany</string>
     <string name="notification_text_stopped">Serwer wielokrotnie uległ awarii. Uruchom ponownie aplikację.</string>
