@@ -91,6 +91,14 @@ if [ -n "$(find "$DEST" -type l -print -quit)" ]; then
     exit 1
 fi
 
+# Android's asset merger treats a file and its pre-compressed twin as the
+# same resource, so every .js under web/assets/ fails the build with
+# "Duplicate resources" against its .js.gz twin (and likewise
+# web/index.html against web/index.html.gz). The server serves the plain
+# files and never reads .gz (no reference in dist/), so drop the twins and
+# keep only the files the server actually serves.
+find "$DEST" -name '*.gz' -delete
+
 # AAPT drops dot-prefixed asset directories. Everything SuperHive needs to run
 # lives under dist/, web/ and the root, none of which has a dot at the front;
 # the dot paths that do appear are inside node_modules (.github, .prettierrc,
