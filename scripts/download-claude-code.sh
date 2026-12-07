@@ -108,6 +108,14 @@ rm -rf "$DEST"
 mkdir -p "$(dirname "$DEST")"
 mv "$WORK/extracted/extension" "$DEST"
 
+# Drop the audio-capture native module. It links ALSA (libasound.so.2), which
+# Bionic does not have, so the glibc shim cannot forward its 49 snd_pcm_*
+# symbols anywhere and the build refuses to ship it. Audio capture is voice
+# input, a side feature that cannot run on Android's audio stack anyway, and
+# the extension loads it lazily behind a try/catch that returns null when the
+# file is absent, so the rest of the extension works without it.
+rm -rf "$DEST/resources/audio-capture"
+
 # The .vsix ships no NLS bundles and its manifest uses no %placeholders%, so
 # there is nothing to translate and nothing for the locale checks to resolve.
 # The licence is Anthropic's own proprietary text, recorded in NOTICE.md; it
