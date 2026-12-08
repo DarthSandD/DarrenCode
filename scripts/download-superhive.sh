@@ -29,7 +29,7 @@ ROOT_DIR="$(dirname "$SCRIPT_DIR")"
 
 REPO="DarthSandD/styxroom"
 BRANCH="main"
-REF="2ed90a499f968604b0179b153d4b5d5ed7da4c5f"
+REF="8368bb05a4df67fdba17342666e696aafc5dd2ec"
 VERSION="0.1.0"
 DEST="$ROOT_DIR/android/app/src/main/assets/usr/share/superhive"
 WORK="$ROOT_DIR/toolchains/styxroom-$VERSION"
@@ -84,16 +84,16 @@ echo "Installing styxroom dependencies"
 
 # Build the distribution: compiles the CLI (tsc), builds the protocol and
 # web app, bundles the server (esbuild), and copies web/ and skills/ into
-# the package. This produces packages/superhive/dist/cli.js, the entry
+# the package. This produces packages/styxroom/dist/cli.js, the entry
 # server.js starts on port 8787.
 echo "Building styxroom $VERSION"
-( cd "$SRC/packages/superhive" && pnpm run build >/dev/null )
+( cd "$SRC/packages/styxroom" && pnpm run build >/dev/null )
 
-[ -f "$SRC/packages/superhive/dist/cli.js" ] || {
+[ -f "$SRC/packages/styxroom/dist/cli.js" ] || {
     echo "styxroom build produced no dist/cli.js" >&2
     exit 1
 }
-[ -d "$SRC/packages/superhive/web" ] || {
+[ -d "$SRC/packages/styxroom/web" ] || {
     echo "styxroom build produced no web/ UI bundle" >&2
     exit 1
 }
@@ -110,8 +110,8 @@ echo "Building styxroom $VERSION"
 # and installs the whole dependency tree. Pack with --ignore-scripts so the
 # package's prepack hook (which rebuilds the distribution) does not run.
 echo "Packing styxroom@$VERSION"
-( cd "$SRC/packages/superhive" && npm pack --ignore-scripts --silent >/dev/null )
-TARBALLS=( "$SRC/packages/superhive"/styxroom-*.tgz )
+( cd "$SRC/packages/styxroom" && npm pack --ignore-scripts --silent >/dev/null )
+TARBALLS=( "$SRC/packages/styxroom"/styxroom-*.tgz )
 [ "${#TARBALLS[@]}" -eq 1 ] || {
     echo "expected exactly one styxroom tarball, found ${#TARBALLS[@]}" >&2
     exit 1
