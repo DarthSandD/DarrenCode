@@ -44,7 +44,7 @@ internal object ClaudeExtensionInstaller {
     /** The model the seed shipped before this change. */
     private const val LEGACY_MODEL = "claude-opus-4-8"
     /**
-     * The 9Router combo name the seed shipped. A value of this in the live
+     * The Styx Router combo name the seed shipped. A value of this in the live
      * settings is the app's own default, not the user's choice, so it may be
      * replaced with the combo the router actually serves. Any other value is
      * the user's and is never touched.
@@ -55,7 +55,7 @@ internal object ClaudeExtensionInstaller {
     private const val COMBO_PROBE_TIMEOUT_MS = 3_000
     private const val COMBO_PROBE_ATTEMPTS = 3
     private const val COMBO_PROBE_RETRY_DELAY_MS = 5_000L
-    /** A combo name is one word of letters, digits, underscore or hyphen, which is the shape 9Router itself enforces. */
+    /** A combo name is one word of letters, digits, underscore or hyphen, which is the shape Styx Router itself enforces. */
     private val COMBO_NAME = Regex("^[A-Za-z0-9_-]+$")
 
     private val DOWNLOAD_URL =
@@ -235,7 +235,7 @@ internal object ClaudeExtensionInstaller {
      * The model is chosen by the Claude Code CLI, in `~/.claude/settings.json`:
      * its `model` key names what every new session starts with, `modelOverrides`
      * maps that id to the provider-side id the request is actually sent with
-     * (here, a 9Router combo name), and `modelSettings` holds the per-model
+     * (here, a Styx Router combo name), and `modelSettings` holds the per-model
      * effort level. The VS Code extension has no model setting of its own: its
      * `claudeCode.*` keys name the process wrapper, the permission mode and the
      * environment variables, and its bundled CLI reads this same file, as does
@@ -274,7 +274,7 @@ internal object ClaudeExtensionInstaller {
     }
 
     /**
-     * Points the shipped combo override at the 9Router combo Darren uses.
+     * Points the shipped combo override at the Styx Router combo Darren uses.
      *
      * Runs on every launch, because the router is the thing that knows the combo
      * names and it may not have been up, or the combo may not have existed, when
@@ -297,13 +297,13 @@ internal object ClaudeExtensionInstaller {
         }
         val combo = discoverOpusCombo()
         if (combo == null) {
-            Logger.i(TAG, "No 9Router combo was found; leaving the Claude Code model at $DEFAULT_MODEL")
+            Logger.i(TAG, "No Styx Router combo was found; leaving the Claude Code model at $DEFAULT_MODEL")
             return
         }
         if (combo == SHIPPED_COMBO_NAME) return
         overrides.put(key, combo)
         if (writeSettingsAtomically(settingsFile, settings)) {
-            Logger.i(TAG, "Claude Code now routes $DEFAULT_MODEL through the 9Router combo $combo")
+            Logger.i(TAG, "Claude Code now routes $DEFAULT_MODEL through the Styx Router combo $combo")
         }
     }
 
@@ -325,7 +325,7 @@ internal object ClaudeExtensionInstaller {
     }
 
     /**
-     * The name of the 9Router combo Darren uses, read from the router itself
+     * The name of the Styx Router combo Darren uses, read from the router itself
      * rather than from a name baked into the app.
      *
      * One endpoint only: `/api/combos` answers with each combo. Any combo
@@ -363,7 +363,7 @@ internal object ClaudeExtensionInstaller {
     }
 
     /**
-     * GETs [path] from the bundled 9Router and hands the body to [pick].
+     * GETs [path] from the bundled Styx Router and hands the body to [pick].
      * A connection the router refused, or a read that timed out, is reported as
      * the router not being up; any HTTP answer, usable or not, is reported as
      * up, because the router is there and the answer is its own.

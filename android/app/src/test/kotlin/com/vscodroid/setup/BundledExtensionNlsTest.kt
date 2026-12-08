@@ -196,7 +196,7 @@ class BundledExtensionNlsTest {
 
         const val BASE = "package.nls.json"
 
-        /** welcome, saf-bridge, process-monitor, serve-network, editor-menus, superhive. */
+        /** welcome, saf-bridge, process-monitor, serve-network, editor-menus, styxroom. */
         const val EXPECTED_EXTENSIONS = 6
 
         /** Em dash, en dash and horizontal bar, by number so they are not written here. */

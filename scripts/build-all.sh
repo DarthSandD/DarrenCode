@@ -56,17 +56,17 @@ step 7/11 "Downloading Python..."
 step 8/12 "Downloading extensions..."
 "$SCRIPT_DIR/download-extensions.sh"
 
-step 9/12 "Downloading 9Router..."
-"$SCRIPT_DIR/download-9router.sh"
+step 9/12 "Downloading Styx Router..."
+"$SCRIPT_DIR/download-styx-router.sh"
 
-# Beside 9Router and for the same reason: both are vendored npm bundles that
+# Beside Styx Router and for the same reason: both are vendored npm bundles that
 # extract into usr/share on first run. Nothing downstream reads this one, so its
 # position among the downloads does not matter; it is here so the local build and
 # build.yml run it in the same place.
-step 9b/12 "Downloading SuperHive..."
-"$SCRIPT_DIR/download-superhive.sh"
+step 9b/12 "Downloading StyxRoom..."
+"$SCRIPT_DIR/download-styxroom.sh"
 
-# Beside SuperHive and for the same reason: a vendored extension that
+# Beside StyxRoom and for the same reason: a vendored extension that
 # extracts into assets/extensions on first run, so a fresh install already
 # has Claude Code. Nothing downstream reads this one, so its position among
 # the downloads does not matter; it is here so the local build and build.yml

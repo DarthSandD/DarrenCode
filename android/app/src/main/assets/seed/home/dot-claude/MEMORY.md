@@ -20,9 +20,9 @@ arm64 device. Claude Code reads this file at the start of a session.
 
 ## The local provider
 
-- 9Router listens on `http://localhost:20128/v1` and is the model gateway this
+- Styx Router listens on `http://localhost:20128/v1` and is the model gateway this
   app ships. `~/.claude/settings.json` points `ANTHROPIC_BASE_URL` at it. Add a
-  provider inside 9Router's own UI before the first Claude Code session, because
+  provider inside Styx Router's own UI before the first Claude Code session, because
   the gateway answers 401 until at least one provider connection exists.
 
 ## Editing this file

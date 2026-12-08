@@ -72,7 +72,7 @@ Use the relevant skill for tool procedures. Keep local tool and environment note
 - Claude Code runs on Android inside VSCodroid. App storage blocks executing downloaded binaries; bundled tools under `~/files/usr/bin` are symlinks to `.so` files.
 - `gh` CLI is unavailable. Use `git` over SSH plus the GitHub API via `curl` or `node`.
 - The bundled `ssh` ignores `~/.ssh/config`; git identity is wired through `core.sshCommand`.
-- The provider is the 9Router at `http://localhost:20128/v1`, configured in `~/.claude/settings.json`. Never replace the `env` block.
+- The provider is the Styx Router at `http://localhost:20128/v1`, configured in `~/.claude/settings.json`. Never replace the `env` block.
 
 ## Make It Yours
 

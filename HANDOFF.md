@@ -91,7 +91,7 @@ promising anything.
   verifies publisher/name/version in the unpacked manifest, and lists it in
   `extensions.json`. Never reinstalls one the user removed. Runs from
   `continueAfterSetup` on a background thread.
-- **9Router is bundled** with no providers. The first walkthrough step tells the
+- **Styx Router is bundled** with no providers. The first walkthrough step tells the
   user to add one at `http://localhost:20128`; the gateway answers 401 until
   they do.
 - **Branding** reads DarrenCode everywhere a user looks: app label, notification

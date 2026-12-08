@@ -103,7 +103,7 @@ PROSE_ALLOWED = (
     # The Claude Code step. None of these is a version or a promise: two are
     # the bundled gateway's name and its fixed port, one is the status that
     # gateway answers until a provider exists.
-    "9Router",   # the bundled gateway's product name
+    "Styx Router",   # the bundled gateway's product name
     "20128",     # its fixed local port, which the user types to reach it
     "401",       # what it answers until a provider is added
 )

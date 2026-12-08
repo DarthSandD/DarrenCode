@@ -1,0 +1,14 @@
+{
+  "displayName": "StyxRoom",
+  "description": "Open StyxRoom this phone hosts, from the editor side bar.",
+  "command.styxroom.open": "StyxRoom: Open Room",
+  "command.styxroom.refresh": "StyxRoom: Recheck Server Status",
+  "command.styxroom.driveSignin": "StyxRoom: Sign in to Google Drive",
+  "command.styxroom.driveBackup": "StyxRoom: Back up to Google Drive",
+  "command.styxroom.driveRestore": "StyxRoom: Restore from Google Drive",
+  "command.styxroom.driveRefresh": "StyxRoom: Recheck Drive Sync Status",
+  "config.host.description": "Address of the StyxRoom server this phone hosts. Loopback only: any other value falls back to 127.0.0.1.",
+  "config.port.description": "Port of the StyxRoom server this phone hosts. 8787 is the port the bundled server starts on.",
+  "view.room.name": "StyxRoom",
+  "activitybar.title": "StyxRoom"
+}

@@ -688,11 +688,11 @@ internal fun FirstRunSetup.createNpmWrappersImpl() {
             added += "npm/npx"
         }
         // Its own guard, for the reason the npm block's is separate: a build
-        // without the SuperHive bundle must not leave a `hive` function that
+        // without the StyxRoom bundle must not leave a `hive` function that
         // resolves to nothing, so the block is skipped when the bundle is
         // absent, and a .bashrc that already carries the marker is left alone.
-        if (!content.contains(hiveBlockMarker) && File(context.filesDir, "usr/share/superhive/dist/cli.js").exists()) {
-            additions.append(hiveBashFunctions())
+        if (!content.contains(styxroomBlockMarker) && File(context.filesDir, "usr/share/styxroom/dist/cli.js").exists()) {
+            additions.append(styxroomBashFunctions())
             added += "hive"
         }
         // Migrate only the exact older block; keep any custom function.
@@ -1506,10 +1506,10 @@ private val npmBlockMarker = "__vscodroid_symlink_note"
  * different spelling still matches and the block is not appended twice.
  *
  * Named for the binary it wraps rather than for what it does, because the whole
- * point of the block is that `hive` is the vendored SuperHive CLI and not
+ * point of the block is that `hive` is the vendored StyxRoom CLI and not
  * something on Android's PATH.
  */
-private val hiveBlockMarker = "__vscodroid_hive_cli"
+private val styxroomBlockMarker = "__vscodroid_styxroom_cli"
 
 
 /**
@@ -1522,26 +1522,26 @@ private val hiveBlockMarker = "__vscodroid_hive_cli"
  *
  * `styx` is a directory this fork declares in its package.json `bin`, and the
  * function used to be called `hive`: the rebrand removed `hive` and
- * `superhive` from that list outright, so the old name ran the same code under
+ * `styxroom` from that list outright, so the old name ran the same code under
  * a name the CLI no longer answers to. The marker below stays
- * [hiveBlockMarker] on purpose. It names the helper, not the function, and an
+ * [styxroomBlockMarker] on purpose. It names the helper, not the function, and an
  * install whose `.bashrc` already carries the old block has to match it and be
  * left alone rather than gain a second one; renaming it would append a `styx`
  * function beside the stale `hive`, and nothing would remove the old one.
  *
- * `SUPERHIVE_PORT` is unset on purpose: `styx start` reads it, and a value left
+ * `STYXROOM_PORT` is unset on purpose: `styx start` reads it, and a value left
  * over from the bootstrap would silently move the port the web UI advertises.
  */
-internal fun hiveBashFunctions(): String = """
+internal fun styxroomBashFunctions(): String = """
 
 # styx: the vendored StyxRoom CLI (SELinux blocks exec of scripts under filesDir)
-__vscodroid_hive_cli="${'$'}PREFIX/share/superhive/dist/cli.js"
+__vscodroid_styxroom_cli="${'$'}PREFIX/share/styxroom/dist/cli.js"
 function styx {
-    if [ ! -f "${'$'}__vscodroid_hive_cli" ]; then
+    if [ ! -f "${'$'}__vscodroid_styxroom_cli" ]; then
         echo "styx: StyxRoom is not bundled in this build" >&2
         return 127
     fi
-    node "${'$'}__vscodroid_hive_cli" "${'$'}@"
+    node "${'$'}__vscodroid_styxroom_cli" "${'$'}@"
 }
 
 """

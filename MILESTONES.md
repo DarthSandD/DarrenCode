@@ -294,7 +294,7 @@ M6 (Release)   → Play Store release
      - `vscodroid.vscodroid-process-monitor-1.4.8`, phantom process monitoring
      - `vscodroid.vscodroid-serve-network-1.3.2`, serve a dev server on the LAN
      - `vscodroid.vscodroid-editor-menus-1.0.0`, Select All in the editor context menu, declared without code so Ctrl+A never waits on an extension host
-     - `vscodroid.vscodroid-superhive-1.0.0`, SuperHive room and Drive sync in the editor side bar
+     - `vscodroid.vscodroid-styxroom-1.0.0`, StyxRoom room and Drive sync in the editor side bar
    - [x] `extensions.json` manifest auto-generated on first run
 
 5. **First-run experience** (`SplashActivity.kt`, `FirstRunSetup.kt`)
