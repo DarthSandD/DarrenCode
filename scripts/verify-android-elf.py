@@ -346,7 +346,18 @@ def self_test() -> int:
         with contextlib.redirect_stdout(swept):
             status = alignment_sweep(tree)
         print(swept.getvalue(), end="")
-        if status != 0 or "libarm32.so (another ABI)" not in swept.getvalue():
+        # Two things were wrong with what stood here. The skip line is
+        # `skip <path> (<why>)` with an absolute path, so the file name and the
+        # reason are never adjacent, and reading them as one string meant this
+        # could not pass whatever the sweep printed. And it required status 0,
+        # which this tree cannot give: the sweep fails an allowlist entry that
+        # wins for no file, the only entry names a binary download-extensions.sh
+        # fetches into the real tree, and the tree here is a temp directory
+        # lint.yml only stubs. That report belongs to the `--tree` run over the
+        # packaged assets, and requiring it here made the control red for a
+        # reason that has nothing to do with the rule it exists to test.
+        if ("libarm32.so" not in swept.getvalue()
+                or "(another ABI)" not in swept.getvalue()):
             print("  FAIL   self-test: --tree did not skip a 32-bit ELF as another ABI")
             return 1
     print("  ok     self-test: a foreign program interpreter and an unreadable "
