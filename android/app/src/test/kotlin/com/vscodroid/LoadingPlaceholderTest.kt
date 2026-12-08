@@ -90,7 +90,7 @@ class LoadingPlaceholderTest {
         // '#' left in it, which would be a different page rather than a fixed one:
         // the background is the whole point of showing it at all. The colour is
         // the one the workbench last painted, the window's before it ever has.
-        val page = loadingPageHtml(0xFF1E1E1E.toInt(), "Starting server...")
+        val page = loadingPageHtml(0xFF1E1E1E.toInt(), "Starting server...", "DarrenCode")
         assertTrue(page.contains("background:#1e1e1e")) {
             "the loading page no longer sets the background it exists to show"
         }

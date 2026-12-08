@@ -38,32 +38,32 @@ if (SOCKET_PATH) {
     }
 }
 
-// BEGIN 9Router config guardrail (eileen/survival-guardrails, part 2 of 5)
+// BEGIN Styx Router config guardrail (eileen/survival-guardrails, part 2 of 5)
 //
-// Where the 9Router config actually lives: NOT in the bundle. 9Router keeps
-// all of its state in its data directory, DATA_DIR when set and ~/.9router
+// Where the Styx Router config actually lives: NOT in the bundle. Styx Router keeps
+// all of its state in its data directory, DATA_DIR when set and ~/.styx-router
 // otherwise: the SQLite database at db/data.sqlite (tables include combos,
 // providerConnections, apiKeys, settings), the legacy db.json and
 // api-keys.json from older releases, jwt-secret, and connect.env. On this
-// device that directory is filesDir/home/.9router, app-private storage, so
+// device that directory is filesDir/home/.styx-router, app-private storage, so
 // it survives an app update and a usr/ re-extraction but not an uninstall or
-// a move to another phone. The bundle under usr/share/9router holds code
+// a move to another phone. The bundle under usr/share/styx-router holds code
 // only and must never contain state. The list below must stay identical to
-// NINE_ROUTER_STATE_FILES in scripts/download-9router.sh, including .env:
+// STYX_ROUTER_STATE_FILES in scripts/download-styx-router.sh, including .env:
 // a file one list names and the other does not is a file the delete gate
 // can allow wiping without a backup.
 //
 // The distinction this block enforces: modification is allowed, deletion
-// is limited. Darren can edit and change the 9Router config at any time,
-// by hand or through 9Router itself, and nothing here blocks that, makes
+// is limited. Darren can edit and change the Styx Router config at any time,
+// by hand or through Styx Router itself, and nothing here blocks that, makes
 // any file read-only, or refuses a start because a config exists. What is
 // limited is deleting or wiping a non-empty config.
 //
 // Rules this block enforces, every time the launcher is about to start
-// 9Router and only then:
+// Styx Router and only then:
 //   1. No step in this launcher deletes or fully overwrites a non-empty
 //      config. This launcher writes nothing into the data directory except
-//      appending to launcher.log, and 9Router's own writes, including
+//      appending to launcher.log, and Styx Router's own writes, including
 //      Darren editing values through it, pass through untouched.
 //   2. Any step that would delete or fully overwrite a non-empty config
 //      must call requireNineRouterBackupBeforeDelete first and must not
@@ -72,18 +72,18 @@ if (SOCKET_PATH) {
 //      or was just made by the guard itself.
 //   3. Before the first start under a new bundle build, the existing state
 //      is copied to a timestamped backup beside the data directory,
-//      ~/.9router-backups/<BUILD_ID>-<timestamp>/, one backup per build.
+//      ~/.styx-router-backups/<BUILD_ID>-<timestamp>/, one backup per build.
 //      A later start under the same build reuses that backup when it still
 //      verifies, and makes a fresh copy when it does not.
-//   4. The data directory 9Router itself uses is pinned with DATA_DIR when
-//      the user has not set it, so a changed HOME cannot make 9Router boot
+//   4. The data directory Styx Router itself uses is pinned with DATA_DIR when
+//      the user has not set it, so a changed HOME cannot make Styx Router boot
 //      against a fresh empty database while the real config sits orphaned
 //      elsewhere. A DATA_DIR the user set is always respected.
 // A backup failure never stops the gateway from starting, because starting
 // is not a delete step: the existing config is left untouched and the
 // failure is logged. A backup failure does stop a delete or wipe step,
 // through rule 2, until a verified backup exists.
-const NINE_ROUTER_STATE_FILES = [
+const STYX_ROUTER_STATE_FILES = [
     path.join('db', 'data.sqlite'),
     path.join('db', 'data.sqlite-wal'),
     path.join('db', 'data.sqlite-shm'),
@@ -95,16 +95,16 @@ const NINE_ROUTER_STATE_FILES = [
     '.env',
 ];
 
-// The data directory 9Router will use: DATA_DIR when set, ~/.9router
+// The data directory Styx Router will use: DATA_DIR when set, ~/.styx-router
 // otherwise. A leading ~/ in DATA_DIR is expanded the way a shell would.
-function nineRouterDataDir() {
+function styxRouterDataDir() {
     const override = process.env.DATA_DIR;
     if (override) {
         return override.startsWith('~/')
             ? path.join(os.homedir(), override.slice(2))
             : override;
     }
-    return path.join(os.homedir(), '.9router');
+    return path.join(os.homedir(), '.styx-router');
 }
 
 // Answers whether backupDir holds a byte-identical copy of every
@@ -112,9 +112,9 @@ function nineRouterDataDir() {
 // missing, when any copy is missing, or when any copy differs. Used both
 // to check a fresh backup just made and to re-check an older backup before
 // reusing it, so a stale or tampered backup never counts as preserved.
-function verifyNineRouterBackup(dataDir, backupDir) {
+function verifyStyxRouterBackup(dataDir, backupDir) {
     if (!backupDir) return false;
-    for (const rel of NINE_ROUTER_STATE_FILES) {
+    for (const rel of STYX_ROUTER_STATE_FILES) {
         let orig;
         try {
             const st = fs.statSync(path.join(dataDir, rel));
@@ -142,59 +142,59 @@ function verifyNineRouterBackup(dataDir, backupDir) {
 // through this gate.
 function requireNineRouterBackupBeforeDelete(dataDir, backupDir, appendLog) {
     const present = [];
-    for (const rel of NINE_ROUTER_STATE_FILES) {
+    for (const rel of STYX_ROUTER_STATE_FILES) {
         try {
             const st = fs.statSync(path.join(dataDir, rel));
             if (st.isFile() && st.size > 0) present.push(rel);
         } catch (_) { /* absent, or unreadable: not existing config */ }
     }
     if (present.length === 0) {
-        appendLog('9Router config guardrail: delete step allowed, no non-empty config in ' + dataDir + '.');
+        appendLog('Styx Router config guardrail: delete step allowed, no non-empty config in ' + dataDir + '.');
         return true;
     }
-    if (!verifyNineRouterBackup(dataDir, backupDir)) {
-        appendLog('9Router config guardrail: REFUSED delete/wipe of non-empty config in ' + dataDir + ' (' + present.join(', ') + '); no verified timestamped backup exists. Back it up first.');
+    if (!verifyStyxRouterBackup(dataDir, backupDir)) {
+        appendLog('Styx Router config guardrail: REFUSED delete/wipe of non-empty config in ' + dataDir + ' (' + present.join(', ') + '); no verified timestamped backup exists. Back it up first.');
         return false;
     }
-    appendLog('9Router config guardrail: delete step allowed, verified backup at ' + backupDir + ' holds the config.');
+    appendLog('Styx Router config guardrail: delete step allowed, verified backup at ' + backupDir + ' holds the config.');
     return true;
 }
 
-// Preserves and backs up an existing 9Router config, if there is one.
-// nineRouterDir is the extracted bundle directory, used only to read the
+// Preserves and backs up an existing Styx Router config, if there is one.
+// styxRouterDir is the extracted bundle directory, used only to read the
 // bundle BUILD_ID for the backup name. appendLog records each decision in
 // the launcher log. Returns { dataDir, preserved, backupDir,
 // backupVerified }, where backupVerified says the backup at backupDir was
 // checked byte for byte against the live config. This function never
 // blocks an edit: it only reads the config and copies it.
-function guardNineRouterDataDir(nineRouterDir, appendLog) {
-    const dataDir = nineRouterDataDir();
+function guardNineRouterDataDir(styxRouterDir, appendLog) {
+    const dataDir = styxRouterDataDir();
     const present = [];
-    for (const rel of NINE_ROUTER_STATE_FILES) {
+    for (const rel of STYX_ROUTER_STATE_FILES) {
         try {
             const st = fs.statSync(path.join(dataDir, rel));
             if (st.isFile() && st.size > 0) present.push(rel);
         } catch (_) { /* absent, or unreadable: not existing config */ }
     }
     if (present.length === 0) {
-        appendLog('9Router config guardrail: no existing config in ' + dataDir + '; first run will create a fresh one.');
+        appendLog('Styx Router config guardrail: no existing config in ' + dataDir + '; first run will create a fresh one.');
         return { dataDir, preserved: false, backupDir: null, backupVerified: false };
     }
-    appendLog('9Router config guardrail: preserved existing config in ' + dataDir + ' (' + present.join(', ') + '). Editing this config stays allowed; only deleting or wiping it is limited.');
+    appendLog('Styx Router config guardrail: preserved existing config in ' + dataDir + ' (' + present.join(', ') + '). Editing this config stays allowed; only deleting or wiping it is limited.');
     let buildId = 'unknown';
     try {
-        buildId = fs.readFileSync(path.join(nineRouterDir, 'app', '.next-cli-build', 'BUILD_ID'), 'utf8').trim() || 'unknown';
+        buildId = fs.readFileSync(path.join(styxRouterDir, 'app', '.next-cli-build', 'BUILD_ID'), 'utf8').trim() || 'unknown';
     } catch (_) { /* the launcher already checked the file exists */ }
-    const backupRoot = path.join(path.dirname(dataDir), '.9router-backups');
+    const backupRoot = path.join(path.dirname(dataDir), '.styx-router-backups');
     try {
         for (const name of fs.readdirSync(backupRoot)) {
             if (name.startsWith(buildId + '-')) {
                 const existing = path.join(backupRoot, name);
-                if (verifyNineRouterBackup(dataDir, existing)) {
-                    appendLog('9Router config guardrail: backup for build ' + buildId + ' already exists at ' + existing + ' and verifies; skipped.');
+                if (verifyStyxRouterBackup(dataDir, existing)) {
+                    appendLog('Styx Router config guardrail: backup for build ' + buildId + ' already exists at ' + existing + ' and verifies; skipped.');
                     return { dataDir, preserved: true, backupDir: existing, backupVerified: true };
                 }
-                appendLog('9Router config guardrail: backup for build ' + buildId + ' at ' + existing + ' does not verify against the live config; making a fresh copy.');
+                appendLog('Styx Router config guardrail: backup for build ' + buildId + ' at ' + existing + ' does not verify against the live config; making a fresh copy.');
             }
         }
     } catch (_) { /* no backups yet */ }
@@ -206,18 +206,18 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
             fs.mkdirSync(path.dirname(dest), { recursive: true });
             fs.copyFileSync(path.join(dataDir, rel), dest);
         }
-        appendLog('9Router config guardrail: backed up existing config to ' + backupDir + '.');
-        const verified = verifyNineRouterBackup(dataDir, backupDir);
-        if (!verified) appendLog('9Router config guardrail: fresh backup at ' + backupDir + ' does not verify; treat the config as unbacked-up.');
+        appendLog('Styx Router config guardrail: backed up existing config to ' + backupDir + '.');
+        const verified = verifyStyxRouterBackup(dataDir, backupDir);
+        if (!verified) appendLog('Styx Router config guardrail: fresh backup at ' + backupDir + ' does not verify; treat the config as unbacked-up.');
         return { dataDir, preserved: true, backupDir, backupVerified: verified };
     } catch (e) {
-        appendLog('9Router config guardrail: backup failed (' + e.message + '); existing config left untouched.');
+        appendLog('Styx Router config guardrail: backup failed (' + e.message + '); existing config left untouched.');
         return { dataDir, preserved: true, backupDir: null, backupVerified: false };
     }
 }
-// END 9Router config guardrail
+// END Styx Router config guardrail
 
-// Start the bundled 9Router gateway if it is present and nothing is already
+// Start the bundled Styx Router gateway if it is present and nothing is already
 // serving on its port. DarrenCode seeds Claude Code with ANTHROPIC_BASE_URL
 // pointing at 127.0.0.1:20128, so a fresh install has a provider without the
 // user starting anything. Launch app/custom-server.js directly instead of
@@ -227,9 +227,9 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
 // failed spawn leaves the editor exactly as it was.
 (function startBundledNineRouter() {
     try {
-        const nineRouterDir = path.join(SERVER_DIR, '..', 'usr', 'share', '9router');
-        const customServer = path.join(nineRouterDir, 'app', 'custom-server.js');
-        const buildId = path.join(nineRouterDir, 'app', '.next-cli-build', 'BUILD_ID');
+        const styxRouterDir = path.join(SERVER_DIR, '..', 'usr', 'share', 'styx-router');
+        const customServer = path.join(styxRouterDir, 'app', 'custom-server.js');
+        const buildId = path.join(styxRouterDir, 'app', '.next-cli-build', 'BUILD_ID');
         if (!fs.existsSync(customServer) || !fs.existsSync(buildId)) return;
         const net = require('net');
         const probe = net.connect({ host: '127.0.0.1', port: 20128 });
@@ -239,36 +239,36 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
         probe.once('error', () => {
             try {
                 // The launcher log lives beside the config it describes:
-                // in the data directory 9Router actually uses, not always
-                // in ~/.9router, so a DATA_DIR override does not split the
-                // log from the config or create a stray ~/.9router.
-                const logDir = nineRouterDataDir();
+                // in the data directory Styx Router actually uses, not always
+                // in ~/.styx-router, so a DATA_DIR override does not split the
+                // log from the config or create a stray ~/.styx-router.
+                const logDir = styxRouterDataDir();
                 fs.mkdirSync(logDir, { recursive: true });
                 const logPath = path.join(logDir, 'launcher.log');
                 const appendGuardLog = (line) => {
                     try { fs.appendFileSync(logPath, new Date().toISOString() + ' ' + line + '\n'); } catch (_) { /* optional gateway */ }
                 };
-                // 9Router config guardrail (see the block above): preserve
+                // Styx Router config guardrail (see the block above): preserve
                 // any existing config and back it up once per bundle build
-                // before 9Router itself can write to it. Editing the config
+                // before Styx Router itself can write to it. Editing the config
                 // stays allowed. This launcher performs no delete or wipe
-                // step on the config, and starting 9Router is not one, so
+                // step on the config, and starting Styx Router is not one, so
                 // the start below proceeds even if the backup just failed.
                 // Any step added later that would delete or fully overwrite
                 // the config must call requireNineRouterBackupBeforeDelete
                 // with guard.dataDir and guard.backupDir first, and must
                 // not run unless it returns true.
-                const guard = guardNineRouterDataDir(nineRouterDir, appendGuardLog);
+                const guard = guardNineRouterDataDir(styxRouterDir, appendGuardLog);
                 const log = fs.openSync(logPath, 'a');
                 const env = Object.assign({}, process.env, {
                     PORT: '20128',
                     HOSTNAME: '127.0.0.1',
                     NODE_PATH: [
-                        path.join(nineRouterDir, 'app', 'node_modules'),
+                        path.join(styxRouterDir, 'app', 'node_modules'),
                         process.env.NODE_PATH || '',
                     ].filter(Boolean).join(path.delimiter),
                 });
-                // Pin the data directory 9Router boots against, unless the
+                // Pin the data directory Styx Router boots against, unless the
                 // user set DATA_DIR. See the guardrail block above.
                 if (!process.env.DATA_DIR) env.DATA_DIR = guard.dataDir;
                 delete env.NODE_OPTIONS;
@@ -283,37 +283,44 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
     } catch (_) { /* optional gateway */ }
 })();
 
-// Start the bundled SuperHive server, if present, so the app can host a Hive
+// Start the bundled StyxRoom server, if present, so the app can host a Hive
 // room that the agent CLIs already installed here join. Same shape and same
-// reasoning as the 9Router launcher above: optional, non-fatal, and skipped
+// reasoning as the Styx Router launcher above: optional, non-fatal, and skipped
 // when the port is already answering.
 //
 // It runs on this Node, not a second runtime, and the vendored bundle carries a
 // better-sqlite3 stand-in over node:sqlite, so no native module is involved.
-// State goes to ~/.superhive beside the CLI's own, so an agent started from the
-// terminal and one started from the web UI share a database.
+// State goes to ~/.styxroom, the default of the bundle's styxroomHome(), and the
+// launcher log below goes there too, so an agent started from the terminal and
+// one started from the web UI share a database.
 //
 // Bound to loopback: this is the phone hosting its own room. Reaching it from
 // another device is a deliberate act (--host), not something an install does by
 // accident.
-(function startBundledSuperHive() {
+(function startBundledStyxRoom() {
     try {
-        const hiveDir = path.join(SERVER_DIR, '..', 'usr', 'share', 'superhive');
-        const cli = path.join(hiveDir, 'dist', 'cli.js');
+        const roomDir = path.join(SERVER_DIR, '..', 'usr', 'share', 'styxroom');
+        const cli = path.join(roomDir, 'dist', 'cli.js');
         if (!fs.existsSync(cli)) return;
         const net = require('net');
-        const port = Number(process.env.SUPERHIVE_PORT) || 8787;
+        const port = Number(process.env.STYXROOM_PORT) || 8787;
         const probe = net.connect({ host: '127.0.0.1', port });
         probe.setTimeout(1500);
         probe.once('connect', () => probe.destroy());
         probe.once('timeout', () => probe.destroy());
         probe.once('error', () => {
             try {
-                const logDir = path.join(os.homedir(), '.superhive');
+                // StyxRoom's own state root, from packages/styxroom/src/home-dir.ts.
+                // It renamed this directory when it was rebranded from StyxRoom
+                // and carries no fallback for the old name, so writing the
+                // launcher log to ~/.styxroom would leave a directory nothing
+                // ever reads. A device that ran the pre-rebrand bundle keeps its
+                // existing tree at ~/.styxroom; the reconnect below adopts it.
+                const logDir = path.join(os.homedir(), '.styxroom');
                 fs.mkdirSync(logDir, { recursive: true });
                 const log = fs.openSync(path.join(logDir, 'launcher.log'), 'a');
                 const env = Object.assign({}, process.env, {
-                    SUPERHIVE_PORT: String(port),
+                    STYXROOM_PORT: String(port),
                 });
                 delete env.NODE_OPTIONS;
                 const child = require('child_process').spawn(
@@ -322,28 +329,28 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
                      '--port', String(port),
                      '--host', '127.0.0.1',
                      '--no-open'],
-                    { cwd: hiveDir, detached: true, stdio: ['ignore', log, log], env }
+                    { cwd: roomDir, detached: true, stdio: ['ignore', log, log], env }
                 );
                 child.unref();
-                // Optional SuperHive state backup, env-gated and non-fatal.
+                // Optional StyxRoom state backup, env-gated and non-fatal.
                 // It runs here, only when this start actually launched the
                 // server, not on every server.js load: the old spot ran
                 // before the server started, and also when the port was
                 // already answering or the bundle was absent. Upload to
                 // Drive still needs Darren's credential and a manual run
-                // of drive_sync.py; see scripts/superhive-drive-sync/README.md.
+                // of drive_sync.py; see scripts/styxroom-drive-sync/README.md.
                 // At most one export a day: the editor starts often, and an
-                // export on every start would fill ~/.superhive-backups
+                // export on every start would fill ~/.styxroom-backups
                 // without bound. A backup made in the last 24 hours skips
                 // this one.
-                if (process.env.SUPERHIVE_BACKUP_ON_START === '1') {
+                if (process.env.STYXROOM_BACKUP_ON_START === '1') {
                     try {
-                        const backupScript = path.join(SERVER_DIR, 'superhive-backup', 'superhive_backup.py');
-                        const backupDir = path.join(os.homedir(), '.superhive-backups');
+                        const backupScript = path.join(SERVER_DIR, 'styxroom-backup', 'styxroom_backup.py');
+                        const backupDir = path.join(os.homedir(), '.styxroom-backups');
                         if (fs.existsSync(backupScript)) {
                             fs.mkdirSync(backupDir, { recursive: true });
                             const recent = fs.readdirSync(backupDir).some((name) => {
-                                if (!name.startsWith('superhive-backup-') || !name.endsWith('.tar.gz')) return false;
+                                if (!name.startsWith('styxroom-backup-') || !name.endsWith('.tar.gz')) return false;
                                 try {
                                     return Date.now() - fs.statSync(path.join(backupDir, name)).mtimeMs < 24 * 60 * 60 * 1000;
                                 } catch (_) { return false; }

@@ -22,9 +22,9 @@
          `NodeService.degradableNotificationText` names the same check. -->
     <string name="action_stop">Arrêter le serveur</string>
     <string name="action_allow_unrestricted_battery">Autoriser l\'utilisation illimitée de la batterie</string>
+    <string name="action_allow_exact_alarms">Autoriser les alarmes exactes</string>
 
-    <!-- Shown once the automatic restart budget is spent. Replaces the
-         string above in the same notification, which then carries no Stop
+    <!-- Shown once the automatic restart budget is spent. Replaces the two strings above in the same notification, which then carries no Stop
          action because there is nothing left to stop. -->
     <string name="notification_title_stopped">Serveur DarrenCode arrêté</string>
     <string name="notification_text_stopped">Le serveur a planté à plusieurs reprises. Veuillez redémarrer l\'application.</string>
@@ -75,7 +75,7 @@
          settings.json inside the editor, which is the surface this message is
          about to become reachable again, and a user who is not told which
          setting to look for has nothing to search on. -->
-    <string name="heap_override_suspended">La limite de mémoire personnalisée définie dans settings.json a été désactivée après des plantages répétés. Modifiez vscodroid.server.heapCeilingMb, puis redémarrez l\'application pour essayer une autre valeur.</string>
+    <string name="heap_override_suspended">La limite de mémoire personnalisée définie dans settings.json a été désactivée après des plantages répétés. Modifiez darrencode.server.heapCeilingMb, puis redémarrez l\'application pour essayer une autre valeur.</string>
     <string name="notice_editor_away_from_home">Vos paramètres et vos connexions n\'ont pas été chargés, car une autre application utilise le port %1$d. Ils sont intacts : fermez cette application, appuyez sur Arrêter le serveur (ou arrêtez DarrenCode depuis sa notification), puis rouvrez-le.</string>
     <!-- The figure is passed in rather than written here, and it is the
          SHORTFALL the refusal measured, not the size of the unpack: this asks

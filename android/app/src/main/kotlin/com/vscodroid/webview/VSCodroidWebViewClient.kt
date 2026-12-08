@@ -1565,7 +1565,13 @@ class VSCodroidWebViewClient(
             "Referrer-Policy" to "no-referrer",
             "X-Content-Type-Options" to "nosniff",
         ),
-        ByteArrayInputStream(loadingPageHtml(lastPageColor(view.context), "").toByteArray(Charsets.UTF_8)),
+        ByteArrayInputStream(
+            loadingPageHtml(
+                lastPageColor(view.context),
+                "",
+                view.context.getString(com.vscodroid.R.string.app_name),
+            ).toByteArray(Charsets.UTF_8),
+        ),
     )
 
     /**

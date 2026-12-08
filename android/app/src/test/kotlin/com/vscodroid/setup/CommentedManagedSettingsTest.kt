@@ -37,7 +37,7 @@ $comment
     @Test
     fun `commented Python and layout examples are preserved while live pins are inserted`() {
         val comment = "/* \"python.locator\": \"native\", " +
-            "\"python.useEnvironmentsExtension\": true, \"vscodroid.layout.compactScreen\": false */"
+            "\"python.useEnvironmentsExtension\": true, \"darrencode.layout.compactScreen\": false */"
         val before = """{
 $comment
     "claudeCode.claudeProcessWrapper": "$wrapper",
@@ -48,7 +48,7 @@ $comment
         assertTrue(after.contains(comment), "the commented examples changed")
         assertTrue(activeLine(after, "python.locator", "\"js\""))
         assertTrue(activeLine(after, "python.useEnvironmentsExtension", "false"))
-        assertTrue(activeLine(after, "vscodroid.layout.compactScreen", "true"))
+        assertTrue(activeLine(after, "darrencode.layout.compactScreen", "true"))
     }
 
     @Test
@@ -67,7 +67,7 @@ $parked
     "extensions.verifySignature": false,
     "python.locator": /* locator prefix */ "native",
     "python.useEnvironmentsExtension": /* environment prefix */ true,
-    "vscodroid.layout.compactScreen": /* layout prefix */ false
+    "darrencode.layout.compactScreen": /* layout prefix */ false
 }"""
 
         val paths = requireNotNull(refreshManagedPaths(before, shell, git, wrapper))

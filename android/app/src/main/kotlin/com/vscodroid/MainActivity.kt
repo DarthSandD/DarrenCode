@@ -174,6 +174,7 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
     private var backgroundedAt = 0L
     private var bridgeInitialized = false
 
+
     /**
      * The TLS refusals already put on screen, so a page failing many requests to
      * one host is one message rather than a minute of them. See
@@ -2771,7 +2772,7 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
      * carry an ampersand or a bracket.
      */
     private fun loadingPage(): String =
-        loadingPageHtml(lastPageColor(this), getString(R.string.server_starting))
+        loadingPageHtml(lastPageColor(this), getString(R.string.server_starting), getString(R.string.app_name))
 
     /**
      * The page both terminal states put up, with the one control that changes the
@@ -4050,6 +4051,7 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
 
         /** The WebView version the user was last warned is below the floor. */
         internal const val KEY_WEBVIEW_WARNED = "webview_below_minimum_warned"
+
 
         /** The build that last dropped the WebView's HTTP cache, `versionName/versionCode`. */
         private const val KEY_WEBVIEW_CACHE_BUILD = "webview_cache_build"

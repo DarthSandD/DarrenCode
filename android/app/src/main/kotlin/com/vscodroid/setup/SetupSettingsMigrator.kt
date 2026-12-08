@@ -232,7 +232,7 @@ internal fun FirstRunSetup.createDefaultSettingsImpl() {
 
 
 /**
- * Turns `vscodroid.antigravity.runEngine` off in a machine settings file
+ * Turns `darrencode.antigravity.runEngine` off in a machine settings file
  * that came with a backup or a move from another phone.
  *
  * `data/Machine` travels in both (data_extraction_rules.xml), and the
@@ -785,13 +785,48 @@ internal fun refreshManagedPaths(
  * `vscodroid.layout.autoHideSideBar`, in their own settings file, where this
  * function never reaches.
  */
-internal val COMPACT_SCREEN_KEY = Regex(""""vscodroid\.layout\.compactScreen"\s*:""")
+internal val COMPACT_SCREEN_KEY =
+    Regex(""""(?:vscodroid|darrencode)\.layout\.compactScreen"\s*:""")
 
 
-internal fun settingsWithLayoutDefaults(content: String, compactScreen: Boolean): String? =
-    SettingPin("vscodroid.layout.compactScreen", """(?:true|false)""", compactScreen.toString())
-        .applyTo(content)
-        .takeIf { it != content }
+internal fun settingsWithLayoutDefaults(content: String, compactScreen: Boolean): String? {
+    val pinned = SettingPin(
+        "darrencode.layout.compactScreen",
+        """(?:true|false)""",
+        compactScreen.toString(),
+    ).applyTo(content)
+    // Then the old spelling goes. SettingPin only rewrites the key it names, so
+    // a file migrated from a build before the rename would otherwise carry both:
+    // the extension reads one key, and two values disagreeing about the device is
+    // how a tablet ends up closing a side bar it has room for. Taken by root key
+    // rather than by exact value-and-comma, because either value is stale here.
+    return dropRootKey(pinned, "vscodroid.layout.compactScreen").takeIf { it != content }
+}
+
+
+/**
+ * [content] without the root-level property [key], whatever its value.
+ *
+ * Only the root object is considered, and only a line the app itself can read
+ * unambiguously: the same declines as [pruneMovedDefaults], for the same reason.
+ * Returns [content] unchanged when the key is absent or the document is not a
+ * shape this can safely edit.
+ */
+private fun dropRootKey(content: String, key: String): String {
+    val brace = rootBraceIndex(content)
+    if (brace < 0) return content
+    val indent = firstPropertyIndent(content, brace) ?: return content
+    val masked = commentsBlanked(content)
+    val quoted = "\"$key\""
+    val needle = "\n$indent$quoted:"
+    val at = masked.indexOf(needle)
+    if (at < 0) return content
+    // From the newline before the property to the newline after it, so the whole
+    // line goes including the comma it carried and the next property keeps the
+    // one before it.
+    val lineEnd = masked.indexOf('\n', at + 1).let { if (it < 0) masked.length else it }
+    return StringBuilder(content).delete(at, lineEnd).toString()
+}
 
 
 /**
@@ -1004,12 +1039,13 @@ private fun jsonStringEnd(text: String, start: Int): Int {
 
 
 /**
- * [content] with every `true` that can give `vscodroid.antigravity.runEngine` its value made `false`,
+ * [content] with every `true` that can give `darrencode.antigravity.runEngine` its value made `false`,
  * or null when there is none to change.
  *
  * The three spellings platform-fix.js reads as the setting, which is how VS Code builds its settings
- * from a file: the root key `vscodroid.antigravity.runEngine`, the key `runEngine` of an object under
- * the root key `vscodroid.antigravity`, and `runEngine` under `antigravity` under `vscodroid`. A key may
+ * from a file: the root key `darrencode.antigravity.runEngine`, the key `runEngine` of an object
+ * under the root key `darrencode.antigravity`, and `runEngine` under `antigravity` under `darrencode`.
+ * The old `vscodroid` spellings are read too, so a consent recorded before the rename still counts. A key may
  * be spelled with escapes. One in a comment, in another object, a language block included, or inside
  * a string is not the setting. Every copy is turned off and not only the last, which can only turn
  * off a `true` that a later key already replaced: the answer a restore leaves behind is then "off"
@@ -1094,7 +1130,13 @@ private fun namesEngineConsent(keys: List<String?>, key: String?): Boolean =
     key != null && (keys.drop(1) + key) in ENGINE_CONSENT_PATHS
 
 
+// Both spellings, because a consent this app recorded for the user survives the
+// rename: a file that says yes under the old name still has to be found and
+// turned off, or the engine starts for a user who has since said no.
 private val ENGINE_CONSENT_PATHS = listOf(
+    listOf("darrencode.antigravity.runEngine"),
+    listOf("darrencode.antigravity", "runEngine"),
+    listOf("darrencode", "antigravity", "runEngine"),
     listOf("vscodroid.antigravity.runEngine"),
     listOf("vscodroid.antigravity", "runEngine"),
     listOf("vscodroid", "antigravity", "runEngine"),

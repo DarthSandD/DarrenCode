@@ -48,7 +48,7 @@ class LocaleCoverageTest {
         const val RES = "src/main/res"
         const val OWN_EXTENSIONS = "src/main/assets/extensions"
 
-        /** welcome, saf-bridge, process-monitor, serve-network, editor-menus, superhive. */
+        /** welcome, saf-bridge, process-monitor, serve-network, editor-menus, styxroom. */
         const val OWN_EXTENSION_COUNT = 6
 
         /** `package.nls.fr.json`. The English base carries no suffix and is not a language. */

@@ -1079,7 +1079,7 @@ async function antigravityOffer({ installed, runEngine, answer, installLater = f
     assert.strictEqual(manifestL10n, './l10n', 'package.json does not point the extension host at the bundles');
 
     const manifest = JSON.parse(fs.readFileSync(path.join(path.dirname(EXTENSION), 'package.json'), 'utf8'));
-    const setting = manifest.contributes.configuration.properties['vscodroid.antigravity.runEngine'];
+    const setting = manifest.contributes.configuration.properties['darrencode.antigravity.runEngine'];
     assert.deepStrictEqual(
         [setting && setting.type, setting && setting.default, setting && setting.scope], ['boolean', false, 'machine'],
         'the engine setting is not a machine setting that is off by default, which is where platform-fix.js reads it',

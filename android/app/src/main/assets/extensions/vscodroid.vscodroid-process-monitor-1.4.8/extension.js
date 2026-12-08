@@ -41,7 +41,7 @@ function isStale(snapshot) {
 }
 
 // The Google Antigravity extension starts an engine whose port any app on the phone can reach, so
-// the app starts that engine only once `vscodroid.antigravity.runEngine` is on (platform-fix.js reads
+// the app starts that engine only once `darrencode.antigravity.runEngine` is on (platform-fix.js reads
 // the setting where the engine would be started). With the setting off the extension's panel fails
 // with a spawn error that says nothing about a setting, so this says it, once per window, and offers
 // to turn the setting on. A machine setting, written to the same file the app reads.

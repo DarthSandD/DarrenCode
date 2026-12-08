@@ -437,6 +437,11 @@ class SettingsPathsTest {
 
         @Test
         fun `removes the device answer the app wrote and not the other one`() {
+            // The OLD name on purpose. This prune exists to take out the line an
+            // older release wrote, and that release spelled the key
+            // `vscodroid.*`. A file from it still holds that spelling, so a test
+            // written against the new one would pass while the migration it
+            // guards did nothing.
             val phone = document(""""vscodroid.layout.autoHideSideBar": true,""")
             val tablet = document(""""vscodroid.layout.autoHideSideBar": false,""")
 

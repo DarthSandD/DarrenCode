@@ -22,9 +22,9 @@
          `NodeService.degradableNotificationText` names the same check. -->
     <string name="action_stop">서버 중지</string>
     <string name="action_allow_unrestricted_battery">배터리 제한 없는 사용 허용</string>
+    <string name="action_allow_exact_alarms">정확한 알람 허용</string>
 
-    <!-- Shown once the automatic restart budget is spent. Replaces the
-         string above in the same notification, which then carries no Stop
+    <!-- Shown once the automatic restart budget is spent. Replaces the two strings above in the same notification, which then carries no Stop
          action because there is nothing left to stop. -->
     <string name="notification_title_stopped">DarrenCode 서버가 중지됨</string>
     <string name="notification_text_stopped">서버가 반복해서 충돌했습니다. 앱을 다시 시작하세요.</string>
@@ -75,7 +75,7 @@
          settings.json inside the editor, which is the surface this message is
          about to become reachable again, and a user who is not told which
          setting to look for has nothing to search on. -->
-    <string name="heap_override_suspended">반복된 충돌로 settings.json의 사용자 지정 메모리 제한이 해제되었습니다. 다른 값을 시도하려면 vscodroid.server.heapCeilingMb를 변경하고 앱을 다시 시작하세요.</string>
+    <string name="heap_override_suspended">반복된 충돌로 settings.json의 사용자 지정 메모리 제한이 해제되었습니다. 다른 값을 시도하려면 darrencode.server.heapCeilingMb를 변경하고 앱을 다시 시작하세요.</string>
     <string name="notice_editor_away_from_home">다른 앱이 %1$d번 포트를 사용 중이어서 설정과 로그인 정보를 불러오지 못했습니다. 데이터는 안전합니다. 그 앱을 종료한 뒤 서버 중지를 누르고(또는 알림에서 DarrenCode를 중지하고) 다시 여세요.</string>
     <!-- The figure is passed in rather than written here, and it is the
          SHORTFALL the refusal measured, not the size of the unpack: this asks

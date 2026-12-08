@@ -18,7 +18,7 @@
     "configuration": {
       "title": "DarrenCode",
       "properties": {
-        "vscodroid.layout.autoHideSideBar": {
+        "darrencode.layout.autoHideSideBar": {
           "type": "string",
           "enum": [
             "auto",

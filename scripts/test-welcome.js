@@ -36,8 +36,12 @@ const MANIFEST = JSON.parse(
 // The user's key and the device fact the extension falls back to. Named once
 // because the stub, the cases and the manifest check all have to spell them the
 // same way, and a typo in any one of them reads as a feature that is off.
-const AUTO_HIDE = 'vscodroid.layout.autoHideSideBar';
-const COMPACT = 'vscodroid.layout.compactScreen';
+const AUTO_HIDE = 'darrencode.layout.autoHideSideBar';
+const COMPACT = 'darrencode.layout.compactScreen';
+// The names these two keys carried before the rename. A settings file written
+// by an older build holds the user's answer under these.
+const LEGACY_AUTO_HIDE = 'vscodroid.layout.autoHideSideBar';
+const LEGACY_COMPACT = 'vscodroid.layout.compactScreen';
 
 // The extension waits this long before opening the walkthrough, so nothing can
 // be asserted until it has elapsed. Read from the file rather than written out
@@ -119,6 +123,8 @@ process.on('unhandledRejection', (reason) => { escaped.push(String(reason)); });
 async function activate(home, commandFor, {
     autoHide = MANIFEST.contributes.configuration.properties[AUTO_HIDE].default,
     compact = false,
+    legacyAutoHide = undefined,
+    legacyCompact = undefined,
     deliver = null,
     workspaceState = new Map(),
     updateState = null,
@@ -127,6 +133,12 @@ async function activate(home, commandFor, {
     settings['workbench.secondarySideBar.defaultVisibility'] = 'hidden';
     settings[AUTO_HIDE] = autoHide;
     settings[COMPACT] = compact;
+    // Left absent unless a case asks for one, which is what a settings file
+    // written before the rename looks like to the extension.
+    if (legacyAutoHide === undefined) delete settings[LEGACY_AUTO_HIDE];
+    else settings[LEGACY_AUTO_HIDE] = legacyAutoHide;
+    if (legacyCompact === undefined) delete settings[LEGACY_COMPACT];
+    else settings[LEGACY_COMPACT] = legacyCompact;
     for (const event of Object.keys(listeners)) delete listeners[event];
     ran.length = 0;
     process.env.HOME = home;
@@ -431,6 +443,32 @@ async function main() {
                 forcedOff.onOpen, [],
                 `${route}: a user who turned this off on a phone had it closed anyway, which is ` +
                     `the defect the setting exists to let them fix: ${forcedOff.onOpen}`,
+            );
+
+            // The rename, and the reason it needs a case of its own. The two
+            // layout keys moved from `vscodroid.*` to `darrencode.*`, and a user
+            // who chose `off` before the move still has it under the old name.
+            // Reading only the new key hands them the device default back, which
+            // on a phone means their side bar starts closing again, and nothing
+            // on screen says their setting was ignored.
+            const legacyOff = await activate(
+                fs.mkdtempSync(path.join(base, 'legacy-off-')), resolves,
+                { legacyAutoHide: 'off', compact: true, deliver },
+            );
+            assert.deepStrictEqual(
+                legacyOff.onOpen, [],
+                `${route}: an answer saved under the old key was dropped by the rename, so ` +
+                    `a user who turned this off before the update gets it forced on: ${legacyOff.onOpen}`,
+            );
+
+            const legacyOn = await activate(
+                fs.mkdtempSync(path.join(base, 'legacy-on-')), resolves,
+                { legacyAutoHide: 'on', compact: false, deliver },
+            );
+            assert.ok(
+                legacyOn.onOpen.includes('workbench.action.closeSidebar'),
+                `${route}: an answer saved under the old key was dropped by the rename, so ` +
+                    `a user who asked for the side bar to close lost that: ${legacyOn.onOpen}`,
             );
 
             // The same rejection rule as everywhere else in this file: the close

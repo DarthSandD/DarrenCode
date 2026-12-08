@@ -6,8 +6,8 @@ set -euo pipefail
 # Two ways in, and they are not interchangeable. build-vscode-oss.yml runs this
 # directly on an arm64 runner with nothing mounted, so every path here has to
 # resolve from the script's own location. Locally it runs inside the image from
-# docker/codeoss-build.Dockerfile, which supplies the Node from VS Code's .nvmrc
-# and the native toolchain.
+# docker/codeoss-build.Dockerfile, which supplies the Node pinned there and the
+# native toolchain.
 #
 # ⚠️ A reused work volume is faster and lies. It carries the previous run's
 # node_modules and output tree, so a build can pass on it while the same commit
@@ -31,16 +31,12 @@ set -euo pipefail
 #       -v "$PWD/patches:/patches:ro" \
 #       vscodroid-codeoss-build:24.18.0 bash /scripts/build-vscode-oss.sh
 #
-# ⚠️ The version in that tag is the Dockerfile's ARG NODE_VERSION, written out by
-# hand in both places with NOTHING checking they agree, and nothing here reads the
-# Dockerfile either. A stale tag builds against a Node the image does not have, or
-# silently reuses an image built for an older one. Read the value out of
+# ⚠️ The version in that tag is the Dockerfile's ARG NODE_VERSION, still written
+# out by hand in this one command, and this script does not read the Dockerfile.
+# What does read it is .github/workflows/codeoss-build.yml, which takes its
+# setup-node version from that ARG, so a stale tag here means a local image built
+# against a Node CI no longer uses. Read the value out of
 # docker/codeoss-build.Dockerfile when bumping rather than copying this line.
-#
-# Left ungated deliberately, and it is the one loose end in this block: the check
-# would have to parse a Dockerfile that CI never builds, since the workflow installs
-# the same toolchain directly on an arm64 runner. Worth a gate the day a second
-# person builds locally.
 #
 # Note also the Dockerfile's own warning: the Node this build HOST runs and the Node
 # the tree targets for the DEVICE are different numbers. They coincided at 1.133.0

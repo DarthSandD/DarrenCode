@@ -1969,6 +1969,38 @@ This is usually caused by Android's memory management killing background process
 4. On devices with 4 GB RAM or less, consider keeping only one project open at a time.
 5. If it keeps happening, send a report; see [Sending a Bug Report](#sending-a-bug-report).
 
+### Server Stops After the App Is Backgrounded
+
+The server runs behind a foreground service with a persistent notification, which
+is the strongest protection an app can hold. It does not override Android's own
+process management. Three device-side causes cover most reports:
+
+- **Battery optimization.** Set VSCodroid's battery to **Unrestricted**
+  (Settings > Apps > VSCodroid > Battery), and remove it from any Sleeping or
+  Deep-sleeping app list (Samsung: Settings > Battery > Background usage
+  limits).
+- **Android 12+ phantom-process limiter.** Android kills an app's child
+  processes (Node, shells, language servers) once it counts as spawning too
+  many. An app cannot disable this from inside its sandbox. With ADB, on builds
+  that still honor the keys:
+
+  ```sh
+  adb shell device_config put activity_manager max_phantom_processes 2147483647
+  adb shell settings put global settings_enable_monitor_phantom_procs false
+  ```
+
+  Both are reset by a reboot on some ROMs; re-run them, or re-check after the
+  phone restarts. If `device_config` is unavailable on your build, the battery
+  steps above are what is left.
+- **Swipe from recents, reboot, force-stop.** VSCodroid registers no
+  BOOT_COMPLETED receiver, so a reboot or a force-stop ends the server until
+  the app is opened again. Swiping the card away from recents removes the
+  activity's task; the foreground service and its notification are meant to
+  survive that, and if the server dies on a swipe on your device, that is a bug
+  worth reporting with the device model and Android version.
+
+After any of these, reopening VSCodroid restarts the server.
+
 ### Settings or Sign-ins Missing After a Start
 
 The editor's page lives at a local address, `127.0.0.1` and a port, and the

@@ -10,7 +10,7 @@ set -euo pipefail
 # CLI binary (resources/native-binary/claude). Committing that tree would put
 # 416 MB of a third party's binary into git on every version bump. Downloading
 # it here keeps the repository a pin (version + sha256) and the bytes a build
-# product, the same arrangement download-superhive.sh uses for the SuperHive
+# product, the same arrangement download-styxroom.sh uses for the StyxRoom
 # CLI and download-extensions.sh uses for the other Open VSX extensions.
 #
 # Why NOT in download-extensions.sh's EXTENSIONS list: that list is held to

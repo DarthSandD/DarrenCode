@@ -2577,7 +2577,17 @@ internal const val HEAP_OVERRIDE_ABS_MAX_MB = 1536
  * `HeapSettingManifestParityTest`, because drifting them apart produces a setting
  * that appears in the UI and does nothing, with nothing failing anywhere.
  */
-internal const val HEAP_SETTING_KEY = "vscodroid.server.heapCeilingMb"
+internal const val HEAP_SETTING_KEY = "darrencode.server.heapCeilingMb"
+
+/**
+ * What [HEAP_SETTING_KEY] was called before the rename.
+ *
+ * Read as a fallback and never written. A user who chose a ceiling before the
+ * update has it under the old name, and reading only the new one would hand them
+ * back the derived value, which is the crash loop the override exists to let
+ * them escape.
+ */
+internal const val LEGACY_HEAP_SETTING_KEY = "vscodroid.server.heapCeilingMb"
 
 /**
  * How many SIGKILLs a user-chosen ceiling is allowed before it is disabled.
@@ -2818,7 +2828,7 @@ internal fun heapOverrideFromSettings(content: String): Int? =
     HEAP_SETTING_PATTERN.find(commentsBlanked(content))?.groupValues?.get(1)?.toIntOrNull()
 
 private val HEAP_SETTING_PATTERN =
-    Regex("""(?m)^\s*"${Regex.escape(HEAP_SETTING_KEY)}"\s*:\s*(\d+)""")
+    Regex("""(?m)^\s*"(?:${Regex.escape(HEAP_SETTING_KEY)}|${Regex.escape(LEGACY_HEAP_SETTING_KEY)})"\s*:\s*(\d+)""")
 
 /**
  * Whether a user-chosen ceiling has spent its budget and must be ignored.

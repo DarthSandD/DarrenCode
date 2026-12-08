@@ -62,7 +62,7 @@ class HeapValueAttributionTest {
         }
         val settings = File(files, "settings.json")
         fun setRequest(value: Int) {
-            settings.writeText("{\n    \"vscodroid.server.heapCeilingMb\": $value\n}\n")
+            settings.writeText("{\n    \"darrencode.server.heapCeilingMb\": $value\n}\n")
         }
         setRequest(640)
         mockkObject(Environment)

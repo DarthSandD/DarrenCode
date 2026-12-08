@@ -48,6 +48,13 @@ jobs:
           # workflow_dispatch input is attacker-controlled text as far as the
           # shell is concerned, and this one lands in a URL and a tag name.
           INPUT_VERSION: ${{ inputs.vscode_version }}
+          # Every read below goes to api.github.com rather than to a git protocol
+          # or raw file host, because those two are rate limited per address and
+          # a runner's address is shared. Unauthenticated that is 60 requests an
+          # hour, which this job has hit: Build #41 took seven consecutive 429s at
+          # the .nvmrc read and died with no Node version to set up. A token
+          # raises it to 5,000 and no --retry can fix the limit it replaced.
+          GH_TOKEN: ${{ github.token }}
         run: |
           version="${INPUT_VERSION:-$(cat VSCODE_VERSION)}"
           case "$version" in
@@ -67,28 +74,28 @@ jobs:
           # yet -- so resolve it here and say so, which also hands them the SHA
           # to write into VSCODE_COMMIT if they go on to bump.
           if [ -n "$INPUT_VERSION" ]; then
-            # Peeled first: for an annotated tag refs/tags/X is the tag object
-            # and refs/tags/X^{} is the commit, and it is the commit that has to
-            # be fetched. Asking for both in one call would not help, because
-            # ls-remote sorts by refname and the unpeeled ref sorts first. Two
-            # calls, no parsing.
-            #
-            # Do not delete the first call as dead code. It is dead against this
-            # repository's pin today -- VS Code's tags are lightweight, so
-            # refs/tags/X^{} does not exist and the fallback is what fires -- and
-            # it stops being dead the first time upstream publishes an annotated
-            # tag, silently pinning a tag object that no checkout can ever equal.
-            # Verified against torvalds/linux v6.6, where the two refs differ:
-            # 5260836 (tag object) against ffc2532 (commit).
-            commit=$(git ls-remote https://github.com/microsoft/vscode.git "refs/tags/$version^{}" | cut -f1)
-            [ -n "$commit" ] || commit=$(git ls-remote https://github.com/microsoft/vscode.git "refs/tags/$version" | cut -f1)
+            # The ref endpoint names either the commit (lightweight tag, which is
+            # every VS Code tag today) or the tag object (annotated). The second
+            # must be dereferenced, because pinning a tag object selects a tree no
+            # checkout can ever equal. One call answers both, so the type is read
+            # rather than guessed. Verified against torvalds/linux v6.6, where the
+            # two differ: 5260836 (tag object) against ffc2532 (commit).
+            ref=$(gh api "repos/microsoft/vscode/git/ref/tags/$version" \
+              --jq '.object.type + " " + .object.sha' 2>/dev/null || true)
+            case "$ref" in
+              "tag "*)
+                commit=$(gh api "repos/microsoft/vscode/git/tags/${ref#tag }" --jq '.object.sha' 2>/dev/null || true)
+                ;;
+              "commit "*) commit=${ref#commit } ;;
+              *) commit="" ;;
+            esac
             echo "::notice::$version resolves to $commit - record this in VSCODE_COMMIT if you bump to it"
           else
             commit=$(cat VSCODE_COMMIT)
           fi
 
-          # A failed ls-remote leaves this empty, and cut exits 0 either way, so
-          # the emptiness is what gets tested rather than the pipeline's status.
+          # A failed API call leaves this empty, so the emptiness is what gets
+          # tested rather than the call's status.
           case "$commit" in
             *[!0-9a-f]*|"") echo "refusing commit: '$commit'" >&2; exit 1 ;;
           esac
@@ -96,19 +103,24 @@ jobs:
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
           echo "Pinned to commit $commit"
 
-          # .nvmrc is authoritative for the build host. Reading it rather than
-          # hardcoding keeps a version bump from silently building on the wrong
-          # Node.
+          # The build host's Node, read from the Dockerfile that already pins it.
           #
-          # Read at the commit, not at the tag, for the same reason the source
-          # is fetched at the commit: a moved tag would otherwise pick the Node
-          # of a tree this build is not building. Measured that raw serves a
-          # SHA, and that an unknown one fails rather than returning something.
-          # --retry rides out the rate limit raw.githubusercontent.com answers
-          # from a runner's shared address with a 429, which failed another
-          # download from the same host and left the build with no Node version.
-          node_version=$(curl -fsSL --retry 6 \
-            "https://raw.githubusercontent.com/microsoft/vscode/${commit}/.nvmrc")
+          # This used to be fetched from upstream's .nvmrc at build time, and
+          # that read is what failed the job: raw.githubusercontent.com answered
+          # 429 (Build #41, seven in a row), and once it went through the
+          # authenticated API the firewall answered `gh: gitmon refuses to
+          # schedule us ... (HTTP 429)` instead. Both are abuse controls on a
+          # shared runner address, and no header, retry or token can lift them.
+          #
+          # So the value comes from the repository. docker/codeoss-build.Dockerfile
+          # already states it, with a comment saying nothing read it back: this
+          # is that reader, and it makes the local image and the CI runner agree
+          # instead of being two hand-written copies. A bump to VS Code has to
+          # move the Dockerfile's ARG anyway, and build-vscode-oss.sh still
+          # compares the running Node to the sourcetree's .nvmrc and warns.
+          node_version=$(sed -n 's/^ARG NODE_VERSION=\([0-9][0-9.]*\)$/\1/p' \
+            docker/codeoss-build.Dockerfile)
+          [ -n "$node_version" ] || { echo "no ARG NODE_VERSION in docker/codeoss-build.Dockerfile" >&2; exit 1; }
           echo "node=$node_version" >> "$GITHUB_OUTPUT"
           echo "Building with Node $node_version"
 
@@ -125,7 +137,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/codeoss/vscode-reh-web-linux-arm64-${{ steps.pin.outputs.version }}.tar.gz
-          key: codeoss-${{ runner.os }}-${{ runner.arch }}-${{ steps.pin.outputs.version }}-${{ steps.pin.outputs.commit }}-${{ hashFiles('VSCODE_VERSION', 'VSCODE_COMMIT', 'patches/**', 'branding/**', 'scripts/build-vscode-oss.sh', 'scripts/patch-js-debug-env.py', 'scripts/patch-language-detection.py', 'scripts/test-language-detection.py', 'scripts/check-editcontext-sync.py', 'scripts/check-editcontext-ime.js', 'scripts/check-patch-fingerprints.py', 'scripts/verify-server-tree.py', 'scripts/verify-android-elf.py', 'scripts/fetch-vscode-oss.sh', '.github/workflows/codeoss-build.yml') }}
+          key: codeoss-${{ runner.os }}-${{ runner.arch }}-${{ steps.pin.outputs.version }}-${{ steps.pin.outputs.commit }}-${{ hashFiles('VSCODE_VERSION', 'VSCODE_COMMIT', 'docker/codeoss-build.Dockerfile', 'patches/**', 'branding/**', 'scripts/build-vscode-oss.sh', 'scripts/patch-js-debug-env.py', 'scripts/patch-language-detection.py', 'scripts/test-language-detection.py', 'scripts/check-editcontext-sync.py', 'scripts/check-editcontext-ime.js', 'scripts/check-patch-fingerprints.py', 'scripts/verify-server-tree.py', 'scripts/verify-android-elf.py', 'scripts/fetch-vscode-oss.sh', '.github/workflows/codeoss-build.yml') }}
 
       # Bounded the way build.yml's "Install system dependencies" is, for the
       # reason given there: a stalled mirror holds an unbounded refresh until the

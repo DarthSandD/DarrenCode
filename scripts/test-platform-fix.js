@@ -1248,6 +1248,15 @@ for (const [label, text, on] of [
     ['the key after a setting of the same object written false', '{\n    "vscodroid.antigravity": { "runEngine": false },\n    "vscodroid.antigravity.runEngine": true\n}\n', true],
     ['a raw tab inside a string before the key', '{\n    "a": "x\ty",\n    "vscodroid.antigravity.runEngine": true\n}\n', true],
     ['a line comment ended by a bare CR', '{\r    "a": 1, // a comment\r    "vscodroid.antigravity.runEngine": true\r}\r', true],
+    // The key was renamed to `darrencode.*`. A file written after the rename
+    // turns the engine on through the new name, and one written before it must
+    // keep doing so through the old one, or a consent the app recorded for the
+    // user silently stops counting and the engine they allowed never starts.
+    ['the new key, the setting on', '{\n    "darrencode.antigravity.runEngine": true\n}\n', true],
+    ['the new key written as an object', '{\n    "darrencode.antigravity": { "runEngine": true }\n}\n', true],
+    ['the new key, the setting off', '{\n    "darrencode.antigravity.runEngine": false\n}\n', false],
+    ['the old key on and the new one absent', '{\n    "vscodroid.antigravity.runEngine": true\n}\n', true],
+    ['the old key on and the new one false', '{\n    "vscodroid.antigravity.runEngine": true,\n    "darrencode.antigravity.runEngine": false\n}\n', true],
 ]) {
     const home = homeWith(text);
     const call = [engineIn(home), HUB_ARGS, SPAWN_OPTIONS];

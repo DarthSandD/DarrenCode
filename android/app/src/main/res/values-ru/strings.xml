@@ -22,9 +22,9 @@
          `NodeService.degradableNotificationText` names the same check. -->
     <string name="action_stop">Остановить сервер</string>
     <string name="action_allow_unrestricted_battery">Разрешить неограниченное использование батареи</string>
+    <string name="action_allow_exact_alarms">Разрешить точные будильники</string>
 
-    <!-- Shown once the automatic restart budget is spent. Replaces the
-         string above in the same notification, which then carries no Stop
+    <!-- Shown once the automatic restart budget is spent. Replaces the two strings above in the same notification, which then carries no Stop
          action because there is nothing left to stop. -->
     <string name="notification_title_stopped">Сервер DarrenCode остановлен</string>
     <string name="notification_text_stopped">Сервер несколько раз аварийно завершался. Перезапустите приложение.</string>
@@ -75,7 +75,7 @@
          settings.json inside the editor, which is the surface this message is
          about to become reachable again, and a user who is not told which
          setting to look for has nothing to search on. -->
-    <string name="heap_override_suspended">Пользовательский предел памяти в settings.json отключён после повторяющихся сбоев. Измените vscodroid.server.heapCeilingMb и перезапустите приложение, чтобы попробовать другое значение.</string>
+    <string name="heap_override_suspended">Пользовательский предел памяти в settings.json отключён после повторяющихся сбоев. Измените darrencode.server.heapCeilingMb и перезапустите приложение, чтобы попробовать другое значение.</string>
     <string name="notice_editor_away_from_home">Ваши настройки и входы в аккаунты не загрузились, потому что порт %1$d занят другим приложением. Они в сохранности: закройте это приложение, нажмите «Остановить сервер» (или остановите DarrenCode через его уведомление) и снова откройте DarrenCode.</string>
     <!-- The figure is passed in rather than written here, and it is the
          SHORTFALL the refusal measured, not the size of the unpack: this asks

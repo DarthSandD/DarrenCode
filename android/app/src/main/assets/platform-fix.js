@@ -377,7 +377,11 @@ if (process.platform === 'android') {
   // SETTINGS_DEPTH, nor anything there that is not a regular file (regularFileText). VS Code recovers from some
   // syntax errors (a missing comma) and need not share those two limits, so the Settings editor can show the box
   // ticked over a file this reads as off, which keeps the engine down, the safe side of the two.
-  var ENGINE_SETTING = 'vscodroid.antigravity.runEngine';
+  var ENGINE_SETTING = 'darrencode.antigravity.runEngine';
+// The same setting before the rename. Read as a fallback so a machine settings
+// file that says no under the old name still does: a consent this app recorded
+// for the user, not one they gave again for a new key.
+var LEGACY_ENGINE_SETTING = 'vscodroid.antigravity.runEngine';
   var SETTINGS_BYTES = 1 << 20;
   var SETTINGS_DEPTH = 64;
 
@@ -459,13 +463,23 @@ if (process.platform === 'android') {
       }
       at[last] = raw[key];
     });
+    // Either spelling turns the engine on. This is a consent the app recorded
+    // for the user, so reading only the new name would silently withdraw it for
+    // everyone who granted it before the rename, and the engine they allowed
+    // would stop starting with nothing on screen saying why.
+    return readSetting(root, ENGINE_SETTING) === true
+      || readSetting(root, LEGACY_ENGINE_SETTING) === true;
+  }
+
+  /** The value `key` holds in the dotted tree, or undefined. */
+  function readSetting(root, key) {
     var node = root;
-    var names = ENGINE_SETTING.split('.');
+    var names = key.split('.');
     for (var j = 0; j < names.length; j++) {
-      if (node === null || typeof node !== 'object') return false;
+      if (node === null || typeof node !== 'object') return undefined;
       node = node[names[j]];
     }
-    return node === true;
+    return node;
   }
 
   var SETTINGS_FILE = HOME ? path.join(HOME, '.vscodroid', 'data', 'Machine', 'settings.json') : null;

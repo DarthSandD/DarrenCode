@@ -22,6 +22,7 @@
          `NodeService.degradableNotificationText` names the same check. -->
     <string name="action_stop">Stop Server</string>
     <string name="action_allow_unrestricted_battery">Allow unrestricted battery</string>
+    <string name="action_allow_exact_alarms">Allow exact alarms</string>
 
     <!-- Shown once the automatic restart budget is spent. Replaces the two
          strings above in the same notification, which then carries no Stop
@@ -75,7 +76,7 @@
          settings.json inside the editor, which is the surface this message is
          about to become reachable again, and a user who is not told which
          setting to look for has nothing to search on. -->
-    <string name="heap_override_suspended">The custom memory limit in settings.json was turned off after repeated crashes. Change vscodroid.server.heapCeilingMb and restart the app to try a different value.</string>
+    <string name="heap_override_suspended">The custom memory limit in settings.json was turned off after repeated crashes. Change darrencode.server.heapCeilingMb and restart the app to try a different value.</string>
     <string name="notice_editor_away_from_home">Your settings and sign-ins did not load because another app is using port %1$d. They are safe: close that app, tap Stop Server (or stop DarrenCode from its notification) and open DarrenCode again.</string>
     <!-- The figure is passed in rather than written here, and it is the
          SHORTFALL the refusal measured, not the size of the unpack: this asks
@@ -166,7 +167,7 @@
     <!-- Shown on the page, with the reload control, once the editor's renderer
          has died several times in a minute and the app stops reopening it. -->
     <string name="error_renderer_crash_loop">The editor closed unexpectedly several times in a row, so DarrenCode stopped reopening it. Your files and the server are untouched. Closing some other apps first makes this less likely.</string>
-    <string name="legal_disclaimer">DarrenCode is a fork of VSCodroid, built from the MIT-licensed Code - OSS source code.\nNot affiliated with or endorsed by Microsoft Corporation.\n\"Visual Studio Code\" and \"VS Code\" are trademarks of Microsoft.\nUses Open VSX extension registry, not Microsoft Marketplace.</string>
+    <string name="legal_disclaimer">DarrenCode is built from the MIT-licensed Code - OSS source code (based on the VSCodroid fork).\nNot affiliated with or endorsed by Microsoft Corporation.\n\"Visual Studio Code\" and \"VS Code\" are trademarks of Microsoft.\nUses Open VSX extension registry, not Microsoft Marketplace.</string>
 
     <!-- About dialog -->
     <string name="about_title">About DarrenCode</string>
@@ -728,4 +729,5 @@
     <string name="about_version_unknown">unknown</string>
     <string name="saf_folder_unavailable">The local copy of this device folder is no longer available. Open the folder from the device again.</string>
     <string name="saf_workspace_multiple_folders">This workspace spans more than one device folder. Only one device folder is synced at a time; edits in the others stay inside DarrenCode until those folders are opened directly.</string>
+
 </resources>

@@ -912,11 +912,11 @@ class FirstRunSetup(
     }
 
     /**
-     * AAPT drops dot-prefixed asset directories, so 9Router's `.next-cli-build`
+     * AAPT drops dot-prefixed asset directories, so Styx Router's `.next-cli-build`
      * is stored as `dot-next-cli-build` in assets and restored on extraction.
      */
     private fun usrAssetDestName(assetPath: String, child: String): String =
-        if (assetPath == "usr/share/9router/app" && child == "dot-next-cli-build") {
+        if (assetPath == "usr/share/styx-router/app" && child == "dot-next-cli-build") {
             ".next-cli-build"
         } else {
             child

@@ -732,7 +732,7 @@ class ProcessManagerTest {
             // The reader is anchored to the start of a line, so a fixture that put
             // the key beside the brace would be rejected for a reason that has
             // nothing to do with the wiring under test.
-            writeText("{\n    \"vscodroid.server.heapCeilingMb\": 4096,\n}\n")
+            writeText("{\n    \"darrencode.server.heapCeilingMb\": 4096,\n}\n")
         }
         every { Environment.getMachineSettingsPath(any()) } returns settings.path
 
@@ -798,7 +798,7 @@ class ProcessManagerTest {
 
         val settings = File(tempDir, "Machine/settings.json").apply {
             parentFile!!.mkdirs()
-            writeText("{\n    \"vscodroid.server.heapCeilingMb\": 4096,\n}\n")
+            writeText("{\n    \"darrencode.server.heapCeilingMb\": 4096,\n}\n")
         }
         every { Environment.getMachineSettingsPath(any()) } returns settings.path
 
@@ -860,7 +860,7 @@ class ProcessManagerTest {
 
         val settings = File(tempDir, "Machine/settings.json").apply {
             parentFile!!.mkdirs()
-            writeText("{\n    \"vscodroid.server.heapCeilingMb\": 4096,\n}\n")
+            writeText("{\n    \"darrencode.server.heapCeilingMb\": 4096,\n}\n")
         }
         every { Environment.getMachineSettingsPath(any()) } returns settings.path
 
@@ -927,7 +927,7 @@ class ProcessManagerTest {
 
         val settings = File(tempDir, "Machine/settings.json").apply {
             parentFile!!.mkdirs()
-            writeText("{\n    \"vscodroid.server.heapCeilingMb\": 1024,\n}\n")
+            writeText("{\n    \"darrencode.server.heapCeilingMb\": 1024,\n}\n")
         }
         every { Environment.getMachineSettingsPath(any()) } returns settings.path
 
@@ -1051,7 +1051,7 @@ class ProcessManagerTest {
 
         val settings = File(tempDir, "Machine/settings.json").apply {
             parentFile!!.mkdirs()
-            writeText("{\n    \"vscodroid.server.heapCeilingMb\": 384,\n}\n")
+            writeText("{\n    \"darrencode.server.heapCeilingMb\": 384,\n}\n")
         }
         every { Environment.getMachineSettingsPath(any()) } returns settings.path
 
@@ -1107,7 +1107,7 @@ class ProcessManagerTest {
 
         val settings = File(tempDir, "Machine/settings.json").apply {
             parentFile!!.mkdirs()
-            writeText("{\n    \"vscodroid.server.heapCeilingMb\": 640,\n}\n")
+            writeText("{\n    \"darrencode.server.heapCeilingMb\": 640,\n}\n")
         }
         every { Environment.getMachineSettingsPath(any()) } returns settings.path
         assertEquals(
@@ -1154,7 +1154,7 @@ class ProcessManagerTest {
 
         val settings = File(tempDir, "Machine/settings.json").apply {
             parentFile!!.mkdirs()
-            writeText("{\n    \"vscodroid.server.heapCeilingMb\": 4096,\n}\n")
+            writeText("{\n    \"darrencode.server.heapCeilingMb\": 4096,\n}\n")
         }
         every { Environment.getMachineSettingsPath(any()) } returns settings.path
 
@@ -4931,7 +4931,7 @@ class HeapOverrideReaderTest {
         val doc = """
             {
                 "terminal.integrated.defaultProfile.linux": "bash",
-                "vscodroid.server.heapCeilingMb": 1024,
+                "darrencode.server.heapCeilingMb": 1024,
                 "extensions.verifySignature": false,
             }
         """.trimIndent()
@@ -4947,7 +4947,7 @@ class HeapOverrideReaderTest {
         // failure message rather than a plausible number.
         val doc = """
             {
-                // "vscodroid.server.heapCeilingMb": 8192,
+                // "darrencode.server.heapCeilingMb": 8192,
                 "extensions.verifySignature": false,
             }
         """.trimIndent()
@@ -4965,7 +4965,7 @@ class HeapOverrideReaderTest {
         val doc = """
             {
                 /*
-                "vscodroid.server.heapCeilingMb": 8192,
+                "darrencode.server.heapCeilingMb": 8192,
                 */
                 "extensions.verifySignature": false,
             }
@@ -4982,7 +4982,7 @@ class HeapOverrideReaderTest {
         val doc = """
             {
                 /* the derived value was too small for this workspace */
-                "vscodroid.server.heapCeilingMb": 1024,
+                "darrencode.server.heapCeilingMb": 1024,
                 /* "extensions.verifySignature": false, */
             }
         """.trimIndent()
@@ -5012,7 +5012,7 @@ class HeapOverrideReaderTest {
                         }
                     ]
                 },
-                "vscodroid.server.heapCeilingMb": 1024,
+                "darrencode.server.heapCeilingMb": 1024,
                 "files.exclude": { "**/node_modules": true },
             }
         """.trimIndent()
@@ -5031,7 +5031,7 @@ class HeapOverrideReaderTest {
             {
                 // careful with "this
                 /*
-                "vscodroid.server.heapCeilingMb": 8192,
+                "darrencode.server.heapCeilingMb": 8192,
                 */
                 "extensions.verifySignature": false,
             }
@@ -5052,7 +5052,7 @@ class HeapOverrideReaderTest {
         val doc = """
             {
                 /* ignore "**/build" for now */
-                "vscodroid.server.heapCeilingMb": 1536,
+                "darrencode.server.heapCeilingMb": 1536,
             }
         """.trimIndent()
         assertEquals(1536, heapOverrideFromSettings(doc))
@@ -5065,7 +5065,7 @@ class HeapOverrideReaderTest {
         // line-start anchor is not what rejects it and the quoting is.
         val doc = """
             {
-                "note": "set \"vscodroid.server.heapCeilingMb\": 4096 to tune it",
+                "note": "set \"darrencode.server.heapCeilingMb\": 4096 to tune it",
             }
         """.trimIndent()
         assertNull(heapOverrideFromSettings(doc))
@@ -5083,7 +5083,7 @@ class HeapOverrideReaderTest {
         // a commented-out example is not. If this ever has to change, it must
         // change without letting `a commented-out key is not honoured` go green on
         // a comment.
-        assertNull(heapOverrideFromSettings("""{"vscodroid.server.heapCeilingMb": 1024}"""))
+        assertNull(heapOverrideFromSettings("""{"darrencode.server.heapCeilingMb": 1024}"""))
     }
 
     @Test
@@ -5100,9 +5100,9 @@ class HeapOverrideReaderTest {
         //
         // Each on its own line, so a failure here means the type check failed and
         // not that the anchor did the work.
-        assertNull(heapOverrideFromSettings("{\n    \"vscodroid.server.heapCeilingMb\": \"1024\",\n}"))
-        assertNull(heapOverrideFromSettings("{\n    \"vscodroid.server.heapCeilingMb\": true,\n}"))
-        assertNull(heapOverrideFromSettings("{\n    \"vscodroid.server.heapCeilingMb\": null,\n}"))
+        assertNull(heapOverrideFromSettings("{\n    \"darrencode.server.heapCeilingMb\": \"1024\",\n}"))
+        assertNull(heapOverrideFromSettings("{\n    \"darrencode.server.heapCeilingMb\": true,\n}"))
+        assertNull(heapOverrideFromSettings("{\n    \"darrencode.server.heapCeilingMb\": null,\n}"))
     }
 
     @Test
@@ -5112,7 +5112,7 @@ class HeapOverrideReaderTest {
         // which the floor then raises to 256. Both are safe: the clamp is what
         // stands between any misreading here and the device, which is the reason
         // the reader is allowed to be this simple.
-        assertEquals(1024, heapOverrideFromSettings("{\n    \"vscodroid.server.heapCeilingMb\": 1024.9,\n}"))
+        assertEquals(1024, heapOverrideFromSettings("{\n    \"darrencode.server.heapCeilingMb\": 1024.9,\n}"))
         assertEquals(
             HEAP_CEILING_MIN_MB,
             heapCeilingMb(3700, isLowRam = false, requestedMb = 10),

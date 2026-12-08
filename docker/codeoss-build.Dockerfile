@@ -23,6 +23,11 @@ ENV DEBIAN_FRONTEND=noninteractive
 # which has to match the tag's remote/.npmrc `target` in the major. At 1.133.0 all
 # three were 24.18.0; at 1.139.1 .nvmrc is still 24.18.0 while `target` is
 # 24.20.0. Read both at the tag rather than assuming.
+#
+# This line is the single source for the build host's Node: the codeoss-build
+# workflow reads it (sed, in "Resolve the pinned version") instead of fetching
+# upstream's .nvmrc over the network, so the image and the runner cannot drift.
+# Bumping VS Code means editing it here, in one place.
 ARG NODE_VERSION=24.18.0
 
 RUN apt-get update && apt-get install -y --no-install-recommends \

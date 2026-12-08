@@ -587,7 +587,7 @@ jobs:
           node scripts/test-page-scripts.js
           node scripts/test-server-serve-file.js
           node scripts/test-worker-thread-patches.js
-          node scripts/test-superhive-extension-drive.js
+          node scripts/test-styxroom-extension-drive.js
 
       # What lint.yml runs beyond the block above, for the reason its header gives: a tag may
       # name a commit that reached main through neither pull_request nor push. These ask the
@@ -654,7 +654,7 @@ jobs:
             toolchains/build/npm/
             toolchains/extensions/
             toolchains/musl/
-          key: downloads-${{ hashFiles('VSCODE_VERSION', 'VSCODE_COMMIT', 'patches/**', 'branding/**', 'scripts/build-vscode-oss.sh', 'scripts/patch-js-debug-env.py', 'scripts/patch-language-detection.py', 'scripts/test-language-detection.py', '.github/workflows/build-vscode-oss.yml', 'scripts/fetch-vscode-oss.sh', 'scripts/verify-server-tree.py', 'scripts/lib/termux-packages.sh', 'scripts/download-termux-tools.sh', 'scripts/download-node.sh', 'scripts/patch-default-shell.py', 'scripts/patch-ssh-program.py', 'scripts/download-npm.sh', 'scripts/download-python.sh', 'scripts/download-extensions.sh', 'scripts/download-9router.sh', 'scripts/download-musl-loader.sh', 'scripts/verify-termux-index.sh', 'scripts/termux-repo-key.asc', 'scripts/alpine-devel-616ae350.rsa.pub', 'scripts/verify-android-elf.py') }}
+          key: downloads-${{ hashFiles('VSCODE_VERSION', 'VSCODE_COMMIT', 'patches/**', 'branding/**', 'scripts/build-vscode-oss.sh', 'scripts/patch-js-debug-env.py', 'scripts/patch-language-detection.py', 'scripts/test-language-detection.py', '.github/workflows/build-vscode-oss.yml', 'scripts/fetch-vscode-oss.sh', 'scripts/verify-server-tree.py', 'scripts/lib/termux-packages.sh', 'scripts/download-termux-tools.sh', 'scripts/download-node.sh', 'scripts/patch-default-shell.py', 'scripts/patch-ssh-program.py', 'scripts/download-npm.sh', 'scripts/download-python.sh', 'scripts/download-extensions.sh', 'scripts/download-styx-router.sh', 'scripts/download-styxroom.sh', 'scripts/styxroom-sqlite-shim/**', 'scripts/download-musl-loader.sh', 'scripts/verify-termux-index.sh', 'scripts/termux-repo-key.asc', 'scripts/alpine-devel-616ae350.rsa.pub', 'scripts/verify-android-elf.py') }}
           restore-keys: |
             downloads-
 
@@ -701,19 +701,19 @@ jobs:
       - name: Download extensions
         run: bash scripts/download-extensions.sh
 
-      # DarrenCode only: ships the MIT-licensed 9Router gateway inside usr/.
-      - name: Download 9Router
-        run: bash scripts/download-9router.sh
+      # DarrenCode only: ships the MIT-licensed Styx Router gateway inside usr/.
+      - name: Download Styx Router
+        run: bash scripts/download-styx-router.sh
 
-      # DarrenCode only: ships the SuperHive CLI inside usr/ so a fresh
-      # install can host a Hive Server the agent CLIs join. Beside 9Router
+      # DarrenCode only: ships the StyxRoom CLI inside usr/ so a fresh
+      # install can host a StyxRoom server the agent CLIs join. Beside Styx Router
       # and for the same reason: both are vendored npm bundles that extract
       # into usr/share on first run.
-      - name: Download SuperHive
-        run: bash scripts/download-superhive.sh
+      - name: Download StyxRoom
+        run: bash scripts/download-styxroom.sh
 
       # DarrenCode only: ships the Claude Code extension inside assets/extensions
-      # so a fresh install already has it. Beside SuperHive and for the same
+      # so a fresh install already has it. Beside StyxRoom and for the same
       # reason: a vendored bundle that extracts on first run.
       - name: Download Claude Code
         run: bash scripts/download-claude-code.sh

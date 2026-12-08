@@ -22,9 +22,9 @@
          `NodeService.degradableNotificationText` names the same check. -->
     <string name="action_stop">サーバーを停止</string>
     <string name="action_allow_unrestricted_battery">バッテリーの制限なし使用を許可</string>
+    <string name="action_allow_exact_alarms">正確なアラームを許可</string>
 
-    <!-- Shown once the automatic restart budget is spent. Replaces the
-         string above in the same notification, which then carries no Stop
+    <!-- Shown once the automatic restart budget is spent. Replaces the two strings above in the same notification, which then carries no Stop
          action because there is nothing left to stop. -->
     <string name="notification_title_stopped">DarrenCode サーバーが停止しました</string>
     <string name="notification_text_stopped">サーバーがクラッシュを繰り返しました。アプリを再起動してください。</string>
@@ -75,7 +75,7 @@
          settings.json inside the editor, which is the surface this message is
          about to become reachable again, and a user who is not told which
          setting to look for has nothing to search on. -->
-    <string name="heap_override_suspended">クラッシュが繰り返されたため、settings.json のカスタムメモリ上限は無効になりました。別の値を試すには、vscodroid.server.heapCeilingMb を変更してアプリを再起動してください。</string>
+    <string name="heap_override_suspended">クラッシュが繰り返されたため、settings.json のカスタムメモリ上限は無効になりました。別の値を試すには、darrencode.server.heapCeilingMb を変更してアプリを再起動してください。</string>
     <string name="notice_editor_away_from_home">別のアプリがポート %1$d を使用しているため、設定とサインイン情報が読み込まれませんでした。データは失われていません。そのアプリを閉じ、「サーバーを停止」をタップして (または通知から DarrenCode を停止して) から開き直してください。</string>
     <!-- The figure is passed in rather than written here, and it is the
          SHORTFALL the refusal measured, not the size of the unpack: this asks

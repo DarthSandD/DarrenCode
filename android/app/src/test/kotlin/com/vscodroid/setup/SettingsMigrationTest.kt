@@ -195,7 +195,7 @@ class SettingsMigrationTest {
 
         val text = current.readText()
         assertTrue(text.contains("\"claudeCode.claudeProcessWrapper\""), "the Claude launcher was not added: $text")
-        assertTrue(text.contains("\"vscodroid.layout.compactScreen\""), "the layout fact was not added: $text")
+        assertTrue(text.contains("\"darrencode.layout.compactScreen\""), "the layout fact was not added: $text")
         assertTrue(text.startsWith("\uFEFF{"), "the mark or the brace after it moved: $text")
         assertTrue(text.contains("\"editor.fontSize\": 17"), "the person's setting was lost: $text")
     }
