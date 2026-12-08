@@ -256,8 +256,18 @@ class NodeService : Service() {
                 // be the thing that brings that process back.
                 ServerKeepAlive.scheduleHeartbeat(this)
                 // A stop still ending the last server would have this start refused as one
-                // already running; [stopEnded] launches it once that stop is over.
-                if (!stopInFlight) launchServer()
+                // already running; [stopEnded] launches it once that stop is over. That
+                // takes [isServiceRunning] being cleared as well: this branch has just set
+                // it true, [shutdown] clears it when the stop ends, and a start that left
+                // the flag set would reach [stopEnded] reading a server that is not there
+                // and take the card down instead of launching. Measured on Build #103
+                // and #112, where the stop's [stopEnded] recorded stopForeground,
+                // removeNotification, stopSelf and told, and no launchServer at all.
+                if (stopInFlight) {
+                    isServiceRunning = false
+                } else {
+                    launchServer()
+                }
                 START_STICKY
             }
 
@@ -789,6 +799,14 @@ class NodeService : Service() {
      * than relying on the caller having read this paragraph.
      */
     private fun launchServer() {
+        // The guard this file's contract asked callers to remember, kept here so
+        // it is not theirs to remember. A start arriving while a stop is still
+        // ending the old server spawns a second one that binds nothing, and then
+        // [stopEnded] takes it down: [onStartCommand]'s SERVE branch used to leave
+        // [isServiceRunning] set and reach [stopEnded] that way. Returning is
+        // right rather than starting late, because [stopEnded] launches the run
+        // once the stop has actually finished.
+        if (stopInFlight) return
         // A crash during startup restarts the server while the previous attempt is
         // still inside waitForReady()'s 30s poll. Without this the two overlap and
         // both report readiness for the same server.

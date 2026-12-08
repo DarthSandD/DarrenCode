@@ -152,9 +152,38 @@ if [ -n "$(find "$DEST" -type l -print -quit)" ]; then
     exit 1
 fi
 
-    # A tree unpacked before the .gz sweep below existed still counts as current
-    # by every other measure, and would keep failing :app:mergeDebugAssets.
-    [ -z "$(find "$DEST" -type f -name '*.gz' -print -quit)" ] || return 1
+# The same treatment for the pre-compressed siblings. StyxRoom ships a .gz
+# beside assets it serves compressed, and AAPT reads foo.js.gz as the compressed
+# form of foo.js: :app:mergeDebugAssets then fails the whole build with
+# "Error: Duplicate resources" for every pair. Measured on 0.8.0, whose web/
+# bundle and @fastify/static's test fixtures both carry them.
+#
+# Only the sibling of a file that exists uncompressed is dropped, and the pair
+# is checked rather than assumed: a .gz with no original is a file this bundle
+# has but the app needs, so it stays.
+dropped=$(find "$DEST" -type f -name '*.gz' -print0 | while IFS= read -r -d '' gz; do
+    if [ -e "${gz%.gz}" ]; then printf '%s\n' "$gz"; fi
+done | wc -l)
+# An if, not `[ ... ] && rm`. Under `set -e` a false test as the last command in
+# a loop body is the loop's exit status, so the && form ended the whole script
+# with status 1 the moment it met a lone .gz, silently and before the checks
+# below ever ran.
+find "$DEST" -type f -name '*.gz' -print0 | while IFS= read -r -d '' gz; do
+    if [ -e "${gz%.gz}" ]; then rm -f "$gz"; fi
+done
+# Asked of the result, not assumed: a surviving pair is what AAPT refuses, and
+# a surviving lone .gz is a file with no original, which is allowed to stay.
+leftover=$(find "$DEST" -type f -name '*.gz' -print0 | while IFS= read -r -d '' gz; do
+    if [ -e "${gz%.gz}" ]; then printf '%s\n' "$gz"; fi
+done)
+if [ -n "$leftover" ]; then
+    echo "styxroom bundle still holds .gz files beside their originals:" >&2
+    printf '%s\n' "$leftover" | head -5 >&2
+    exit 1
+fi
+echo "  dropped $dropped pre-compressed sibling(s) AAPT would read as duplicates"
+
+# AAPT drops dot-prefixed asset directories. Everything StyxRoom needs to run
 # lives under dist/, web/ and the root, none of which has a dot at the front;
 # the dot paths that do appear are inside node_modules (.github, .prettierrc,
 # .gitkeep) and no runtime code reads them. So the question is not "are there
