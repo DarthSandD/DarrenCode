@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Move SuperHive backup archives between this machine and Google Drive.
+"""Move StyxRoom backup archives between this machine and Google Drive.
 
 Drive API v3, as documented by Google:
 - Create a metadata-only file (used for the folder):
@@ -48,9 +48,9 @@ created itself, never the rest of the Drive. The backup folder is created by
 this script, so its files are inside that scope.
 
 Usage:
-  python3 drive_sync.py upload --archive superhive-backup-....tar.gz
+  python3 drive_sync.py upload --archive styxroom-backup-....tar.gz
   python3 drive_sync.py list
-  python3 drive_sync.py download --name superhive-backup-....tar.gz --out /tmp/restore.tar.gz
+  python3 drive_sync.py download --name styxroom-backup-....tar.gz --out /tmp/restore.tar.gz
   python3 drive_sync.py download-latest --out /tmp/restore.tar.gz
 
 Standard library only (urllib). No Google client library install needed.
@@ -241,7 +241,7 @@ def find_or_create_folder(token, folder_name=FOLDER_NAME):
 def upload_multipart(token, folder_id, archive_path, name):
     with open(archive_path, "rb") as handle:
         file_bytes = handle.read()
-    boundary = "superhive-backup-boundary"
+    boundary = "styxroom-backup-boundary"
     metadata = json.dumps({"name": name, "parents": [folder_id]}).encode("utf-8")
     body = (
         b"--" + boundary.encode() + b"\r\n"
@@ -414,7 +414,7 @@ def add_auth_args(parser):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Upload, list, and download SuperHive backups on Google Drive."
+        description="Upload, list, and download StyxRoom backups on Google Drive."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

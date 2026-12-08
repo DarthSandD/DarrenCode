@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sign in to Google Drive for the SuperHive backup, with one tap.
+"""Sign in to Google Drive for the StyxRoom backup, with one tap.
 
 This is the only sign-in step Darren does. Run:
 
@@ -511,7 +511,7 @@ def add_common_args(parser):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Sign in to Google Drive once for SuperHive backups."
+        description="Sign in to Google Drive once for StyxRoom backups."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

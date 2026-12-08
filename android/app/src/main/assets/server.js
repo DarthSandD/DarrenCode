@@ -283,14 +283,14 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
     } catch (_) { /* optional gateway */ }
 })();
 
-// Start the bundled SuperHive server, if present, so the app can host a Hive
+// Start the bundled StyxRoom server, if present, so the app can host a Hive
 // room that the agent CLIs already installed here join. Same shape and same
 // reasoning as the 9Router launcher above: optional, non-fatal, and skipped
 // when the port is already answering.
 //
 // It runs on this Node, not a second runtime, and the vendored bundle carries a
 // better-sqlite3 stand-in over node:sqlite, so no native module is involved.
-// State goes to ~/.superhive beside the CLI's own, so an agent started from the
+// State goes to ~/.styxroom beside the CLI's own, so an agent started from the
 // terminal and one started from the web UI share a database.
 //
 // Bound to loopback: this is the phone hosting its own room. Reaching it from
@@ -309,7 +309,7 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
         probe.once('timeout', () => probe.destroy());
         probe.once('error', () => {
             try {
-                const logDir = path.join(os.homedir(), '.superhive');
+                const logDir = path.join(os.homedir(), '.styxroom');
                 fs.mkdirSync(logDir, { recursive: true });
                 const log = fs.openSync(path.join(logDir, 'launcher.log'), 'a');
                 const env = Object.assign({}, process.env, {
@@ -325,7 +325,7 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
                     { cwd: hiveDir, detached: true, stdio: ['ignore', log, log], env }
                 );
                 child.unref();
-                // Optional SuperHive state backup, env-gated and non-fatal.
+                // Optional StyxRoom state backup, env-gated and non-fatal.
                 // It runs here, only when this start actually launched the
                 // server, not on every server.js load: the old spot ran
                 // before the server started, and also when the port was
@@ -333,17 +333,17 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
                 // Drive still needs Darren's credential and a manual run
                 // of drive_sync.py; see scripts/superhive-drive-sync/README.md.
                 // At most one export a day: the editor starts often, and an
-                // export on every start would fill ~/.superhive-backups
+                // export on every start would fill ~/.styxroom-backups
                 // without bound. A backup made in the last 24 hours skips
                 // this one.
                 if (process.env.SUPERHIVE_BACKUP_ON_START === '1') {
                     try {
                         const backupScript = path.join(SERVER_DIR, 'superhive-backup', 'superhive_backup.py');
-                        const backupDir = path.join(os.homedir(), '.superhive-backups');
+                        const backupDir = path.join(os.homedir(), '.styxroom-backups');
                         if (fs.existsSync(backupScript)) {
                             fs.mkdirSync(backupDir, { recursive: true });
                             const recent = fs.readdirSync(backupDir).some((name) => {
-                                if (!name.startsWith('superhive-backup-') || !name.endsWith('.tar.gz')) return false;
+                                if (!name.startsWith('styxroom-backup-') || !name.endsWith('.tar.gz')) return false;
                                 try {
                                     return Date.now() - fs.statSync(path.join(backupDir, name)).mtimeMs < 24 * 60 * 60 * 1000;
                                 } catch (_) { return false; }

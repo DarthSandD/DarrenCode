@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Round-trip test for superhive_backup.py against a sample database.
 
-Builds a fake ~/.superhive with a sample SQLite database (rooms, messages,
+Builds a fake ~/.styxroom with a sample SQLite database (rooms, messages,
 memories), plus a config file, then proves: export, delete the original,
 restore, and the data matches. It also proves a failed restore leaves the
 prior state intact: a corrupt archive, and a write error mid-copy. No real
@@ -52,7 +52,7 @@ def sha256_file(path):
 
 
 def build_sample_state(state_dir):
-    """A small stand-in for a real SuperHive state directory."""
+    """A small stand-in for a real StyxRoom state directory."""
     os.makedirs(state_dir, exist_ok=True)
     db_path = os.path.join(state_dir, "hive.db")
     conn = sqlite3.connect(db_path)
@@ -116,7 +116,7 @@ def check(name, condition, detail=""):
 
 def test_special_filename_state(work):
     """A database filename holding ? or # must back up with its rows intact."""
-    state_dir = os.path.join(work, ".superhive-special")
+    state_dir = os.path.join(work, ".styxroom-special")
     os.makedirs(state_dir, exist_ok=True)
     for name in ("room?notes.db", "room#2.db"):
         db_path = os.path.join(state_dir, name)
@@ -125,7 +125,7 @@ def test_special_filename_state(work):
         conn.execute("INSERT INTO t VALUES (7)")
         conn.commit()
         conn.close()
-    archive = os.path.join(work, "superhive-backup-special.tar.gz")
+    archive = os.path.join(work, "styxroom-backup-special.tar.gz")
     result = run_cli("export", "--state-dir", state_dir, "--out", archive,
                      "--device", "test-phone")
     ok = check("export of ? and # filenames exits 0",
@@ -150,7 +150,7 @@ def test_traversal_archive_refused(work):
     outside = os.path.join(work, "pwned.txt")
     data = b"pwned"
     manifest = {"format_version": 1, "created_utc": "2026-12-07T00:00:00Z",
-                "device": "x", "superhive_version": "0.8.0",
+                "device": "x", "superhive_version": "0.1.0",
                 "state_dir": "/tmp", "databases": {},
                 "files": [{"path": "../pwned.txt", "size": len(data),
                            "sha256": _hashlib.sha256(data).hexdigest()}]}
@@ -184,11 +184,11 @@ def main():
     ok = True
     work = tempfile.mkdtemp(prefix="superhive-roundtrip-")
     try:
-        state_dir = os.path.join(work, ".superhive")
+        state_dir = os.path.join(work, ".styxroom")
         build_sample_state(state_dir)
         before = dump_database(os.path.join(state_dir, "hive.db"))
         config_before = sha256_file(os.path.join(state_dir, "config.json"))
-        archive = os.path.join(work, "superhive-backup-test.tar.gz")
+        archive = os.path.join(work, "styxroom-backup-test.tar.gz")
 
         result = run_cli("export", "--state-dir", state_dir, "--out", archive,
                          "--device", "test-phone")

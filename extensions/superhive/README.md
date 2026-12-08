@@ -27,13 +27,13 @@ editor instead of the command line:
   and saves the refresh token at `~/.config/darrencode/`
   `drive-credentials.json`, mode 0600. No Cloud Console, no Playground,
   no token to copy by hand.
-- `Backup now` exports the `~/.superhive` snapshot and uploads it to
+- `Backup now` exports the `~/.styxroom` snapshot and uploads it to
   the `DarrenCode SuperHive` folder in Drive.
 - `Restore` downloads the newest Drive backup, verifies its checksums
-  and row counts, and restores it into `~/.superhive` atomically, so a
+  and row counts, and restores it into `~/.styxroom` atomically, so a
   failure before the swap leaves the live room untouched. Restore
-  refuses while the server is still answering: stop SuperHive first
-  (`hive stop`, or stop the app), then press Restore again.
+  refuses while the server is still answering: stop StyxRoom first
+  (`styx stop`, or stop the app), then press Restore again.
 - `Refresh` re-reads the sign-in and the last backup. Drive status is
   not polled on the 30 second room timer: every check exchanges a
   token and calls Drive, so it runs on first show, on demand, and after
@@ -52,13 +52,13 @@ between the two is a live bug. `scripts/test-superhive-extension-`
 ## Why the room opens in the browser, not inside the view
 
 The Hive Server answers every HTML response with
-`frame-ancestors 'none'` (measured in superhive 0.8.0,
+`frame-ancestors 'none'` (measured in styxroom 0.1.0,
 `dist/server/index.js`), so a browser refuses to show the web UI inside
 any iframe, including a VS Code webview. Framing it was tried on paper
 and is refused by the server itself. The view is therefore a status
 panel with an Open button, and the room runs as its own browser page,
 where the terminal-started agents and the web UI share the
-`~/.superhive` database, as `server.js` documents.
+`~/.styxroom` database, as `server.js` documents.
 
 ## Wiring (coordinator step, no code change needed)
 

@@ -8,12 +8,12 @@ and Drive upload path. No existing app file was touched to build it.
 ## Where the state lives
 
 `android/app/src/main/assets/server.js`, in the `startBundledSuperHive`
-section, creates `~/.superhive` in the phone Linux home and runs the
-vendored SuperHive CLI (0.8.0, see `scripts/download-superhive.sh`) there.
+section, creates `~/.styxroom` in the phone Linux home and runs the
+vendored StyxRoom CLI (0.1.0, see `scripts/download-superhive.sh`) there.
 The CLI keeps its SQLite database and state files in that directory. The
 exact database filename is not named anywhere in this repo, because the
 vendored bundle is not unpacked in this checkout, so the export backs up
-the whole `~/.superhive` directory and snapshots every SQLite file it
+the whole `~/.styxroom` directory and snapshots every SQLite file it
 finds, instead of guessing one filename.
 
 ## Design
@@ -34,7 +34,7 @@ local state with the backup, after checks. Last backup wins.
 - Restore refuses to run while the Hive server answers on its port, and
   refuses to overwrite newer local state unless `--force` is given. The
   previous state is kept beside the restored one as
-  `~/.superhive.pre-restore-<timestamp>` until Darren deletes it after a
+  `~/.styxroom.pre-restore-<timestamp>` until Darren deletes it after a
   clean start.
 - Every archive is verified before restore: SHA-256 per file, SQLite
   `integrity_check` per database, row counts against the manifest.
@@ -86,11 +86,11 @@ answers. If the token was revoked, sign in again with the same command.
 
 ## Back up from the old phone
 
-Run in the phone Linux layer (Termux shell, where `~/.superhive` lives):
+Run in the phone Linux layer (Termux shell, where `~/.styxroom` lives):
 
 ```
 python3 scripts/superhive-drive-sync/superhive_backup.py export
-python3 scripts/superhive-drive-sync/drive_sync.py upload --archive superhive-backup-<device>-<time>.tar.gz
+python3 scripts/superhive-drive-sync/drive_sync.py upload --archive styxroom-backup-<device>-<time>.tar.gz
 ```
 
 The upload puts the archive in a Drive folder named `DarrenCode
@@ -99,18 +99,18 @@ the device label and UTC time, so backups from two phones never collide.
 
 ## Restore on the new phone
 
-Install the app, run SuperHive once so `~/.superhive` exists, then stop
+Install the app, run StyxRoom once so `~/.styxroom` exists, then stop
 it. Then, in the phone Linux layer:
 
 ```
 python3 scripts/superhive-drive-sync/drive_auth.py signin
-python3 scripts/superhive-drive-sync/drive_sync.py download --out /tmp/superhive-restore.tar.gz
-python3 scripts/superhive-drive-sync/superhive_backup.py verify --archive /tmp/superhive-restore.tar.gz
-python3 scripts/superhive-drive-sync/superhive_backup.py restore --archive /tmp/superhive-restore.tar.gz
+python3 scripts/superhive-drive-sync/drive_sync.py download --out /tmp/styxroom-restore.tar.gz
+python3 scripts/superhive-drive-sync/superhive_backup.py verify --archive /tmp/styxroom-restore.tar.gz
+python3 scripts/superhive-drive-sync/superhive_backup.py restore --archive /tmp/styxroom-restore.tar.gz
 ```
 
-Start the app again. SuperHive loads the restored state. Delete the
-`~/.superhive.pre-restore-<timestamp>` safety copy only after the Hive
+Start the app again. StyxRoom loads the restored state. Delete the
+`~/.styxroom.pre-restore-<timestamp>` safety copy only after the Hive
 starts cleanly and the rooms and memories are visible.
 
 If the new phone already has newer memories than the backup, restore
@@ -202,7 +202,7 @@ refusal, and status paths behave).
 Not verified: a live Google sign-in, which needs the developer client
 ID filled in and Darren tapping the link on the phone, and a live
 upload or download against Google Drive, plus a restore on a real
-phone against the real SuperHive database filename, which this
+phone against the real StyxRoom database filename, which this
 checkout does not contain. The export handles any SQLite filename it
 finds, so the unknown filename is covered by design, not by a guess.
 
@@ -210,8 +210,8 @@ finds, so the unknown filename is covered by design, not by a guess.
 
 The hook is applied in `android/app/src/main/assets/server.js`, in the
 SuperHive launcher: when `SUPERHIVE_BACKUP_ON_START=1`, the server start
-exports `~/.superhive` to a timestamped archive in
-`~/.superhive-backups`, at most one export a day, so frequent editor
+exports `~/.styxroom` to a timestamped archive in
+`~/.styxroom-backups`, at most one export a day, so frequent editor
 starts do not fill the disk. The hook only runs when this start actually
 launched the server. It exports only; nothing uploads to Drive until
 Darren runs `drive_sync.py upload` by hand, so no Hive state leaves the

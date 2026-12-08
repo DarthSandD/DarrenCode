@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Export, verify, and restore SuperHive state for DarrenCode.
+"""Export, verify, and restore StyxRoom state for DarrenCode.
 
-SuperHive state lives in ~/.superhive in the phone Linux home. That path is
+StyxRoom state lives in ~/.styxroom in the phone Linux home. That path is
 what android/app/src/main/assets/server.js uses: the startBundledSuperHive
-section creates os.homedir() + '.superhive' and the SuperHive CLI keeps its
+section creates os.homedir() + '.styxroom' and the StyxRoom CLI keeps its
 SQLite database and state files there. The exact database filename is not
 named anywhere in this repo (the vendored bundle is not unpacked here), so
 this script backs up the whole directory and snapshots every SQLite file it
@@ -31,9 +31,9 @@ Safety rules this script follows:
   or knowledge, and it grows without bound.
 
 Usage (run in the phone Linux layer, or on any machine holding the state):
-  python3 superhive_backup.py export --out ~/superhive-backup.tar.gz
-  python3 superhive_backup.py verify --archive ~/superhive-backup.tar.gz
-  python3 superhive_backup.py restore --archive ~/superhive-backup.tar.gz
+  python3 superhive_backup.py export --out ~/styxroom-backup.tar.gz
+  python3 superhive_backup.py verify --archive ~/styxroom-backup.tar.gz
+  python3 superhive_backup.py restore --archive ~/styxroom-backup.tar.gz
 
 Standard library only. No network, no credentials, no third-party packages.
 """
@@ -52,12 +52,12 @@ import urllib.request
 from datetime import datetime, timezone
 
 FORMAT_VERSION = 1
-ARCHIVE_PREFIX = "superhive-backup"
-DEFAULT_STATE_DIR = os.path.join(os.path.expanduser("~"), ".superhive")
+ARCHIVE_PREFIX = "styxroom-backup"
+DEFAULT_STATE_DIR = os.path.join(os.path.expanduser("~"), ".styxroom")
 
 
 def _default_port():
-    """SuperHive port from the environment, or 8787 when it is not a number."""
+    """StyxRoom port from the environment, or 8787 when it is not a number."""
     try:
         return int(os.environ.get("SUPERHIVE_PORT", "8787"))
     except ValueError:
@@ -247,7 +247,7 @@ def cmd_export(args):
     state_dir = args.state_dir
     if not os.path.isdir(state_dir):
         print("state dir not found: %s" % state_dir, file=sys.stderr)
-        print("Nothing to back up. Start SuperHive once first.", file=sys.stderr)
+        print("Nothing to back up. Start StyxRoom once first.", file=sys.stderr)
         return 1
     out_path = args.out
     if out_path is None:
@@ -307,10 +307,10 @@ def newest_mtime(state_dir):
 def cmd_restore(args):
     if server_is_listening(args.port):
         print(
-            "SuperHive is still answering on 127.0.0.1:%d." % args.port,
+            "StyxRoom is still answering on 127.0.0.1:%d." % args.port,
             file=sys.stderr,
         )
-        print("Stop it first (hive stop, or stop the app), then run restore again.",
+        print("Stop it first (styx stop, or stop the app), then run restore again.",
               file=sys.stderr)
         return 1
     state_dir = args.state_dir
@@ -390,7 +390,7 @@ def cmd_restore(args):
           % (len(restored["files"]), len(restored["databases"]), total_rows))
     if safety_dir:
         print("  previous state kept at: %s" % safety_dir)
-        print("  Delete that directory only after SuperHive starts cleanly.")
+        print("  Delete that directory only after StyxRoom starts cleanly.")
     print("  backup created: %s (device %s)"
           % (restored["created_utc"], restored["device"]))
     return 0
@@ -398,7 +398,7 @@ def cmd_restore(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Export, verify, and restore SuperHive state (~/.superhive)."
+        description="Export, verify, and restore StyxRoom state (~/.styxroom)."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -407,8 +407,8 @@ def main(argv=None):
     p_export.add_argument("--out", default=None, help="archive path (default: auto name)")
     p_export.add_argument("--device", default=socket.gethostname(),
                           help="device label recorded in the manifest")
-    p_export.add_argument("--superhive-version", default="0.8.0",
-                          help="pinned SuperHive version (see scripts/download-superhive.sh)")
+    p_export.add_argument("--superhive-version", default="0.1.0",
+                          help="pinned StyxRoom version (see scripts/download-superhive.sh)")
     p_export.set_defaults(func=cmd_export)
 
     p_verify = sub.add_parser("verify", help="check an archive: checksums, integrity, row counts")
@@ -419,7 +419,7 @@ def main(argv=None):
     p_restore.add_argument("--archive", required=True)
     p_restore.add_argument("--state-dir", default=DEFAULT_STATE_DIR)
     p_restore.add_argument("--port", type=int, default=DEFAULT_PORT,
-                           help="SuperHive port to check before restoring")
+                           help="StyxRoom port to check before restoring")
     p_restore.add_argument("--force", action="store_true",
                            help="allow overwriting newer local state")
     p_restore.set_defaults(func=cmd_restore)

@@ -11,7 +11,7 @@ const path = require('path');
 
 // The Hive Server this phone hosts, started by android/app/src/main/assets/
 // server.js on first run: `cli start --port 8787 --host 127.0.0.1 --no-open`.
-// 8787 is SuperHive 0.8.0's own default port, and 127.0.0.1 is the address the
+// 8787 is StyxRoom 0.1.0's own default port, and 127.0.0.1 is the address the
 // launcher binds, so these defaults match the server without configuration.
 const DEFAULT_HOST = '127.0.0.1';
 const DEFAULT_PORT = 8787;
@@ -46,7 +46,7 @@ const COMMAND_DRIVE_REFRESH = 'vscodroid.superhive.driveRefresh';
 // between the two is a live bug, not a stale comment. drive_auth.py signs
 // in with Google (one tap, PKCE, loopback callback), drive_sync.py uploads,
 // lists, and downloads snapshots in the DarrenCode SuperHive Drive folder,
-// and superhive_backup.py exports, verifies, and restores the ~/.superhive
+// and superhive_backup.py exports, verifies, and restores the ~/.styxroom
 // snapshot. The refresh token lives at ~/.config/darrencode/
 // drive-credentials.json, mode 0600, app-private storage, and everything
 // stays loopback only.
@@ -208,7 +208,7 @@ function driveClientConfig(context) {
 }
 
 function driveBackupDir() {
-    return path.join(os.homedir(), '.superhive-backups');
+    return path.join(os.homedir(), '.styxroom-backups');
 }
 
 /**
@@ -390,7 +390,7 @@ async function driveStatus(context) {
 }
 
 /**
- * Exports the ~/.superhive snapshot and uploads it to Drive.
+ * Exports the ~/.styxroom snapshot and uploads it to Drive.
  *
  * The export runs in the backups directory, so the archive lands there,
  * then the upload sends that archive to the DarrenCode SuperHive folder.
@@ -422,10 +422,10 @@ async function driveBackup(context) {
  * Downloads the newest Drive backup, verifies it, and restores it.
  *
  * The download takes the newest backup, the verify checks its checksums
- * and row counts, and the restore swaps it into ~/.superhive atomically,
+ * and row counts, and the restore swaps it into ~/.styxroom atomically,
  * so a failure before the swap leaves the live room untouched. The restore
  * refuses while the server is still answering, so that case is reported
- * plainly: stop SuperHive first, then press Restore again. Nothing here
+ * plainly: stop StyxRoom first, then press Restore again. Nothing here
  * stops the server on its own, since that would kill the room the user
  * may be working in.
  */
@@ -447,7 +447,7 @@ async function driveRestore(context) {
     if (restored.code !== 0) {
         const text = lastLines(restored);
         if (/still answering/i.test(text)) {
-            return { ok: false, text: 'StyxRoom is still running. Stop it first (hive stop, or stop the app), then press Restore again.' };
+            return { ok: false, text: 'StyxRoom is still running. Stop it first (styx stop, or stop the app), then press Restore again.' };
         }
         return { ok: false, text: 'Restore failed: ' + text };
     }
@@ -458,8 +458,8 @@ async function driveRestore(context) {
  * The room view: status and an Open button, and nothing else.
  *
  * This view deliberately does not frame the web UI. The Hive Server answers
- * every HTML response with `frame-ancestors 'none'` (measured in superhive
- * 0.8.0, dist/server/index.js), so a browser refuses to show it inside any
+ * every HTML response with `frame-ancestors 'none'` (measured in styxroom
+ * 0.1.0, dist/server/index.js), so a browser refuses to show it inside any
  * iframe, including a VS Code webview. The room opens in the browser instead,
  * where it runs as its own page, and this view is the place that checks the
  * server is there first and says plainly when it is not.
@@ -742,7 +742,7 @@ button:disabled { opacity: 0.5; cursor: default; }
         } else {
             statusEl.textContent = 'Hive Server is not running';
             detailEl.textContent = 'Nothing answers at ' + message.url;
-            noteEl.textContent = 'The server starts with the editor. If it stays down, the install has no StyxRoom bundle, or the server log at ~/.superhive/launcher.log names the failure.';
+            noteEl.textContent = 'The server starts with the editor. If it stays down, the install has no StyxRoom bundle, or the server log at ~/.styxroom/launcher.log names the failure.';
             openEl.disabled = true;
         }
         } else if (message.command === 'driveStatus') {

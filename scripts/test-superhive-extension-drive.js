@@ -98,7 +98,7 @@ const WHOAMI_NOT_SIGNED_IN = JSON.stringify({
     signed_in: false, reason: 'no credentials file. Run: python3 drive_auth.py signin',
 });
 const LIST_ONE_BACKUP = JSON.stringify([{
-    id: 'id-new', name: 'superhive-backup-phone-20261207.tar.gz',
+    id: 'id-new', name: 'styxroom-backup-phone-20261207.tar.gz',
     size: '12345', createdTime: '2026-12-07T04:00:00.000Z',
 }]);
 
@@ -119,22 +119,22 @@ function routeExecFile(file, args) {
     }
     if (script === 'superhive_backup.py' && rest[0] === 'export') {
         if (stub.export === 'fail') {
-            return { code: 1, stdout: '', stderr: 'state dir not found: /home/darren/.superhive\nNothing to back up.' };
+            return { code: 1, stdout: '', stderr: 'state dir not found: /home/darren/.styxroom\nNothing to back up.' };
         }
-        return { code: 0, stdout: 'exported superhive-backup-phone-20261207.tar.gz\n  files: 3, archive bytes: 12345\n', stderr: '' };
+        return { code: 0, stdout: 'exported styxroom-backup-phone-20261207.tar.gz\n  files: 3, archive bytes: 12345\n', stderr: '' };
     }
     if (script === 'drive_sync.py' && rest[0] === 'upload') {
-        return { code: 0, stdout: 'uploaded superhive-backup-phone-20261207.tar.gz (12345 bytes) to Drive folder \'DarrenCode SuperHive\'\n', stderr: '' };
+        return { code: 0, stdout: 'uploaded styxroom-backup-phone-20261207.tar.gz (12345 bytes) to Drive folder \'DarrenCode SuperHive\'\n', stderr: '' };
     }
     if (script === 'drive_sync.py' && rest[0] === 'download') {
-        return { code: 0, stdout: 'downloaded superhive-backup-phone-20261207.tar.gz (12345 bytes) to /tmp/restore-latest.tar.gz\n', stderr: '' };
+        return { code: 0, stdout: 'downloaded styxroom-backup-phone-20261207.tar.gz (12345 bytes) to /tmp/restore-latest.tar.gz\n', stderr: '' };
     }
     if (script === 'superhive_backup.py' && rest[0] === 'verify') {
         return { code: 0, stdout: 'archive OK: /tmp/restore-latest.tar.gz\n', stderr: '' };
     }
     if (script === 'superhive_backup.py' && rest[0] === 'restore') {
         if (stub.restore === 'server-running') {
-            return { code: 1, stdout: '', stderr: 'SuperHive is still answering on 127.0.0.1:8787.\nStop it first (hive stop, or stop the app), then run restore again.' };
+            return { code: 1, stdout: '', stderr: 'StyxRoom is still answering on 127.0.0.1:8787.\nStop it first (styx stop, or stop the app), then run restore again.' };
         }
         if (stub.restore === 'fail') {
             return { code: 1, stdout: '', stderr: 'restore failed: archive is corrupt' };
@@ -282,7 +282,7 @@ async function main() {
         drive && drive.signedIn === true && drive.email === 'darren@example.com',
         JSON.stringify(drive));
     check('drive status shows the last backup',
-        drive && drive.lastBackup && drive.lastBackup.name === 'superhive-backup-phone-20261207.tar.gz'
+        drive && drive.lastBackup && drive.lastBackup.name === 'styxroom-backup-phone-20261207.tar.gz'
         && drive.lastBackup.createdTime === '2026-12-07T04:00:00.000Z',
         JSON.stringify(drive));
 
@@ -347,7 +347,7 @@ async function main() {
         && backupCalls[1] === 'drive_sync.py upload',
         backupCalls.join(' | '));
     check('backup reports the uploaded archive',
-        /Backed up to Drive: superhive-backup-phone-20261207\.tar\.gz/.test(fake.lastResultText() || ''),
+        /Backed up to Drive: styxroom-backup-phone-20261207\.tar\.gz/.test(fake.lastResultText() || ''),
         JSON.stringify(fake.lastDriveStatus()));
 
     // Backup export failure.
