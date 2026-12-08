@@ -7,8 +7,8 @@
   "command.superhive.driveBackup": "StyxRoom: Back up to Google Drive",
   "command.superhive.driveRestore": "StyxRoom: Restore from Google Drive",
   "command.superhive.driveRefresh": "StyxRoom: Recheck Drive Sync Status",
-  "config.host.description": "Address of the Hive Server this phone hosts. Loopback only: any other value falls back to 127.0.0.1.",
-  "config.port.description": "Port of the Hive Server this phone hosts. 8787 is the port the bundled server starts on.",
+  "config.host.description": "Address of the StyxRoom server this phone hosts. Loopback only: any other value falls back to 127.0.0.1.",
+  "config.port.description": "Port of the StyxRoom server this phone hosts. 8787 is the port the bundled server starts on.",
   "view.room.name": "StyxRoom",
   "activitybar.title": "StyxRoom"
 }

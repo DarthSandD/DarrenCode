@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Move SuperHive backup archives between this machine and Google Drive.
+"""Move StyxRoom backup archives between this machine and Google Drive.
 
 Drive API v3, as documented by Google:
 - Create a metadata-only file (used for the folder):
@@ -414,7 +414,7 @@ def add_auth_args(parser):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Upload, list, and download SuperHive backups on Google Drive."
+        description="Upload, list, and download StyxRoom backups on Google Drive."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

@@ -1,15 +1,15 @@
-# SuperHive extension for DarrenCode
+# StyxRoom extension for DarrenCode
 
-Opens the SuperHive room this phone hosts, from the editor side bar.
+Opens the StyxRoom room this phone hosts, from the editor side bar.
 
 ## What it is
 
-- Activity bar icon (hive cell) with a `SuperHive Room` side bar view.
-- The view probes the Hive Server the app starts on launch
+- Activity bar icon (room cell) with a `StyxRoom Room` side bar view.
+- The view probes the StyxRoom server the app starts on launch
   (`127.0.0.1:8787`, started by `android/app/src/main/assets/server.js`)
   and shows whether it is running, starting, or down.
-- `SuperHive: Open Room` opens the room in the browser at
-  `http://127.0.0.1:8787/`. `SuperHive: Recheck Server Status` probes again.
+- `StyxRoom: Open Room` opens the room in the browser at
+  `http://127.0.0.1:8787/`. `StyxRoom: Recheck Server Status` probes again.
 - Loopback only: the host setting accepts `127.0.0.1`, `localhost`, or
   `::1` only, and any other value falls back to `127.0.0.1`. The port
   setting defaults to 8787 and falls back to it when out of range.
@@ -28,11 +28,11 @@ editor instead of the command line:
   `drive-credentials.json`, mode 0600. No Cloud Console, no Playground,
   no token to copy by hand.
 - `Backup now` exports the `~/.styxroom` snapshot and uploads it to
-  the `DarrenCode SuperHive` folder in Drive.
+  the `DarrenCode StyxRoom` folder in Drive.
 - `Restore` downloads the newest Drive backup, verifies its checksums
   and row counts, and restores it into `~/.styxroom` atomically, so a
   failure before the swap leaves the live room untouched. Restore
-  refuses while the server is still answering: stop SuperHive first
+  refuses while the server is still answering: stop StyxRoom first
   (`styx stop`, or stop the app), then press Restore again.
 - `Refresh` re-reads the sign-in and the last backup. Drive status is
   not polled on the 30 second room timer: every check exchanges a
@@ -51,7 +51,7 @@ between the two is a live bug. `scripts/test-superhive-extension-`
 
 ## Why the room opens in the browser, not inside the view
 
-The Hive Server answers every HTML response with
+StyxRoom answers every HTML response with
 `frame-ancestors 'none'` (measured in superhive 0.8.0,
 `dist/server/index.js`), so a browser refuses to show the web UI inside
 any iframe, including a VS Code webview. Framing it was tried on paper

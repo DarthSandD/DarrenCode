@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sign in to Google Drive for the SuperHive backup, with one tap.
+"""Sign in to Google Drive for the StyxRoom backup, with one tap.
 
 This is the only sign-in step Darren does. Run:
 
@@ -440,7 +440,7 @@ def cmd_signin(args):
           % args.credentials_file)
     try:
         confirm_drive_access(access_token)
-        print("Drive access confirmed for the DarrenCode SuperHive folder scope.")
+        print("Drive access confirmed for the DarrenCode StyxRoom folder scope.")
     except Exception as exc:  # token saved; the check is best effort
         print("Warning: could not confirm Drive access (%s). The sign-in "
               "token was still saved; try an upload." % exc)
@@ -511,7 +511,7 @@ def add_common_args(parser):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Sign in to Google Drive once for SuperHive backups."
+        description="Sign in to Google Drive once for StyxRoom backups."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

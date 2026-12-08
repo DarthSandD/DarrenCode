@@ -24,11 +24,11 @@ untouched; a failure during the swap moves the prior state back.
 Safety rules this script follows:
 - A live SQLite database is never copied file by file. Each database is
   snapshotted with the sqlite3 backup API, which gives a consistent copy
-  even while the Hive server is running, so export does not need a stop.
+  even while the StyxRoom server is running, so export does not need a stop.
 - Stale write-ahead log files (-wal, -shm, -journal) are excluded from the
   archive. The backup API folds committed WAL data into the snapshot, and a
   stale WAL from another machine would only corrupt a restore.
-- Restore runs only when the Hive server is not answering on its port, and
+- Restore runs only when the StyxRoom server is not answering on its port, and
   only after the archive passes checksum and integrity checks.
 - launcher.log is excluded. It is an append-only launcher log, not memory
   or knowledge, and it grows without bound.
@@ -60,7 +60,7 @@ DEFAULT_STATE_DIR = os.path.join(os.path.expanduser("~"), ".styxroom")
 
 
 def _default_port():
-    """SuperHive port from the environment, or 8787 when it is not a number."""
+    """StyxRoom port from the environment, or 8787 when it is not a number."""
     try:
         return int(os.environ.get("SUPERHIVE_PORT", "8787"))
     except ValueError:
@@ -250,7 +250,7 @@ def cmd_export(args):
     state_dir = args.state_dir
     if not os.path.isdir(state_dir):
         print("state dir not found: %s" % state_dir, file=sys.stderr)
-        print("Nothing to back up. Start SuperHive once first.", file=sys.stderr)
+        print("Nothing to back up. Start StyxRoom once first.", file=sys.stderr)
         return 1
     out_path = args.out
     if out_path is None:
@@ -310,10 +310,10 @@ def newest_mtime(state_dir):
 def cmd_restore(args):
     if server_is_listening(args.port):
         print(
-            "SuperHive is still answering on 127.0.0.1:%d." % args.port,
+            "StyxRoom is still answering on 127.0.0.1:%d." % args.port,
             file=sys.stderr,
         )
-        print("Stop it first (hive stop, or stop the app), then run restore again.",
+        print("Stop it first (styx stop, or stop the app), then run restore again.",
               file=sys.stderr)
         return 1
     state_dir = args.state_dir
@@ -393,7 +393,7 @@ def cmd_restore(args):
           % (len(restored["files"]), len(restored["databases"]), total_rows))
     if safety_dir:
         print("  previous state kept at: %s" % safety_dir)
-        print("  Delete that directory only after SuperHive starts cleanly.")
+        print("  Delete that directory only after StyxRoom starts cleanly.")
     print("  backup created: %s (device %s)"
           % (restored["created_utc"], restored["device"]))
     return 0
@@ -422,7 +422,7 @@ def main(argv=None):
     p_restore.add_argument("--archive", required=True)
     p_restore.add_argument("--state-dir", default=DEFAULT_STATE_DIR)
     p_restore.add_argument("--port", type=int, default=DEFAULT_PORT,
-                           help="SuperHive port to check before restoring")
+                           help="StyxRoom port to check before restoring")
     p_restore.add_argument("--force", action="store_true",
                            help="allow overwriting newer local state")
     p_restore.set_defaults(func=cmd_restore)

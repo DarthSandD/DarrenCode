@@ -9,15 +9,15 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-// The Hive Server this phone hosts, started by android/app/src/main/assets/
+// The StyxRoom server this phone hosts, started by android/app/src/main/assets/
 // server.js on first run: `cli start --port 8787 --host 127.0.0.1 --no-open`.
-// 8787 is SuperHive 0.8.0's own default port, and 127.0.0.1 is the address the
+// 8787 is the default port the room has carried since its upstream line, and 127.0.0.1 is the address the
 // launcher binds, so these defaults match the server without configuration.
 const DEFAULT_HOST = '127.0.0.1';
 const DEFAULT_PORT = 8787;
 
 // How long one status probe attempt waits before the server counts as not
-// answering. server.js gives its own port probe 1500 ms, but a slow Hive
+// answering. server.js gives its own port probe 1500 ms, but a slow StyxRoom
 // Server can take longer than that to answer /health while still being up,
 // so one attempt waits 5000 ms here.
 const PROBE_TIMEOUT_MS = 5000;
@@ -45,7 +45,7 @@ const COMMAND_DRIVE_REFRESH = 'vscodroid.superhive.driveRefresh';
 // the extension is the copy that actually runs on the phone, so a drift
 // between the two is a live bug, not a stale comment. drive_auth.py signs
 // in with Google (one tap, PKCE, loopback callback), drive_sync.py uploads,
-// lists, and downloads snapshots in the DarrenCode SuperHive Drive folder,
+// lists, and downloads snapshots in the DarrenCode StyxRoom Drive folder,
 // and superhive_backup.py exports, verifies, and restores the ~/.superhive
 // snapshot. The refresh token lives at ~/.config/darrencode/
 // drive-credentials.json, mode 0600, app-private storage, and everything
@@ -94,7 +94,7 @@ function roomUrl() {
 }
 
 /**
- * Asks the Hive Server whether it is up, by the same route its own CLI uses.
+ * Asks the StyxRoom server whether it is up, by the same route its own CLI uses.
  *
  * A TCP connect first, then GET /health, which the server answers with
  * {"status": "ok", ...} once its services have started and 503 while they are
@@ -393,7 +393,7 @@ async function driveStatus(context) {
  * Exports the ~/.superhive snapshot and uploads it to Drive.
  *
  * The export runs in the backups directory, so the archive lands there,
- * then the upload sends that archive to the DarrenCode SuperHive folder.
+ * then the upload sends that archive to the DarrenCode StyxRoom folder.
  * Each step reports its own failure: an export failure names the export,
  * an upload failure names the upload, and neither leaves a half-uploaded
  * file behind, since the upload only starts after the export finished.
@@ -425,7 +425,7 @@ async function driveBackup(context) {
  * and row counts, and the restore swaps it into ~/.superhive atomically,
  * so a failure before the swap leaves the live room untouched. The restore
  * refuses while the server is still answering, so that case is reported
- * plainly: stop SuperHive first, then press Restore again. Nothing here
+ * plainly: stop StyxRoom first, then press Restore again. Nothing here
  * stops the server on its own, since that would kill the room the user
  * may be working in.
  */
@@ -457,7 +457,7 @@ async function driveRestore(context) {
 /**
  * The room view: status and an Open button, and nothing else.
  *
- * This view deliberately does not frame the web UI. The Hive Server answers
+ * This view deliberately does not frame the web UI. StyxRoom answers
  * every HTML response with `frame-ancestors 'none'` (measured in superhive
  * 0.8.0, dist/server/index.js), so a browser refuses to show it inside any
  * iframe, including a VS Code webview. The room opens in the browser instead,
@@ -661,7 +661,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 </head>
 <body>
 <h2>StyxRoom</h2>
-<p><span id="status">Checking the Hive Server&hellip;</span></p>
+<p><span id="status">Checking StyxRoom&hellip;</span></p>
 <p id="detail" class="muted"></p>
 <p>
 <button id="open" disabled>Open Room</button>
@@ -703,7 +703,7 @@ button:disabled { opacity: 0.5; cursor: default; }
         vscode.postMessage({ command: 'open' });
     });
     refreshEl.addEventListener('click', function () {
-        statusEl.textContent = 'Checking the Hive Server\u2026';
+        statusEl.textContent = 'Checking StyxRoom\u2026';
         openEl.disabled = true;
         vscode.postMessage({ command: 'refresh' });
     });
@@ -730,17 +730,17 @@ button:disabled { opacity: 0.5; cursor: default; }
         var message = event.data;
         if (message.command === 'status') {
         if (message.running) {
-            statusEl.textContent = 'Hive Server is running';
+            statusEl.textContent = 'StyxRoom is running';
             detailEl.textContent = (message.version ? 'StyxRoom ' + message.version + ' at ' : 'Room at ') + message.url;
             noteEl.textContent = 'The room opens in the browser. Agents started from the terminal and from the room share one database, so what you see there is the same room the CLIs joined.';
             openEl.disabled = false;
         } else if (message.starting) {
-            statusEl.textContent = 'Hive Server is starting';
+            statusEl.textContent = 'StyxRoom is starting';
             detailEl.textContent = 'Room at ' + message.url;
             noteEl.textContent = 'Wait a moment and press Recheck.';
             openEl.disabled = true;
         } else {
-            statusEl.textContent = 'Hive Server is not running';
+            statusEl.textContent = 'StyxRoom is not running';
             detailEl.textContent = 'Nothing answers at ' + message.url;
             noteEl.textContent = 'The server starts with the editor. If it stays down, the install has no StyxRoom bundle, or the server log at ~/.superhive/launcher.log names the failure.';
             openEl.disabled = true;
