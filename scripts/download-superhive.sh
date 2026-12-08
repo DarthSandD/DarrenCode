@@ -29,7 +29,7 @@ ROOT_DIR="$(dirname "$SCRIPT_DIR")"
 
 REPO="DarthSandD/styxroom"
 BRANCH="main"
-REF="8368bb05a4df67fdba17342666e696aafc5dd2ec"
+REF="0b4d8ec04968b0a12e8ee9a1ea7fdf5147a07371"
 VERSION="0.1.0"
 DEST="$ROOT_DIR/android/app/src/main/assets/usr/share/superhive"
 WORK="$ROOT_DIR/toolchains/styxroom-$VERSION"
