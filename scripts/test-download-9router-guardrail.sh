@@ -15,11 +15,32 @@ make_fake_root() {
     cp "$SCRIPT_DIR/download-9router.sh" "$root/scripts/"
 }
 
+# The pin and the version have_current() compares, read from the script under
+# test rather than written here. A fixture that hardcodes them answers a
+# different question than the script asks: it went stale twice, once when the
+# fork started its own version tree at 0.1.0 (this wrote 0.5.123) and once when
+# the pin marker check arrived, and each time the "current tree" case stopped
+# being current, fell through to the download, and hit the network from a test
+# that is documented never to touch it.
+pinned_ref() {
+    sed -n 's/^REF="\([0-9a-f]*\)"$/\1/p' "$1"
+}
+pinned_version() {
+    sed -n 's/^VERSION="\([^"]*\)"$/\1/p' "$1"
+}
+
 make_current_tree() {
-    local dest="$1"
+    local dest="$1" script="$2" ref version
+    ref="$(pinned_ref "$script")"
+    version="$(pinned_version "$script")"
+    [ -n "$ref" ] && [ -n "$version" ] || {
+        echo "could not read REF/VERSION from $script" >&2
+        return 1
+    }
     mkdir -p "$dest/app/dot-next-cli-build"
     touch "$dest/cli.js" "$dest/app/custom-server.js" "$dest/app/dot-next-cli-build/BUILD_ID"
-    printf '{"version":"0.5.123"}' > "$dest/package.json"
+    printf '{"version":"%s"}' "$version" > "$dest/package.json"
+    printf '%s\n' "$ref" > "$dest/.styx-router-ref"
 }
 
 dest_of() {
@@ -41,7 +62,7 @@ check() {
 T1="$(mktemp -d)"
 make_fake_root "$T1"
 D1="$(dest_of "$T1")"
-make_current_tree "$D1"
+make_current_tree "$D1" "$T1/scripts/download-9router.sh"
 printf 'SECRET-STATE' > "$D1/config.json"
 mkdir -p "$D1/db"
 printf 'DB-STATE' > "$D1/db/data.sqlite"
@@ -57,7 +78,7 @@ rm -rf "$T1"
 T2="$(mktemp -d)"
 make_fake_root "$T2"
 D2="$(dest_of "$T2")"
-make_current_tree "$D2"
+make_current_tree "$D2" "$T2/scripts/download-9router.sh"
 OUT2="$(bash "$T2/scripts/download-9router.sh" 2>&1)"; CODE2=$?
 check "clean current tree exits 0" test "$CODE2" -eq 0
 check "clean current tree says already unpacked" grep -q "already unpacked" <<<"$OUT2"

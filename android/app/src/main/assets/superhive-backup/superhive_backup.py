@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Export, verify, and restore SuperHive state for DarrenCode.
+"""Export, verify, and restore StyxRoom state for DarrenCode.
 
-SuperHive state lives in ~/.superhive in the phone Linux home. That path is
-what android/app/src/main/assets/server.js uses: the startBundledSuperHive
-section creates os.homedir() + '.superhive' and the SuperHive CLI keeps its
-SQLite database and state files there. The exact database filename is not
-named anywhere in this repo (the vendored bundle is not unpacked here), so
-this script backs up the whole directory and snapshots every SQLite file it
-finds, instead of guessing one filename.
+StyxRoom state lives in ~/.styxroom in the phone Linux home. That is the
+default of styxroomHome() in the fork's packages/styxroom/src/home-dir.ts, and
+android/app/src/main/assets/server.js writes the launcher log to the same
+directory. The name was ~/.superhive before the fork was rebranded, and the
+fork carries no fallback for the old name, so a device that ran the pre-rebrand
+bundle has its state there and this script would export an empty directory
+against the new default. Pass --state-dir ~/.superhive for such a device. The
+exact database filename is not named anywhere in this repo (the vendored bundle
+is not unpacked here), so this script backs up the whole directory and
+snapshots every SQLite file it finds, instead of guessing one filename.
 
 Model: full-state snapshot, not row-level merge. One export is one
 self-contained .tar.gz with a manifest. Restore replaces local state with the
@@ -53,7 +56,7 @@ from datetime import datetime, timezone
 
 FORMAT_VERSION = 1
 ARCHIVE_PREFIX = "superhive-backup"
-DEFAULT_STATE_DIR = os.path.join(os.path.expanduser("~"), ".superhive")
+DEFAULT_STATE_DIR = os.path.join(os.path.expanduser("~"), ".styxroom")
 
 
 def _default_port():
@@ -398,7 +401,7 @@ def cmd_restore(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Export, verify, and restore SuperHive state (~/.superhive)."
+        description="Export, verify, and restore StyxRoom state (~/.styxroom)."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

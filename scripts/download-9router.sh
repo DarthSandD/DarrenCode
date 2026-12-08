@@ -24,7 +24,7 @@ ROOT_DIR="$(dirname "$SCRIPT_DIR")"
 
 REPO="DarthSandD/styx-router"
 BRANCH="master"
-REF="8e83c2d801f9b76d5eeb7970a7d06ce37ff2e046"
+REF="95ef820f69f94b72aef9b745cd76aad5fafe6f79"
 VERSION="0.1.0"
 DEST="$ROOT_DIR/android/app/src/main/assets/usr/share/9router"
 WORK="$ROOT_DIR/toolchains/styx-router-$VERSION"
@@ -49,8 +49,9 @@ PY
 }
 
 # Styx Router config guardrail (eileen/survival-guardrails, part 2 of 5):
-# runtime state must never ship inside the bundle. Styx Router keeps its
-# config and database in ~/.9router on the device (see server.js), never in
+# runtime state must never ship inside the bundle. Styx Router keeps its own
+# default at ~/.styx-router, but DarrenCode pins DATA_DIR, so on the device its
+# config and database land in ~/.9router beside the bundle (see server.js), never in
 # the bundle tree, so any state file found under $DEST means a previous run
 # wrote into the tree or the published bundle carried one. Such a file would
 # ship secrets in the APK, so it is copied to a timestamped backup under

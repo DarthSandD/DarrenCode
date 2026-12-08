@@ -290,8 +290,9 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
 //
 // It runs on this Node, not a second runtime, and the vendored bundle carries a
 // better-sqlite3 stand-in over node:sqlite, so no native module is involved.
-// State goes to ~/.superhive beside the CLI's own, so an agent started from the
-// terminal and one started from the web UI share a database.
+// State goes to ~/.styxroom, the default of the bundle's styxroomHome(), and the
+// launcher log below goes there too, so an agent started from the terminal and
+// one started from the web UI share a database.
 //
 // Bound to loopback: this is the phone hosting its own room. Reaching it from
 // another device is a deliberate act (--host), not something an install does by
@@ -309,7 +310,13 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
         probe.once('timeout', () => probe.destroy());
         probe.once('error', () => {
             try {
-                const logDir = path.join(os.homedir(), '.superhive');
+                // StyxRoom's own state root, from packages/styxroom/src/home-dir.ts.
+                // It renamed this directory when it was rebranded from SuperHive
+                // and carries no fallback for the old name, so writing the
+                // launcher log to ~/.superhive would leave a directory nothing
+                // ever reads. A device that ran the pre-rebrand bundle keeps its
+                // existing tree at ~/.superhive; the reconnect below adopts it.
+                const logDir = path.join(os.homedir(), '.styxroom');
                 fs.mkdirSync(logDir, { recursive: true });
                 const log = fs.openSync(path.join(logDir, 'launcher.log'), 'a');
                 const env = Object.assign({}, process.env, {
@@ -333,13 +340,13 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
                 // Drive still needs Darren's credential and a manual run
                 // of drive_sync.py; see scripts/superhive-drive-sync/README.md.
                 // At most one export a day: the editor starts often, and an
-                // export on every start would fill ~/.superhive-backups
+                // export on every start would fill ~/.styxroom-backups
                 // without bound. A backup made in the last 24 hours skips
                 // this one.
                 if (process.env.SUPERHIVE_BACKUP_ON_START === '1') {
                     try {
                         const backupScript = path.join(SERVER_DIR, 'superhive-backup', 'superhive_backup.py');
-                        const backupDir = path.join(os.homedir(), '.superhive-backups');
+                        const backupDir = path.join(os.homedir(), '.styxroom-backups');
                         if (fs.existsSync(backupScript)) {
                             fs.mkdirSync(backupDir, { recursive: true });
                             const recent = fs.readdirSync(backupDir).some((name) => {
