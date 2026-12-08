@@ -1562,17 +1562,22 @@ class NodeService : Service() {
         // runs, so it is where the user can find out. Disappears on the next
         // rebuild once granted, like the battery action beside it.
         if (serverRunning && !ServerKeepAlive.canScheduleExactAlarms(this)) {
-            val pendingExactAlarm = PendingIntent.getActivity(
-                this,
-                REQUEST_CODE_EXACT_ALARM,
-                ServerKeepAlive.exactAlarmRequestIntent(this),
-                PendingIntent.FLAG_IMMUTABLE,
-            )
-            builder.addAction(
-                0,
-                getString(R.string.action_allow_exact_alarms),
-                pendingExactAlarm,
-            )
+            // Non-null exactly when the check above can be false: both are
+            // gated on API 31, where the action and the permission arrived.
+            val exactAlarmRequest = ServerKeepAlive.exactAlarmRequestIntent(this)
+            if (exactAlarmRequest != null) {
+                val pendingExactAlarm = PendingIntent.getActivity(
+                    this,
+                    REQUEST_CODE_EXACT_ALARM,
+                    exactAlarmRequest,
+                    PendingIntent.FLAG_IMMUTABLE,
+                )
+                builder.addAction(
+                    0,
+                    getString(R.string.action_allow_exact_alarms),
+                    pendingExactAlarm,
+                )
+            }
         }
 
         return builder.build()

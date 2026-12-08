@@ -447,7 +447,7 @@ async function driveRestore(context) {
     if (restored.code !== 0) {
         const text = lastLines(restored);
         if (/still answering/i.test(text)) {
-            return { ok: false, text: 'StyxRoom is still running. Stop it first (hive stop, or stop the app), then press Restore again.' };
+            return { ok: false, text: 'StyxRoom is still running. Stop it first (styx stop, or stop the app), then press Restore again.' };
         }
         return { ok: false, text: 'Restore failed: ' + text };
     }

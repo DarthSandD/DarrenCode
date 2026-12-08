@@ -1513,23 +1513,32 @@ private val hiveBlockMarker = "__vscodroid_hive_cli"
 
 
 /**
- * `hive` in a shell: the vendored SuperHive CLI from the APK's asset tree.
+ * `styx` in a shell: the vendored StyxRoom CLI from the APK's asset tree.
  *
  * A shell function for the same reason npm's is one. The CLI's entry point
  * (dist/cli.js) lives under `filesDir`, and SELinux refuses to execve a file
  * there, so it cannot simply be symlinked into `usr/bin` the way the native
  * binaries are. Running it through the bundled node is what works.
  *
- * `SUPERHIVE_PORT` is unset on purpose: `hive start` reads it, and a value left
+ * `styx` is a directory this fork declares in its package.json `bin`, and the
+ * function used to be called `hive`: the rebrand removed `hive` and
+ * `superhive` from that list outright, so the old name ran the same code under
+ * a name the CLI no longer answers to. The marker below stays
+ * [hiveBlockMarker] on purpose. It names the helper, not the function, and an
+ * install whose `.bashrc` already carries the old block has to match it and be
+ * left alone rather than gain a second one; renaming it would append a `styx`
+ * function beside the stale `hive`, and nothing would remove the old one.
+ *
+ * `SUPERHIVE_PORT` is unset on purpose: `styx start` reads it, and a value left
  * over from the bootstrap would silently move the port the web UI advertises.
  */
 internal fun hiveBashFunctions(): String = """
 
-# hive: the vendored SuperHive CLI (SELinux blocks exec of scripts under filesDir)
+# styx: the vendored StyxRoom CLI (SELinux blocks exec of scripts under filesDir)
 __vscodroid_hive_cli="${'$'}PREFIX/share/superhive/dist/cli.js"
-function hive {
+function styx {
     if [ ! -f "${'$'}__vscodroid_hive_cli" ]; then
-        echo "hive: StyxRoom is not bundled in this build" >&2
+        echo "styx: StyxRoom is not bundled in this build" >&2
         return 127
     fi
     node "${'$'}__vscodroid_hive_cli" "${'$'}@"

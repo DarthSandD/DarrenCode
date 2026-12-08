@@ -256,14 +256,23 @@ object ServerKeepAlive {
 
     /**
      * The system screen that asks the user to let this app schedule exact
-     * alarms, aimed at this package.
+     * alarms, aimed at this package, or null below the version that has it.
      *
      * Needs no permission of its own, and the answer is the user's. The
      * platform documents this intent as the way to request the permission
      * once `canScheduleExactAlarms` comes back false; on Android 12 the
      * permission is granted as an app-op and this opens the same toggle.
+     *
+     * Null below API 31 because both the action and the permission arrived
+     * with Android 12, and neither is needed there: [canScheduleExactAlarms]
+     * answers yes unconditionally below 31, so the caller has already been
+     * told there is nothing to request. The null is returned rather than the
+     * call being suppressed, which is what lint's InlinedApi asks for: a
+     * constant introduced in 31 is inlined into the class file and would
+     * reach this branch on a device that has no handler for it.
      */
-    fun exactAlarmRequestIntent(context: Context): Intent {
+    fun exactAlarmRequestIntent(context: Context): Intent? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
         return Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
             data = Uri.parse("package:${context.packageName}")
         }

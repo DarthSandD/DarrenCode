@@ -97,6 +97,23 @@ class ExactAlarmNotificationTest {
     }
 
     /**
+     * The action and the permission both arrived with Android 12, and the
+     * module's minSdk is 29. Lint's InlinedApi fails the build on an unguarded
+     * reference, which is the right call here: the constant is copied into the
+     * class file, so below 31 it would reach a device with no handler for it.
+     */
+    @Test
+    fun `the request is gated on the version that has the action`() {
+        val intent = SourceScan.body(keepAlive, "fun exactAlarmRequestIntent(")
+        assertTrue(
+            intent.contains("Build.VERSION.SDK_INT < Build.VERSION_CODES.S") &&
+                intent.contains("return null"),
+            "exactAlarmRequestIntent no longer returns null below API 31, so lint's InlinedApi " +
+                "fails the build on a constant that is inlined into the class file",
+        )
+    }
+
+    /**
      * The manifest permission and the runtime check are two halves of one thing.
      * Asking for the grant here without declaring it there opens a screen with
      * nothing to grant.
