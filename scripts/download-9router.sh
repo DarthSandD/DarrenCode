@@ -24,7 +24,7 @@ ROOT_DIR="$(dirname "$SCRIPT_DIR")"
 
 REPO="DarthSandD/styx-router"
 BRANCH="master"
-REF="8e83c2d801f9b76d5eeb7970a7d06ce37ff2e046"
+REF="728fa9943064f59a0610ded26e69f08e70e7f049"
 VERSION="0.1.0"
 DEST="$ROOT_DIR/android/app/src/main/assets/usr/share/9router"
 WORK="$ROOT_DIR/toolchains/styx-router-$VERSION"
@@ -50,11 +50,11 @@ PY
 
 # Styx Router config guardrail (eileen/survival-guardrails, part 2 of 5):
 # runtime state must never ship inside the bundle. Styx Router keeps its
-# config and database in ~/.9router on the device (see server.js), never in
+# config and database in ~/.styx-router on the device (see server.js), never in
 # the bundle tree, so any state file found under $DEST means a previous run
 # wrote into the tree or the published bundle carried one. Such a file would
 # ship secrets in the APK, so it is copied to a timestamped backup under
-# toolchains/9router-backups/ and the build stops for a human to decide.
+# toolchains/styx-router-backups/ and the build stops for a human to decide.
 # The check runs before the old tree is deleted, after the fresh tree is
 # unpacked, and on the current-version early exit below, so a current tree
 # holding state is caught too instead of exiting before the check.
@@ -76,7 +76,7 @@ refuse_state_in_bundle() {
     if [ "${#found[@]}" -gt 0 ]; then
         local stamp backup
         stamp="$(date -u +%Y%m%dT%H%M%SZ)"
-        backup="$ROOT_DIR/toolchains/9router-backups/$stamp"
+        backup="$ROOT_DIR/toolchains/styx-router-backups/$stamp"
         mkdir -p "$backup"
         for rel in "${found[@]}"; do
             mkdir -p "$backup/$(dirname "$rel")"
@@ -108,7 +108,7 @@ tar -xzf "$WORK/styx-router.tar.gz" -C "$SRC" --strip-components=1
 # Install dependencies for the Next.js build (root) and the CLI build
 # (cli/, which needs its esbuild devDependency for the MITM build).
 # --ignore-scripts on purpose: the CLI postinstall downloads runtime
-# modules into ~/.9router on a real machine and must not run here.
+# modules into ~/.styx-router on a real machine and must not run here.
 echo "Installing styx-router dependencies"
 ( cd "$SRC" && npm install --ignore-scripts --no-audit --no-fund >/dev/null )
 ( cd "$SRC/cli" && npm install --ignore-scripts --no-audit --no-fund >/dev/null )
