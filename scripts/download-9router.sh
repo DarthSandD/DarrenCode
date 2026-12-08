@@ -24,7 +24,7 @@ ROOT_DIR="$(dirname "$SCRIPT_DIR")"
 
 REPO="DarthSandD/styx-router"
 BRANCH="master"
-REF="728fa9943064f59a0610ded26e69f08e70e7f049"
+REF="78f323858ab13b5f2d1f611d06c9bbb062eb401f"
 VERSION="0.1.0"
 DEST="$ROOT_DIR/android/app/src/main/assets/usr/share/9router"
 WORK="$ROOT_DIR/toolchains/styx-router-$VERSION"
