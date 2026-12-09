@@ -32,12 +32,14 @@ const PROBE_RETRY_DELAY_MS = 500;
 const REFRESH_INTERVAL_MS = 30000;
 
 const VIEW_TYPE = 'superhive.room';
-const COMMAND_OPEN = 'superhive.open';
-const COMMAND_REFRESH = 'superhive.refresh';
-const COMMAND_DRIVE_SIGNIN = 'superhive.driveSignin';
-const COMMAND_DRIVE_BACKUP = 'superhive.driveBackup';
-const COMMAND_DRIVE_RESTORE = 'superhive.driveRestore';
-const COMMAND_DRIVE_REFRESH = 'superhive.driveRefresh';
+const COMMAND_OPEN = 'darrencode.superhive.open';
+const COMMAND_REFRESH = 'darrencode.superhive.refresh';
+const COMMAND_DRIVE_SIGNIN = 'darrencode.superhive.driveSignin';
+const COMMAND_DRIVE_BACKUP = 'darrencode.superhive.driveBackup';
+const COMMAND_DRIVE_RESTORE = 'darrencode.superhive.driveRestore';
+const COMMAND_DRIVE_REFRESH = 'darrencode.superhive.driveRefresh';
+const COMMAND_STOP = 'darrencode.superhive.stop';
+const COMMAND_START = 'darrencode.superhive.start';
 
 // Drive sync: the Python scripts ship inside this extension, under scripts/,
 // and run with the phone's python3. They are copies of the canonical files
@@ -183,6 +185,128 @@ async function probeServer() {
         await new Promise((resolve) => setTimeout(resolve, PROBE_RETRY_DELAY_MS));
     }
     return result;
+}
+
+/**
+ * Stop/start control surface for the StyxRoom child (Finding 1, fixes 1/5).
+ *
+ * server.js (android/app/src/main/assets/server.js) owns the child and
+ * writes its state under ~/.darrencode/child-control/:
+ *   styxroom.state.json  {name, port, pid, running, paused, updatedAt}
+ *   styxroom.paused      empty marker; while present, the watcher in
+ *                        server.js never respawns the child
+ *   styxroom.start       empty request file; server.js polls every 2s,
+ *                        deletes it, and respawns the child through the
+ *                        same spawn function when not paused and the
+ *                        port is free.
+ * This extension never kills by port or by process name: it reads the pid
+ * from the state file server.js wrote, so it can only stop the child
+ * server.js spawned. Stopping always creates the paused marker FIRST, so
+ * the watcher cannot respawn the child mid-restore; starting deletes the
+ * marker and then files the start request.
+ */
+const CHILD_CONTROL_DIR = path.join(os.homedir(), '.darrencode', 'child-control');
+const CHILD_STOP_TIMEOUT_MS = 15000;
+const CHILD_START_TIMEOUT_MS = 30000;
+const CHILD_KILL_GRACE_MS = 5000;
+
+function childControlPath(name) {
+    return path.join(CHILD_CONTROL_DIR, 'styxroom.' + name);
+}
+
+function readStyxRoomState() {
+    try {
+        return JSON.parse(fs.readFileSync(childControlPath('state.json'), 'utf8'));
+    } catch (e) {
+        return null;
+    }
+}
+
+function childControlPaused() {
+    return fs.existsSync(childControlPath('paused'));
+}
+
+function setChildControlPaused(paused) {
+    fs.mkdirSync(CHILD_CONTROL_DIR, { recursive: true });
+    if (paused) {
+        fs.writeFileSync(childControlPath('paused'), '');
+    } else {
+        try { fs.unlinkSync(childControlPath('paused')); } catch (e) { /* already clear */ }
+    }
+}
+
+function requestChildStart() {
+    fs.mkdirSync(CHILD_CONTROL_DIR, { recursive: true });
+    fs.writeFileSync(childControlPath('start'), '');
+}
+
+function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function waitForPortQuiet(timeoutMs) {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+        const status = await probeServer();
+        if (!status.running && !status.starting) return true;
+        await sleep(500);
+    }
+    return false;
+}
+
+async function waitForServerRunning(timeoutMs) {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+        const status = await probeServer();
+        if (status.running) return true;
+        await sleep(500);
+    }
+    return false;
+}
+
+/**
+ * Stops the StyxRoom child server.js spawned, for a Drive restore.
+ *
+ * Pauses the watcher first, then SIGTERMs the pid from the state file
+ * (SIGKILL if it is still answering after the grace period). Returns
+ * ok:false when the child will not stop, in which case restore is not
+ * attempted; the caller clears the paused marker so the watcher is not
+ * left suppressing a live child.
+ */
+async function stopStyxRoomChild() {
+    const state = readStyxRoomState();
+    setChildControlPaused(true);
+    if (!state || typeof state.pid !== 'number') {
+        const status = await probeServer();
+        if (!status.running && !status.starting) {
+            return { ok: true, text: 'StyxRoom was not running.' };
+        }
+        return { ok: false, text: 'Could not find the StyxRoom process to stop (no state file). Stop the app and try again.' };
+    }
+    try { process.kill(state.pid, 'SIGTERM'); } catch (e) { /* already gone */ }
+    let quiet = await waitForPortQuiet(CHILD_KILL_GRACE_MS);
+    if (!quiet) {
+        try { process.kill(state.pid, 'SIGKILL'); } catch (e) { /* already gone */ }
+        quiet = await waitForPortQuiet(CHILD_STOP_TIMEOUT_MS - CHILD_KILL_GRACE_MS);
+    }
+    if (!quiet) {
+        return { ok: false, text: 'StyxRoom did not stop. It is still answering; restore was not attempted.' };
+    }
+    return { ok: true, text: 'StyxRoom stopped.' };
+}
+
+/**
+ * Restarts the StyxRoom child through server.js: clears the paused
+ * marker, files a start request, and waits for /health to answer.
+ */
+async function startStyxRoomChild() {
+    setChildControlPaused(false);
+    requestChildStart();
+    const up = await waitForServerRunning(CHILD_START_TIMEOUT_MS);
+    if (!up) {
+        return { ok: false, text: 'StyxRoom did not come back after restore. Reopen the editor to start it.' };
+    }
+    return { ok: true, text: 'StyxRoom restarted.' };
 }
 
 /**
@@ -421,37 +545,81 @@ async function driveBackup(context) {
 /**
  * Downloads the newest Drive backup, verifies it, and restores it.
  *
- * The download takes the newest backup, the verify checks its checksums
- * and row counts, and the restore swaps it into ~/.styxroom atomically,
- * so a failure before the swap leaves the live room untouched. The restore
- * refuses while the server is still answering, so that case is reported
- * plainly: stop StyxRoom first, then press Restore again. Nothing here
- * stops the server on its own, since that would kill the room the user
- * may be working in.
+ * A real stop-restore-start flow: the StyxRoom child is stopped first
+ * (through the control surface in server.js, with the watcher paused so
+ * it cannot respawn mid-restore), then download, verify, restore, then
+ * the child is restarted through the same spawn path. The restore swaps
+ * the backup into ~/.styxroom atomically, so a failure before the swap
+ * leaves the live room untouched. Each step reports its progress to the
+ * panel through onProgress. If local state is newer than the backup, the
+ * restore refuses and the user is asked once, with a confirm dialog,
+ * whether to replace it; only a yes re-runs restore with --force. A
+ * failed step after the stop still restarts the child, so a failed
+ * restore never leaves the room stopped.
  */
-async function driveRestore(context) {
-    const backupDir = driveBackupDir();
-    fs.mkdirSync(backupDir, { recursive: true });
-    const outPath = path.join(backupDir, DRIVE_RESTORE_FILENAME);
-    const downloaded = await runDriveScript(context, 'drive_sync.py', [
-        'download', '--out', outPath, '--credentials-file', driveCredentialsFile(),
-    ]);
-    if (downloaded.code !== 0) {
-        return { ok: false, text: 'Download failed: ' + lastLines(downloaded) };
-    }
-    const verified = await runDriveScript(context, 'superhive_backup.py', ['verify', '--archive', outPath]);
-    if (verified.code !== 0) {
-        return { ok: false, text: 'Verify failed: ' + lastLines(verified) };
-    }
-    const restored = await runDriveScript(context, 'superhive_backup.py', ['restore', '--archive', outPath]);
-    if (restored.code !== 0) {
-        const text = lastLines(restored);
-        if (/still answering/i.test(text)) {
-            return { ok: false, text: 'StyxRoom is still running. Stop it first (styx stop, or stop the app), then press Restore again.' };
+async function driveRestore(context, onProgress) {
+    const report = (text) => { if (typeof onProgress === 'function') onProgress(text); };
+    let childStopped = false;
+    try {
+        report('Restore step 1 of 5: stopping StyxRoom.');
+        const stopped = await stopStyxRoomChild();
+        if (!stopped.ok) {
+            if (childControlPaused()) setChildControlPaused(false);
+            return { ok: false, text: stopped.text };
         }
-        return { ok: false, text: 'Restore failed: ' + text };
+        childStopped = true;
+        const backupDir = driveBackupDir();
+        fs.mkdirSync(backupDir, { recursive: true });
+        const outPath = path.join(backupDir, DRIVE_RESTORE_FILENAME);
+        report('Restore step 2 of 5: downloading the newest backup from Drive.');
+        const downloaded = await runDriveScript(context, 'drive_sync.py', [
+            'download', '--out', outPath, '--credentials-file', driveCredentialsFile(),
+        ]);
+        if (downloaded.code !== 0) {
+            return { ok: false, text: 'Download failed: ' + lastLines(downloaded) };
+        }
+        report('Restore step 3 of 5: verifying the backup.');
+        const verified = await runDriveScript(context, 'superhive_backup.py', ['verify', '--archive', outPath]);
+        if (verified.code !== 0) {
+            return { ok: false, text: 'Verify failed: ' + lastLines(verified) };
+        }
+        report('Restore step 4 of 5: restoring into ~/.styxroom.');
+        let restored = await runDriveScript(context, 'superhive_backup.py', ['restore', '--archive', outPath]);
+        if (restored.code !== 0) {
+            const text = lastLines(restored);
+            if (/newer than this backup/i.test(text)) {
+                const choice = await vscode.window.showWarningMessage(
+                    'Restore will replace newer local state',
+                    { modal: true },
+                    'Restore anyway',
+                    'Cancel'
+                );
+                if (choice !== 'Restore anyway') {
+                    return { ok: false, text: 'Restore cancelled: local state is newer than the backup.' };
+                }
+                report('Restore step 4 of 5: restoring with --force (replacing newer local state).');
+                restored = await runDriveScript(context, 'superhive_backup.py', ['restore', '--archive', outPath, '--force']);
+                if (restored.code !== 0) {
+                    return { ok: false, text: 'Restore failed: ' + lastLines(restored) };
+                }
+            } else if (/still answering/i.test(text)) {
+                return { ok: false, text: 'StyxRoom is still running. ' + text };
+            } else {
+                return { ok: false, text: 'Restore failed: ' + text };
+            }
+        }
+        report('Restore step 5 of 5: restarting StyxRoom.');
+        const started = await startStyxRoomChild();
+        childStopped = false;
+        if (!started.ok) {
+            return { ok: false, text: 'Restored from Drive, but ' + started.text };
+        }
+        return { ok: true, text: 'Restored from Drive. StyxRoom restarted with the restored room.' };
+    } finally {
+        if (childStopped) {
+            try { await startStyxRoomChild(); } catch (e) { /* the step error above is the report */ }
+        }
     }
-    return { ok: true, text: 'Restored from Drive. Start StyxRoom to use the restored room.' };
 }
 
 /**
@@ -623,7 +791,10 @@ class RoomViewProvider {
         this.refreshDrive();
         const result = kind === 'backup'
             ? await driveBackup(this.context)
-            : await driveRestore(this.context);
+            : await driveRestore(this.context, (text) => {
+                this.driveResult = text;
+                this.refreshDrive();
+            });
         this.driveBusy = false;
         this.driveResult = result.text;
         this.refreshDrive();
@@ -789,6 +960,32 @@ function activate(context) {
         vscode.commands.registerCommand(COMMAND_DRIVE_BACKUP, () => provider.driveAction('backup')),
         vscode.commands.registerCommand(COMMAND_DRIVE_RESTORE, () => provider.driveAction('restore')),
         vscode.commands.registerCommand(COMMAND_DRIVE_REFRESH, () => provider.refreshDrive())
+    );
+    // Legacy command IDs, kept registered as aliases for one release so
+    // existing keybindings and settings.json entries keep working. The
+    // source copy used bare superhive.* and the bundled copy used
+    // vscodroid.superhive.*; both now use darrencode.superhive.*.
+    for (const [legacy, current] of [
+        ['superhive.open', COMMAND_OPEN],
+        ['superhive.refresh', COMMAND_REFRESH],
+        ['superhive.driveSignin', COMMAND_DRIVE_SIGNIN],
+        ['superhive.driveBackup', COMMAND_DRIVE_BACKUP],
+        ['superhive.driveRestore', COMMAND_DRIVE_RESTORE],
+        ['superhive.driveRefresh', COMMAND_DRIVE_REFRESH],
+        ['vscodroid.superhive.open', COMMAND_OPEN],
+        ['vscodroid.superhive.refresh', COMMAND_REFRESH],
+        ['vscodroid.superhive.driveSignin', COMMAND_DRIVE_SIGNIN],
+        ['vscodroid.superhive.driveBackup', COMMAND_DRIVE_BACKUP],
+        ['vscodroid.superhive.driveRestore', COMMAND_DRIVE_RESTORE],
+        ['vscodroid.superhive.driveRefresh', COMMAND_DRIVE_REFRESH],
+    ]) {
+        context.subscriptions.push(
+            vscode.commands.registerCommand(legacy, () => vscode.commands.executeCommand(current))
+        );
+    }
+    context.subscriptions.push(
+        vscode.commands.registerCommand(COMMAND_STOP, () => stopStyxRoomChild()),
+        vscode.commands.registerCommand(COMMAND_START, () => startStyxRoomChild())
     );
 }
 
