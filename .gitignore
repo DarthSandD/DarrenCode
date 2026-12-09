@@ -50,7 +50,7 @@ yarn-error.log*
 # than a line per extension: the list had to be edited for every extension added,
 # it still named one that no longer exists, and a forgotten line means the new
 # extension is silently absent from the APK with nothing to explain why.
-!/android/app/src/main/assets/extensions/vscodroid.vscodroid-*/
+!/android/app/src/main/assets/extensions/darrencode.darrencode-*/
 /android/app/src/main/assets/usr/
 # Translated interface bundles, built from microsoft/vscode-loc by
 # scripts/build-nls-bundles.py against the packaged server tree. Generated for
