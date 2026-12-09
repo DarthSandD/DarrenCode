@@ -2577,7 +2577,7 @@ internal const val HEAP_OVERRIDE_ABS_MAX_MB = 1536
  * `HeapSettingManifestParityTest`, because drifting them apart produces a setting
  * that appears in the UI and does nothing, with nothing failing anywhere.
  */
-internal const val HEAP_SETTING_KEY = "vscodroid.server.heapCeilingMb"
+internal const val HEAP_SETTING_KEY = "darrencode.server.heapCeilingMb"
 
 /**
  * How many SIGKILLs a user-chosen ceiling is allowed before it is disabled.
