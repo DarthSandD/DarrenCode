@@ -43,7 +43,7 @@ class BundledExtensionNlsTest {
     private val extensionsDir = File("src/main/assets/extensions")
 
     private fun ourDirs(): List<File> =
-        extensionsDir.listFiles { f -> f.isDirectory && f.name.startsWith("darrencode.vscodroid-") }
+        extensionsDir.listFiles { f -> f.isDirectory && f.name.startsWith("darrencode.darrencode-") }
             ?.sortedBy { it.name }
             .orEmpty()
 
