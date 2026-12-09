@@ -1,0 +1,19 @@
+{
+  "displayName": "DarrenCode Android 브리지",
+  "description": "Android에 닿는 명령: 기기 폴더, 브라우저, SSH 키, 저장 공간, 정보",
+  "command.openFolderFromDevice": "DarrenCode: 기기에서 폴더 열기",
+  "command.openRecentFolder": "DarrenCode: 최근 폴더 열기",
+  "command.openInBrowser": "DarrenCode: 브라우저에서 열기",
+  "command.generateSshKey": "DarrenCode: SSH 키 만들기",
+  "command.copySshPublicKey": "DarrenCode: SSH 공개 키 복사",
+  "command.showStorageUsage": "DarrenCode: 저장 공간 사용량 보기",
+  "command.manageDeviceFolders": "DarrenCode: 기기 폴더 저장 공간 관리",
+  "command.clearCaches": "DarrenCode: 캐시 지우기",
+  "command.manageToolchains": "DarrenCode: 툴체인 관리",
+  "command.toggleExtraKeyRow": "DarrenCode: 추가 키 행 표시 전환",
+  "command.uiScale": "DarrenCode: UI 배율",
+  "command.about": "DarrenCode: 정보",
+  "command.copyBugReport": "DarrenCode: 버그 보고서 복사",
+  "command.runFile": "DarrenCode: 파일 실행",
+  "viewsWelcome.explorer.deviceFolder": "Documents나 Download 안의 폴더처럼 기기 저장소에 있는 폴더에서 작업하려면 기기에서 폴더를 여세요. 그래야 다른 앱이 저장한 파일도 표시됩니다.\n[기기에서 폴더 열기](command:darrencode.openFolderFromDevice)"
+}
