@@ -78,7 +78,7 @@ class ExtensionsManifestWriteTest {
     private val dirName = "darrencode.darrencode-welcome-1.2.0"
     private val expectedId = "darrencode.darrencode-welcome"
     private val pkgJson =
-        """{"publisher":"vscodroid","name":"vscodroid-welcome","version":"1.2.0"}"""
+        """{"publisher":"darrencode","name":"darrencode-welcome","version":"1.2.0"}"""
 
     @BeforeEach
     fun setUp() {
