@@ -79,9 +79,9 @@ class FirstRunAssetWalkTest {
         "vscode-reh/out/bin/node" to "elf-node".toByteArray(),
         "usr/bin/bash" to "elf-bash".toByteArray(),
         "usr/lib/python3.14/site.py" to "# site".toByteArray(),
-        "extensions/vscodroid.bundled-1.0.0/package.json" to
-            """{"publisher":"vscodroid","name":"bundled","version":"1.0.0"}""".toByteArray(),
-        "extensions/vscodroid.bundled-1.0.0/out/ext.js" to "// ext".toByteArray(),
+        "extensions/darrencode.bundled-1.0.0/package.json" to
+            """{"publisher":"darrencode","name":"bundled","version":"1.0.0"}""".toByteArray(),
+        "extensions/darrencode.bundled-1.0.0/out/ext.js" to "// ext".toByteArray(),
         "extensions/acme.skipped-1.0.0/package.json" to
             """{"publisher":"acme","name":"skipped","version":"1.0.0"}""".toByteArray(),
         "extensions/acme.skipped-1.0.0/ext.js" to ByteArray(512) { 7 },
@@ -253,8 +253,8 @@ class FirstRunAssetWalkTest {
             "usr/lib",
             "usr/lib/python3.14",
             "extensions",
-            "extensions/vscodroid.bundled-1.0.0",
-            "extensions/vscodroid.bundled-1.0.0/out",
+            "extensions/darrencode.bundled-1.0.0",
+            "extensions/darrencode.bundled-1.0.0/out",
             "extensions/acme.skipped-1.0.0",
         )
         assertEquals(
@@ -340,7 +340,7 @@ class FirstRunAssetWalkTest {
             assertEquals(1, openCalls.count { it == skippedFile }, "skipped $skippedFile should open only in preflight")
         }
         assertFalse(File(filesDir, "home/.vscodroid/extensions/acme.skipped-1.0.0").exists())
-        assertTrue(File(filesDir, "home/.vscodroid/extensions/vscodroid.bundled-1.0.0/out/ext.js").isFile)
+        assertTrue(File(filesDir, "home/.vscodroid/extensions/darrencode.bundled-1.0.0/out/ext.js").isFile)
         assertFalse(File(filesDir, "nls/zh-hans.json").exists())
         assertFalse(File(filesDir, "server/NOTICE.md").exists())
     }
@@ -576,14 +576,14 @@ class FirstRunAssetWalkTest {
         val setup = FirstRunSetup(context, 0, 0, 0, 0)
 
         // Case 1: required bundled extension root returns empty listing and cannot open.
-        every { assets.list("extensions/vscodroid.bundled-1.0.0") } returns emptyArray()
-        every { assets.open("extensions/vscodroid.bundled-1.0.0") } throws IOException("missing ext")
+        every { assets.list("extensions/darrencode.bundled-1.0.0") } returns emptyArray()
+        every { assets.open("extensions/darrencode.bundled-1.0.0") } throws IOException("missing ext")
         assertThrows(IOException::class.java) { setup.extractionSpace() }
         assertFalse(
             invokeExtractAssetDir(
                 setup,
-                "extensions/vscodroid.bundled-1.0.0",
-                "home/.vscodroid/extensions/vscodroid.bundled-1.0.0",
+                "extensions/darrencode.bundled-1.0.0",
+                "home/.vscodroid/extensions/darrencode.bundled-1.0.0",
                 true,
             ),
         )
@@ -591,8 +591,8 @@ class FirstRunAssetWalkTest {
 
         // Case 1b: full runSetup where bundled extension only lists empty on second walk still aborts.
         val extListCalls = AtomicInteger(0)
-        every { assets.list("extensions/vscodroid.bundled-1.0.0") } answers {
-            listCalls += "extensions/vscodroid.bundled-1.0.0"
+        every { assets.list("extensions/darrencode.bundled-1.0.0") } answers {
+            listCalls += "extensions/darrencode.bundled-1.0.0"
             if (extListCalls.getAndIncrement() == 0) {
                 arrayOf("package.json", "out")
             } else {
@@ -886,14 +886,14 @@ class FirstRunAssetWalkTest {
     @Test
     fun `nls tree is never walked or extracted while extension package nls files extract`() {
         val pkgNls = """{"title":"Bundled"}""".toByteArray()
-        every { assets.list("extensions/vscodroid.bundled-1.0.0") } answers {
-            listCalls += "extensions/vscodroid.bundled-1.0.0"
+        every { assets.list("extensions/darrencode.bundled-1.0.0") } answers {
+            listCalls += "extensions/darrencode.bundled-1.0.0"
             arrayOf("package.json", "package.nls.json", "out")
         }
-        every { assets.open("extensions/vscodroid.bundled-1.0.0/package.nls.json") } answers {
-            openCalls += "extensions/vscodroid.bundled-1.0.0/package.nls.json"
-            openSucceeded += "extensions/vscodroid.bundled-1.0.0/package.nls.json"
-            TrackedStream(ByteArrayInputStream(pkgNls), "extensions/vscodroid.bundled-1.0.0/package.nls.json")
+        every { assets.open("extensions/darrencode.bundled-1.0.0/package.nls.json") } answers {
+            openCalls += "extensions/darrencode.bundled-1.0.0/package.nls.json"
+            openSucceeded += "extensions/darrencode.bundled-1.0.0/package.nls.json"
+            TrackedStream(ByteArrayInputStream(pkgNls), "extensions/darrencode.bundled-1.0.0/package.nls.json")
                 .also { trackedStreams += it }
         }
 
@@ -904,7 +904,7 @@ class FirstRunAssetWalkTest {
         assertFalse(listCalls.any { it == "nls" || it.startsWith("nls/") })
         assertFalse(openCalls.any { it.startsWith("nls/") })
         assertFalse(File(filesDir, "nls/zh-hans.json").exists())
-        assertTrue(File(filesDir, "home/.vscodroid/extensions/vscodroid.bundled-1.0.0/package.nls.json").isFile)
+        assertTrue(File(filesDir, "home/.vscodroid/extensions/darrencode.bundled-1.0.0/package.nls.json").isFile)
     }
 
     @Test
