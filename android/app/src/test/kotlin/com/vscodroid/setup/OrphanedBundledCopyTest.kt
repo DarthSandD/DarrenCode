@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test
  */
 class OrphanedBundledCopyTest {
 
-    private val bundled = listOf("ms-python.python-2026.4.0", "vscodroid.vscodroid-welcome-1.8.0")
+    private val bundled = listOf("ms-python.python-2026.4.0", "darrencode.vscodroid-welcome-1.8.0")
     private val theirs = "ms-python.python-2026.5.0-universal"
 
     @Test
@@ -95,9 +95,9 @@ class OrphanedBundledCopyTest {
     fun `our own extensions are never named`() {
         assertTrue(
             orphanedBundledCopies(
-                onDisk = listOf("vscodroid.vscodroid-welcome-1.8.0", "vscodroid.vscodroid-welcome-1.9.0"),
+                onDisk = listOf("darrencode.vscodroid-welcome-1.8.0", "darrencode.vscodroid-welcome-1.9.0"),
                 bundled = bundled,
-                listed = listOf("vscodroid.vscodroid-welcome" to "vscodroid.vscodroid-welcome-1.9.0"),
+                listed = listOf("darrencode.vscodroid-welcome" to "darrencode.vscodroid-welcome-1.9.0"),
                 referencedElsewhere = emptySet(),
             ).isEmpty(),
         )
