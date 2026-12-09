@@ -85,7 +85,7 @@ def watched_files(directory, original, current, original_files):
 def problems():
     failures = []
     released = first_releases()
-    for directory in sorted((ROOT / EXTENSIONS).glob("vscodroid.*")):
+    for directory in sorted((ROOT / EXTENSIONS).glob("darrencode.*")):
         baseline = released.get(directory.name)
         if baseline is None:
             continue
