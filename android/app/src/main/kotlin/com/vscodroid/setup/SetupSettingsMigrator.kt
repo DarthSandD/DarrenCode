@@ -1095,6 +1095,9 @@ private fun namesEngineConsent(keys: List<String?>, key: String?): Boolean =
 
 
 private val ENGINE_CONSENT_PATHS = listOf(
+    listOf("darrencode.antigravity.runEngine"),
+    listOf("darrencode.antigravity", "runEngine"),
+    listOf("darrencode", "antigravity", "runEngine"),
     listOf("vscodroid.antigravity.runEngine"),
     listOf("vscodroid.antigravity", "runEngine"),
     listOf("vscodroid", "antigravity", "runEngine"),
