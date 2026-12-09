@@ -12,7 +12,7 @@ Two shipped surfaces are checked here:
      English in every locale. Lint's `HardcodedText` covers XML layouts; this
      script covers Kotlin call and property sinks.
   2. Bundled first-party VS Code extensions under
-     `android/app/src/main/assets/extensions/vscodroid.*`. Their user-facing
+     `android/app/src/main/assets/extensions/darrencode.*`. Their user-facing
      runtime strings must go through `vscode.l10n.t(...)` backed by all 13
      non-English `l10n/bundle.l10n.<lang>.json` bundles with exact key and
      placeholder parity.
@@ -32,7 +32,7 @@ else first is invisible to it, and those ways are ordinary rather than exotic:
   * A string built by concatenation where no single part carries a letter.
   * A Kotlin raw string, the kind opened by three double quotes, at a sink.
     The tokeniser blanks raw strings rather than reading them as literals.
-  * Server JavaScript and the web client outside `vscodroid.*` extensions.
+  * Server JavaScript and the web client outside `darrencode.*` extensions.
   * A sink not in SINKS / JS_CALL_SINKS / JS_PROPERTY_SINKS / JS_OBJECT_SINKS.
 
 So read a pass as "no literal was written at a recognised sink, and every
@@ -627,7 +627,7 @@ def scan_js(path, src):
 
     # Spans exempt from raw-prose errors:
     # 1. The first argument of every `l10n.t(...)` call (the localized key itself).
-    # 2. Non-UI option keys (e.g. `value: 'http://localhost:'`, `command: 'vscodroid.x'`).
+    # 2. Non-UI option keys (e.g. `value: 'http://localhost:'`, `command: 'darrencode.x'`).
     exempt_spans = []
     for m in JS_L10N_CALL_RE.finditer(masked):
         exempt_spans.append(first_arg_window(masked, m.end() - 1))
@@ -745,7 +745,7 @@ def extract_l10n_keys(path, src):
 
 
 def check_bundled_extensions(root):
-    """Scan bundled `vscodroid.*` extensions for raw UI prose and l10n bundle parity.
+    """Scan bundled `darrencode.*` extensions for raw UI prose and l10n bundle parity.
 
     Returns `(js_files_count, js_literals_count, l10n_keys_count, sink_findings, bundle_errors)`.
     """
@@ -757,9 +757,9 @@ def check_bundled_extensions(root):
     if not ext_root.is_dir():
         return 0, 0, 0, [], [f"error: {ext_root} is not a directory"]
 
-    ext_dirs = sorted(p for p in ext_root.glob("vscodroid.*") if p.is_dir())
+    ext_dirs = sorted(p for p in ext_root.glob("darrencode.*") if p.is_dir())
     if not ext_dirs:
-        return 0, 0, 0, [], [f"error: no vscodroid.* bundled extensions under {ext_root}"]
+        return 0, 0, 0, [], [f"error: no darrencode.* bundled extensions under {ext_root}"]
 
     js_files = 0
     js_literals = 0
@@ -943,7 +943,7 @@ def self_test():
     # 3. End-to-end l10n bundle verification (missing key, stale key, placeholder mismatch, banned dash).
     with tempfile.TemporaryDirectory() as tmp:
         troot = Path(tmp)
-        ext = troot / "android/app/src/main/assets/extensions/vscodroid.demo-1.0.0"
+        ext = troot / "android/app/src/main/assets/extensions/darrencode.demo-1.0.0"
         l10n = ext / "l10n"
         l10n.mkdir(parents=True)
         (ext / "package.json").write_text(json.dumps({
