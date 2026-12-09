@@ -22,7 +22,7 @@ class BundledExtensionHostTest {
     private val extensionsDir = File("src/main/assets/extensions")
 
     private fun ourExtensions(): List<File> =
-        extensionsDir.listFiles { f -> f.isDirectory && f.name.startsWith("vscodroid.vscodroid-") }
+        extensionsDir.listFiles { f -> f.isDirectory && f.name.startsWith("darrencode.vscodroid-") }
             ?.sortedBy { it.name }
             ?: emptyList()
 
