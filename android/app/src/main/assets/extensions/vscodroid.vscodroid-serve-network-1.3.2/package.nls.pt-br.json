@@ -1,5 +1,0 @@
-{
-  "displayName": "DarrenCode Servir na rede",
-  "description": "Mostra o endereço que outros aparelhos podem usar para alcançar um servidor de desenvolvimento rodando neste aparelho",
-  "command.serveOnNetwork": "DarrenCode: Servir na rede"
-}
