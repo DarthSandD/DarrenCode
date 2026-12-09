@@ -118,7 +118,7 @@ const DOLLAR_ESCAPE = "${'$'}";
  */
 function bridgeExtension() {
     return path.join(
-        newestExtensionDir('vscodroid.vscodroid-saf-bridge-'), 'extension.js',
+        newestExtensionDir('darrencode.vscodroid-saf-bridge-'), 'extension.js',
     );
 }
 
@@ -624,7 +624,7 @@ async function main() {
         JSON.stringify(warnings[0].items),
     );
     assert.deepStrictEqual(
-        executed, ['vscodroid.openFolderFromDevice'],
+        executed, ['darrencode.openFolderFromDevice'],
         'the warning\'s button did not run Open Folder from Device: ' + JSON.stringify(executed),
     );
     // The folders warned about are tied to that server by something that tells
@@ -760,8 +760,8 @@ async function main() {
     );
     warnings.length = 0; warningChoice = null; serverNote = null;
 
-    const openInBrowser = commands.get('vscodroid.openInBrowser');
-    assert.ok(openInBrowser, 'the bundled extension no longer registers vscodroid.openInBrowser');
+    const openInBrowser = commands.get('darrencode.openInBrowser');
+    assert.ok(openInBrowser, 'the bundled extension no longer registers darrencode.openInBrowser');
 
     async function run(url, answer) {
         shown.info.length = 0; shown.error.length = 0; bridgeCalls.length = 0;
@@ -1025,9 +1025,9 @@ async function main() {
     // posted. If a branch ever went back to answering inline, `started` below
     // settles with the stub's empty return and every assertion about the posted
     // answer fails.
-    const manageDeviceFolders = commands.get('vscodroid.manageDeviceFolders');
+    const manageDeviceFolders = commands.get('darrencode.manageDeviceFolders');
     assert.ok(manageDeviceFolders,
-        'the bundled extension no longer registers vscodroid.manageDeviceFolders');
+        'the bundled extension no longer registers darrencode.manageDeviceFolders');
 
     /** Lets queued channel messages and the awaits behind them run. */
     async function settle() {
@@ -1247,8 +1247,8 @@ async function main() {
     // NEGATIVE CONTROL, measured: restore 'That is the sum of the rows below it.
     // Pick one of those to see what can be freed.' and the second assertion goes
     // red -- the sentence names neither figure.
-    const showStorageUsage = commands.get('vscodroid.showStorageUsage');
-    assert.ok(showStorageUsage, 'the bundled extension no longer registers vscodroid.showStorageUsage');
+    const showStorageUsage = commands.get('darrencode.showStorageUsage');
+    assert.ok(showStorageUsage, 'the bundled extension no longer registers darrencode.showStorageUsage');
 
     // Decimal, because that is what formatBytes divides by and what the phone's
     // own storage screen counts in. A binary fixture here renders 3 GiB as
@@ -1301,8 +1301,8 @@ async function main() {
     // The extension picks its sentence from the toggle's answer alone. A relay
     // branch that posts no data, or an inverted test in the extension, still
     // flips the row on the Kotlin side while telling the user the opposite.
-    const toggleKeyRow = commands.get('vscodroid.toggleExtraKeyRow');
-    assert.ok(toggleKeyRow, 'the bundled extension no longer registers vscodroid.toggleExtraKeyRow');
+    const toggleKeyRow = commands.get('darrencode.toggleExtraKeyRow');
+    assert.ok(toggleKeyRow, 'the bundled extension no longer registers darrencode.toggleExtraKeyRow');
 
     async function toggleTo(answer) {
         shown.info.length = 0; shown.error.length = 0; toggleCalls.length = 0;
@@ -1333,8 +1333,8 @@ async function main() {
     // directories takes as long as their size. A branch that answered inline
     // would post the stub's empty acceptance as the amount freed, and the user
     // would read "Nothing to clear" while the clear was still running.
-    const clearCaches = commands.get('vscodroid.clearCaches');
-    assert.ok(clearCaches, 'the bundled extension no longer registers vscodroid.clearCaches');
+    const clearCaches = commands.get('darrencode.clearCaches');
+    assert.ok(clearCaches, 'the bundled extension no longer registers darrencode.clearCaches');
     async function clearTo(post) {
         shown.info.length = 0; shown.error.length = 0; clearCalls.length = 0;
         const run = { done: false };
@@ -1388,9 +1388,9 @@ async function main() {
         };
     }
     for (const [id, method] of [
-        ['vscodroid.openFolderFromDevice', 'openFolderPicker'],
-        ['vscodroid.manageToolchains', 'openToolchainSettings'],
-        ['vscodroid.about', 'showAboutDialog'],
+        ['darrencode.openFolderFromDevice', 'openFolderPicker'],
+        ['darrencode.manageToolchains', 'openToolchainSettings'],
+        ['darrencode.about', 'showAboutDialog'],
     ]) {
         assert.deepStrictEqual(
             await runInline(id), { calls: [[method, 'test-token']], info: [], error: [], warnings: [] },
@@ -1401,21 +1401,21 @@ async function main() {
     const RECENT = 'content://com.android.externalstorage.documents/tree/primary%3ANotes';
     recentAnswer = JSON.stringify([{ name: 'Notes', uri: RECENT, lastOpened: Date.now() }]);
     quickPickChoice = (items) => items[0];
-    const recent = await runInline('vscodroid.openRecentFolder');
+    const recent = await runInline('darrencode.openRecentFolder');
     quickPickChoice = null;
     assert.deepStrictEqual(
         recent, { calls: [['getRecentFolders', 'test-token'], ['openRecentFolder', 'test-token', RECENT]], info: [], error: [], warnings: [] },
         'a recent folder picked from the list was not opened by its address, with the token first',
     );
     recentAnswer = '[]';
-    const noRecent = await runInline('vscodroid.openRecentFolder');
+    const noRecent = await runInline('darrencode.openRecentFolder');
     assert.ok(
         noRecent.calls.length === 1 && /^No recent folders/.test(noRecent.info[0] || '') && noRecent.error.length === 0,
         'an empty recent list was not answered as one: ' + JSON.stringify(noRecent),
     );
 
     sshKeyAnswer = JSON.stringify({ success: true, existed: false });
-    const madeKey = await runInline('vscodroid.generateSshKey');
+    const madeKey = await runInline('darrencode.generateSshKey');
     assert.ok(
         JSON.stringify(madeKey.calls) === JSON.stringify([['generateSshKey', 'test-token', '']]) &&
             /^SSH key created/.test(madeKey.info[0] || ''),
@@ -1424,18 +1424,18 @@ async function main() {
     );
     sshKeyAnswer = JSON.stringify({ success: true, existed: true });
     assert.match(
-        (await runInline('vscodroid.generateSshKey')).info[0] || '', /already set up/,
+        (await runInline('darrencode.generateSshKey')).info[0] || '', /already set up/,
         'a key that was already there was reported as made, which reads as the old one replaced',
     );
     sshKeyAnswer = JSON.stringify({ success: false, error: 'ssh-keygen exited with 1' });
     assert.match(
-        (await runInline('vscodroid.generateSshKey')).error[0] || '', /ssh-keygen exited with 1/,
+        (await runInline('darrencode.generateSshKey')).error[0] || '', /ssh-keygen exited with 1/,
         'a failed key generation did not say why',
     );
 
     publicKeyAnswer = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample vscodroid\n';
     clipboard.length = 0;
-    const copiedKey = await runInline('vscodroid.copySshPublicKey');
+    const copiedKey = await runInline('darrencode.copySshPublicKey');
     assert.ok(
         JSON.stringify(copiedKey.calls) === JSON.stringify([['getSshPublicKey', 'test-token']]) &&
             JSON.stringify(clipboard) === JSON.stringify([publicKeyAnswer.trim()]) &&
@@ -1444,7 +1444,7 @@ async function main() {
     );
     publicKeyAnswer = '';
     clipboard.length = 0;
-    const noKey = await runInline('vscodroid.copySshPublicKey');
+    const noKey = await runInline('darrencode.copySshPublicKey');
     assert.ok(
         clipboard.length === 0 && noKey.warnings.length === 1 && /No SSH key yet/.test(noKey.warnings[0]),
         'with no key the clipboard was written or nothing was said: ' + JSON.stringify({ noKey, clipboard }),
@@ -1458,8 +1458,8 @@ async function main() {
     // clipboard, because it quotes server output that can name the user's files
     // and folders, and Copy has to take what the editor then holds, so a line
     // the user deleted stays out of what they paste.
-    const copyBugReport = commands.get('vscodroid.copyBugReport');
-    assert.ok(copyBugReport, 'the bundled extension no longer registers vscodroid.copyBugReport');
+    const copyBugReport = commands.get('darrencode.copyBugReport');
+    assert.ok(copyBugReport, 'the bundled extension no longer registers darrencode.copyBugReport');
 
     async function bugReport(answer, choose) {
         shown.info.length = 0; shown.error.length = 0; reportCalls.length = 0;
@@ -1519,7 +1519,7 @@ async function main() {
     const copyItem = statusItems.filter((item) => item.shown).pop();
     const itemRuns = copyItem && copyItem.command;
     assert.ok(
-        itemRuns && itemRuns.command === 'vscodroid.copyBugReport' && itemRuns.arguments[0] === openedDocs[0],
+        itemRuns && itemRuns.command === 'darrencode.copyBugReport' && itemRuns.arguments[0] === openedDocs[0],
         'Copy is not in the status bar for the open report: ' + JSON.stringify(itemRuns),
     );
     // The workbench keeps the items of every extension host in one table, and
@@ -1584,7 +1584,7 @@ async function main() {
     const LINK = vscodeStub.FileType.Directory | vscodeStub.FileType.SymbolicLink;
     // The extension's storage for the folder, which names the workbench's id for it,
     // and the backups the workbench keeps under that id.
-    const STORAGE = uriOf('vscode-userdata', '', '/User/workspaceStorage/a1b2c3/vscodroid.vscodroid-saf-bridge');
+    const STORAGE = uriOf('vscode-userdata', '', '/User/workspaceStorage/a1b2c3/darrencode.vscodroid-saf-bridge');
     const BACKUPS = '/User/Backups/a1b2c3';
     const CARRIED = 'namedPath.carried';
     const DECLINED = 'namedPath.declined';
@@ -1810,7 +1810,7 @@ async function main() {
             const document = { uri: remote('/work/new.js'), languageId: 'javascript', isUntitled: false, isDirty: false,
                 async save() { await saving.promise; return true; } };
             vscodeStub.window.activeTextEditor = { document };
-            running = commands.get('vscodroid.runFile')();
+            running = commands.get('darrencode.runFile')();
         });
         assert.strictEqual(state.get(CARRIED), undefined, 'a newer run intent left the old carried record');
         saving.resolve(); await running;
@@ -1831,7 +1831,7 @@ async function main() {
             assert.ok(offered, 'the move was not offered, so this case measures nothing');
             vscodeStub.window.activeTextEditor = { document: { uri: remote('/work/run.js'), languageId: 'javascript',
                 isUntitled: false, isDirty: false, async save() { return true; } } };
-            await commands.get('vscodroid.runFile')();
+            await commands.get('darrencode.runFile')();
             assert.strictEqual(runLines.at(-1), "node '/work/run.js'", 'the run did not start');
             asked.resolve(answer); await settle();
             if (answer === 'Reopen') {
@@ -1995,7 +1995,7 @@ async function main() {
         });
 
         // 1. A normal reply must clear its timeout handle immediately.
-        const openPromise = localCommands.get('vscodroid.openFolderFromDevice')();
+        const openPromise = localCommands.get('darrencode.openFolderFromDevice')();
         assert.strictEqual(posted.length, 1, 'openFolderFromDevice did not post to BroadcastChannel');
         assert.strictEqual(activeTimers.size, 1, 'pending bridge command did not register a timeout timer');
         channelInstance.onmessage({ data: { id: posted[0].id, ok: true, data: '' } });
@@ -2013,7 +2013,7 @@ async function main() {
         // 3. deactivate() must clear all pending timers, reject pending commands, and close the channel.
         posted = [];
         localErrors.length = 0;
-        const aboutPromise = localCommands.get('vscodroid.about')();
+        const aboutPromise = localCommands.get('darrencode.about')();
         assert.strictEqual(posted.length, 1, 'about did not post to BroadcastChannel');
         assert.strictEqual(activeTimers.size, 1, 'pending about command did not register a timeout timer');
         sandbox.module.exports.deactivate();
@@ -2068,7 +2068,7 @@ async function main() {
             assert.strictEqual(deReport.info[1], deBundle['Bug report copied.']);
 
             // 3. sharedStorageWarning renders in German and clicking its localized Open button
-            //    invokes vscodroid.openFolderFromDevice.
+            //    invokes darrencode.openFolderFromDevice.
             const deOpenBtn = deBundle['Open Folder from Device'];
             const deDontShowBtn = deBundle["Don't Show Again"];
             serverNote = null;
@@ -2080,7 +2080,7 @@ async function main() {
                 deBundle['Android hides the files other apps saved in {0}.'].replace('{0}', 'de-notes'),
             );
             assert.deepStrictEqual(warnings[0].items, [deOpenBtn, deDontShowBtn]);
-            assert.deepStrictEqual(executed, ['vscodroid.openFolderFromDevice']);
+            assert.deepStrictEqual(executed, ['darrencode.openFolderFromDevice']);
         } finally {
             bridgeLocale = 'en';
             warningChoice = null;
