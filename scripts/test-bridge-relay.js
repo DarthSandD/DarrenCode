@@ -118,7 +118,7 @@ const DOLLAR_ESCAPE = "${'$'}";
  */
 function bridgeExtension() {
     return path.join(
-        newestExtensionDir('darrencode.vscodroid-saf-bridge-'), 'extension.js',
+        newestExtensionDir('darrencode.darrencode-saf-bridge-'), 'extension.js',
     );
 }
 
@@ -1584,7 +1584,7 @@ async function main() {
     const LINK = vscodeStub.FileType.Directory | vscodeStub.FileType.SymbolicLink;
     // The extension's storage for the folder, which names the workbench's id for it,
     // and the backups the workbench keeps under that id.
-    const STORAGE = uriOf('vscode-userdata', '', '/User/workspaceStorage/a1b2c3/darrencode.vscodroid-saf-bridge');
+    const STORAGE = uriOf('vscode-userdata', '', '/User/workspaceStorage/a1b2c3/darrencode.darrencode-saf-bridge');
     const BACKUPS = '/User/Backups/a1b2c3';
     const CARRIED = 'namedPath.carried';
     const DECLINED = 'namedPath.declined';
