@@ -370,14 +370,15 @@ if (process.platform === 'android') {
   //
   // Read from the machine settings file at each such call, and the way VS Code builds its settings from
   // it: the keys of the root object are split at their dots into a tree, in file order, so
-  // `"vscodroid.antigravity.runEngine": true`, `"vscodroid.antigravity": {"runEngine": true}` and the fully
+  // `"darrencode.antigravity.runEngine": true`, `"darrencode.antigravity": {"runEngine": true}` and the fully
   // nested form all name this setting, a later key replaces what an earlier one made, and a key whose
   // parent is a scalar is dropped. The same key inside another object, a language block included, is not
   // this setting. A file that does not parse turns nothing on, nor does one past SETTINGS_BYTES or nested past
   // SETTINGS_DEPTH, nor anything there that is not a regular file (regularFileText). VS Code recovers from some
   // syntax errors (a missing comma) and need not share those two limits, so the Settings editor can show the box
   // ticked over a file this reads as off, which keeps the engine down, the safe side of the two.
-  var ENGINE_SETTING = 'vscodroid.antigravity.runEngine';
+  var ENGINE_SETTING = 'darrencode.antigravity.runEngine';
+  var ENGINE_SETTING_LEGACY = 'vscodroid.antigravity.runEngine';
   var SETTINGS_BYTES = 1 << 20;
   var SETTINGS_DEPTH = 64;
 
@@ -459,13 +460,16 @@ if (process.platform === 'android') {
       }
       at[last] = raw[key];
     });
-    var node = root;
-    var names = ENGINE_SETTING.split('.');
-    for (var j = 0; j < names.length; j++) {
-      if (node === null || typeof node !== 'object') return false;
-      node = node[names[j]];
+    function lookup(dotted) {
+      var node = root;
+      var names = dotted.split('.');
+      for (var j = 0; j < names.length; j++) {
+        if (node === null || typeof node !== 'object') return false;
+        node = node[names[j]];
+      }
+      return node === true;
     }
-    return node === true;
+    return lookup(ENGINE_SETTING) || lookup(ENGINE_SETTING_LEGACY);
   }
 
   var SETTINGS_FILE = HOME ? path.join(HOME, '.vscodroid', 'data', 'Machine', 'settings.json') : null;
