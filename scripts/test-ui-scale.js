@@ -80,13 +80,13 @@ function extract(declaration, mustMention) {
     return js.split(DOLLAR_ESCAPE).join('$');
 }
 
-const SCRIPT = extract('internal fun uiScaleScript()', "'vscodroid.uiScale'");
+const SCRIPT = extract('internal fun uiScaleScript()', "'darrencode.uiScale'");
 const RELAY = extract('internal fun MainActivity.injectBridgeRelay()', 'setUiScale');
 
 /** The workbench page's own viewport element in Code - OSS 1.139.1 (workbench.html). */
 const WORKBENCH_VIEWPORT =
     'width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no';
-const KEY = 'vscodroid.uiScale';
+const KEY = 'darrencode.uiScale';
 
 /** The keys of a viewport `content`, as a map. */
 function keys(content) {
@@ -367,7 +367,7 @@ for (const stored of ['abc', '0', '-1', '']) {
 const vscodeCalls = { info: [], warning: [], error: [], picks: [] };
 let pick = () => undefined;
 let uiLocale = 'en';
-const safBridgeDir = newestExtensionDir('vscodroid.vscodroid-saf-bridge-');
+const safBridgeDir = newestExtensionDir('darrencode.darrencode-saf-bridge-');
 function uiTranslate(message, ...args) {
     let text = message;
     if (uiLocale !== 'en') {
@@ -434,13 +434,13 @@ async function main() {
     });
     vm.runInContext(RELAY, page.win);
 
-    require(path.join(newestExtensionDir('vscodroid.vscodroid-saf-bridge-'), 'extension.js')).activate({
+    require(path.join(newestExtensionDir('darrencode.darrencode-saf-bridge-'), 'extension.js')).activate({
         subscriptions: [],
         extensionUri: { path: '/ext' },
         globalState: { get: (k, d) => d, update: async () => {} },
     });
-    const uiScale = commands.get('vscodroid.uiScale');
-    assert.ok(uiScale, 'the bundled extension no longer registers vscodroid.uiScale');
+    const uiScale = commands.get('darrencode.uiScale');
+    assert.ok(uiScale, 'the bundled extension no longer registers darrencode.uiScale');
 
     /** Runs the command with `choose` picking from the quick pick, drawing frames as asked. */
     async function run(choose) {
