@@ -330,6 +330,22 @@ class NodeService : Service() {
                 // false: nothing was launched, so `server.log` has nothing from
                 // this episode. See [onServerGaveUp].
                 onServerGaveUp?.invoke(false)
+                // A refused promotion is not left to the heartbeat alone.
+                // One retry goes out through the exact restart alarm, which
+                // is itself one of the cases in which Android 12+ lets a
+                // background receiver start a foreground service; if that
+                // retry is refused too, the receiver does not schedule
+                // another one, and the heartbeat and the next unlock are
+                // the next chances. [onDestroy] re-arms the same chains
+                // below, and the duplicate is the same PendingIntent, so
+                // scheduling here as well costs a log line, not a second
+                // alarm. Guarded on the serving record: a start that was
+                // never serving has nothing to bring back, and a user Stop
+                // clears the record, so neither schedules a retry.
+                if (ServerKeepAlive.wasServing(this)) {
+                    Logger.w(tag, "Foreground promotion refused; scheduling a restart-alarm retry")
+                    ServerKeepAlive.scheduleRestart(this)
+                }
                 stopSelf()
                 START_NOT_STICKY
             }
@@ -339,6 +355,23 @@ class NodeService : Service() {
     override fun onDestroy() {
         Logger.i(tag, "Service destroying")
         isServiceRunning = false
+        // Re-arm the alarm chains in the short window before this service
+        // dies, while there is still a process to ask AlarmManager from.
+        // A system kill that calls onDestroy at all is exactly the case
+        // this recovers: the restart alarm brings the server back in two
+        // seconds, and the heartbeat chain is re-scheduled so the next
+        // check survives this death too. A kill that gives no onDestroy --
+        // a SIGKILL for memory pressure, or a force-stop -- schedules
+        // nothing here, and the already-scheduled heartbeat remains the
+        // net for those. A user Stop schedules nothing either, because
+        // [shutdown] cleared the serving record first, and the guard
+        // here reads that record. Scheduling is idempotent: a restart
+        // or heartbeat already pending is replaced, not doubled.
+        if (ServerKeepAlive.wasServing(this)) {
+            Logger.i(tag, "Service destroying while serving; re-arming the restart and heartbeat alarms")
+            ServerKeepAlive.scheduleRestart(this)
+            ServerKeepAlive.scheduleHeartbeat(this)
+        }
         // Scope first, then the process (the same order [shutdown] uses), for the
         // reason it writes down: a coroutine still inside the readiness poll
         // would otherwise get a window in which it can observe a server being
@@ -1277,7 +1310,7 @@ class NodeService : Service() {
      *
      * This branch used to log and raise [onServerError], which is null until an
      * activity binds and a Toast afterwards, so on a headless crash loop it
-     * reached nobody, and the notification went on reading "VSCodroid is running"
+     * reached nobody, and the notification went on reading "DarrenCode is running"
      * over a server that had stopped five attempts ago.
      *
      * The notification is rewritten through `startForeground` rather than posted
@@ -1423,6 +1456,16 @@ class NodeService : Service() {
      */
     private fun degradableNotificationText(): String = when {
         processManager.heapOverrideIgnored() -> getString(R.string.heap_override_suspended)
+        // The user-visible warning that exact alarms are gone. The card is
+        // the only surface that outlives a toast and is up while the server
+        // runs, so a revoked permission that silently degrades the restart
+        // and heartbeat alarms to inexact ones is said here, with the
+        // action below it taking the user to the page that restores them.
+        // The text is a literal, not a string resource, on purpose: the
+        // rename worker owns strings.xml in this pass, and a second writer
+        // there would conflict. Extract it to R.string when that pass lands.
+        !ExactAlarmPermission.canScheduleExactAlarms(this) ->
+            "Local development server active. Exact alarms are off, so a restart after a kill may be delayed."
         else -> getString(R.string.notification_text)
     }
 
@@ -1543,6 +1586,33 @@ class NodeService : Service() {
             )
         }
 
+        // Exact alarms are what let a background receiver restart this
+        // service after a kill, and Android 14 denies them to most newly
+        // installed apps until the user allows them, while a revocation
+        // silently kills every pending exact alarm. Offered on the running
+        // card beside the battery action, following the same pattern: only
+        // while something is running behind the card, gone once granted,
+        // and a tap opens the system Alarms and reminders page for this
+        // app (Settings, Apps, Special app access, Alarms and reminders).
+        // The label is a literal, not a string resource, on purpose: the
+        // rename worker owns strings.xml in this pass, and a second writer
+        // there would conflict. Extract it to R.string when that pass lands.
+        // Do NOT use USE_EXACT_ALARM: Play policy reserves it for alarm
+        // clocks and calendars, not for a server keep-alive.
+        if (serverRunning && !ExactAlarmPermission.canScheduleExactAlarms(this)) {
+            val pendingExactAlarm = PendingIntent.getActivity(
+                this,
+                REQUEST_CODE_EXACT_ALARM,
+                ExactAlarmPermission.requestIntent(this),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+            builder.addAction(
+                0,
+                "Allow exact alarms",
+                pendingExactAlarm,
+            )
+        }
+
         return builder.build()
     }
 
@@ -1552,6 +1622,9 @@ class NodeService : Service() {
 
         /** Request code for the battery exemption action on the notification. Distinct from the open and Stop intents, which both use 0. */
         private const val REQUEST_CODE_BATTERY_EXEMPTION = 1
+
+        /** Request code for the exact-alarm action on the notification. Distinct from the battery exemption above, which uses 1, and from the open and Stop intents, which both use 0. */
+        private const val REQUEST_CODE_EXACT_ALARM = 2
 
         /**
          * Whether the service is running, readable without binding.
