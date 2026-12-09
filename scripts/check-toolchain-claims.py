@@ -70,10 +70,10 @@ def welcome_dir():
         except ValueError:
             return ()
 
-    found = sorted(EXTENSIONS.glob("vscodroid.vscodroid-welcome-*"), key=version)
+    found = sorted(EXTENSIONS.glob("darrencode.darrencode-welcome-*"), key=version)
     if not found:
         sys.exit(
-            "FAIL no vscodroid.vscodroid-welcome-* directory under "
+            "FAIL no darrencode.darrencode-welcome-* directory under "
             f"{EXTENSIONS.relative_to(ROOT)}; the Get Started walkthrough and "
             "its illustration would be checked by nothing"
         )
