@@ -345,7 +345,7 @@ class MovedDefaultsOneShotTest {
             """
             {
                 "vscodroid.layout.compactScreen": false,
-                "vscodroid.layout.autoHideSideBar": true,
+                "darrencode.layout.autoHideSideBar": true,
                 "editor.wordWrap": "on",
                 "workbench.statusBar.visible": false,
                 "git.path": "$oldNativeLibDir/libgit.so"
@@ -362,8 +362,8 @@ class MovedDefaultsOneShotTest {
             "tablet-to-phone restore must update compactScreen to the target device's layout class",
         )
         assertTrue(
-            text.contains("\"vscodroid.layout.autoHideSideBar\": true"),
-            "tablet-to-phone restore must preserve user-chosen vscodroid.layout.autoHideSideBar",
+            text.contains("\"darrencode.layout.autoHideSideBar\": true"),
+            "tablet-to-phone restore must preserve user-chosen darrencode.layout.autoHideSideBar",
         )
         assertTrue(
             text.contains("\"editor.wordWrap\": \"on\""),
