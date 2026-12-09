@@ -1111,7 +1111,7 @@ async function exitingBootstrapPreservesReplacementNote() {
         // drifts would start the page one way and settle it another, which is the flash
         // this removes turned into a different one.
         const extensions = path.join(__dirname, '..', 'android/app/src/main/assets/extensions');
-        const welcome = fs.readdirSync(extensions).filter((n) => n.startsWith('vscodroid.vscodroid-welcome-'));
+        const welcome = fs.readdirSync(extensions).filter((n) => n.startsWith('darrencode.darrencode-welcome-'));
         assert.strictEqual(welcome.length, 1, `expected one bundled welcome extension, got ${welcome.length}`);
         const contributed = JSON.parse(fs.readFileSync(path.join(extensions, welcome[0], 'package.json'), 'utf8'))
             .contributes.configurationDefaults[SECONDARY_SIDE_BAR];
