@@ -36,10 +36,10 @@ class KeygenBudgetTest {
      * check.
      */
     private val relay = File("src/main/assets/extensions")
-        .listFiles { f -> f.isDirectory && f.name.startsWith("darrencode.vscodroid-saf-bridge-") }
+        .listFiles { f -> f.isDirectory && f.name.startsWith("darrencode.darrencode-saf-bridge-") }
         ?.singleOrNull()
         ?.let { File(it, "extension.js") }
-        ?: File("src/main/assets/extensions/darrencode.vscodroid-saf-bridge/extension.js")
+        ?: File("src/main/assets/extensions/darrencode.darrencode-saf-bridge/extension.js")
 
     private fun read(f: File): String {
         check(f.isFile) {
