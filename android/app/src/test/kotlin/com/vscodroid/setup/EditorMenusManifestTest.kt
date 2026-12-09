@@ -154,8 +154,8 @@ class EditorMenusManifestTest {
     }
 
     private companion object {
-        const val OWN_DIR_PREFIX = "vscodroid.vscodroid-"
-        const val OWN_NAMESPACE = "vscodroid."
+        const val OWN_DIR_PREFIX = "darrencode.vscodroid-"
+        const val OWN_NAMESPACE = "darrencode."
         const val EDITOR_MENUS = "editor-menus"
         const val SELECT_ALL = "editor.action.selectAll"
         val REGISTER_COMMAND = Regex("""registerCommand\(\s*['"`]""")
