@@ -18,7 +18,7 @@ class SupersededExtensionsTest {
         "PKief.material-icon-theme-5.37.0",
         "ms-python.python-2026.4.0",
         "eamodio.gitlens-2026.3.1505",
-        "vscodroid.vscodroid-welcome-1.0.0",
+        "darrencode.vscodroid-welcome-1.0.0",
     )
 
     @Test
@@ -59,8 +59,8 @@ class SupersededExtensionsTest {
 
     @Test
     fun `handles an id that itself contains a dash`() {
-        val present = bundled + "vscodroid.vscodroid-welcome-0.9.0"
-        assertEquals(listOf("vscodroid.vscodroid-welcome-0.9.0"),
+        val present = bundled + "darrencode.vscodroid-welcome-0.9.0"
+        assertEquals(listOf("darrencode.vscodroid-welcome-0.9.0"),
             supersededExtensionDirs(present, bundled))
     }
 
@@ -130,12 +130,12 @@ class SupersededExtensionsTest {
     }
 
     // retiredOwnExtensionDirs: the same one-directional risk applies, sharpened
-    // by the publisher filter: nothing outside vscodroid.* may ever be named.
+    // by the publisher filter: nothing outside darrencode.* may ever be named.
 
     @Test
     fun `retires an own extension that is no longer bundled`() {
-        val present = bundled + "vscodroid.vscodroid-github-auth-1.0.0"
-        assertEquals(listOf("vscodroid.vscodroid-github-auth-1.0.0"),
+        val present = bundled + "darrencode.vscodroid-github-auth-1.0.0"
+        assertEquals(listOf("darrencode.vscodroid-github-auth-1.0.0"),
             retiredOwnExtensionDirs(present, bundled))
     }
 
@@ -143,7 +143,7 @@ class SupersededExtensionsTest {
     fun `never retires marketplace extensions or bundled own ones`() {
         val present = bundled + listOf(
             "rust-lang.rust-analyzer-0.3.2000",
-            "vscodroid.vscodroid-welcome-0.9.0", // old version: superseded's job
+            "darrencode.vscodroid-welcome-0.9.0", // old version: superseded's job
             "extensions.json",
         )
         assertTrue(retiredOwnExtensionDirs(present, bundled).isEmpty())
