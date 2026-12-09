@@ -32,7 +32,7 @@ import java.io.File
  * half and fails; the view id had no second half to disagree with. It is also
  * what the workbench derives by itself for a step declaring no completionEvents.
  *
- * A target in our own `vscodroid.` namespace is the exception: that one IS
+ * A target in our own `darrencode.` namespace is the exception: that one IS
  * fully checkable here, against the manifests' `contributes.commands`, and the
  * third test does check it.
  *
@@ -54,7 +54,7 @@ class WalkthroughCompletionEventTest {
     private val extensionsDir = File("src/main/assets/extensions")
 
     private fun ourManifests(): List<File> =
-        extensionsDir.listFiles { f -> f.isDirectory && f.name.startsWith("vscodroid.vscodroid-") }
+        extensionsDir.listFiles { f -> f.isDirectory && f.name.startsWith("darrencode.vscodroid-") }
             ?.map { File(it, "package.json") }
             ?.filter { it.isFile }
             ?.sortedBy { it.path }
@@ -235,7 +235,7 @@ class WalkthroughCompletionEventTest {
     /**
      * The half that IS verifiable without the workbench bundle.
      *
-     * A step completing on `vscodroid.something` names a command this repo
+     * A step completing on `darrencode.something` names a command this repo
      * contributes, so a typo in it is a local, checkable fact -- unlike
      * `workbench.view.extensions`, which no test here can confirm exists. The
      * check above only proves the event and the button agree; two halves can
@@ -304,6 +304,6 @@ class WalkthroughCompletionEventTest {
         val BUNDLE = Regex("""package\.nls(\.[a-z-]+)?\.json""")
 
         const val COMMAND_EVENT = "onCommand:"
-        const val OUR_NAMESPACE = "vscodroid."
+        const val OUR_NAMESPACE = "darrencode."
     }
 }
