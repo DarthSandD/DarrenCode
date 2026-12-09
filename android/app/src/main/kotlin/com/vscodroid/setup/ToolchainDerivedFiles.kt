@@ -403,6 +403,19 @@ internal class ToolchainDerivedFiles(private val manager: ToolchainManager) {
             "xdg-open",
             "xdg-open\t${Environment.getNodePath(manager.context)}\t${manager.filesDir}/server/xdg-open.js",
         )
+        // `styxrouter` for a program that starts it by name: the vendored
+        // Styx Router CLI, run through the bundled node the way xdg-open is.
+        // The row's arguments come ahead of the caller's own (see
+        // [addLauncherRows]), so `styxrouter connect ...` reaches cli.js
+        // with its arguments intact. Guarded on the bundle file, so a build
+        // without 9Router leaves no dangling tcbin link behind:
+        // refreshTrampolineLinksLocked sweeps names with no row.
+        if (File(manager.filesDir, "usr/share/9router/cli.js").isFile) {
+            rows.putIfAbsent(
+                "styxrouter",
+                "styxrouter\t${Environment.getNodePath(manager.context)}\t${manager.filesDir}/usr/share/9router/cli.js",
+            )
+        }
         addNpmRows(rows)
         addCodexRows(rows, installed, stateKnown = readable != null)
         val setAside = addGitHelperRows(rows, GIT_EXTENSION_DIST, GIT_HELPER_SCRIPTS) +
