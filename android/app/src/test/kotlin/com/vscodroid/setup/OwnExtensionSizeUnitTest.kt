@@ -48,7 +48,7 @@ class OwnExtensionSizeUnitTest {
     @TestFactory
     fun `no bundled extension divides bytes by a power of two`(): List<DynamicTest> {
         val sources = extensionsDir
-            .listFiles { f -> f.isDirectory && f.name.startsWith("vscodroid.vscodroid-") }
+            .listFiles { f -> f.isDirectory && f.name.startsWith("darrencode.vscodroid-") }
             ?.sortedBy { it.name }
             ?.map { File(it, "extension.js") }
             ?.filter { it.isFile }
