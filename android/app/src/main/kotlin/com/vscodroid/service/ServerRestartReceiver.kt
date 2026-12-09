@@ -1,8 +1,11 @@
 package com.vscodroid.service
 
+import android.app.AlarmManager
+import android.app.ForegroundServiceStartNotAllowedException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import androidx.core.content.ContextCompat
 import com.vscodroid.util.Logger
 
@@ -38,6 +41,16 @@ import com.vscodroid.util.Logger
  * restart budget runs out. A boot with no serving run behind it restarts
  * nothing, and neither does an alarm that fires after a Stop.
  *
+ * It also answers `ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED`,
+ * which is how a re-grant is ever heard: revoking exact alarms kills every
+ * pending exact alarm silently, with no callback and no exception at the
+ * time, so the chains are rebuilt here when the permission comes back.
+ * That broadcast is answered from the manifest, not from a dynamic
+ * registration, on purpose: a dynamic receiver only lives while the
+ * registering component does, and a re-grant that arrives while the app
+ * process is dead -- the exact case that matters, a serving run with no
+ * process behind it -- would have nobody registered to hear it.
+ *
  * Declared exported in the manifest because BOOT_COMPLETED,
  * MY_PACKAGE_REPLACED and USER_PRESENT arrive from the system, which is
  * another UID, and a receiver that is not exported never hears them. The
@@ -54,12 +67,35 @@ class ServerRestartReceiver : BroadcastReceiver() {
             action != ACTION_HEARTBEAT &&
             action != Intent.ACTION_BOOT_COMPLETED &&
             action != Intent.ACTION_MY_PACKAGE_REPLACED &&
-            action != Intent.ACTION_USER_PRESENT
+            action != Intent.ACTION_USER_PRESENT &&
+            action != AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
         ) {
             return
         }
         if (!ServerKeepAlive.wasServing(context)) {
             Logger.i(TAG, "Server was not serving; nothing to restart for $action")
+            return
+        }
+        if (action == AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED) {
+            // Revocation killed every pending exact alarm silently, so a
+            // re-grant is the moment to rebuild the chains, and a
+            // revocation is only logged here: the inexact fallback in
+            // ServerKeepAlive keeps firing, and the running card shows the
+            // warning and the route to Settings where the user can act.
+            // Below API 31 this broadcast never arrives and exact alarms
+            // need no permission, so the version guard is belt and braces.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                ExactAlarmPermission.canScheduleExactAlarms(context)
+            ) {
+                Logger.i(TAG, "Exact alarms granted again; re-establishing the alarm chains")
+                ServerKeepAlive.reestablishAlarmChains(context)
+            } else {
+                Logger.w(
+                    TAG,
+                    "Exact alarms revoked; restart and heartbeat alarms fall back " +
+                        "to inexact until the user allows them again",
+                )
+            }
             return
         }
         if (action == ACTION_HEARTBEAT) {
@@ -77,11 +113,7 @@ class ServerRestartReceiver : BroadcastReceiver() {
                 return
             }
             Logger.i(TAG, "Heartbeat found a serving run with no service; restarting it")
-            try {
-                ContextCompat.startForegroundService(context, Intent(context, NodeService::class.java))
-            } catch (e: Exception) {
-                Logger.e(TAG, "Foreground service start refused after heartbeat", e)
-            }
+            startServiceWithRetry(context, ACTION_HEARTBEAT)
             return
         }
         if (action == Intent.ACTION_USER_PRESENT) {
@@ -99,10 +131,41 @@ class ServerRestartReceiver : BroadcastReceiver() {
             return
         }
         Logger.i(TAG, "Restarting the server after $action")
+        startServiceWithRetry(context, action ?: "restart")
+    }
+
+    /**
+     * Starts the service, catching a background-start refusal with the
+     * trigger that caused it and falling back to a retry alarm instead of
+     * only logging the refusal.
+     *
+     * [ForegroundServiceStartNotAllowedException] can only be thrown on
+     * API 31 and higher, where the class exists, so catching it directly
+     * is safe on older releases, where the background-start restriction
+     * it reports does not exist.
+     *
+     * The fallback is one retry through the exact restart alarm, which is
+     * itself one of the cases in which Android 12+ lets a background
+     * receiver start a foreground service. It is one retry, not a loop:
+     * when the trigger already is the restart alarm, no further alarm is
+     * scheduled, and the heartbeat chain and the next unlock are the next
+     * chances. A device that stays background-restricted must not spin a
+     * two-second alarm loop.
+     */
+    private fun startServiceWithRetry(context: Context, trigger: String) {
         try {
             ContextCompat.startForegroundService(context, Intent(context, NodeService::class.java))
+        } catch (e: ForegroundServiceStartNotAllowedException) {
+            Logger.e(
+                TAG,
+                "Foreground service start refused after $trigger; scheduling a restart-alarm retry",
+                e,
+            )
+            if (trigger != ACTION_RESTART_SERVER) {
+                ServerKeepAlive.scheduleRestart(context)
+            }
         } catch (e: Exception) {
-            Logger.e(TAG, "Foreground service start refused after $action", e)
+            Logger.e(TAG, "Foreground service start failed after $trigger", e)
         }
     }
 
