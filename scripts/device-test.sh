@@ -1410,7 +1410,7 @@ printf "\n${BOLD}Phase 6: Toolchains${RESET}\n"
 # works with no editor: the activity is not exported, so if the push is refused
 # -- rate limiting is the documented case -- nothing outside the app can reach
 # the screen and only a log line says so. The other route is the bundled
-# saf-bridge extension's vscodroid.manageToolchains command, which sends
+# saf-bridge extension's darrencode.manageToolchains command, which sends
 # openToolchainSettings over the bridge; it needs a loaded workbench, an
 # activated extension and a command palette, so it cannot answer the question
 # this test asks and it does not cover for a refused push. Read rather than
