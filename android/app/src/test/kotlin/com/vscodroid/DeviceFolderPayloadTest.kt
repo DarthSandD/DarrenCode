@@ -53,7 +53,7 @@ class DeviceFolderPayloadTest {
     private fun consumerSource(): File {
         val root = File("src/main/assets/extensions")
         val matches = root.listFiles { entry: File ->
-            entry.isDirectory && entry.name.startsWith("darrencode.vscodroid-saf-bridge-")
+            entry.isDirectory && entry.name.startsWith("darrencode.darrencode-saf-bridge-")
         }?.toList().orEmpty()
 
         assertEquals(
