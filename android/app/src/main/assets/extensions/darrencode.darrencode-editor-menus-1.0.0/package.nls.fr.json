@@ -1,0 +1,5 @@
+{
+  "displayName": "DarrenCode Menus de l'éditeur",
+  "description": "Entrées supplémentaires pour le menu contextuel de l'éditeur",
+  "command.selectAll": "Tout sélectionner"
+}
