@@ -84,7 +84,7 @@ class ExtractionOnDeviceTest {
      */
     private val own: String by lazy {
         val dirs = appContext.assets.list("extensions").orEmpty()
-            .filter { it.startsWith("darrencode.vscodroid-") }
+            .filter { it.startsWith("darrencode.darrencode-") }
             .filter { "extension.js" in appContext.assets.list("extensions/$it").orEmpty() }
         assertTrue("no bundled VSCodroid extension under assets/extensions", dirs.isNotEmpty())
         dirs.sorted().first()
