@@ -496,7 +496,7 @@ class FirstRunEditorDefaultsTest {
         val chosen = """
             {
                 "vscodroid.layout.compactScreen": true,
-                "vscodroid.layout.autoHideSideBar": false
+                "darrencode.layout.autoHideSideBar": false
             }
         """.trimIndent()
 
@@ -528,7 +528,7 @@ class FirstRunEditorDefaultsTest {
     @Test
     fun `the bundled welcome extension corrects the stored layout`() {
         val welcome = File("src/main/assets/extensions")
-            .listFiles { f -> f.isDirectory && f.name.startsWith("vscodroid.vscodroid-welcome-") }
+            .listFiles { f -> f.isDirectory && f.name.startsWith("darrencode.darrencode-welcome-") }
             ?.singleOrNull()
         check(welcome != null) {
             "no single bundled welcome extension under src/main/assets/extensions; this test " +
@@ -579,7 +579,7 @@ class FirstRunEditorDefaultsTest {
         // own settings file; and an extension that reads only one of them either
         // ignores the user or ignores the screen.
         assertTrue(
-            source.contains("'vscodroid.layout.autoHideSideBar'"),
+            source.contains("'darrencode.layout.autoHideSideBar'"),
             "the extension no longer reads the user's own key, so a preference set in " +
                 "Settings decides nothing and the screen decides everything",
         )
@@ -664,12 +664,12 @@ class FirstRunEditorDefaultsTest {
         "editor.fontSize",
         "diffEditor.wordWrap",
         "terminal.integrated.shellIntegration.enabled",
-        "vscodroid.layout.autoHideSideBar",
+        "darrencode.layout.autoHideSideBar",
     )
 
     private fun welcomeManifest(): String {
         val welcome = File("src/main/assets/extensions")
-            .listFiles { f -> f.isDirectory && f.name.startsWith("vscodroid.vscodroid-welcome-") }
+            .listFiles { f -> f.isDirectory && f.name.startsWith("darrencode.darrencode-welcome-") }
             ?.singleOrNull()
         check(welcome != null) {
             "no single bundled welcome extension under src/main/assets/extensions; this " +
