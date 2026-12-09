@@ -95,7 +95,7 @@ class WebviewResourceResolutionTest {
      */
     @Test
     fun `an installed extension's own media is served`() {
-        val path = "$FILES/home/.vscodroid/extensions/darrencode.vscodroid-welcome-1.2.1/media/logo.png"
+        val path = "$FILES/home/.vscodroid/extensions/darrencode.darrencode-welcome-1.2.1/media/logo.png"
         assertEquals(canonical(path), resolveWebviewResource(path, ROOTS)?.path)
     }
 
