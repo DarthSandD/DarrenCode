@@ -29,7 +29,7 @@ const { newestExtensionDir } = require('./lib/bundled-extension');
 // next correct change, which is how this check came to fail on a branch whose
 // only fault was bumping the extension it tests.
 const EXTENSION = path.join(
-    newestExtensionDir('vscodroid.vscodroid-process-monitor-'), 'extension.js',
+    newestExtensionDir('darrencode.darrencode-process-monitor-'), 'extension.js',
 );
 
 // The extension requires 'vscode', which exists only inside the workbench.
@@ -67,7 +67,7 @@ const vscodeStub = {
     },
     workspace: {
         getConfiguration: (section) => ({
-            get: (key) => (section === 'vscodroid.antigravity' && key === 'runEngine' ? world.runEngine : undefined),
+            get: (key) => (section === 'darrencode.antigravity' && key === 'runEngine' ? world.runEngine : undefined),
             update: (key, value, target) => {
                 world.updates.push([section, key, value, target]);
                 return world.refuseWrite ? Promise.reject(new Error(world.refuseWrite)) : Promise.resolve();
@@ -453,12 +453,12 @@ function snapshot(total, terminals, langservers, budget = { idle: 5, soft: 8, er
             budget: { current: 20, idle: 5, soft: 8, error: 14, hard: 32 },
             tree,
         });
-        assert.ok(commands.has('vscodroid.showProcesses'), 'the details view command is gone');
+        assert.ok(commands.has('darrencode.showProcesses'), 'the details view command is gone');
         assert.deepStrictEqual(
             [...commands.keys()].filter((id) => /kill|idle/i.test(id)), [],
             `a command that signals language servers is registered again: ${[...commands.keys()]}`,
         );
-        commands.get('vscodroid.showProcesses')();
+        commands.get('darrencode.showProcesses')();
     } finally {
         process.kill = realKill;
     }
@@ -570,7 +570,7 @@ function snapshot(total, terminals, langservers, budget = { idle: 5, soft: 8, er
             now = writtenAt + age;
             const before = shown.length;
             poll();
-            commands.get('vscodroid.showProcesses')();
+            commands.get('darrencode.showProcesses')();
             observed.push({
                 age, text: item.text, notifications: shown.length - before,
                 staleDetails: /^No process data/.test(printed[0]),
@@ -697,7 +697,7 @@ function snapshot(total, terminals, langservers, budget = { idle: 5, soft: 8, er
 // first assertion goes red.
 {
     notificationFor(snapshot(20, 9, 6, { idle: 5, soft: 8, error: 14, reclaim: 24 }));
-    commands.get('vscodroid.showProcesses')();
+    commands.get('darrencode.showProcesses')();
     const named = printed.join('\n');
     assert.match(
         named, /^Budget: 20\/8 soft, 32 hard limit$/m,
@@ -725,7 +725,7 @@ function snapshot(total, terminals, langservers, budget = { idle: 5, soft: 8, er
     const stale = snapshot(20, 9, 6, { idle: 5, soft: 8, error: 14, reclaim: 24 });
     stale.timestamp = Date.now() - 10 * 60 * 1000;
     notificationFor(stale);
-    commands.get('vscodroid.showProcesses')();
+    commands.get('darrencode.showProcesses')();
     assert.match(
         printed[0] || '', /^No process data for the last \d+ s/,
         `a snapshot nobody is refreshing was rendered as current:\n${printed.join('\n')}`,
@@ -740,7 +740,7 @@ function snapshot(total, terminals, langservers, budget = { idle: 5, soft: 8, er
     const undated = snapshot(20, 9, 6);
     delete undated.timestamp;
     notificationFor(undated);
-    commands.get('vscodroid.showProcesses')();
+    commands.get('darrencode.showProcesses')();
     const text = printed.join('\n');
     assert.ok(
         !text.includes('Invalid Date'),
@@ -787,7 +787,7 @@ function snapshot(total, terminals, langservers, budget = { idle: 5, soft: 8, er
         );
     }
 
-    commands.get('vscodroid.showProcesses')();
+    commands.get('darrencode.showProcesses')();
     const advice = printed.join('\n');
     assert.match(
         advice, /2 language servers running/,
@@ -954,7 +954,7 @@ async function antigravityOffer({ installed, runEngine, answer, installLater = f
     assert.deepStrictEqual([dismissed.updates, dismissed.executed, [...dismissed.state]], [[], [], []], 'a dismissed offer changed a setting, reloaded the window or was kept from coming back');
 
     const accepted = await antigravityOffer({ installed: true, runEngine: undefined, answer: TURN_ON });
-    assert.deepStrictEqual(accepted.updates, [['vscodroid.antigravity', 'runEngine', true, 1]], 'accepting did not write the machine setting through the user target');
+    assert.deepStrictEqual(accepted.updates, [['darrencode.antigravity', 'runEngine', true, 1]], 'accepting did not write the machine setting through the user target');
     assert.deepStrictEqual(accepted.executed, ['workbench.action.reloadWindow'], 'accepting did not reload the window, so the engine is not started');
 
     const later = await antigravityOffer({ installed: true, runEngine: false, installLater: true });
@@ -1079,7 +1079,7 @@ async function antigravityOffer({ installed, runEngine, answer, installLater = f
     assert.strictEqual(manifestL10n, './l10n', 'package.json does not point the extension host at the bundles');
 
     const manifest = JSON.parse(fs.readFileSync(path.join(path.dirname(EXTENSION), 'package.json'), 'utf8'));
-    const setting = manifest.contributes.configuration.properties['vscodroid.antigravity.runEngine'];
+    const setting = manifest.contributes.configuration.properties['darrencode.antigravity.runEngine'];
     assert.deepStrictEqual(
         [setting && setting.type, setting && setting.default, setting && setting.scope], ['boolean', false, 'machine'],
         'the engine setting is not a machine setting that is off by default, which is where platform-fix.js reads it',
