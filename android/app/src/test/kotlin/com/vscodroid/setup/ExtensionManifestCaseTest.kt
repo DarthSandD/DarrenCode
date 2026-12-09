@@ -111,7 +111,7 @@ class ExtensionManifestCaseTest {
 
     @Test
     fun `mixed-case kept entry is not duplicated by bundled relist`() {
-        val dir = "vscodroid.vscodroid-welcome-1.2.0"
+        val dir = "darrencode.vscodroid-welcome-1.2.0"
         writeExtensionPackage(dir, publisher = "vscodroid", name = "vscodroid-welcome", version = "1.2.0")
         manifestFile.writeText(
             """[{"identifier":{"id":"VSCodroid.vscodroid-welcome"},"relativeLocation":"$dir","metadata":{"isBuiltin":true}}]""",
@@ -119,7 +119,7 @@ class ExtensionManifestCaseTest {
 
         reconcile(
             bundledDirs = arrayOf(dir),
-            bundledIds = listOf("vscodroid.vscodroid-welcome"),
+            bundledIds = listOf("darrencode.vscodroid-welcome"),
             supersededDirs = emptyList(),
         )
 
