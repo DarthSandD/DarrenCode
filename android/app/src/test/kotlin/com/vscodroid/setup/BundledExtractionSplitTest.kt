@@ -27,8 +27,8 @@ import org.junit.jupiter.api.Test
 class BundledExtractionSplitTest {
 
     /** Authored in this repository, edited in place, version rarely moves. */
-    private val ourMonitor = "darrencode.vscodroid-process-monitor-1.0.0"
-    private val ourWelcome = "darrencode.vscodroid-welcome-1.2.0"
+    private val ourMonitor = "darrencode.darrencode-process-monitor-1.0.0"
+    private val ourWelcome = "darrencode.darrencode-welcome-1.2.0"
 
     /** Fetched at a pinned version by download-extensions.sh. */
     private val fetchedIcons = "PKief.material-icon-theme-5.37.0"
@@ -322,9 +322,9 @@ class BundledExtractionSplitTest {
     @Test
     fun `a publisher that merely starts the same way is not ours`() {
         // `darrencode.` includes the dot for a reason: a marketplace publisher
-        // called `vscodroidtools` would otherwise be re-copied every upgrade,
+        // called `darrencodetools` would otherwise be re-copied every upgrade,
         // taking its generated state with it.
-        val lookalike = "vscodroidtools.helper-1.0.0"
+        val lookalike = "darrencodetools.helper-1.0.0"
         assertTrue(
             bundledDirsToExtract(present = listOf(lookalike), bundled = listOf(lookalike)).isEmpty()
         )
@@ -358,8 +358,8 @@ class BundledExtractionSplitTest {
      */
     @Test
     fun `a version bump is a supersession, not a retirement`() {
-        val old = "darrencode.vscodroid-welcome-1.2.0"
-        val new = "darrencode.vscodroid-welcome-1.2.1"
+        val old = "darrencode.darrencode-welcome-1.2.0"
+        val new = "darrencode.darrencode-welcome-1.2.1"
         val present = listOf(old, new)
         val bundled = listOf(new)
 
@@ -384,7 +384,7 @@ class BundledExtractionSplitTest {
     fun `an id this build stopped shipping is retired, and only then`() {
         // The other side of the same line, so the test above cannot pass by
         // retirement having stopped working altogether.
-        val dropped = "darrencode.vscodroid-github-auth-1.0.0"
+        val dropped = "darrencode.darrencode-github-auth-1.0.0"
         val present = listOf(dropped, ourWelcome)
         val bundled = listOf(ourWelcome)
 
@@ -526,7 +526,7 @@ class BundledExtractionSplitTest {
             bundledDirsToExtract(
                 present = emptyList(),
                 bundled = listOf(ourMonitor, fetchedIcons, fetchedPython),
-                uninstalled = setOf("ms-python.python", "darrencode.vscodroid-process-monitor"),
+                uninstalled = setOf("ms-python.python", "darrencode.darrencode-process-monitor"),
             ),
         )
     }
@@ -558,7 +558,7 @@ class BundledExtractionSplitTest {
         // directory name -- so the only thing that can protect the second is
         // not looking a second time.
         val reinstalled = "eamodio.gitlens-2026.8.1"
-        val present = listOf(reinstalled, "darrencode.vscodroid-welcome-1.2.1")
+        val present = listOf(reinstalled, "darrencode.darrencode-welcome-1.2.1")
 
         val firstRun = retiredIdsToSweep(emptySet())
         assertEquals(
