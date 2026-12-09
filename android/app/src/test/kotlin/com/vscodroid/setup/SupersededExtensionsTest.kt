@@ -18,7 +18,7 @@ class SupersededExtensionsTest {
         "PKief.material-icon-theme-5.37.0",
         "ms-python.python-2026.4.0",
         "eamodio.gitlens-2026.3.1505",
-        "darrencode.vscodroid-welcome-1.0.0",
+        "darrencode.darrencode-welcome-1.0.0",
     )
 
     @Test
@@ -59,8 +59,8 @@ class SupersededExtensionsTest {
 
     @Test
     fun `handles an id that itself contains a dash`() {
-        val present = bundled + "darrencode.vscodroid-welcome-0.9.0"
-        assertEquals(listOf("darrencode.vscodroid-welcome-0.9.0"),
+        val present = bundled + "darrencode.darrencode-welcome-0.9.0"
+        assertEquals(listOf("darrencode.darrencode-welcome-0.9.0"),
             supersededExtensionDirs(present, bundled))
     }
 
@@ -134,8 +134,8 @@ class SupersededExtensionsTest {
 
     @Test
     fun `retires an own extension that is no longer bundled`() {
-        val present = bundled + "darrencode.vscodroid-github-auth-1.0.0"
-        assertEquals(listOf("darrencode.vscodroid-github-auth-1.0.0"),
+        val present = bundled + "darrencode.darrencode-github-auth-1.0.0"
+        assertEquals(listOf("darrencode.darrencode-github-auth-1.0.0"),
             retiredOwnExtensionDirs(present, bundled))
     }
 
@@ -143,7 +143,7 @@ class SupersededExtensionsTest {
     fun `never retires marketplace extensions or bundled own ones`() {
         val present = bundled + listOf(
             "rust-lang.rust-analyzer-0.3.2000",
-            "darrencode.vscodroid-welcome-0.9.0", // old version: superseded's job
+            "darrencode.darrencode-welcome-0.9.0", // old version: superseded's job
             "extensions.json",
         )
         assertTrue(retiredOwnExtensionDirs(present, bundled).isEmpty())
