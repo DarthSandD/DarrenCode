@@ -1,0 +1,5 @@
+{
+  "displayName": "DarrenCode Udostępnij w sieci",
+  "description": "Pokazuje adres, pod którym inne urządzenia dosięgną serwera deweloperskiego działającego na tym urządzeniu",
+  "command.serveOnNetwork": "DarrenCode: Udostępnij w sieci"
+}
