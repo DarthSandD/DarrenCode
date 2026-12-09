@@ -45,7 +45,7 @@ class BridgeCommandDeadlineTest {
     private fun script(): String {
         val root = File("src/main/assets/extensions")
         val matches = root.listFiles { entry: File ->
-            entry.isDirectory && entry.name.startsWith("vscodroid.vscodroid-saf-bridge-")
+            entry.isDirectory && entry.name.startsWith("darrencode.vscodroid-saf-bridge-")
         }?.toList().orEmpty()
 
         assertEquals(
