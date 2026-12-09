@@ -437,8 +437,8 @@ class SettingsPathsTest {
 
         @Test
         fun `removes the device answer the app wrote and not the other one`() {
-            val phone = document(""""vscodroid.layout.autoHideSideBar": true,""")
-            val tablet = document(""""vscodroid.layout.autoHideSideBar": false,""")
+            val phone = document(""""darrencode.layout.autoHideSideBar": true,""")
+            val tablet = document(""""darrencode.layout.autoHideSideBar": false,""")
 
             assertEquals(
                 "{\n}",
