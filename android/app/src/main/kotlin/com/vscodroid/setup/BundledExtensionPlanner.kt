@@ -28,7 +28,7 @@ internal fun retiredOwnExtensionDirs(present: List<String>, bundled: List<String
 
     val bundledBases = bundled.mapNotNull(::base).toSet()
     return present.filter { name ->
-        name.startsWith(OWN_EXTENSION_PREFIX) &&
+        hasOwnExtensionPrefix(name) &&
             name !in bundled &&
             base(name).let { it != null && it !in bundledBases }
     }
@@ -110,6 +110,11 @@ internal fun retiredIdsToSweep(
  * directory carrying it can only have come from a build of this app.
  */
 internal const val OWN_EXTENSION_PREFIX = "vscodroid."
+internal const val OWN_EXTENSION_PREFIX_DARRENCODE = "darrencode."
+
+/** Whether [name] carries either own-extension publisher prefix, old or new. */
+internal fun hasOwnExtensionPrefix(name: String): Boolean =
+    hasOwnExtensionPrefix(name) || name.startsWith(OWN_EXTENSION_PREFIX_DARRENCODE)
 
 
 /**
@@ -175,7 +180,7 @@ internal fun failedUnpackMustBeRemoved(
     name: String,
     existedBefore: Boolean,
     marked: Boolean,
-): Boolean = !existedBefore || !(marked || name.startsWith(OWN_EXTENSION_PREFIX))
+): Boolean = !existedBefore || !(marked || hasOwnExtensionPrefix(name))
 
 
 /**
@@ -291,7 +296,7 @@ internal fun bundledDirsToExtract(
         .map { it.first.lowercase(Locale.ROOT) }
         .toSet()
     return bundled.filter { dir ->
-        if (dir.startsWith(OWN_EXTENSION_PREFIX)) return@filter true
+        if (hasOwnExtensionPrefix(dir)) return@filter true
         if (dir in present && dir !in abandoned) return@filter false
         val (id, version) = splitExtensionDir(dir) ?: return@filter true
         // Lowercased to meet the record, which manifestEntryFor builds from
@@ -371,7 +376,7 @@ internal fun orphanedBundledCopies(
 ): List<String> {
     val listedDirs = listed.map { it.second }.toSet()
     return bundled.filter { dir ->
-        if (dir.startsWith(OWN_EXTENSION_PREFIX)) return@filter false
+        if (hasOwnExtensionPrefix(dir)) return@filter false
         if (dir !in onDisk || dir in listedDirs || dir in referencedElsewhere) return@filter false
         val id = splitExtensionDir(dir)?.first?.lowercase(Locale.ROOT) ?: return@filter false
         listed.any { (otherId, otherDir) ->
@@ -575,7 +580,7 @@ internal fun bundledIdsToRelist(
             // who removed the welcome extension keeps the prune of the app's old
             // editor overrides, which commits once and for all, while the defaults
             // that replaced them never load.
-            normalized.startsWith(OWN_EXTENSION_PREFIX) -> true
+            hasOwnExtensionPrefix(normalized) -> true
             // Never bundled before, so there was no copy for the user to remove.
             else -> normalized !in previous
         }
@@ -673,7 +678,7 @@ internal fun repointOwnExtensionEntries(
         return null
     }
     val current = bundled
-        .filter { it.startsWith(OWN_EXTENSION_PREFIX) }
+        .filter { hasOwnExtensionPrefix(it) }
         .mapNotNull { dir -> splitExtensionDir(dir)?.let { (id, version) -> id to (dir to version) } }
         .toMap()
 
@@ -693,7 +698,7 @@ internal fun repointOwnExtensionEntries(
         val entry = entries.optJSONObject(i)
         val directory = entry?.let(::directoryOf).orEmpty()
         if (entry != null && markOwnExtensionBuiltin(entry, directory)) changed = true
-        val replacement = if (entry != null && directory in superseded && directory.startsWith(OWN_EXTENSION_PREFIX)) {
+        val replacement = if (entry != null && directory in superseded && hasOwnExtensionPrefix(directory)) {
             splitExtensionDir(directory)?.first?.let(current::get)
         } else {
             null
@@ -716,7 +721,7 @@ internal fun repointOwnExtensionEntries(
 
 
 internal fun markOwnExtensionBuiltin(entry: JSONObject, directory: String): Boolean {
-    if (!directory.startsWith(OWN_EXTENSION_PREFIX)) return false
+    if (!hasOwnExtensionPrefix(directory)) return false
     val metadata = entry.optJSONObject("metadata")
     if (metadata?.optBoolean("isBuiltin", false) == true) return false
     if (metadata == null && entry.has("metadata") && !entry.isNull("metadata")) return false
