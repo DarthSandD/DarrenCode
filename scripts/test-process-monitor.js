@@ -93,7 +93,7 @@ Module._resolveFilename = function (request, ...rest) {
 };
 require.cache.vscode = { id: 'vscode', filename: 'vscode', loaded: true, exports: {} };
 const { TYPE_LABELS, STALE_AFTER_MS } = require(path.join(
-    newestExtensionDir('vscodroid.vscodroid-process-monitor-'), 'extension.js',
+    newestExtensionDir('darrencode.darrencode-process-monitor-'), 'extension.js',
 ));
 
 /**
