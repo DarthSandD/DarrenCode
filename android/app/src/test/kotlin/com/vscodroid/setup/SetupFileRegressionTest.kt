@@ -261,13 +261,13 @@ class SetupFileRegressionTest {
 
     @Test
     fun `a gallery install in both profiles survives the first retirement pass and later startup`() {
-        val shipped = "darrencode.vscodroid-welcome-1.0.0"
+        val shipped = "darrencode.darrencode-welcome-1.0.0"
         val assets = mockk<AssetManager>()
         every { assets.list(any()) } returns emptyArray()
         every { assets.list("extensions") } returns arrayOf(shipped)
         every { assets.list("extensions/$shipped") } returns arrayOf("package.json")
         every { assets.open("extensions/$shipped/package.json") } answers {
-            ByteArrayInputStream("""{"publisher":"vscodroid","name":"vscodroid-welcome","version":"1.0.0"}""".toByteArray())
+            ByteArrayInputStream("""{"publisher":"darrencode","name":"darrencode-welcome","version":"1.0.0"}""".toByteArray())
         }
         val extensions = File(files, "home/.vscodroid/extensions").apply { mkdirs() }
         val gallery = File(extensions, "eamodio.gitlens-2026.8.1-universal")
