@@ -7,18 +7,20 @@ import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
- * `vscodroid.antigravity.runEngine` is consent given for the apps on one phone,
+ * `darrencode.antigravity.runEngine` is consent given for the apps on one phone,
  * and the machine settings file it lives in travels with a backup and a move to
  * a new phone. Setup on an install no build has completed setup on, which is
  * what a restore is, turns it off and leaves the rest of the file alone.
  *
  * What counts as the setting is what platform-fix.js reads as it, which is how
- * VS Code builds its settings from a file: three spellings, and every one of
- * them has to come out off, or the engine starts on the new phone with no notice.
+ * VS Code builds its settings from a file: six spellings, three under
+ * `darrencode.antigravity` and the three legacy `vscodroid.antigravity` ones
+ * existing installs may still carry, and every one of them has to come out
+ * off, or the engine starts on the new phone with no notice.
  * `EngineConsentSetupRunTest` runs the setup that calls this.
  */
 class EngineConsentRestoreTest {
-    private val key = "vscodroid.antigravity.runEngine"
+    private val key = "darrencode.antigravity.runEngine"
 
     @Test
     fun `the setting on in the file the app writes is turned off and nothing else moves`() {
@@ -52,6 +54,16 @@ class EngineConsentRestoreTest {
                 "the setting written as an object under vscodroid.antigravity",
                 "{\n    \"vscodroid.antigravity\": { \"runEngine\": true }\n}\n",
                 "{\n    \"vscodroid.antigravity\": { \"runEngine\": false }\n}\n",
+            ),
+            Triple(
+                "the setting written as an object under darrencode.antigravity",
+                "{\n    \"darrencode.antigravity\": { \"runEngine\": true }\n}\n",
+                "{\n    \"darrencode.antigravity\": { \"runEngine\": false }\n}\n",
+            ),
+            Triple(
+                "the fully nested form under darrencode",
+                "{\n    \"darrencode\": { \"antigravity\": { \"runEngine\": true } }\n}\n",
+                "{\n    \"darrencode\": { \"antigravity\": { \"runEngine\": false } }\n}\n",
             ),
             Triple(
                 "the fully nested form",
