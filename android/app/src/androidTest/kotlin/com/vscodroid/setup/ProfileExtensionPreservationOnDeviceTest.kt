@@ -65,7 +65,7 @@ class ProfileExtensionPreservationOnDeviceTest {
      * One of OUR extensions, which an update replaces everywhere: the process monitor,
      * always unpacked and small.
      */
-    private fun useOwnExtension() = useFixture("vscodroid.vscodroid-process-monitor-", "extension.js")
+    private fun useOwnExtension() = useFixture("darrencode.vscodroid-process-monitor-", "extension.js")
 
     /**
      * One the user could have installed, which the build fetches and an update leaves
