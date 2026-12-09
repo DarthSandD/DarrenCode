@@ -93,6 +93,38 @@ object ServerKeepAlive {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(PREF_WAS_SERVING, false)
 
+    /**
+     * Whether an exact alarm can currently be scheduled.
+     *
+     * The same check [scheduleAlarm] makes before every `setExact` call,
+     * exposed so the receiver and the service can answer the same question
+     * without reaching for an AlarmManager of their own: the receiver needs
+     * it to tell a re-grant from a revocation, and the service needs it to
+     * decide whether the running card warns about the permission being gone.
+     */
+    fun canScheduleExactAlarms(context: Context): Boolean =
+        ExactAlarmPermission.canScheduleExactAlarms(context)
+
+    /**
+     * Re-establishes the alarm chains after exact alarms are granted again.
+     *
+     * Called from [ServerRestartReceiver] on
+     * `ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` when the
+     * permission is back. A revocation killed every pending exact alarm
+     * silently, so there is no chain left to resume: the heartbeat is
+     * scheduled again, and a restart is scheduled as well when the service
+     * is not running, so a serving run that died while the permission was
+     * gone comes back instead of waiting for the next unlock or launch.
+     * A no-op when the record says no server was serving.
+     */
+    fun reestablishAlarmChains(context: Context) {
+        if (!wasServing(context)) return
+        scheduleHeartbeat(context)
+        if (!NodeService.isRunning) {
+            scheduleRestart(context)
+        }
+    }
+
     /** The intent the restart alarm fires, aimed at [ServerRestartReceiver] by component. */
     fun restartIntent(context: Context): Intent =
         Intent(context, ServerRestartReceiver::class.java).apply {
@@ -186,6 +218,19 @@ object ServerKeepAlive {
                     AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pending,
                 )
             } else {
+                // Said out loud, not just fallen back to: an inexact alarm
+                // still fires, but a background foreground-service start
+                // from it is not one of the cases Android 12+ allows, so a
+                // restart after a kill may be delayed or refused until the
+                // user allows exact alarms again. The running card shows
+                // the same warning where the user can act on it; this log
+                // is the record for a device with no card on screen.
+                Logger.w(
+                    TAG,
+                    "Exact alarms are not permitted; scheduling an inexact alarm instead. " +
+                        "A restart after a kill may be delayed, and a background " +
+                        "foreground-service start from it may be refused.",
+                )
                 alarmManager.setAndAllowWhileIdle(
                     AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pending,
                 )
