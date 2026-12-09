@@ -27,7 +27,7 @@ const path = require('path');
 const Module = require('module');
 const { newestExtensionDir } = require('./lib/bundled-extension');
 
-const EXTENSION_DIR = newestExtensionDir('vscodroid.vscodroid-welcome-');
+const EXTENSION_DIR = newestExtensionDir('darrencode.darrencode-welcome-');
 const EXTENSION = path.join(EXTENSION_DIR, 'extension.js');
 const MANIFEST = JSON.parse(
     fs.readFileSync(path.join(EXTENSION_DIR, 'package.json'), 'utf8'),
@@ -36,7 +36,7 @@ const MANIFEST = JSON.parse(
 // The user's key and the device fact the extension falls back to. Named once
 // because the stub, the cases and the manifest check all have to spell them the
 // same way, and a typo in any one of them reads as a feature that is off.
-const AUTO_HIDE = 'vscodroid.layout.autoHideSideBar';
+const AUTO_HIDE = 'darrencode.layout.autoHideSideBar';
 const COMPACT = 'vscodroid.layout.compactScreen';
 
 // The extension waits this long before opening the walkthrough, so nothing can
@@ -487,8 +487,8 @@ async function main() {
         // back to the workbench instead of swallowing it. Both halves are
         // asserted, because a `.catch(() => {})` satisfies the second alone.
         await activate(fs.mkdtempSync(path.join(base, 'palette-')), rejects);
-        const open = registered.get('vscodroid.welcome.open');
-        assert.ok(open, 'the extension no longer registers vscodroid.welcome.open');
+        const open = registered.get('darrencode.welcome.open');
+        assert.ok(open, 'the extension no longer registers darrencode.welcome.open');
         await assert.rejects(
             async () => open(),
             'the palette command swallowed the failure of the walkthrough it exists to open, so ' +
