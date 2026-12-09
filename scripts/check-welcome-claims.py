@@ -147,7 +147,7 @@ def welcome_dir():
         except ValueError:
             return ()
 
-    found = sorted(EXTENSIONS.glob("vscodroid.vscodroid-welcome-*"), key=version)
+    found = sorted(EXTENSIONS.glob("darrencode.darrencode-welcome-*"), key=version)
     return found[-1] if found else None
 
 
@@ -273,7 +273,7 @@ def undrawn_toolchains(directory):
 def main():
     directory = welcome_dir()
     if directory is None:
-        print(f"  FAIL    no vscodroid-welcome-* under {EXTENSIONS}")
+        print(f"  FAIL    no darrencode-welcome-* under {EXTENSIONS}")
         return 1
 
     failed = False
