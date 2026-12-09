@@ -21,15 +21,15 @@ import org.junit.jupiter.api.Test
  *
  * The only thing that separates them is whether this app has ever bundled that
  * identifier before, which is why the caller has to remember. Before it did, the
- * second case was treated as the first: `darrencode.vscodroid-serve-network`
+ * second case was treated as the first: `darrencode.darrencode-serve-network`
  * shipped in v1.1.0 and was invisible to every user upgrading from v1.0.0, while
  * a clean install got it -- so no test on a fresh device could see it.
  */
 class BundledManifestReconcileTest {
 
-    private val welcome = "darrencode.vscodroid-welcome"
-    private val safBridge = "darrencode.vscodroid-saf-bridge"
-    private val serveNetwork = "darrencode.vscodroid-serve-network"
+    private val welcome = "darrencode.darrencode-welcome"
+    private val safBridge = "darrencode.darrencode-saf-bridge"
+    private val serveNetwork = "darrencode.darrencode-serve-network"
 
     /** A marketplace extension this app bundles, which the user may remove for good. */
     private val python = "ms-python.python"
