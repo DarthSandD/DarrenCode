@@ -176,6 +176,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data android:scheme="vscodroid" android:host="callback" />
+                <data android:scheme="darrencode" android:host="callback" />
             </intent-filter>
 
             <!-- No VIEW filter for file:// or content:// here, and that is deliberate.
