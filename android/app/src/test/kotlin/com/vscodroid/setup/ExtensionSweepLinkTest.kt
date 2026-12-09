@@ -67,7 +67,7 @@ class ExtensionSweepLinkTest {
      */
     @Test
     fun `a superseded extension directory is removed`(@TempDir root: File) {
-        val swept = File(root, "extensions/vscodroid.vscodroid-welcome-1.7.0").apply { mkdirs() }
+        val swept = File(root, "extensions/darrencode.vscodroid-welcome-1.7.0").apply { mkdirs() }
         File(swept, "package.json").writeText("{}")
         File(swept, "media").apply { mkdirs() }
         File(swept, "media/walkthrough.md").writeText("hello")
