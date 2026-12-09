@@ -61,7 +61,7 @@ class HeapSettingManifestParityTest {
         )
         val dirs = extensions.listFiles()
             .orEmpty()
-            .filter { it.isDirectory && it.name.startsWith("vscodroid.vscodroid-process-monitor-") }
+            .filter { it.isDirectory && it.name.startsWith("darrencode.vscodroid-process-monitor-") }
         assertEquals(
             1, dirs.size,
             "expected exactly one bundled process-monitor directory, found: ${dirs.map { it.name }}",
