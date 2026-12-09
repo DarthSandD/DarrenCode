@@ -261,7 +261,7 @@ class SetupFileRegressionTest {
 
     @Test
     fun `a gallery install in both profiles survives the first retirement pass and later startup`() {
-        val shipped = "vscodroid.vscodroid-welcome-1.0.0"
+        val shipped = "darrencode.vscodroid-welcome-1.0.0"
         val assets = mockk<AssetManager>()
         every { assets.list(any()) } returns emptyArray()
         every { assets.list("extensions") } returns arrayOf(shipped)
