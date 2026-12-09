@@ -38,6 +38,185 @@ if (SOCKET_PATH) {
     }
 }
 
+// Folder migration for the vscodroid -> darrencode rename (Finding 2, fix 1).
+//
+// productOverrides below now reports applicationName DarrenCode with data
+// folders .darrencode / .darrencode-server / .darrencode-shared, so a fresh
+// install writes there. An existing install already has .vscodroid* folders
+// with its settings, so this runs first, before the editor reads settings
+// and before either bundled child is spawned: when the new folder does not
+// exist and the old one does, move it. Rename first; if that fails, copy
+// and verify the copy; if that fails too, leave the old folder in place and
+// point the new path at it with a symlink, so the editor reads the existing
+// data under the new name. The old folder is NEVER deleted: the new folder
+// is only trusted once it is verified in place.
+const DATA_FOLDER_MIGRATIONS = [
+    ['.vscodroid', '.darrencode'],
+    ['.vscodroid-server', '.darrencode-server'],
+    ['.vscodroid-shared', '.darrencode-shared'],
+];
+function migrateDataFolder(oldName, newName) {
+    const home = os.homedir();
+    const oldPath = path.join(home, oldName);
+    const newPath = path.join(home, newName);
+    let oldStat;
+    try { oldStat = fs.statSync(oldPath); } catch (_) { return; }
+    if (!oldStat.isDirectory()) return;
+    try { if (fs.statSync(newPath).isDirectory()) return; } catch (_) { /* new folder missing: migrate */ }
+    try {
+        fs.renameSync(oldPath, newPath);
+        if (fs.existsSync(newPath)) {
+            console.log('[darrencode] migrated ' + oldName + ' to ' + newName + ' (rename).');
+            return;
+        }
+    } catch (_) { /* fall through to copy */ }
+    try {
+        fs.cpSync(oldPath, newPath, { recursive: true });
+        const oldCount = fs.readdirSync(oldPath).length;
+        const newCount = fs.readdirSync(newPath).length;
+        if (newCount === oldCount) {
+            console.log('[darrencode] migrated ' + oldName + ' to ' + newName + ' (copy, ' + newCount + ' entries verified). Old folder kept in place.');
+            return;
+        }
+        try { fs.rmSync(newPath, { recursive: true, force: true }); } catch (_) { /* alias step checks existence */ }
+    } catch (_) { /* fall through to symlink alias */ }
+    try {
+        if (!fs.existsSync(newPath)) fs.symlinkSync(oldPath, newPath, 'dir');
+        console.log('[darrencode] could not move ' + oldName + '; ' + newName + ' now points at the old folder so existing settings are kept.');
+    } catch (_) {
+        console.log('[darrencode] could not migrate ' + oldName + ' to ' + newName + '; existing data stays at ' + oldName + '.');
+    }
+}
+function migrateVscodroidDataFolders() {
+    for (const pair of DATA_FOLDER_MIGRATIONS) migrateDataFolder(pair[0], pair[1]);
+}
+migrateVscodroidDataFolders();
+
+// Adaptive heap cap for the bundled children (Finding 3, fix 4).
+// Desktop launcher uses 6144 MB; the phone used 512 MB for both children.
+// 1024 MB on 12 GB devices (S23 Ultra, MemTotal ~11 GB), 512 MB on smaller
+// ones (the 8 GB spares report MemTotal under 8 GiB). Read at spawn time
+// from /proc/meminfo, so a device that reports nothing keeps the old cap.
+function childHeapSizeMb() {
+    try {
+        const meminfo = fs.readFileSync('/proc/meminfo', 'utf8');
+        const match = meminfo.match(/^MemTotal:\s+(\d+)\s+kB/m);
+        if (match && Number(match[1]) / 1024 >= 8 * 1024) return 1024;
+    } catch (_) { /* unknown device: small heap */ }
+    return 512;
+}
+
+// Child watcher and stop/start control surface (Finding 1, fixes 1 and 5).
+//
+// server.js spawns two detached children (9Router on 20128, StyxRoom on
+// 8787) and used to spawn each exactly once, with no exit handler: a child
+// that died while the editor stayed up was never restarted. Each child is
+// now registered here; on exit it is respawned with backoff (1s, doubling
+// to a 30s cap) after re-probing its port, unless it was stopped on
+// purpose. The same registry drives the stop/start surface the StyxRoom
+// extension uses for a Drive restore.
+//
+// File-based control, under ~/.darrencode/child-control/ (same UID, same
+// Linux layer, app-private; no new network port, nothing leaves loopback):
+//   <key>.state.json  written by server.js on spawn/exit:
+//                     {name, port, pid, running, paused, updatedAt}
+//   <key>.paused      empty marker file; presence means SUPPRESSED: the
+//                     watcher must not respawn this child. The extension
+//                     creates it before stopping the child for a restore
+//                     and deletes it when the restore is done.
+//   <key>.start       empty request file; server.js polls every 2s, deletes
+//                     it, and respawns the child through the same spawn
+//                     function, but only when not paused and the port is
+//                     free. Keys are "9router" and "styxroom".
+// Stop flow (extension): create <key>.paused, SIGTERM the pid from the
+// state file (SIGKILL if it is still answering after 5s), wait for the
+// port to go quiet. Start flow: delete <key>.paused, create <key>.start,
+// wait for /health to answer. A child stopped for restore is never
+// respawned mid-restore because the paused marker is present throughout.
+const CHILD_CONTROL_DIR = path.join(os.homedir(), '.darrencode', 'child-control');
+const CHILD_WATCH_INTERVAL_MS = 2000;
+const CHILD_RESTART_BASE_MS = 1000;
+const CHILD_RESTART_MAX_MS = 30000;
+const childRegistry = {
+    nineRouter: { key: '9router', port: 20128, child: null, restarts: 0, restartTimer: null },
+    superhive: { key: 'styxroom', port: 8787, child: null, restarts: 0, restartTimer: null },
+};
+function childControlPaths(key) {
+    return {
+        state: path.join(CHILD_CONTROL_DIR, key + '.state.json'),
+        paused: path.join(CHILD_CONTROL_DIR, key + '.paused'),
+        start: path.join(CHILD_CONTROL_DIR, key + '.start'),
+    };
+}
+function childIsPaused(key) {
+    try { return fs.existsSync(childControlPaths(key).paused); } catch (_) { return false; }
+}
+function writeChildState(entry) {
+    try {
+        fs.mkdirSync(CHILD_CONTROL_DIR, { recursive: true });
+        fs.writeFileSync(childControlPaths(entry.key).state, JSON.stringify({
+            name: entry.key,
+            port: entry.port,
+            pid: entry.child ? entry.child.pid : null,
+            running: !!entry.child,
+            paused: childIsPaused(entry.key),
+            updatedAt: new Date().toISOString(),
+        }) + '\n');
+    } catch (_) { /* control state is best-effort */ }
+}
+function probeChildPort(port) {
+    return new Promise((resolve) => {
+        const socket = require('net').connect({ host: '127.0.0.1', port });
+        socket.setTimeout(1500);
+        socket.once('connect', () => { socket.destroy(); resolve(true); });
+        socket.once('timeout', () => { socket.destroy(); resolve(false); });
+        socket.once('error', () => resolve(false));
+    });
+}
+function scheduleChildRestart(entry, spawnFn) {
+    if (entry.restartTimer) return;
+    const delay = Math.min(CHILD_RESTART_MAX_MS, CHILD_RESTART_BASE_MS * Math.pow(2, entry.restarts));
+    entry.restartTimer = setTimeout(async () => {
+        entry.restartTimer = null;
+        if (childIsPaused(entry.key)) return;
+        try { if (await probeChildPort(entry.port)) return; } catch (_) { /* spawn anyway */ }
+        spawnFn();
+    }, delay);
+    if (entry.restartTimer.unref) entry.restartTimer.unref();
+}
+function registerChildSpawn(entry, child, spawnFn) {
+    entry.child = child;
+    entry.restarts = 0;
+    writeChildState(entry);
+    child.on('exit', () => {
+        if (entry.child === child) entry.child = null;
+        entry.restarts += 1;
+        writeChildState(entry);
+        if (childIsPaused(entry.key)) return;
+        scheduleChildRestart(entry, spawnFn);
+    });
+    child.on('error', () => { /* 'exit' follows and handles the restart */ });
+}
+async function childControlTick(spawnFns) {
+    for (const entry of Object.values(childRegistry)) {
+        try {
+            const paths = childControlPaths(entry.key);
+            if (!fs.existsSync(paths.start)) continue;
+            try { fs.unlinkSync(paths.start); } catch (_) { /* already consumed */ }
+            if (childIsPaused(entry.key)) continue;
+            if (entry.child) continue;
+            if (await probeChildPort(entry.port)) continue;
+            spawnFns[entry.key]();
+        } catch (_) { /* one child's control tick never blocks the other */ }
+    }
+}
+let childControlTimer = null;
+function startChildControl(spawnFns) {
+    if (childControlTimer) return;
+    childControlTimer = setInterval(() => { childControlTick(spawnFns); }, CHILD_WATCH_INTERVAL_MS);
+    if (childControlTimer.unref) childControlTimer.unref();
+}
+
 // BEGIN 9Router config guardrail (eileen/survival-guardrails, part 2 of 5)
 //
 // Where the 9Router config actually lives: NOT in the bundle. 9Router keeps
@@ -225,64 +404,72 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
 // to run `npm install` for sql.js, better-sqlite3 and systray2 on first boot.
 // Non-fatal by construction: a build without the bundle, a busy port or a
 // failed spawn leaves the editor exactly as it was.
+function spawnNineRouterChild() {
+    try {
+        const nineRouterDir = path.join(SERVER_DIR, '..', 'usr', 'share', '9router');
+        const customServer = path.join(nineRouterDir, 'app', 'custom-server.js');
+        // The launcher log lives beside the config it describes:
+        // in the data directory 9Router actually uses, not always
+        // in ~/.9router, so a DATA_DIR override does not split the
+        // log from the config or create a stray ~/.9router.
+        const logDir = nineRouterDataDir();
+        fs.mkdirSync(logDir, { recursive: true });
+        const logPath = path.join(logDir, 'launcher.log');
+        const appendGuardLog = (line) => {
+            try { fs.appendFileSync(logPath, new Date().toISOString() + ' ' + line + '\n'); } catch (_) { /* optional gateway */ }
+        };
+        // 9Router config guardrail (see the block above): preserve
+        // any existing config and back it up once per bundle build
+        // before 9Router itself can write to it. Editing the config
+        // stays allowed. This launcher performs no delete or wipe
+        // step on the config, and starting 9Router is not one, so
+        // the start below proceeds even if the backup just failed.
+        // Any step added later that would delete or fully overwrite
+        // the config must call requireNineRouterBackupBeforeDelete
+        // with guard.dataDir and guard.backupDir first, and must
+        // not run unless it returns true.
+        const guard = guardNineRouterDataDir(nineRouterDir, appendGuardLog);
+        const log = fs.openSync(logPath, 'a');
+        const env = Object.assign({}, process.env, {
+            PORT: '20128',
+            HOSTNAME: '127.0.0.1',
+            NODE_PATH: [
+                path.join(nineRouterDir, 'app', 'node_modules'),
+                process.env.NODE_PATH || '',
+            ].filter(Boolean).join(path.delimiter),
+        });
+        // Pin the data directory 9Router boots against, unless the
+        // user set DATA_DIR. See the guardrail block above.
+        if (!process.env.DATA_DIR) env.DATA_DIR = guard.dataDir;
+        delete env.NODE_OPTIONS;
+        const child = require('child_process').spawn(
+            process.execPath,
+            ['--max-old-space-size=' + childHeapSizeMb(), customServer],
+            { cwd: path.dirname(customServer), detached: true, stdio: ['ignore', log, log], env }
+        );
+        child.unref();
+        registerChildSpawn(childRegistry.nineRouter, child, spawnNineRouterChild);
+    } catch (_) { /* optional gateway */ }
+}
+
 (function startBundledNineRouter() {
     try {
         const nineRouterDir = path.join(SERVER_DIR, '..', 'usr', 'share', '9router');
         const customServer = path.join(nineRouterDir, 'app', 'custom-server.js');
         const buildId = path.join(nineRouterDir, 'app', '.next-cli-build', 'BUILD_ID');
         if (!fs.existsSync(customServer) || !fs.existsSync(buildId)) return;
+        if (childIsPaused('9router')) return;
         const net = require('net');
         const probe = net.connect({ host: '127.0.0.1', port: 20128 });
         probe.setTimeout(1500);
         probe.once('connect', () => probe.destroy());
         probe.once('timeout', () => probe.destroy());
         probe.once('error', () => {
-            try {
-                // The launcher log lives beside the config it describes:
-                // in the data directory 9Router actually uses, not always
-                // in ~/.9router, so a DATA_DIR override does not split the
-                // log from the config or create a stray ~/.9router.
-                const logDir = nineRouterDataDir();
-                fs.mkdirSync(logDir, { recursive: true });
-                const logPath = path.join(logDir, 'launcher.log');
-                const appendGuardLog = (line) => {
-                    try { fs.appendFileSync(logPath, new Date().toISOString() + ' ' + line + '\n'); } catch (_) { /* optional gateway */ }
-                };
-                // 9Router config guardrail (see the block above): preserve
-                // any existing config and back it up once per bundle build
-                // before 9Router itself can write to it. Editing the config
-                // stays allowed. This launcher performs no delete or wipe
-                // step on the config, and starting 9Router is not one, so
-                // the start below proceeds even if the backup just failed.
-                // Any step added later that would delete or fully overwrite
-                // the config must call requireNineRouterBackupBeforeDelete
-                // with guard.dataDir and guard.backupDir first, and must
-                // not run unless it returns true.
-                const guard = guardNineRouterDataDir(nineRouterDir, appendGuardLog);
-                const log = fs.openSync(logPath, 'a');
-                const env = Object.assign({}, process.env, {
-                    PORT: '20128',
-                    HOSTNAME: '127.0.0.1',
-                    NODE_PATH: [
-                        path.join(nineRouterDir, 'app', 'node_modules'),
-                        process.env.NODE_PATH || '',
-                    ].filter(Boolean).join(path.delimiter),
-                });
-                // Pin the data directory 9Router boots against, unless the
-                // user set DATA_DIR. See the guardrail block above.
-                if (!process.env.DATA_DIR) env.DATA_DIR = guard.dataDir;
-                delete env.NODE_OPTIONS;
-                const child = require('child_process').spawn(
-                    process.execPath,
-                    ['--max-old-space-size=512', customServer],
-                    { cwd: path.dirname(customServer), detached: true, stdio: ['ignore', log, log], env }
-                );
-                child.unref();
-            } catch (_) { /* optional gateway */ }
+            if (childIsPaused('9router')) return;
+            spawnNineRouterChild();
         });
     } catch (_) { /* optional gateway */ }
 })();
-
 // Start the bundled StyxRoom server, if present, so the app can host a Hive
 // room that the agent CLIs already installed here join. Same shape and same
 // reasoning as the 9Router launcher above: optional, non-fatal, and skipped
@@ -296,11 +483,70 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
 // Bound to loopback: this is the phone hosting its own room. Reaching it from
 // another device is a deliberate act (--host), not something an install does by
 // accident.
+function spawnSuperHiveChild() {
+    try {
+        const hiveDir = path.join(SERVER_DIR, '..', 'usr', 'share', 'superhive');
+        const cli = path.join(hiveDir, 'dist', 'cli.js');
+        const port = Number(process.env.SUPERHIVE_PORT) || 8787;
+        const logDir = path.join(os.homedir(), '.styxroom');
+        fs.mkdirSync(logDir, { recursive: true });
+        const log = fs.openSync(path.join(logDir, 'launcher.log'), 'a');
+        const env = Object.assign({}, process.env, {
+            SUPERHIVE_PORT: String(port),
+        });
+        delete env.NODE_OPTIONS;
+        const child = require('child_process').spawn(
+            process.execPath,
+            ['--max-old-space-size=' + childHeapSizeMb(), cli, 'start',
+             '--port', String(port),
+             '--host', '127.0.0.1',
+             '--no-open'],
+            { cwd: hiveDir, detached: true, stdio: ['ignore', log, log], env }
+        );
+        child.unref();
+        registerChildSpawn(childRegistry.superhive, child, spawnSuperHiveChild);
+        // Optional StyxRoom state backup, env-gated and non-fatal.
+        // It runs here, only when this start actually launched the
+        // server, not on every server.js load: the old spot ran
+        // before the server started, and also when the port was
+        // already answering or the bundle was absent. Upload to
+        // Drive still needs Darren's credential and a manual run
+        // of drive_sync.py; see scripts/superhive-drive-sync/README.md.
+        // At most one export a day: the editor starts often, and an
+        // export on every start would fill ~/.styxroom-backups
+        // without bound. A backup made in the last 24 hours skips
+        // this one.
+        if (process.env.SUPERHIVE_BACKUP_ON_START === '1') {
+            try {
+                const backupScript = path.join(SERVER_DIR, 'superhive-backup', 'superhive_backup.py');
+                const backupDir = path.join(os.homedir(), '.styxroom-backups');
+                if (fs.existsSync(backupScript)) {
+                    fs.mkdirSync(backupDir, { recursive: true });
+                    const recent = fs.readdirSync(backupDir).some((name) => {
+                        if (!name.startsWith('styxroom-backup-') || !name.endsWith('.tar.gz')) return false;
+                        try {
+                            return Date.now() - fs.statSync(path.join(backupDir, name)).mtimeMs < 24 * 60 * 60 * 1000;
+                        } catch (_) { return false; }
+                    });
+                    if (!recent) {
+                        const backup = require('child_process').spawn(
+                            'python3', [backupScript, 'export'],
+                            { cwd: backupDir, stdio: 'ignore', detached: true });
+                        backup.on('error', () => {});
+                        backup.unref();
+                    }
+                }
+            } catch (_) { /* backup is optional */ }
+        }
+    } catch (_) { /* optional room server */ }
+}
+
 (function startBundledSuperHive() {
     try {
         const hiveDir = path.join(SERVER_DIR, '..', 'usr', 'share', 'superhive');
         const cli = path.join(hiveDir, 'dist', 'cli.js');
         if (!fs.existsSync(cli)) return;
+        if (childIsPaused('styxroom')) return;
         const net = require('net');
         const port = Number(process.env.SUPERHIVE_PORT) || 8787;
         const probe = net.connect({ host: '127.0.0.1', port });
@@ -308,61 +554,16 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
         probe.once('connect', () => probe.destroy());
         probe.once('timeout', () => probe.destroy());
         probe.once('error', () => {
-            try {
-                const logDir = path.join(os.homedir(), '.styxroom');
-                fs.mkdirSync(logDir, { recursive: true });
-                const log = fs.openSync(path.join(logDir, 'launcher.log'), 'a');
-                const env = Object.assign({}, process.env, {
-                    SUPERHIVE_PORT: String(port),
-                });
-                delete env.NODE_OPTIONS;
-                const child = require('child_process').spawn(
-                    process.execPath,
-                    ['--max-old-space-size=512', cli, 'start',
-                     '--port', String(port),
-                     '--host', '127.0.0.1',
-                     '--no-open'],
-                    { cwd: hiveDir, detached: true, stdio: ['ignore', log, log], env }
-                );
-                child.unref();
-                // Optional StyxRoom state backup, env-gated and non-fatal.
-                // It runs here, only when this start actually launched the
-                // server, not on every server.js load: the old spot ran
-                // before the server started, and also when the port was
-                // already answering or the bundle was absent. Upload to
-                // Drive still needs Darren's credential and a manual run
-                // of drive_sync.py; see scripts/superhive-drive-sync/README.md.
-                // At most one export a day: the editor starts often, and an
-                // export on every start would fill ~/.styxroom-backups
-                // without bound. A backup made in the last 24 hours skips
-                // this one.
-                if (process.env.SUPERHIVE_BACKUP_ON_START === '1') {
-                    try {
-                        const backupScript = path.join(SERVER_DIR, 'superhive-backup', 'superhive_backup.py');
-                        const backupDir = path.join(os.homedir(), '.styxroom-backups');
-                        if (fs.existsSync(backupScript)) {
-                            fs.mkdirSync(backupDir, { recursive: true });
-                            const recent = fs.readdirSync(backupDir).some((name) => {
-                                if (!name.startsWith('styxroom-backup-') || !name.endsWith('.tar.gz')) return false;
-                                try {
-                                    return Date.now() - fs.statSync(path.join(backupDir, name)).mtimeMs < 24 * 60 * 60 * 1000;
-                                } catch (_) { return false; }
-                            });
-                            if (!recent) {
-                                const backup = require('child_process').spawn(
-                                    'python3', [backupScript, 'export'],
-                                    { cwd: backupDir, stdio: 'ignore', detached: true });
-                                backup.on('error', () => {});
-                                backup.unref();
-                            }
-                        }
-                    } catch (_) { /* backup is optional */ }
-                }
-            } catch (_) { /* optional room server */ }
+            if (childIsPaused('styxroom')) return;
+            spawnSuperHiveChild();
         });
     } catch (_) { /* optional room server */ }
 })();
 
+// Poll the child-control directory for start requests from the StyxRoom
+// extension (see the control-surface block above): a <key>.start file
+// respawns that child through the same spawn function, unless paused.
+startChildControl({ '9router': spawnNineRouterChild, 'styxroom': spawnSuperHiveChild });
 // The tail of the intent address the same page navigates to, with or without the
 // package a previous start pinned into it, for the same idempotence.
 const CALLBACK_INTENT = /#Intent;scheme=vscodroid;(?:package=[A-Za-z0-9._]+;)?end/;
@@ -601,8 +802,12 @@ const CHILD_KILL_AFTER_SIGTERM_MS = 700;
 const productOverrides = {
     nameShort: 'DarrenCode',
     nameLong: 'DarrenCode',
-    applicationName: 'vscodroid',
-    dataFolderName: '.vscodroid',
+    applicationName: 'DarrenCode',
+    dataFolderName: '.darrencode',
+    serverApplicationName: 'darrencode-server',
+    serverDataFolderName: '.darrencode-server',
+    sharedDataFolderName: '.darrencode-shared',
+    urlProtocol: 'darrencode',
     quality: 'stable',
     extensionsGallery: {
         serviceUrl: 'https://open-vsx.org/vscode/gallery',
