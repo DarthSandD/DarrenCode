@@ -1,0 +1,19 @@
+{
+  "displayName": "DarrenCode Ponte Android",
+  "description": "Comandi che raggiungono Android: cartelle del dispositivo, browser, chiavi SSH, spazio, informazioni",
+  "command.openFolderFromDevice": "DarrenCode: Apri una cartella dal dispositivo",
+  "command.openRecentFolder": "DarrenCode: Apri una cartella recente",
+  "command.openInBrowser": "DarrenCode: Apri nel browser",
+  "command.generateSshKey": "DarrenCode: Genera una chiave SSH",
+  "command.copySshPublicKey": "DarrenCode: Copia la chiave pubblica SSH",
+  "command.showStorageUsage": "DarrenCode: Mostra lo spazio usato",
+  "command.manageDeviceFolders": "DarrenCode: Gestisci lo spazio delle cartelle del dispositivo",
+  "command.clearCaches": "DarrenCode: Svuota le cache",
+  "command.manageToolchains": "DarrenCode: Gestisci le toolchain",
+  "command.toggleExtraKeyRow": "DarrenCode: Mostra o nascondi la riga di tasti extra",
+  "command.uiScale": "DarrenCode: Scala dell'interfaccia",
+  "command.about": "DarrenCode: Informazioni",
+  "command.copyBugReport": "DarrenCode: Copia il report di errore",
+  "command.runFile": "DarrenCode: Esegui file",
+  "viewsWelcome.explorer.deviceFolder": "Per lavorare su una cartella della memoria del dispositivo, ad esempio una cartella in Documents o Download, aprila dal dispositivo in modo che vengano mostrati anche i file che altre app vi hanno salvato.\n[Apri una cartella dal dispositivo](command:darrencode.openFolderFromDevice)"
+}
