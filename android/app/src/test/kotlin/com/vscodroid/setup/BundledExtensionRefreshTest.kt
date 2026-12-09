@@ -57,7 +57,7 @@ class BundledExtensionRefreshTest {
     private lateinit var context: Context
     private lateinit var assets: AssetManager
 
-    private val dirName = "vscodroid.vscodroid-process-monitor-1.0.0"
+    private val dirName = "darrencode.vscodroid-process-monitor-1.0.0"
 
     private val extensionsDir by lazy { File(filesDir, "home/.vscodroid/extensions") }
     private val installed by lazy { File(extensionsDir, dirName) }
@@ -414,7 +414,7 @@ class BundledExtensionRefreshTest {
         File(installed, "extension.js").writeText(installedSource)
         File(installed, "package.json").writeText(shippedManifest)
         val entry = org.json.JSONObject()
-            .put("identifier", org.json.JSONObject().put("id", "vscodroid.vscodroid-process-monitor"))
+            .put("identifier", org.json.JSONObject().put("id", "darrencode.vscodroid-process-monitor"))
             .put("version", "1.0.0")
             .put("relativeLocation", dirName)
             .put("location", org.json.JSONObject().put("path", installed.absolutePath).put("scheme", "file"))
