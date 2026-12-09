@@ -1,0 +1,19 @@
+{
+  "displayName": "DarrenCode Мост к Android",
+  "description": "Команды, которые обращаются к Android: папки устройства, браузер, ключи SSH, память, о приложении",
+  "command.openFolderFromDevice": "DarrenCode: Открыть папку с устройства",
+  "command.openRecentFolder": "DarrenCode: Открыть недавнюю папку",
+  "command.openInBrowser": "DarrenCode: Открыть в браузере",
+  "command.generateSshKey": "DarrenCode: Создать ключ SSH",
+  "command.copySshPublicKey": "DarrenCode: Скопировать открытый ключ SSH",
+  "command.showStorageUsage": "DarrenCode: Показать использование памяти",
+  "command.manageDeviceFolders": "DarrenCode: Управление памятью папок устройства",
+  "command.clearCaches": "DarrenCode: Очистить кэши",
+  "command.manageToolchains": "DarrenCode: Наборы инструментов",
+  "command.toggleExtraKeyRow": "DarrenCode: Показать или скрыть ряд дополнительных клавиш",
+  "command.uiScale": "DarrenCode: Масштаб интерфейса",
+  "command.about": "DarrenCode: О приложении",
+  "command.copyBugReport": "DarrenCode: Скопировать отчёт об ошибке",
+  "command.runFile": "DarrenCode: Запустить файл",
+  "viewsWelcome.explorer.deviceFolder": "Чтобы работать с папкой в памяти устройства, например с папкой внутри Documents или Download, откройте её с устройства, чтобы были видны и файлы, которые сохранили в ней другие приложения.\n[Открыть папку с устройства](command:darrencode.openFolderFromDevice)"
+}
