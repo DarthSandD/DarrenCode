@@ -16,7 +16,7 @@ import java.io.File
  * failure anybody sees, only a feature that quietly does not exist. Both have shipped
  * in editors that look exactly like a working one.
  *
- * The menu entry is here for a stronger reason than symmetry. `vscodroid.about` opens
+ * The menu entry is here for a stronger reason than symmetry. `darrencode.about` opens
  * the only screen in the app carrying the written offer of source and the licence texts
  * the bundled libraries require, and the palette is not a route a user finds by
  * looking. The remote indicator is: it is the one control always on screen. An edit
@@ -31,7 +31,7 @@ class SafBridgeManifestTest {
     private fun extensionDir(): File {
         val root = File("src/main/assets/extensions")
         val matches = root.listFiles { entry: File ->
-            entry.isDirectory && entry.name.startsWith("vscodroid.vscodroid-saf-bridge-")
+            entry.isDirectory && entry.name.startsWith("darrencode.vscodroid-saf-bridge-")
         }?.toList().orEmpty()
         assertEquals(
             1, matches.size,
@@ -95,7 +95,7 @@ class SafBridgeManifestTest {
         val commands = (0 until entries.length())
             .map { entries.getJSONObject(it).getString("command") }
         assertTrue(
-            "vscodroid.about" in commands,
+            "darrencode.about" in commands,
             "the About screen carries the written offer of source and the licence " +
                 "texts, and the remote indicator is the only route to it that a user " +
                 "does not have to already know about; found $commands",
@@ -110,7 +110,7 @@ class SafBridgeManifestTest {
         val commands = (0 until entries.length())
             .map { entries.getJSONObject(it).getString("command") }
         assertTrue(
-            "vscodroid.toggleExtraKeyRow" in commands,
+            "darrencode.toggleExtraKeyRow" in commands,
             "with the row hidden and no hardware keyboard, Ctrl+Shift+P cannot be typed, " +
                 "so a tap on the remote indicator is the discoverable way to bring the row " +
                 "back; found $commands",
@@ -130,7 +130,7 @@ class SafBridgeManifestTest {
         val indicator = contributes.getJSONObject("menus").getJSONArray("statusBar/remoteIndicator")
         val commands = (0 until indicator.length()).map { indicator.getJSONObject(it).getString("command") }
         assertTrue(
-            "vscodroid.openFolderFromDevice" in commands,
+            "darrencode.openFolderFromDevice" in commands,
             "the remote indicator no longer offers Open Folder from Device; found $commands",
         )
 
@@ -141,7 +141,7 @@ class SafBridgeManifestTest {
             .filter { it.getString("view") == "explorer" }
             .map { english.optString(it.getString("contents").trim('%'), it.getString("contents")) }
         assertTrue(
-            explorer.any { "(command:vscodroid.openFolderFromDevice)" in it },
+            explorer.any { "(command:darrencode.openFolderFromDevice)" in it },
             "the empty Explorer no longer links to Open Folder from Device; found $explorer",
         )
     }
