@@ -27,7 +27,7 @@ import java.io.File
  *
  * That half is fixed, and reading this as "our edits never reach upgraders"
  * would be reading it backwards. [bundledDirsToExtract] re-unpacks every
- * `vscodroid.` directory unconditionally, so an upgrader does receive the
+ * `darrencode.` directory unconditionally, so an upgrader does receive the
  * edited bytes, and restoring a blanket re-copy of the fetched ones to be safe
  * would undo the split that keeps 57 MB off every update and preserves state a
  * fetched extension regenerates inside its own directory.
