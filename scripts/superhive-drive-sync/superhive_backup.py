@@ -25,7 +25,7 @@ Safety rules this script follows:
 - Stale write-ahead log files (-wal, -shm, -journal) are excluded from the
   archive. The backup API folds committed WAL data into the snapshot, and a
   stale WAL from another machine would only corrupt a restore.
-- Restore runs only when the Hive server is not answering on its port, and
+- Restore runs only when the Hive server is not answering GET /health on its port, and
   only after the archive passes checksum and integrity checks.
 - launcher.log is excluded. It is an append-only launcher log, not memory
   or knowledge, and it grows without bound.
@@ -287,18 +287,39 @@ def cmd_verify(args):
 
 
 def server_is_listening(port):
-    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    sock.settimeout(1.5)
+    """True only when StyxRoom itself answers GET /health on the port.
+
+    A bare TCP connect used to count any process holding the port as the
+    room, so a stale non-Room holder blocked restore. /health answers
+    200 once the room is up and 503 while it is still starting; either
+    HTTP answer proves StyxRoom is there. Connection refused / timeout
+    means nothing is answering.
+    """
+    request = urllib.request.Request("http://127.0.0.1:%d/health" % port)
     try:
-        return sock.connect_ex(("127.0.0.1", port)) == 0
-    finally:
-        sock.close()
+        with urllib.request.urlopen(request, timeout=1.5) as response:
+            response.read()
+        return True
+    except urllib.error.HTTPError:
+        return True
+    except Exception:
+        return False
 
 
 def newest_mtime(state_dir):
+    """Newest mtime of real state, ignoring the launcher log and SQLite
+    sidecars. launcher.log is appended on every server start and the
+    -wal/-shm/-journal sidecars are export-excluded scratch, so counting
+    them made every phone that had ever run StyxRoom look "newer than
+    this backup" and restore refused even after the server was stopped.
+    """
     newest = 0.0
     for root, _dirs, names in os.walk(state_dir):
         for name in names:
+            if name in EXCLUDED_NAMES:
+                continue
+            if name.endswith(WAL_SUFFIXES) or name.endswith(EXCLUDED_SUFFIXES):
+                continue
             mtime = os.path.getmtime(os.path.join(root, name))
             newest = max(newest, mtime)
     return newest
@@ -310,7 +331,7 @@ def cmd_restore(args):
             "StyxRoom is still answering on 127.0.0.1:%d." % args.port,
             file=sys.stderr,
         )
-        print("Stop it first (styx stop, or stop the app), then run restore again.",
+        print("Stop it first (Restore in the StyxRoom panel stops it, or stop the app), then run restore again.",
               file=sys.stderr)
         return 1
     state_dir = args.state_dir
