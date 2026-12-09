@@ -1152,7 +1152,7 @@ def self_test() -> int:
         (tree / "extensions/theme-defaults").mkdir(parents=True)
         (tree / "extensions/theme-defaults/package.json").write_text(json.dumps(
             {"contributes": {"themes": [{"id": "Dark Modern", "label": "%darkModern%"}]}}))
-        welcome = bundled / "vscodroid.vscodroid-welcome-1.0.0"
+        welcome = bundled / "darrencode.darrencode-welcome-1.0.0"
         welcome.mkdir(parents=True)
         for name, verdict in (("Default Dark Modern", "FAIL    "), ("Dark Modern", "ok      ")):
             (welcome / "package.json").write_text(json.dumps(
