@@ -136,12 +136,12 @@ class BundledIdRecordTest {
     @Test
     fun `the ids come from the directory names, not from the disk`() {
         assertEquals(
-            listOf("pkief.material-icon-theme", "ms-python.python", "vscodroid.vscodroid-welcome"),
+            listOf("pkief.material-icon-theme", "ms-python.python", "darrencode.vscodroid-welcome"),
             bundledExtensionIds(
                 listOf(
                     "PKief.material-icon-theme-5.37.0",
                     "ms-python.python-2026.4.0",
-                    "vscodroid.vscodroid-welcome-1.2.2",
+                    "darrencode.vscodroid-welcome-1.2.2",
                 )
             ),
             "the record has to name the same identifiers manifestEntryFor builds from each " +
