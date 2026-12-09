@@ -114,7 +114,7 @@ internal const val OWN_EXTENSION_PREFIX_DARRENCODE = "darrencode."
 
 /** Whether [name] carries either own-extension publisher prefix, old or new. */
 internal fun hasOwnExtensionPrefix(name: String): Boolean =
-    hasOwnExtensionPrefix(name) || name.startsWith(OWN_EXTENSION_PREFIX_DARRENCODE)
+    name.startsWith(OWN_EXTENSION_PREFIX) || name.startsWith(OWN_EXTENSION_PREFIX_DARRENCODE)
 
 
 /**
