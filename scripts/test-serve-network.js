@@ -92,7 +92,7 @@ function extensionPath() {
     const dir = path.join(__dirname, '..', 'android/app/src/main/assets/extensions');
     const matches = fs
         .readdirSync(dir)
-        .filter((name) => name.startsWith('vscodroid.vscodroid-serve-network-'));
+        .filter((name) => name.startsWith('darrencode.darrencode-serve-network-'));
     assert.strictEqual(
         matches.length,
         1,
@@ -337,7 +337,7 @@ async function localizedRenderingChecks() {
         for (const list of Object.values(uiEvents)) list.length = 0;
         registeredCommands.clear();
         ext.activate({ subscriptions: [] });
-        const cmd = registeredCommands.get('vscodroid.serveOnNetwork');
+        const cmd = registeredCommands.get('darrencode.serveOnNetwork');
         assert.ok(cmd, 'serveOnNetwork command was not registered');
 
         os.networkInterfaces = () => ({ lo: [{ family: 'IPv4', internal: true, address: '127.0.0.1' }] });
