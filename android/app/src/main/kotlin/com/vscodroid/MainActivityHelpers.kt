@@ -113,7 +113,7 @@ internal fun memoryPressureOf(level: Int): String = when (level) {
  * one works in a plain JVM test, and the decision here is about two strings.
  */
 internal fun isExtensionCallback(scheme: String?, host: String?): Boolean =
-    scheme.equals("vscodroid", ignoreCase = true) && host.equals("callback", ignoreCase = true)
+    (scheme.equals("vscodroid", ignoreCase = true) || scheme.equals("darrencode", ignoreCase = true)) && host.equals("callback", ignoreCase = true)
 
 /**
  * The workbench request id a callback payload names, or null if it names none.
@@ -1061,7 +1061,7 @@ internal fun uiScaleScript(): String =
         // page is scaled: the top frame at / on http://127.0.0.1:<port>.
         if (window.top !== window || location.pathname !== '/' ||
             location.protocol !== 'http:' || location.hostname !== '127.0.0.1' || !location.port) return;
-        var KEY = 'vscodroid.uiScale';
+        var KEY = 'darrencode.uiScale';
         var SCALES = [1, 1.1, 1.25, 1.5];
         // The narrowest the page may get at a size offered, in CSS px. At 329, a
         // 411 dp phone at 125%, the editor beside an open side bar was 111 wide.
