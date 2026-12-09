@@ -695,6 +695,12 @@ internal fun FirstRunSetup.createNpmWrappersImpl() {
             additions.append(hiveBashFunctions())
             added += "hive"
         }
+        // Same guard shape as `hive`: a build without the 9Router bundle must
+        // not leave a `styxrouter` function that resolves to nothing.
+        if (!content.contains(styxrouterBlockMarker) && File(context.filesDir, "usr/share/9router/cli.js").exists()) {
+            additions.append(styxrouterBashFunctions())
+            added += "styxrouter"
+        }
         // Migrate only the exact older block; keep any custom function.
         if (!CLAUDE_DEFINITION.containsMatchIn(content)) {
             additions.append(claudeBashFunction())
@@ -1309,7 +1315,7 @@ case " ${'$'}{NODE_OPTIONS-} " in
 esac
 """
     val content = BASH_ENV_HEADER + preload + npmBashFunctions() + claudeBashFunction() +
-        pipBashFunctions() + sshBashFunction() + scpBashFunction() + sftpBashFunction() + """
+        pipBashFunctions() + styxrouterBashFunctions() + sshBashFunction() + scpBashFunction() + sftpBashFunction() + """
 
 # On-demand toolchain env vars
 [ -f "${'$'}HOME/.vscodroid/toolchain-env.sh" ] && . "${'$'}HOME/.vscodroid/toolchain-env.sh"
@@ -1513,6 +1519,12 @@ private val hiveBlockMarker = "__vscodroid_hive_cli"
 
 
 /**
+ * Marks the `styxrouter` block, the same way [hiveBlockMarker] marks hive's.
+ */
+private val styxrouterBlockMarker = "__vscodroid_styxrouter_cli"
+
+
+/**
  * `hive` in a shell: the vendored SuperHive CLI from the APK's asset tree.
  *
  * A shell function for the same reason npm's is one. The CLI's entry point
@@ -1533,6 +1545,36 @@ function hive {
         return 127
     fi
     node "${'$'}__vscodroid_hive_cli" "${'$'}@"
+}
+
+"""
+
+
+/**
+ * `styxrouter` in a shell: the vendored Styx Router CLI from the APK's asset tree.
+ *
+ * A shell function for the same reason hive's is one. The CLI's entry point
+ * (cli.js) lives under `filesDir`, and SELinux refuses to execve a file
+ * there, so it cannot simply be symlinked into `usr/bin` the way the native
+ * binaries are. Running it through the bundled node is what works.
+ *
+ * This runs the bundled cli.js, not app/custom-server.js: cli.js is the real
+ * CLI (start/connect/show), while custom-server.js is the server-only entry
+ * server.js spawns for the auto-start path. Note cli.js tries an `npm install`
+ * for sql.js/better-sqlite3/systray2 on first boot (see server.js:222-229);
+ * `connect`/`show` short-circuit before that (cli.js:84-101), so a first
+ * `styxrouter` server start on a fresh phone may do that install once.
+ */
+internal fun styxrouterBashFunctions(): String = """
+
+# styxrouter: the vendored Styx Router CLI (SELinux blocks exec of scripts under filesDir)
+__vscodroid_styxrouter_cli="${'$'}PREFIX/share/9router/cli.js"
+function styxrouter {
+    if [ ! -f "${'$'}__vscodroid_styxrouter_cli" ]; then
+        echo "styxrouter: Styx Router is not bundled in this build" >&2
+        return 127
+    fi
+    node "${'$'}__vscodroid_styxrouter_cli" "${'$'}@"
 }
 
 """
