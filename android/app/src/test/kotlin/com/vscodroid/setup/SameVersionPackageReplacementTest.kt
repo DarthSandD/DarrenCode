@@ -37,7 +37,7 @@ class SameVersionPackageReplacementTest {
     private var currentCode = 16L
     private val stored = mutableMapOf<String, Any>()
     private val payloads = linkedMapOf<String, String>()
-    private val ownDir = "vscodroid.sample-1.0.0"
+    private val ownDir = "darrencode.sample-1.0.0"
     private val first get() = File(filesDir, "server/vscode-reh/a.js")
     private val second get() = File(filesDir, "server/vscode-reh/b.js")
     private val ownSource get() = File(filesDir, "home/.vscodroid/extensions/$ownDir/extension.js")
@@ -53,7 +53,7 @@ class SameVersionPackageReplacementTest {
         payloads["vscode-reh/a.js"] = "// alpha"
         payloads["vscode-reh/b.js"] = "// bravo"
         payloads["extensions/$ownDir/package.json"] =
-            """{"publisher":"vscodroid","name":"sample","version":"1.0.0"}"""
+            """{"publisher":"darrencode","name":"sample","version":"1.0.0"}"""
         payloads["extensions/$ownDir/extension.js"] = "// alpha"
         val assets = mockk<AssetManager>()
         every { assets.list(any()) } answers {
