@@ -60,12 +60,12 @@
   "set": {
     "nameShort": "DarrenCode",
     "nameLong": "DarrenCode",
-    "applicationName": "vscodroid",
-    "dataFolderName": ".vscodroid",
-    "serverApplicationName": "vscodroid-server",
-    "serverDataFolderName": ".vscodroid-server",
-    "sharedDataFolderName": ".vscodroid-shared",
-    "urlProtocol": "vscodroid",
+    "applicationName": "darrencode",
+    "dataFolderName": ".darrencode",
+    "serverApplicationName": "darrencode-server",
+    "serverDataFolderName": ".darrencode-server",
+    "sharedDataFolderName": ".darrencode-shared",
+    "urlProtocol": "darrencode",
     "quality": "stable",
     "linkProtectionTrustedDomains": [
       "https://open-vsx.org",
