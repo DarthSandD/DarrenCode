@@ -1,0 +1,23 @@
+{
+  "displayName": "DarrenCode Powitanie",
+  "walkthrough.claude.title": "Claude Code jest gotowy",
+  "walkthrough.claude.description": "Claude Code otwiera się na pasku bocznym i edytuje plik, nad którym pracujesz.\n\nKomunikuje się z dołączoną do aplikacji bramą **Styx Router**, więc przed pierwszą sesją dodaj dostawcę w Styx Routerze: bez niego brama odpowiada 401, a czat pokazuje błąd.\n\nJeśli Claude Code nie jest jeszcze zainstalowany, aplikacja pobierze go z Open VSX przy pierwszym połączeniu z siecią.\n\n[Dodaj dostawcę](http://localhost:20128)\n\n[Otwórz Claude Code](command:claude-vscode.sidebar.open)",
+  "description": "Powitalny przewodnik po DarrenCode",
+  "config.layout.autoHideSideBar": "Zamyka pasek boczny po otwarciu pliku lub terminala. Ustawienie auto włącza to na telefonie, w pionie i w poziomie, a wyłącza na tablecie. Wybierz tutaj on albo off, aby zdecydować samodzielnie.",
+  "command.welcome.open": "DarrenCode: Otwórz powitanie",
+  "command.welcome.toolsDismissed": "DarrenCode: Zakończ krok z narzędziami",
+  "walkthrough.title": "Pierwsze kroki z DarrenCode",
+  "walkthrough.description": "Przygotuj swoje mobilne środowisko programistyczne",
+  "walkthrough.theme.title": "Wybierz motyw",
+  "walkthrough.theme.description": "Wybierz motyw kolorystyczny w swoim stylu.\n\n[Przeglądaj motywy kolorystyczne](command:workbench.action.selectTheme)",
+  "walkthrough.folder.title": "Otwórz swój projekt",
+  "walkthrough.folder.description": "Otwórz folder z pamięci telefonu, na przykład w Documents lub Download. Pojawią się też pliki, które zapisały w nim inne aplikacje.\n\n[Otwórz folder z urządzenia](command:darrencode.openFolderFromDevice)",
+  "walkthrough.run.title": "Uruchom swój kod",
+  "walkthrough.run.description": "Otwórz plik i stuknij przycisk odtwarzania na pasku tytułu edytora. Pliki JavaScript, Python, Ruby, Java, C, C++ i powłoki uruchamiają się w terminalu.\n\nRuby, Java i C/C++ instalują się na żądanie, a przycisk je proponuje, gdy ich brakuje.\n\n[Zarządzaj narzędziami](command:darrencode.manageToolchains)",
+  "walkthrough.tools.title": "Twoje narzędzia programistyczne",
+  "walkthrough.tools.description": "DarrenCode ma wszystko, czego potrzebujesz, aby zacząć pisać kod:\n\n$(check) **Node.js** + npm: gotowe\n\n$(check) **Python** + pip: gotowe\n\n$(check) **Git**: gotowe\n\n$(check) **make**: gotowe\n\n**Java 25**, **Ruby** i **C/C++** instalują się na żądanie. Przytrzymaj ikonę DarrenCode na ekranie głównym i wybierz **Zarządzaj narzędziami**.\n\n[Rozumiem](command:darrencode.welcome.toolsDismissed)",
+  "walkthrough.terminal.title": "Prawdziwy terminal",
+  "walkthrough.terminal.description": "Otwórz pełny terminal bash, w którym każde dołączone narzędzie jest w PATH: ``node``, ``python3``, ``git``, ``npm``.\n\n``node -e 'console.log(\"hi\")'`` wypisuje ``hi``\n\n``python3 -c 'print(\"hi\")'`` wypisuje ``hi``\n\n``git init demo`` wypisuje ``Initialized empty Git repository``\n\n[Otwórz terminal](command:workbench.action.terminal.new)",
+  "walkthrough.extensions.title": "Rozbuduj o kolejne funkcje",
+  "walkthrough.extensions.description": "Instaluj rozszerzenia z marketplace Open VSX, aby dodać obsługę języków, motywy i narzędzia.\n\nRozszerzenia napisane w JavaScripcie działają. Te nieliczne, które niosą program skompilowany dla Linuksa na komputery, instalują się bez protestu, a potem nic nie robią, bez żadnego błędu na ekranie.\n\n[Przeglądaj rozszerzenia](command:workbench.view.extensions)"
+}
