@@ -67,7 +67,7 @@ extracts:
 
 ```sh
 cp -a extensions/superhive \
-  android/app/src/main/assets/extensions/vscodroid.vscodroid-superhive-1.0.0
+  android/app/src/main/assets/extensions/darrencode.darrencode-superhive-1.0.0
 ```
 
 `FirstRunSetup` enumerates `assets/extensions` and extracts every entry,
