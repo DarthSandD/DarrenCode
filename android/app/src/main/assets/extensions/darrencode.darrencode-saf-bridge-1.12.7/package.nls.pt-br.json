@@ -1,0 +1,19 @@
+{
+  "displayName": "DarrenCode Ponte para o Android",
+  "description": "Comandos que alcançam o Android: pastas do dispositivo, navegador, chaves SSH, armazenamento, sobre",
+  "command.openFolderFromDevice": "DarrenCode: Abrir uma pasta do dispositivo",
+  "command.openRecentFolder": "DarrenCode: Abrir uma pasta recente",
+  "command.openInBrowser": "DarrenCode: Abrir no navegador",
+  "command.generateSshKey": "DarrenCode: Gerar uma chave SSH",
+  "command.copySshPublicKey": "DarrenCode: Copiar a chave pública SSH",
+  "command.showStorageUsage": "DarrenCode: Mostrar o uso de armazenamento",
+  "command.manageDeviceFolders": "DarrenCode: Gerenciar o armazenamento das pastas do dispositivo",
+  "command.clearCaches": "DarrenCode: Limpar os caches",
+  "command.manageToolchains": "DarrenCode: Gerenciar toolchains",
+  "command.toggleExtraKeyRow": "DarrenCode: Mostrar ou ocultar a linha de teclas extras",
+  "command.uiScale": "DarrenCode: Escala da interface",
+  "command.about": "DarrenCode: Sobre",
+  "command.copyBugReport": "DarrenCode: Copiar o relatório de erro",
+  "command.runFile": "DarrenCode: Executar arquivo",
+  "viewsWelcome.explorer.deviceFolder": "Para trabalhar em uma pasta do armazenamento do dispositivo, como uma pasta dentro de Documents ou Download, abra-a pelo dispositivo para que também apareçam os arquivos que outros apps salvaram nela.\n[Abrir uma pasta do dispositivo](command:darrencode.openFolderFromDevice)"
+}
