@@ -35,7 +35,7 @@ class RunFileCommandTest {
     private fun extensionDir(): File {
         val root = File("src/main/assets/extensions")
         val matches = root.listFiles { entry: File ->
-            entry.isDirectory && entry.name.startsWith("vscodroid.vscodroid-saf-bridge-")
+            entry.isDirectory && entry.name.startsWith("darrencode.vscodroid-saf-bridge-")
         }?.toList().orEmpty()
         assertEquals(1, matches.size, "expected one bundled SAF bridge extension; found ${matches.map { it.name }}")
         return matches.single()
@@ -57,7 +57,7 @@ class RunFileCommandTest {
         val entries = JSONObject(File(extensionDir(), "package.json").readText())
             .getJSONObject("contributes").getJSONObject("menus").getJSONArray(menu)
         val entry = (0 until entries.length()).map { entries.getJSONObject(it) }
-            .single { it.getString("command") == "vscodroid.runFile" }
+            .single { it.getString("command") == "darrencode.runFile" }
         return entry.getString("when")
     }
 
