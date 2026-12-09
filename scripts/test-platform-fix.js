@@ -1173,7 +1173,7 @@ setTimeout(() => { console.error('the driver gave up waiting'); process.exit(1);
 `);
 // The engine's own port answers any app on the phone, so the starts the shim sees of what the Antigravity
 // extension keeps in $HOME/.gemini are held back until the person has turned on the machine setting
-// `vscodroid.antigravity.runEngine`.
+// `darrencode.antigravity.runEngine`.
 // Each home here lies inside the data directory, so the linker rule applies, and carries an engine of its
 // own at .gemini/bin/agy, a file and not a link: a link out of the home would take the engine out of the
 // setting's reach. The shim keeps its note of a started engine under the home's .vscodroid as well.
@@ -1186,7 +1186,7 @@ const homeWith = (text) => {
     if (text !== null) put(machineSettings(home), text);
     return home;
 };
-const SETTING_ON = '{\n    // what the app wrote\n    "git.path": "/x/libgit.so",\n    "vscodroid.antigravity.runEngine": true,\n    "update.mode": "none"\n}\n';
+const SETTING_ON = '{\n    // what the app wrote\n    "git.path": "/x/libgit.so",\n    "darrencode.antigravity.runEngine": true,\n    "update.mode": "none"\n}\n';
 const HUB_HOME = homeWith(SETTING_ON);
 const HUB_ENGINE = engineIn(HUB_HOME);
 const HUB_NOTE = path.join(HUB_HOME, '.vscodroid/antigravity-hub.json');
@@ -1206,7 +1206,7 @@ const throughLinker = (call, home) => {
 
 // The file is read as VS Code builds its settings from it: comments and trailing commas out, strings kept,
 // the keys of the root object split at their dots into a tree in file order (so the dotted key, the key
-// written as an object under `vscodroid.antigravity` and the fully nested form all name the setting, and a
+// written as an object under `darrencode.antigravity` and the fully nested form all name the setting, and a
 // later key replaces what an earlier one made), and a file that does not parse turns nothing on.
 for (const [label, text, on] of [
     ['no settings file', null, false],
@@ -1233,6 +1233,11 @@ for (const [label, text, on] of [
     ['a block comment that never closes', '{\n    /*\n    "vscodroid.antigravity.runEngine": true\n}\n', false],
     ['a value split by a comment', '{\n    "vscodroid.antigravity.runEngine": tr/**/ue\n}\n', false],
     ['the file the app writes, with the setting on', SETTING_ON, true],
+    // The new key, in the same three spellings; the rows below still use the
+    // legacy vscodroid.* key and exercise its fallback.
+    ['the new key on', '{"darrencode.antigravity.runEngine": true}', true],
+    ['the new key as an object under darrencode.antigravity', '{"darrencode.antigravity": { "runEngine": true }}', true],
+    ['the new key fully nested', '{"darrencode": {"antigravity": {"runEngine": true}}}', true],
     ['a single line', '{"vscodroid.antigravity.runEngine": true}', true],
     ['a byte order mark and a single line', '﻿{"vscodroid.antigravity.runEngine": true}', true],
     ['CRLF line ends', '{\r\n\t"update.mode": "none",\r\n\t"vscodroid.antigravity.runEngine": true\r\n}\r\n', true],
