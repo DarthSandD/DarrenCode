@@ -23,10 +23,10 @@ import org.junit.jupiter.api.Test
 class ProfileOwnExtensionRepointTest {
 
     private val extensions = "/data/user/0/com.vscodroid/files/home/.vscodroid/extensions"
-    private val oldBridge = "darrencode.vscodroid-saf-bridge-1.11.0"
-    private val newBridge = "darrencode.vscodroid-saf-bridge-1.12.3"
-    private val oldWelcome = "darrencode.vscodroid-welcome-1.8.1"
-    private val newWelcome = "darrencode.vscodroid-welcome-1.9.1"
+    private val oldBridge = "darrencode.darrencode-saf-bridge-1.11.0"
+    private val newBridge = "darrencode.darrencode-saf-bridge-1.12.3"
+    private val oldWelcome = "darrencode.darrencode-welcome-1.8.1"
+    private val newWelcome = "darrencode.darrencode-welcome-1.9.1"
     private val oldPython = "ms-python.python-2026.3.0"
     private val newPython = "ms-python.python-2026.4.0"
     private val bundled = listOf(newBridge, newWelcome, newPython)
@@ -53,7 +53,7 @@ class ProfileOwnExtensionRepointTest {
 
     @Test
     fun `an entry for a superseded copy of our extension follows the update`() {
-        val result = repoint(manifest(entry(oldBridge, "1.11.0", "darrencode.vscodroid-saf-bridge")))
+        val result = repoint(manifest(entry(oldBridge, "1.11.0", "darrencode.darrencode-saf-bridge")))
 
         val bridge = entriesOf(result).single()
         assertEquals(newBridge, bridge.getString("relativeLocation"))
@@ -63,10 +63,10 @@ class ProfileOwnExtensionRepointTest {
 
     @Test
     fun `what the profile recorded beside the location is kept`() {
-        val result = repoint(manifest(entry(oldBridge, "1.11.0", "darrencode.vscodroid-saf-bridge")))
+        val result = repoint(manifest(entry(oldBridge, "1.11.0", "darrencode.darrencode-saf-bridge")))
 
         val bridge = entriesOf(result).single()
-        assertEquals("darrencode.vscodroid-saf-bridge", bridge.getJSONObject("identifier").getString("id"))
+        assertEquals("darrencode.darrencode-saf-bridge", bridge.getJSONObject("identifier").getString("id"))
         assertEquals("file", bridge.getJSONObject("location").getString("scheme"))
         assertEquals(1, bridge.getJSONObject("location").getInt("\$mid"))
         assertTrue(bridge.getJSONObject("metadata").getBoolean("pinned"), "the profile's own metadata was rewritten")
@@ -75,7 +75,7 @@ class ProfileOwnExtensionRepointTest {
 
     @Test
     fun `an entry that names its directory by path alone keeps that shape`() {
-        val result = repoint(manifest(entry(oldWelcome, "1.8.1", "darrencode.vscodroid-welcome", relative = false)))
+        val result = repoint(manifest(entry(oldWelcome, "1.8.1", "darrencode.darrencode-welcome", relative = false)))
 
         val welcome = entriesOf(result).single()
         assertFalse(welcome.has("relativeLocation"), "a key the profile never wrote was added")
@@ -95,7 +95,7 @@ class ProfileOwnExtensionRepointTest {
         val result = repoint(
             manifest(
                 entry(oldPython, "2026.3.0", "ms-python.python"),
-                entry(oldBridge, "1.11.0", "darrencode.vscodroid-saf-bridge"),
+                entry(oldBridge, "1.11.0", "darrencode.darrencode-saf-bridge"),
             ),
         )
 
@@ -105,7 +105,7 @@ class ProfileOwnExtensionRepointTest {
 
     @Test
     fun `an entry already at the current copy is left alone`() {
-        val text = manifest(entry(newBridge, "1.12.3", "darrencode.vscodroid-saf-bridge"))
+        val text = manifest(entry(newBridge, "1.12.3", "darrencode.darrencode-saf-bridge"))
 
         assertNull(repoint(text))
     }
@@ -114,8 +114,8 @@ class ProfileOwnExtensionRepointTest {
     fun `a profile that already lists the new copy loses the old entry rather than listing it twice`() {
         val result = repoint(
             manifest(
-                entry(oldBridge, "1.11.0", "darrencode.vscodroid-saf-bridge"),
-                entry(newBridge, "1.12.3", "darrencode.vscodroid-saf-bridge"),
+                entry(oldBridge, "1.11.0", "darrencode.darrencode-saf-bridge"),
+                entry(newBridge, "1.12.3", "darrencode.darrencode-saf-bridge"),
             ),
         )
 
@@ -124,21 +124,21 @@ class ProfileOwnExtensionRepointTest {
 
     @Test
     fun `an own extension this build no longer ships is not pointed anywhere`() {
-        val text = manifest(entry("darrencode.vscodroid-retired-1.0.0", "1.0.0", "darrencode.vscodroid-retired"))
+        val text = manifest(entry("darrencode.darrencode-retired-1.0.0", "1.0.0", "darrencode.darrencode-retired"))
 
-        assertNull(repoint(text, superseded = listOf("darrencode.vscodroid-retired-1.0.0")))
+        assertNull(repoint(text, superseded = listOf("darrencode.darrencode-retired-1.0.0")))
     }
 
     @Test
     fun `a superseded copy is only followed to a copy that is there`() {
-        val text = manifest(entry(oldBridge, "1.11.0", "darrencode.vscodroid-saf-bridge"))
+        val text = manifest(entry(oldBridge, "1.11.0", "darrencode.darrencode-saf-bridge"))
 
         assertNull(repoint(text, bundled = listOf(newWelcome, newPython)), "the entry was pointed at a directory not on disk")
     }
 
     @Test
     fun `nothing superseded means no rewrite`() {
-        val text = manifest(entry(oldBridge, "1.11.0", "darrencode.vscodroid-saf-bridge"))
+        val text = manifest(entry(oldBridge, "1.11.0", "darrencode.darrencode-saf-bridge"))
 
         assertNull(repoint(text, superseded = emptyList()))
     }
@@ -153,7 +153,7 @@ class ProfileOwnExtensionRepointTest {
     @Test
     fun `entries the reader cannot place are carried over untouched`() {
         val odd = JSONObject().put("something", "else")
-        val text = JSONArray().put(odd).put(entry(oldBridge, "1.11.0", "darrencode.vscodroid-saf-bridge")).toString()
+        val text = JSONArray().put(odd).put(entry(oldBridge, "1.11.0", "darrencode.darrencode-saf-bridge")).toString()
 
         val result = entriesOf(repoint(text))
 
@@ -166,9 +166,9 @@ class ProfileOwnExtensionRepointTest {
     fun `entries are kept in the order the profile has them`() {
         val result = repoint(
             manifest(
-                entry(oldWelcome, "1.8.1", "darrencode.vscodroid-welcome"),
+                entry(oldWelcome, "1.8.1", "darrencode.darrencode-welcome"),
                 entry(oldPython, "2026.3.0", "ms-python.python"),
-                entry(oldBridge, "1.11.0", "darrencode.vscodroid-saf-bridge"),
+                entry(oldBridge, "1.11.0", "darrencode.darrencode-saf-bridge"),
             ),
         )
 
@@ -180,7 +180,7 @@ class ProfileOwnExtensionRepointTest {
 
     @Test
     fun `an older own entry gains builtin metadata while keeping profile metadata`() {
-        val old = entry(oldBridge, "1.11.0", "darrencode.vscodroid-saf-bridge")
+        val old = entry(oldBridge, "1.11.0", "darrencode.darrencode-saf-bridge")
         old.getJSONObject("metadata").remove("isBuiltin")
 
         val bridge = entriesOf(repoint(manifest(old))).single()
@@ -192,7 +192,7 @@ class ProfileOwnExtensionRepointTest {
 
     @Test
     fun `a current own entry gains builtin metadata without moving it`() {
-        val current = entry(newBridge, "1.12.3", "darrencode.vscodroid-saf-bridge")
+        val current = entry(newBridge, "1.12.3", "darrencode.darrencode-saf-bridge")
         current.getJSONObject("metadata").remove("isBuiltin")
         val text = manifest(current)
 
