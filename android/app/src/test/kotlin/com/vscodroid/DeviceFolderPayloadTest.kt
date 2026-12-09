@@ -9,7 +9,7 @@ import java.io.File
 /**
  * That the storage screen reads the keys the app actually sends it.
  *
- * `deviceFolderCopiesAsJson` writes JSON and the `vscodroid.manageDeviceFolders`
+ * `deviceFolderCopiesAsJson` writes JSON and the `darrencode.manageDeviceFolders`
  * command in the bundled bridge extension reads it, and between the two there is
  * nothing a compiler or a lint pass can check. Measured before this file
  * existed: renaming a key in the producer left the whole unit suite green.
@@ -53,7 +53,7 @@ class DeviceFolderPayloadTest {
     private fun consumerSource(): File {
         val root = File("src/main/assets/extensions")
         val matches = root.listFiles { entry: File ->
-            entry.isDirectory && entry.name.startsWith("vscodroid.vscodroid-saf-bridge-")
+            entry.isDirectory && entry.name.startsWith("darrencode.vscodroid-saf-bridge-")
         }?.toList().orEmpty()
 
         assertEquals(
