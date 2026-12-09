@@ -21,7 +21,10 @@
          in which Android 12+ lets a background receiver start a foreground
          service. SCHEDULE_EXACT_ALARM is a permission the user can take
          away in Settings; the scheduler checks and falls back to an
-         inexact alarm when it is gone. -->
+         inexact alarm when it is gone, the running notification warns
+         about it and offers the settings page, and the restart receiver
+         re-establishes the alarm chains when the permission is granted
+         again. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
@@ -223,12 +226,18 @@
              from Recents, or an unlock. Exported because BOOT_COMPLETED,
              MY_PACKAGE_REPLACED and USER_PRESENT arrive from the system,
              which is another UID, and a receiver that is not exported never
-             hears them. The receiver only acts on its four known actions
+             hears them. The receiver only acts on its known actions
              and only when the server was serving, so the exposure buys no
              more than a restart the service would have wanted anyway. That
              is also why lint's ExportedReceiver is ignored here rather than
              answered with a permission: a permission the system does not
-             hold would silence the boot broadcast the receiver exists to hear. -->
+             hold would silence the boot broadcast the receiver exists to hear.
+             The exact-alarm permission-state action is declared here too,
+             and only here: a dynamic registration would miss a re-grant
+             that arrives while the app process is dead, which is the exact
+             case that matters, so a manifest entry is unavoidable. On
+             re-grant the receiver re-establishes the restart and heartbeat
+             alarm chains that revocation killed silently. -->
         <receiver
             android:name=".service.ServerRestartReceiver"
             android:exported="true"
@@ -237,6 +246,7 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.USER_PRESENT" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
 
