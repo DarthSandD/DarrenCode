@@ -13,7 +13,7 @@ import java.io.File
  *
  * File > Open Folder, Ctrl+K Ctrl+O and the Explorer's Open Folder button end in the
  * workbench's `pickFolderAndOpen`, which patch 0031 lets ask whether the folder is on
- * the device. "On the device" runs `vscodroid.openFolderFromDevice`. The id sits in a
+ * the device. "On the device" runs `darrencode.openFolderFromDevice`. The id sits in a
  * string literal in a TypeScript patch and in the extension's manifest, and nothing
  * between them is compiled. A rename on either side leaves the id unregistered, so the
  * guard that precedes the question hides it and Open Folder quietly goes back to the typed
@@ -38,7 +38,7 @@ class OpenFolderPickerPatchTest {
     private fun declaredCommands(): Set<String> {
         val root = File("src/main/assets/extensions")
         val matches = root.listFiles { entry: File ->
-            entry.isDirectory && entry.name.startsWith("vscodroid.vscodroid-saf-bridge-")
+            entry.isDirectory && entry.name.startsWith("darrencode.vscodroid-saf-bridge-")
         }?.toList().orEmpty()
         assertEquals(1, matches.size, "expected one bundled SAF bridge extension; found ${matches.map { it.name }}")
         val commands = JSONObject(File(matches.single(), "package.json").readText())
