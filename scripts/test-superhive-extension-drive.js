@@ -22,7 +22,7 @@ const path = require('path');
 const Module = require('module');
 const { newestExtensionDir } = require('./lib/bundled-extension');
 
-const EXTENSION_DIR = newestExtensionDir('vscodroid.vscodroid-superhive-');
+const EXTENSION_DIR = newestExtensionDir('darrencode.darrencode-superhive-');
 const EXTENSION = path.join(EXTENSION_DIR, 'extension.js');
 const SOURCE_DIR = path.resolve(__dirname, '../extensions/superhive');
 const CANONICAL_DRIVE_DIR = path.resolve(__dirname, 'superhive-drive-sync');
