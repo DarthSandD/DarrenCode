@@ -229,7 +229,7 @@ class LocaleCoverageTest {
      */
     private fun extensionBundles(): Map<String, Set<String>> =
         File(OWN_EXTENSIONS).listFiles().orEmpty()
-            .filter { it.isDirectory && it.name.startsWith("vscodroid.vscodroid-") }
+            .filter { it.isDirectory && it.name.startsWith("darrencode.vscodroid-") }
             .sortedBy { it.name }
             .associate { dir ->
                 dir.name to dir.listFiles().orEmpty()
