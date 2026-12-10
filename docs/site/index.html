@@ -3,17 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>VSCodroid | VS Code on Android</title>
-<meta name="description" content="A full VS Code editor running natively on Android, with a real terminal, Git, Node.js and Python bundled. Download, open, code.">
+<title>DarrenCode | VS Code on your phone, with AI agents inside</title>
+<meta name="description" content="DarrenCode is a full VS Code editor running natively on Android, with Claude Code, Hermes and a hosted agent room inside. Download, open, code.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0e1116">
-<link rel="icon" href="assets/vscodroid.png" type="image/png">
 <link rel="preload" href="assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/site.js" defer></script>
-<meta property="og:title" content="VSCodroid">
-<meta property="og:description" content="VS Code on Android, with a real terminal and toolchain. Download, open, code.">
-<meta property="og:image" content="https://rmyndharis.github.io/VSCodroid/assets/feature_graphic.png">
+<meta property="og:title" content="DarrenCode">
+<meta property="og:description" content="VS Code on your phone, with AI agents inside. Download, open, code.">
+<meta property="og:image" content="assets/darrencode-hero.webp">
 <meta property="og:type" content="website">
 </head>
 <body>
@@ -23,13 +22,12 @@
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="./">
-      <img src="assets/vscodroid.png" alt="" width="128" height="128">
-      VSCodroid
+      DarrenCode
     </a>
     <nav class="site-nav" aria-label="Main">
       <a href="guide.html">User guide</a>
       <a href="privacy-policy.html">Privacy</a>
-      <a href="https://github.com/rmyndharis/VSCodroid">GitHub <span class="stars" hidden><span data-live="stars"></span><span class="sr"> stars</span></span></a>
+      <a href="https://github.com/DarthSandD/DarrenCode">GitHub <span class="stars" hidden><span data-live="stars"></span><span class="sr"> stars</span></span></a>
     </nav>
   </div>
 </header>
@@ -48,51 +46,14 @@
         <h1>VS Code, <span>on your phone</span></h1>
         <p class="lede">
           Not an editor inspired by it. The real workbench, with a real
-          terminal, running natively on Android.
+          terminal and AI agents inside, running natively on Android.
         </p>
         <div class="actions">
           <a class="btn btn-primary"
-             href="https://play.google.com/store/apps/details?id=com.vscodroid">
-            Get it on Google Play
-          </a>
-          <a class="btn btn-ghost"
-             href="https://github.com/rmyndharis/VSCodroid/releases">
+             href="https://github.com/DarthSandD/DarrenCode/releases">
             Download the APK
           </a>
         </div>
-      </div>
-      <div class="hero-visual">
-        <div class="device">
-          <img src="assets/01_editor.webp"
-               alt="VSCodroid on a phone: a Node.js server open in the editor, with the terminal below it showing the Node, Python and Git versions and the server running."
-               width="540" height="1200" fetchpriority="high">
-          <!-- Covers that make the last command in the picture look typed.
-               They sit on its last three terminal rows, measured from this
-               picture, and are gone when the animation ends. -->
-          <span class="term-type" aria-hidden="true"><span></span></span>
-          <span class="term-out" aria-hidden="true"></span>
-          <span class="term-caret" aria-hidden="true"></span>
-        </div>
-        <!-- Each note points at a row of the screenshot above, so the
-             positions in the stylesheet belong to this picture. -->
-        <ul class="pointers" role="list" aria-label="In this screenshot">
-          <li class="pointer-workbench">
-            <strong>The VS Code workbench</strong>
-            <span>built from Code&nbsp;-&nbsp;OSS</span>
-          </li>
-          <li class="pointer-terminal">
-            <strong>Bash on a proper PTY</strong>
-            <span>not a shell emulator</span>
-          </li>
-          <li class="pointer-runtimes">
-            <strong>Node.js, Python and Git</strong>
-            <span>bundled, no setup</span>
-          </li>
-          <li class="pointer-extensions">
-            <strong>Extensions</strong>
-            <span>from Open VSX</span>
-          </li>
-        </ul>
       </div>
     </div>
     <div class="wrap">
@@ -128,36 +89,14 @@
           needs a connection.
         </p>
         <p class="assistants-note">
-          GitHub Copilot Chat is built in. Claude Code and Codex are extensions
-          you add from the extensions view, and Codex also needs its toolchain,
-          added from the toolchains screen. What you ask goes to the provider,
-          under its own terms; the <a href="privacy-policy.html">privacy policy</a>
+          GitHub Copilot Chat is built in, and Claude Code is bundled and
+          pre-installed. Codex is an extension you add from the extensions
+          view, and Codex also needs its toolchain, added from the toolchains
+          screen. What you ask goes to the provider, under its own terms; the
+          <a href="privacy-policy.html">privacy policy</a>
           has the details.
         </p>
       </div>
-      <ul class="shots shots-three">
-        <li class="shot">
-          <figure>
-            <img src="assets/06_copilot_chat.webp" alt="GitHub Copilot Chat in the side bar. The request asks for a Python list comprehension that squares the numbers one to five, and the reply is the code."
-                 width="540" height="1200" loading="lazy">
-            <figcaption>GitHub Copilot Chat <span>Built in</span></figcaption>
-          </figure>
-        </li>
-        <li class="shot">
-          <figure>
-            <img src="assets/07_claude_code.webp" alt="The Claude Code panel. The same request, answered with the code and a short explanation."
-                 width="540" height="1200" loading="lazy">
-            <figcaption>Claude Code <span>Extension</span></figcaption>
-          </figure>
-        </li>
-        <li class="shot">
-          <figure>
-            <img src="assets/08_codex.webp" alt="The Codex panel. The same request, answered with the code."
-                 width="540" height="1200" loading="lazy">
-            <figcaption>Codex <span>Extension and toolchain</span></figcaption>
-          </figure>
-        </li>
-      </ul>
     </div>
   </section>
 
@@ -254,8 +193,7 @@
         <li>
           <h3>Install</h3>
           <p>
-            From Google Play, or by sideloading the APK from GitHub Releases.
-            Both are the same build.
+            By sideloading the APK from GitHub Releases.
           </p>
         </li>
         <li>
@@ -289,49 +227,9 @@
     </div>
   </section>
 
-  <section class="section section-ink">
-    <div class="wrap">
-      <p class="eyebrow"><span>04</span> / Screens</p>
-      <h2>A look around</h2>
-      <p class="section-intro">
-        The app itself at phone size, not mockups.
-      </p>
-      <ul class="shots">
-        <li class="shot">
-          <figure>
-            <img src="assets/03_code_editor.webp" alt="A JavaScript file open in the editor with syntax highlighting."
-                 width="540" height="1200" loading="lazy">
-            <figcaption>The editor</figcaption>
-          </figure>
-        </li>
-        <li class="shot">
-          <figure>
-            <img src="assets/02_terminal.webp" alt="The integrated terminal after checking the Node, Python, Git, npm and pip versions and printing a project's package.json."
-                 width="540" height="1200" loading="lazy">
-            <figcaption>The terminal</figcaption>
-          </figure>
-        </li>
-        <li class="shot">
-          <figure>
-            <img src="assets/05_explorer.webp" alt="The file explorer showing a project tree."
-                 width="540" height="1200" loading="lazy">
-            <figcaption>The explorer</figcaption>
-          </figure>
-        </li>
-        <li class="shot">
-          <figure>
-            <img src="assets/04_extensions.webp" alt="The extensions view, listing the extensions installed."
-                 width="540" height="1200" loading="lazy">
-            <figcaption>Extensions</figcaption>
-          </figure>
-        </li>
-      </ul>
-    </div>
-  </section>
-
   <section class="section">
     <div class="wrap">
-      <p class="eyebrow"><span>05</span> / Limits</p>
+      <p class="eyebrow"><span>04</span> / Limits</p>
       <h2>Worth knowing before you start</h2>
       <p class="section-intro">
         Android is not a desktop, and a few things follow from that. The user
@@ -380,17 +278,12 @@
       <div>
         <h2>Download, open, code</h2>
         <p>
-          From Google Play, or by sideloading the APK from GitHub Releases.
-          Both are the same build.
+          By sideloading the APK from GitHub Releases.
         </p>
       </div>
       <div class="actions">
         <a class="btn btn-primary"
-           href="https://play.google.com/store/apps/details?id=com.vscodroid">
-          Get it on Google Play
-        </a>
-        <a class="btn btn-ghost"
-           href="https://github.com/rmyndharis/VSCodroid/releases">
+           href="https://github.com/DarthSandD/DarrenCode/releases">
           Download the APK
         </a>
       </div>
@@ -404,24 +297,23 @@
     <div class="footer-grid">
       <div>
         <a class="brand" href="./">
-          <img src="assets/vscodroid.png" alt="" width="128" height="128">
-          VSCodroid
+          DarrenCode
         </a>
       </div>
       <nav class="footer-links" aria-label="Footer">
         <a href="guide.html">User guide</a>
         <a href="privacy-policy.html">Privacy policy</a>
-        <a href="https://github.com/rmyndharis/VSCodroid">Source <span class="stars" hidden><span data-live="stars"></span><span class="sr"> stars</span></span></a>
+        <a href="https://github.com/DarthSandD/DarrenCode">Source <span class="stars" hidden><span data-live="stars"></span><span class="sr"> stars</span></span></a>
         <a href="changelog.html">Release notes</a>
-        <a href="https://github.com/rmyndharis/VSCodroid/releases">Releases</a>
-        <a href="https://github.com/rmyndharis/VSCodroid/issues">Report an issue</a>
+        <a href="https://github.com/DarthSandD/DarrenCode/releases">Releases</a>
+        <a href="https://github.com/DarthSandD/DarrenCode/issues">Report an issue</a>
       </nav>
     </div>
     <p class="disclaimer">
-      VSCodroid is not affiliated with or endorsed by Microsoft Corporation.
+      DarrenCode is not affiliated with or endorsed by Microsoft Corporation.
       "Visual Studio Code" and "VS Code" are trademarks of Microsoft. GitHub
       Copilot is a GitHub product, Claude Code is from Anthropic and Codex is
-      from OpenAI; VSCodroid is not affiliated with or endorsed by any of them.
+      from OpenAI; DarrenCode is not affiliated with or endorsed by any of them.
       Built from
       the MIT-licensed Code&nbsp;-&nbsp;OSS source code, and using the Open VSX
       extension registry rather than the Microsoft Marketplace.

@@ -1,0 +1,87 @@
+name: App screenshots
+
+# Real screenshots of the real app, taken on a CI Android emulator.
+# Boots an emulator, installs the debug APK from a Build run, launches the
+# app, waits for first-run extraction to finish, and captures the screen
+# with adb screencap. The screenshots are uploaded as artifacts; a human
+# reviews them before they go anywhere public (README, docs site).
+# No screenshot here is drawn, mocked, or taken from upstream VSCodroid.
+#
+# Why an emulator: the APK ships arm64 native code only, so it cannot run
+# on the Linux VM. The Play Store x86_64 image carries ARM translation,
+# which is what lets the arm64 APK run on the x86_64 runner.
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_run_id:
+        description: "Build workflow run ID to download the debug APK from"
+        required: false
+        default: "48473655972"
+      api-level:
+        description: "Android API level for the emulator"
+        required: false
+        default: "35"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  screenshots:
+    name: Capture app screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download debug APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id="${{ inputs.artifact_run_id }}"
+          gh run download "$run_id" --repo "${{ github.repository }}" -n debug-apk -D apk
+          apk=$(ls apk/*.apk | head -1)
+          if [ -z "$apk" ]; then echo "no APK downloaded from run $run_id"; exit 1; fi
+          echo "APK=$apk size=$(stat -c%s "$apk")"
+          echo "APK=$apk" >> "$GITHUB_ENV"
+
+      - name: Boot emulator and capture
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ inputs.api-level }}
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_7
+          force-avd-creation: true
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 4096
+          script: |
+            set +e
+            echo "installing $APK"
+            adb install -g -r "$APK" 2>&1 | tail -3
+            adb shell svc power stayon true
+            adb shell am start -n com.darrencode.app.debug/com.vscodroid.SplashActivity
+            mkdir -p shots
+            i=0
+            for sleep_s in 60 120 120 180; do
+              sleep $sleep_s
+              i=$((i+1))
+              adb shell screencap -p /sdcard/shot-$i.png
+              adb pull /sdcard/shot-$i.png shots/shot-$i.png
+              adb shell dumpsys window windows | grep -E "mCurrentFocus|mFocusedApp" > shots/focus-$i.txt || true
+              adb logcat -d -t 200 > shots/logcat-$i.txt || true
+              echo "shot $i taken after ${sleep_s}s more"
+            done
+            adb shell uiautomator dump /sdcard/window_dump.xml || true
+            adb pull /sdcard/window_dump.xml shots/window_dump.xml || true
+            ls -la shots/
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-screenshots
+          path: shots/
+          retention-days: 14

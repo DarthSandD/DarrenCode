@@ -16,7 +16,6 @@
 <p align="center">
   <a href="#what-it-is">What it is</a> •
   <a href="#features">Features</a> •
-  <a href="#screenshots">Screenshots</a> •
   <a href="#architecture">Architecture</a> •
   <a href="#getting-started">Getting started</a> •
   <a href="#building-from-source">Build</a> •
@@ -54,22 +53,6 @@ It starts from [VSCodroid](https://github.com/rmyndharis/VSCodroid), a full VS C
 - **Language picker**: select your languages; Ruby, Java and C/C++ install on demand.
 - **Dev server preview**: preview a running dev server in an editor tab beside your code, or hand it to the device's browser. See [Dev Server Preview](docs/USER_GUIDE.md#dev-server-preview) in the user guide for the steps.
 - **Interface in your language**: the editor follows the phone's language, in thirteen of them (Chinese Simplified and Traditional, Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Turkish), with no language pack to install.
-
-## Screenshots
-
-<p align="center">
-  <img src="docs/screenshots/03_code_editor.png" alt="Code Editor with Terminal" width="250">
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/04_extensions.png" alt="Extensions view with the bundled extensions installed" width="250">
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/02_terminal.png" alt="Terminal" width="250">
-</p>
-
-<p align="center">
-  <em>Code editor with syntax highlighting</em> · <em>Extensions view, showing the bundled extensions</em> · <em>Terminal with Node.js, Git, and bundled tools</em>
-</p>
-
-> These screenshots come from the upstream editor the app is built on. Verified DarrenCode screenshots will replace them once a release build is on a device.
 
 ## Architecture
 
