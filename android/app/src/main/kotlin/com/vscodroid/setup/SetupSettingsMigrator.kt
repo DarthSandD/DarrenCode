@@ -782,7 +782,7 @@ internal fun refreshManagedPaths(
  * beside it in [refreshManagedPaths] and is right for the same reason those are
  * not: a device fact that has gone stale is worse than absent, and there is no
  * user decision here to keep. The user's decision lives in
- * `vscodroid.layout.autoHideSideBar`, in their own settings file, where this
+ * `darrencode.layout.autoHideSideBar`, in their own settings file, where this
  * function never reaches.
  */
 internal val COMPACT_SCREEN_KEY = Regex(""""vscodroid\.layout\.compactScreen"\s*:""")
@@ -804,7 +804,7 @@ internal fun settingsWithLayoutDefaults(content: String, compactScreen: Boolean)
  * keep the override for ever, and the override is what beats the user's own
  * setting.
  *
- * `vscodroid.layout.autoHideSideBar` is not here because its value is the
+ * `darrencode.layout.autoHideSideBar` is not here because its value is the
  * device's; [pruneMovedDefaults] takes it as an argument instead.
  *
  * Drawn from EVERY shipped release's writer, not from the most recent one. The
@@ -892,7 +892,7 @@ internal fun pruneMovedDefaults(content: String, autoHideSideBar: Boolean): Stri
         cursor++
     }
     val moved = MOVED_DEFAULTS +
-        ("vscodroid.layout.autoHideSideBar" to autoHideSideBar.toString())
+        ("darrencode.layout.autoHideSideBar" to autoHideSideBar.toString())
     val cuts = mutableListOf<IntRange>()
     for ((key, value) in moved) {
         val needle = "\n$indent\"$key\": $value,"

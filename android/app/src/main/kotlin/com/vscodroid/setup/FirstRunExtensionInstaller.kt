@@ -542,7 +542,7 @@ internal fun FirstRunSetup.manifestEntryFor(extensionsDir: File, dirName: String
                 // Removing one is not recoverable from inside the editor.
                 // Uninstalling the bridge takes with it the only route to the
                 // device folder picker, the toolchain screen and the storage
-                // tools; no gallery publishes `vscodroid.*`, so the Extensions
+                // tools; no gallery publishes `darrencode.*`, so the Extensions
                 // view cannot offer it back. The directory returns on the next
                 // app update, because [bundledDirsToExtract] exempts this prefix
                 // from the "the user removed it, leave it removed" rule, but
@@ -553,7 +553,7 @@ internal fun FirstRunSetup.manifestEntryFor(extensionsDir: File, dirName: String
                 // exists so a downloaded extension a user deliberately removed
                 // does not come back on every update. This keeps that promise
                 // and takes ours out of the argument entirely.
-                if (dirName.startsWith(OWN_EXTENSION_PREFIX)) put("isBuiltin", true)
+                if (hasOwnExtensionPrefix(dirName)) put("isBuiltin", true)
             })
         }
     } catch (e: Exception) {

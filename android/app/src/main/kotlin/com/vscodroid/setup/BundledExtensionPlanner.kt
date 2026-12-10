@@ -108,6 +108,13 @@ internal fun retiredIdsToSweep(
  * and [bundledDirsToExtract], which re-unpacks one every time. It is safe to
  * key on because this publisher never appears on the marketplace, so a
  * directory carrying it can only have come from a build of this app.
+ *
+ * [OWN_EXTENSION_PREFIX] is the legacy publisher, kept so upgrades still
+ * recognise directories shipped by earlier releases; current builds ship
+ * under [OWN_EXTENSION_PREFIX_DARRENCODE]. A check that must match what
+ * ships now uses the latter, or [hasOwnExtensionPrefix] for both: keying one
+ * on the legacy prefix alone silently unmarks every current extension, which
+ * is how `isBuiltin` was lost in the rename.
  */
 internal const val OWN_EXTENSION_PREFIX = "vscodroid."
 internal const val OWN_EXTENSION_PREFIX_DARRENCODE = "darrencode."
