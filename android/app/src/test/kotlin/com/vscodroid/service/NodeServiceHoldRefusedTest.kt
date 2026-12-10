@@ -49,6 +49,12 @@ class NodeServiceHoldRefusedTest {
 
         mockkObject(ServerKeepAlive)
         every { ServerKeepAlive.wasServing(any()) } returns false
+        // The retry branch below calls scheduleRestart, and it is reached
+        // only by the retry test, when wasServing is true. Without a stub
+        // the call throws on the mocked object, so it is stubbed here next
+        // to wasServing; the stub still records the call, so the retry
+        // test's verify keeps meaning something.
+        every { ServerKeepAlive.scheduleRestart(any()) } just Runs
 
         gaveUpCalls.clear()
         stopSelfCount = 0
