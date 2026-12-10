@@ -47,8 +47,8 @@ index b06c588b..ca633e52 100644
  						Severity.Info,
 -						vsixs.length > 1 ? localize('InstallVSIXs.successReload', "Completed installing extensions. Please reload Visual Studio Code to enable them.")
 -							: localize('InstallVSIXAction.successReload', "Completed installing extension. Please reload Visual Studio Code to enable it."),
-+						vsixs.length > 1 ? localize('InstallVSIXs.successReload', "Completed installing extensions. Please reload VSCodroid to enable them.")
-+							: localize('InstallVSIXAction.successReload', "Completed installing extension. Please reload VSCodroid to enable it."),
++						vsixs.length > 1 ? localize('InstallVSIXs.successReload', "Completed installing extensions. Please reload DarrenCode to enable them.")
++							: localize('InstallVSIXAction.successReload', "Completed installing extension. Please reload DarrenCode to enable it."),
  						[{
  							label: localize('InstallVSIXAction.reloadNow', "Reload Now"),
  							run: () => hostService.reload()
@@ -61,7 +61,7 @@ index 79468b8c..84f1d25f 100644
  		try {
  			await this.extensionsWorkbenchService.uninstall(this.extension);
 -			alert(localize('uninstallExtensionComplete', "Please reload Visual Studio Code to complete the uninstallation of the extension {0}.", this.extension.displayName));
-+			alert(localize('uninstallExtensionComplete', "Please reload VSCodroid to complete the uninstallation of the extension {0}.", this.extension.displayName));
++			alert(localize('uninstallExtensionComplete', "Please reload DarrenCode to complete the uninstallation of the extension {0}.", this.extension.displayName));
  		} catch (error) {
  			if (!isCancellationError(error)) {
  				this.dialogService.error(getErrorMessage(error));
@@ -74,14 +74,14 @@ index 168a3d01..5a5b0d6b 100644
  	{
  		id: 'SetupWeb',
 -		title: localize('gettingStarted.setupWeb.title', "Get Started with VS Code for the Web"),
-+		title: localize('gettingStarted.setupWeb.title', "Get Started with VSCodroid"),
++		title: localize('gettingStarted.setupWeb.title', "Get Started with DarrenCode"),
  		description: localize('gettingStarted.setupWeb.description', "Customize your editor, learn the basics, and start coding"),
  		isFeatured: true,
  		icon: setupIcon,
  		when: 'isWeb',
  		next: 'Beginner',
 -		walkthroughPageTitle: localize('gettingStarted.setupWeb.walkthroughPageTitle', 'Setup VS Code Web'),
-+		walkthroughPageTitle: localize('gettingStarted.setupWeb.walkthroughPageTitle', 'Setup VSCodroid'),
++		walkthroughPageTitle: localize('gettingStarted.setupWeb.walkthroughPageTitle', 'Setup DarrenCode'),
  		content: {
  			type: 'steps',
  			steps: [
@@ -90,13 +90,13 @@ index 168a3d01..5a5b0d6b 100644
  		id: 'SetupAccessibility',
  		title: localize('gettingStarted.setupAccessibility.title', "Get Started with Accessibility Features"),
 -		description: localize('gettingStarted.setupAccessibility.description', "Learn the tools and shortcuts that make VS Code accessible. Note that some actions are not actionable from within the context of the walkthrough."),
-+		description: localize('gettingStarted.setupAccessibility.description', "Learn the tools and shortcuts that make VSCodroid accessible. Note that some actions are not actionable from within the context of the walkthrough."),
++		description: localize('gettingStarted.setupAccessibility.description', "Learn the tools and shortcuts that make DarrenCode accessible. Note that some actions are not actionable from within the context of the walkthrough."),
  		isFeatured: true,
  		icon: setupIcon,
  		when: CONTEXT_ACCESSIBILITY_MODE_ENABLED.key,
  		next: 'Setup',
 -		walkthroughPageTitle: localize('gettingStarted.setupAccessibility.walkthroughPageTitle', 'Setup VS Code Accessibility'),
-+		walkthroughPageTitle: localize('gettingStarted.setupAccessibility.walkthroughPageTitle', 'Setup VSCodroid Accessibility'),
++		walkthroughPageTitle: localize('gettingStarted.setupAccessibility.walkthroughPageTitle', 'Setup DarrenCode Accessibility'),
  		content: {
  			type: 'steps',
  			steps: [
@@ -109,7 +109,7 @@ index ff993368..ff79fb0d 100644
  		this.overlay.setAttribute('role', 'dialog');
  		this.overlay.setAttribute('aria-modal', 'true');
 -		this.overlay.setAttribute('aria-label', localize('onboarding.a.aria', "Welcome to Visual Studio Code"));
-+		this.overlay.setAttribute('aria-label', localize('onboarding.a.aria', "Welcome to VSCodroid"));
++		this.overlay.setAttribute('aria-label', localize('onboarding.a.aria', "Welcome to DarrenCode"));
  
  		// Card
  		this.card = append(this.overlay, $('.onboarding-a-card'));
@@ -118,7 +118,7 @@ index ff993368..ff79fb0d 100644
  		const contentMain = append(content, $('.onboarding-a-signin-content-main'));
  		const title = append(contentMain, $('h2.onboarding-a-signin-title'));
 -		title.textContent = localize('onboarding.signIn.heroTitle', "Welcome to VS Code");
-+		title.textContent = localize('onboarding.signIn.heroTitle', "Welcome to VSCodroid");
++		title.textContent = localize('onboarding.signIn.heroTitle', "Welcome to DarrenCode");
  
  		const subtitle = append(contentMain, $('p.onboarding-a-signin-subtitle'));
  		subtitle.textContent = localize('onboarding.signIn.heroSubtitle', "Sign in to use GitHub Copilot.");
@@ -131,7 +131,7 @@ index 43da4619..68b0bbe4 100644
  			if (isRemoteWindow) {
  				const { confirmed } = await this.dialogService.confirm({
 -					message: reloadMessage ?? localize('reload message', "Switching a profile requires reloading VS Code."),
-+					message: reloadMessage ?? localize('reload message', "Switching a profile requires reloading VSCodroid."),
++					message: reloadMessage ?? localize('reload message', "Switching a profile requires reloading DarrenCode."),
  					primaryButton: localize('reload button', "&&Reload"),
  				});
  				if (confirmed) {

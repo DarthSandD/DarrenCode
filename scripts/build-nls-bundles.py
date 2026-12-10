@@ -77,16 +77,16 @@ MIN_COVERAGE = 0.45
 
 # What the branding patches renamed in English, kept renamed in translation.
 # `patches/0011` rewrites a handful of `localize()` calls so the interface says
-# VSCodroid where Code - OSS says Visual Studio Code; a translated bundle would
+# DarrenCode where Code - OSS says Visual Studio Code; a translated bundle would
 # put the trademark back, in the exact strings that were changed to remove it.
 # Only those positions are touched: the other 140-odd mentions in the English
 # array are upstream's own and already ship as they are.
-BRANDED = "VSCodroid"
+BRANDED = "DarrenCode"
 
 # Matched with the spaces loose and the last word optional, because neither is
 # reliable. vscode-loc writes the product name with U+00A0 between the words in
 # several languages, and some translations drop "Code" entirely: Polish renders
-# the English "Welcome to VSCodroid" as "Program Visual Studio, Zapraszamy!".
+# the English "Welcome to DarrenCode" as "Program Visual Studio, Zapraszamy!".
 # A pattern anchored on the full name left the mark standing in exactly the
 # strings the branding patch took it out of. Longest alternative first, so the
 # full name is not left half replaced by the short one.
@@ -204,7 +204,7 @@ if __name__ == "__main__":
         # Asked of the result, never of TRADEMARK again: build() has already
         # replaced every match, so searching for one afterwards can only find
         # nothing, and a translation spelling the name some other way passed.
-        # A branded string that does not say VSCodroid after substitution
+        # A branded string that does not say DarrenCode after substitution
         # either kept the mark in a form the pattern misses or dropped the name.
         unbranded = [
             index for index, english in enumerate(messages)

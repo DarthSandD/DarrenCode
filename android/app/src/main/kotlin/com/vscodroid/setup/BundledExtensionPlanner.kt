@@ -123,6 +123,26 @@ internal const val OWN_EXTENSION_PREFIX_DARRENCODE = "darrencode."
 internal fun hasOwnExtensionPrefix(name: String): Boolean =
     name.startsWith(OWN_EXTENSION_PREFIX) || name.startsWith(OWN_EXTENSION_PREFIX_DARRENCODE)
 
+/**
+ * Fetched extensions that are core to this app, so the "the user removed it,
+ * leave it removed" rule does not apply to them.
+ *
+ * The rule exists so a downloaded extension a user deliberately removed does
+ * not come back on every update. Claude Code is not that case: Darren asked
+ * for it bundled because the app exists to run it, and the server manages
+ * `extensions.json` for marketplace installs, so a server-written manifest
+ * can drop the bundled entry without the user removing anything. Once the
+ * record then reads it as removed, no update ever restores it and the user
+ * has to install it by hand from the store again, which is the state Darren
+ * reported on the e17d1a0 build even though the APK carries the extension.
+ * A listed gallery copy still wins over the bundled one: this only restores
+ * the bundled copy when nothing is listed.
+ *
+ * Identifiers are lowercased, matching what [bundledExtensionIds] and
+ * [manifestEntryFor] record.
+ */
+internal val CORE_BUNDLED_EXTENSION_IDS = setOf("anthropic.claude-code")
+
 
 /**
  * The file that says an extension directory is being unpacked right now.
@@ -255,7 +275,8 @@ internal fun failedUnpackMustBeRemoved(
  * nothing now), and it is keyed on the id rather than the version because the
  * relist is: a bump after the uninstall would be unpacked and unlisted just the
  * same. Ours are never in it, since they are re-unpacked unconditionally and
- * a removed one of ours is not a case this app has ever handled.
+ * a removed one of ours is not a case this app has ever handled. Core fetched
+ * extensions are exempt the same way; see [CORE_BUNDLED_EXTENSION_IDS].
  *
  * Those two checks count the directories the default profile LISTS, passed as
  * [listed], and not everything on disk. Profiles share one extensions directory,
@@ -309,7 +330,14 @@ internal fun bundledDirsToExtract(
         // Lowercased to meet the record, which manifestEntryFor builds from
         // the lowercased package.json halves; a real bundled publisher is PKief.
         val normalizedId = id.lowercase(Locale.ROOT)
-        if (normalizedId in uninstalledIds) return@filter false
+        // Core to the app, not a removable preference: see
+        // [CORE_BUNDLED_EXTENSION_IDS]. A fetched extension the user removed
+        // stays removed, but Claude Code comes back, so a phone that lost its
+        // manifest entry heals on the next update instead of making the user
+        // install it by hand from the store again.
+        if (normalizedId in uninstalledIds && normalizedId !in CORE_BUNDLED_EXTENSION_IDS) {
+            return@filter false
+        }
         if (normalizedId in galleryIds) return@filter false
         installed.none { (otherId, otherVersion) ->
             otherId.lowercase(Locale.ROOT) == normalizedId &&
@@ -588,6 +616,10 @@ internal fun bundledIdsToRelist(
             // editor overrides, which commits once and for all, while the defaults
             // that replaced them never load.
             hasOwnExtensionPrefix(normalized) -> true
+            // Core to the app, like our own: a bundled copy on disk with no
+            // entry is restored rather than read as removed. See
+            // [CORE_BUNDLED_EXTENSION_IDS].
+            normalized in CORE_BUNDLED_EXTENSION_IDS -> true
             // Never bundled before, so there was no copy for the user to remove.
             else -> normalized !in previous
         }

@@ -504,6 +504,26 @@ class BundledExtractionSplitTest {
         )
     }
 
+    /**
+     * Claude Code is core to this app, so the removal rule does not apply to
+     * it. The e17d1a0 build shipped the extension while Darren's phone had no
+     * entry for it, and the record read that as a removal: no update ever
+     * restored it, and he had to install it by hand from the store.
+     */
+    @Test
+    fun `Claude Code is unpacked again even though the record reads it as removed`() {
+        assertEquals(
+            listOf("Anthropic.claude-code-2.1.337"),
+            bundledDirsToExtract(
+                present = emptyList(),
+                bundled = listOf("Anthropic.claude-code-2.1.337"),
+                uninstalled = setOf("anthropic.claude-code"),
+            ),
+            "the bundled Claude Code copy was skipped as removed, so a phone " +
+                "that lost its manifest entry never gets it back",
+        )
+    }
+
     @Test
     fun `the removal is read against the lowercased id`() {
         // The record is built from package.json's lowercased halves, and a real

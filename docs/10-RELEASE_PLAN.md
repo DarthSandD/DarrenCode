@@ -172,7 +172,7 @@ unrelated to the versionName. 1.0.0 shipped as 10; 1.1.0 ships as 12, because 11
 was uploaded and burned.
 
 ```kotlin
-versionCode = 23
+versionCode = 24
 versionName = "1.11.0"
 ```
 

@@ -34,6 +34,9 @@ class BundledManifestReconcileTest {
     /** A marketplace extension this app bundles, which the user may remove for good. */
     private val python = "ms-python.python"
 
+    /** Claude Code, bundled and core to this app, so its removal is never final. */
+    private val claude = "anthropic.claude-code"
+
     @Test
     fun `an extension bundled for the first time is listed`() {
         val add = bundledIdsToRelist(
@@ -62,6 +65,26 @@ class BundledManifestReconcileTest {
         assertTrue(add.isEmpty(),
             "the Python extension was bundled before and has no entry, so the user " +
                 "removed it and it must not come back on every update")
+    }
+
+    /**
+     * Claude Code is core to this app, so it is relisted like the app's own
+     * extensions rather than read as removed. The server manages the manifest
+     * for marketplace installs, so a server-written manifest can drop the
+     * bundled entry without the user removing anything; without this arm the
+     * directory sits on disk unlisted and the extension never loads.
+     */
+    @Test
+    fun `Claude Code is relisted even though the record reads it as removed`() {
+        val add = bundledIdsToRelist(
+            bundledIds = listOf(welcome, claude),
+            keptIds = setOf(welcome),
+            droppedIds = emptySet(),
+            previouslyBundledIds = setOf(welcome, claude),
+        )
+        assertEquals(listOf(claude), add,
+            "the bundled Claude Code copy was left unlisted, so the extension " +
+                "never loads and the user has to install it by hand")
     }
 
     /**
