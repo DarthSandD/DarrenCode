@@ -289,12 +289,12 @@ M6 (Release)   → Play Store release
    - [x] 4 marketplace extensions bundled offline in `assets/extensions/`:
      - ESLint, Prettier, Python, Tailwind CSS
    - [x] 6 custom VSCodroid extensions:
-     - `vscodroid.vscodroid-welcome-1.10.0`, welcome tab with quick actions
-     - `vscodroid.vscodroid-saf-bridge-1.12.7`, SAF storage integration
-     - `vscodroid.vscodroid-process-monitor-1.4.8`, phantom process monitoring
-     - `vscodroid.vscodroid-serve-network-1.3.2`, serve a dev server on the LAN
-     - `vscodroid.vscodroid-editor-menus-1.0.0`, Select All in the editor context menu, declared without code so Ctrl+A never waits on an extension host
-     - `vscodroid.vscodroid-superhive-1.0.0`, SuperHive room and Drive sync in the editor side bar
+     - `darrencode.darrencode-welcome-1.10.0`, welcome tab with quick actions
+     - `darrencode.darrencode-saf-bridge-1.12.7`, SAF storage integration
+     - `darrencode.darrencode-process-monitor-1.4.8`, phantom process monitoring
+     - `darrencode.darrencode-serve-network-1.3.2`, serve a dev server on the LAN
+     - `darrencode.darrencode-editor-menus-1.0.0`, Select All in the editor context menu, declared without code so Ctrl+A never waits on an extension host
+     - `darrencode.darrencode-superhive-1.0.0`, SuperHive room and Drive sync in the editor side bar
    - [x] `extensions.json` manifest auto-generated on first run
 
 5. **First-run experience** (`SplashActivity.kt`, `FirstRunSetup.kt`)

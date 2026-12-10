@@ -4,7 +4,7 @@ Open Folder in the web workbench is the quick input that asks for a path. On a p
 dialog starts in the app's own storage and lists what the app itself can read. A folder in
 shared storage (Documents, Download, an SD card) is empty there, because Android hides what
 other apps saved from a path and only the system picker grants access to it. The picker is
-the saf-bridge command vscodroid.openFolderFromDevice, but only the command palette, the
+the saf-bridge command darrencode.openFolderFromDevice, but only the command palette, the
 remote indicator menu and the empty Explorer reached it. The File menu, Ctrl+K Ctrl+O, the
 palette's own Open Folder and the Explorer's Open Folder button all end in pickFolderAndOpen,
 and each of them showed the typed dialog.
@@ -51,7 +51,7 @@ index 4a519ac..38147fb 100644
 +import { CommandsRegistry } from '../../../../platform/commands/common/commands.js';
 +
 +// Contributed by the bundled saf-bridge extension, which owns the Android folder picker.
-+const OPEN_FOLDER_FROM_DEVICE = 'vscodroid.openFolderFromDevice';
++const OPEN_FOLDER_FROM_DEVICE = 'darrencode.openFolderFromDevice';
  
  export class FileDialogService extends AbstractFileDialogService implements IFileDialogService {
  
