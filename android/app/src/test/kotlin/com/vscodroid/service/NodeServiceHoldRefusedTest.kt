@@ -11,6 +11,7 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.spyk
 import io.mockk.unmockkAll
+import io.mockk.verify
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -21,7 +22,14 @@ import org.junit.jupiter.api.Test
 /**
  * Verifies that a refused foreground promotion for [NodeService.ACTION_HOLD] stops
  * quietly without writing a terminal startup notice or firing [NodeService.onServerGaveUp],
- * while a refused promotion for an actual server start still announces both.
+ * while a refused promotion for an actual server start still announces both, and
+ * schedules a restart-alarm retry when the run was serving.
+ *
+ * [ServerKeepAlive.wasServing] is stubbed because it reads SharedPreferences
+ * off the service's context, and this service is a mock with no real one:
+ * the Android stub throws before the branch under test is even reached.
+ * `false` is the case this file is about -- a start that was never serving
+ * has nothing to bring back -- and the retry itself has its own test below.
  */
 class NodeServiceHoldRefusedTest {
 
@@ -38,6 +46,9 @@ class NodeServiceHoldRefusedTest {
         every { Logger.w(any(), any(), any()) } just Runs
         every { Logger.e(any(), any()) } just Runs
         every { Logger.e(any(), any(), any()) } just Runs
+
+        mockkObject(ServerKeepAlive)
+        every { ServerKeepAlive.wasServing(any()) } returns false
 
         gaveUpCalls.clear()
         stopSelfCount = 0
@@ -83,5 +94,19 @@ class NodeServiceHoldRefusedTest {
         val notice = service.lastStartupNotice()
         assertEquals(StartupNotice("Failed to start server", terminal = true), notice)
         assertEquals(listOf(false), gaveUpCalls)
+    }
+
+    @Test
+    fun `refused server start schedules a restart-alarm retry when the run was serving`() {
+        every { ServerKeepAlive.wasServing(any()) } returns true
+
+        val result = service.onStartCommand(command(null), 0, 1)
+
+        assertEquals(Service.START_NOT_STICKY, result)
+        assertEquals(1, stopSelfCount)
+        val notice = service.lastStartupNotice()
+        assertEquals(StartupNotice("Failed to start server", terminal = true), notice)
+        assertEquals(listOf(false), gaveUpCalls)
+        verify { ServerKeepAlive.scheduleRestart(any()) }
     }
 }

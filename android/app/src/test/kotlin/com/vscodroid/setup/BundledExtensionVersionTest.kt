@@ -106,21 +106,21 @@ class BundledExtensionVersionTest {
                 "working directory, which is the module directory (android/app).",
         )
 
-        val named = Regex("""${Regex.escape(OWN_EXTENSION_PREFIX)}[a-z0-9-]+-\d+(?:\.\d+)*""")
+        val named = Regex("""${Regex.escape(OWN_EXTENSION_PREFIX_DARRENCODE)}[a-z0-9-]+-\d+(?:\.\d+)*""")
             .findAll(milestones.readText()).map { it.value }.toSet()
         // The positive control, for the same reason as above: the inventory
         // moving to another heading, or the naming scheme changing, would leave
         // two empty sets agreeing with each other.
         assertTrue(
             named.isNotEmpty(),
-            "MILESTONES.md names no $OWN_EXTENSION_PREFIX directory at all, so this test " +
+            "MILESTONES.md names no $OWN_EXTENSION_PREFIX_DARRENCODE directory at all, so this test " +
                 "compared nothing. The inventory moved or was dropped; point this at where it " +
                 "lives now.",
         )
 
         val onDisk = extensionsDir.listFiles { f -> f.isDirectory }
             ?.map { it.name }.orEmpty()
-            .filter { it.startsWith(OWN_EXTENSION_PREFIX) }
+            .filter { it.startsWith(OWN_EXTENSION_PREFIX_DARRENCODE) }
             .toSet()
 
         assertEquals(

@@ -38,12 +38,24 @@ class OwnExtensionSizeUnitTest {
      * 1024` and `bytes / MIB` are one divisor and neither half looks like one on
      * its own. The arithmetic forms are anchored on the division or the shift
      * instead, since `2 ** 8` and `flags >> 1` are not sizes.
+     *
+     * One exception, and it is the shape the class note anticipates: a
+     * `maxBuffer` is a byte count handed to `exec`, not a size shown to
+     * anyone. `4 * 1024 * 1024` there is four mebibytes of output buffer,
+     * and no screen ever prints it, so the bare literals skip those lines.
+     * The division and shift patterns still read them: a `maxBuffer` that
+     * divided would still be caught.
      */
-    private val binaryDivisors = listOf(
-        Regex("""\b(?:1024|1048576|1073741824)\b"""),
+    private val bareLiterals = Regex("""\b(?:1024|1048576|1073741824)\b""")
+
+    private val arithmeticDivisors = listOf(
         Regex("""/\s*\(?\s*(?:1\s*<<|2\s*\*\*|Math\.pow\(\s*2\s*,)\s*\d+"""),
         Regex(""">>>?\s*(?:10|20|30)\b"""),
     )
+
+    private val binaryDivisors = listOf(bareLiterals) + arithmeticDivisors
+
+    private val byteCountLine = Regex("""maxBuffer\s*:""")
 
     @TestFactory
     fun `no bundled extension divides bytes by a power of two`(): List<DynamicTest> {
@@ -62,7 +74,10 @@ class OwnExtensionSizeUnitTest {
         return sources.map { file ->
             DynamicTest.dynamicTest(file.parentFile.name) {
                 val hits = file.readLines().flatMapIndexed { index, line ->
-                    binaryDivisors
+                    // A maxBuffer line states a byte count, not a divisor:
+                    // the bare literals do not read it, the other patterns do.
+                    val patterns = if (byteCountLine.containsMatchIn(line)) arithmeticDivisors else binaryDivisors
+                    patterns
                         .mapNotNull { it.find(line) }
                         .map { "line ${index + 1}: ${it.value.trim()}" }
                 }
