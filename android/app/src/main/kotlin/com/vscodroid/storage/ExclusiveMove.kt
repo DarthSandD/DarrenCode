@@ -19,8 +19,18 @@ internal object ExclusiveMove {
 
     // How often the helper is asked whether it has ended. It ends within a few milliseconds of
     // its start, and the platform's own timed wait looks once and then sleeps a tenth of a
-    // second: eight moves took 0.74 s on an API 29 and an API 33 emulator.
+    // second: eight moves took 0.74 s on an API 29 and an API 33 emulator so that wait is not
+    // used. The first few asks are close, because a helper that answers normally answers within
+    // them; past that the helper has hung, and asking every 2 ms for the rest of the wait would
+    // be 5000 wake-ups on a phone for an answer that cannot come sooner.
     private const val POLL_MILLIS = 2L
+    private const val SLOW_POLL_MILLIS = 25L
+
+    /** The pause before the next ask, [SLOW_POLL_MILLIS] once the brisk ones are spent. */
+    private fun pollMillis(asked: Int): Long = if (asked < 8) POLL_MILLIS else SLOW_POLL_MILLIS
+    // Each wait tests its deadline before every pause and never sleeps past it, so a wait is
+    // answered within [WAIT_MILLIS] of when it started. It is not a bound on [move], which waits
+    // twice: once for the helper and once more before the force kill.
 
     /** The helper's exit status for a taken name; `scripts/move-noreplace.c` says why not 1. */
     internal const val TAKEN_STATUS = 73
@@ -71,6 +81,7 @@ internal object ExclusiveMove {
         // meanwhile still has to learn which, or it would look for the entry where it was.
         fun ended(): Boolean {
             val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(waitMillis)
+            var asked = 0
             while (true) {
                 try {
                     process.exitValue()
@@ -78,9 +89,10 @@ internal object ExclusiveMove {
                 } catch (_: IllegalThreadStateException) {
                     // Still running.
                 }
-                if (System.nanoTime() >= deadline) return false
+                val left = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime())
+                if (left <= 0) return false
                 try {
-                    Thread.sleep(POLL_MILLIS)
+                    Thread.sleep(minOf(pollMillis(asked++), left))
                 } catch (_: InterruptedException) {
                     interrupted = true
                 }
