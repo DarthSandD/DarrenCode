@@ -2771,7 +2771,7 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
      * carry an ampersand or a bracket.
      */
     private fun loadingPage(): String =
-        loadingPageHtml(lastPageColor(this), getString(R.string.server_starting))
+        loadingPageHtml(lastPageColor(this), getString(R.string.server_starting), getString(R.string.app_name))
 
     /**
      * The page both terminal states put up, with the one control that changes the

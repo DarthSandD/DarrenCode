@@ -90,7 +90,7 @@ class LoadingPlaceholderTest {
         // '#' left in it, which would be a different page rather than a fixed one:
         // the background is the whole point of showing it at all. The colour is
         // the one the workbench last painted, the window's before it ever has.
-        val page = loadingPageHtml(0xFF1E1E1E.toInt(), "Starting server...")
+        val page = loadingPageHtml(0xFF1E1E1E.toInt(), "Starting server...", "DarrenCode")
         assertTrue(page.contains("background:#1e1e1e")) {
             "the loading page no longer sets the background it exists to show"
         }
@@ -125,6 +125,59 @@ class LoadingPlaceholderTest {
             assertFalse(code.contains("\"$words") || code.contains(" $words")) {
                 "'$words' is written into MainActivity.kt as a literal again, where no " +
                     "translation can reach it"
+            }
+        }
+    }
+
+    /**
+     * The heading over that sentence is the app's own name, not a literal.
+     *
+     * It was the string "VSCodroid" written into the markup, which survived the
+     * rename of every other surface: it is what a first-run setup shows, so the
+     * old name was the first thing a new person saw. Driven, not read off the
+     * source: a name passed through [loadingPageHtml] has to reach the page.
+     */
+    @Test
+    fun `the heading on the loading page is the app name it is handed`() {
+        val page = loadingPageHtml(0xFF1E1E1E.toInt(), "Starting server...", "Renamed")
+        assertTrue("<h2 style=\"color:#ccc;\">Renamed</h2>" in page) {
+            "the loading page does not show the name it was handed; found: " +
+                Regex("<h2[^>]*>(.*?)</h2>").find(page)?.groupValues?.get(1)
+        }
+        assertFalse(page.contains("VSCodroid")) {
+            "the loading page still carries the pre-rename name"
+        }
+        // The name is escaped like the sentence under it: [loadingPageHtml] splices
+        // both into markup, and the same gate covers each.
+        assertTrue(loadingPageHtml(0xFF1E1E1E.toInt(), "", "A & B").contains("A &amp; B</h2>")) {
+            "the app name is spliced into the heading unescaped"
+        }
+    }
+
+    /**
+     * Both landing sites get the name from the resource table.
+     *
+     * The driven case above proves the argument reaches the page; this proves
+     * anything actually passes `app_name` to it, which a default or a stale
+     * literal at a call site would not.
+     */
+    @Test
+    fun `every loading page is handed the app name from the resource table`() {
+        // The two files that land one, each with the call site and the app name in
+        // it: MainActivity.kt shows it while the server starts, and the WebView
+        // client answers the offline copy. The declaration in MainActivityHelpers.kt
+        // is not a landing site and is deliberately not in this list.
+        val callers = listOf(
+            "src/main/kotlin/com/vscodroid/MainActivity.kt",
+            "src/main/kotlin/com/vscodroid/webview/VSCodroidWebViewClient.kt",
+        )
+        callers.forEach { name ->
+            val lines = SourceScan.withoutComments(SourceScan.read(name)).lines()
+                .filter { "loadingPageHtml(" in it && "internal fun" !in it }
+            assertEquals(1, lines.size) { "$name has ${lines.size} landing sites" }
+            assertTrue("getString(R.string.app_name)" in lines[0]) {
+                "$name hands the loading page a literal or nothing rather than the " +
+                    "app name; found: ${lines[0].trim()}"
             }
         }
     }

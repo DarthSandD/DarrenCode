@@ -221,6 +221,15 @@ internal fun addPageColorListener(webView: WebView, port: () -> Int, onColor: (I
 }
 
 /**
+ * An opaque `#rrggbb`, the only shape both colour sources below accept.
+ *
+ * Hoisted because both are reached from the UI thread on every page colour message
+ * and every saved-colour read, and a `Regex` is compiled once, here, rather than
+ * on each of those calls.
+ */
+private val OPAQUE_PAGE_COLOR = Regex("#[0-9a-fA-F]{6}")
+
+/**
  * The colour a message to [PAGE_COLOR_OBJECT] asks for, or null to leave the view
  * as it is. Only the workbench page sets it: the top frame at the bound gateway's
  * `http://127.0.0.1:<port>` origin, which is where the page script runs, since any
@@ -242,7 +251,7 @@ internal fun pageColorFromMessage(
     if (!EditorGateway.instance.isBound(port) || !VSCodroidWebViewClient.isWorkbenchOrigin(origin, port)) return null
     if (message.type != WebMessageCompat.TYPE_STRING) return null
     val data = message.data
-    if (data == null || !Regex("#[0-9a-fA-F]{6}").matches(data)) return null
+    if (data == null || !OPAQUE_PAGE_COLOR.matches(data)) return null
     return (0xFF shl 24) or data.substring(1).toInt(16)
 }
 
@@ -372,6 +381,6 @@ internal fun readSavedPageColor(context: Context, port: Int, onColor: (Int?) -> 
  */
 internal fun savedPageColor(result: String?): Int? {
     val color = result?.removeSurrounding("\"") ?: return null
-    if (!Regex("#[0-9a-fA-F]{6}").matches(color)) return null
+    if (!OPAQUE_PAGE_COLOR.matches(color)) return null
     return (0xFF shl 24) or color.substring(1).toInt(16)
 }
