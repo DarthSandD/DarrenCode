@@ -23,11 +23,11 @@
   }
   function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
   var ICONS = {
-    harness: '<svg viewBox="0 0 24 24" fill="none" stroke="#5EE7FF" stroke-width="2" stroke-linecap="round"><path d="M4 17l6-5-6-5M12 19h8"/></svg>',
-    skills: '<svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.2 5.3L20 9l-4.2 3.9L17 19l-5-2.8L7 19l1.2-6.1L4 9l5.8-.7z"/></svg>',
-    router: '<svg viewBox="0 0 24 24" fill="none" stroke="#5EE7FF" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M7.2 11l9.4-3.8M7.2 13l9.4 3.8"/></svg>',
-    room: '<svg viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 2.8-4.5 5.5-4.5S13.7 16 14.5 19M16 5.5a3.2 3.2 0 010 5.6M17.5 14.7c1.7.6 2.7 1.9 3.2 4.3"/></svg>',
-    stack: '<svg viewBox="0 0 24 24" fill="none" stroke="#5EE7FF" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12.5l9 4.5 9-4.5M3 17l9 4.5 9-4.5" stroke="#A78BFA"/></svg>',
+    harness: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 17l6-5-6-5M12 19h8"/></svg>',
+    skills: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.2 5.3L20 9l-4.2 3.9L17 19l-5-2.8L7 19l1.2-6.1L4 9l5.8-.7z"/></svg>',
+    router: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M7.2 11l9.4-3.8M7.2 13l9.4 3.8"/></svg>',
+    room: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 2.8-4.5 5.5-4.5S13.7 16 14.5 19M16 5.5a3.2 3.2 0 010 5.6M17.5 14.7c1.7.6 2.7 1.9 3.2 4.3"/></svg>',
+    stack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12.5l9 4.5 9-4.5M3 17l9 4.5 9-4.5" stroke="currentColor"/></svg>',
     refresh: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 11-2.3-5.6M20 3v4h-4"/></svg>',
     search: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
     send: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
@@ -36,7 +36,7 @@
   function statusPill() {
     var s = state.status || {};
     var cls = s.tone === 'ok' ? 'ok' : (s.tone === 'down' ? 'down' : 'busy');
-    return '<span class="pill"><span class="dot ' + cls + '"></span>' + esc(s.label || 'Checking') + '</span>';
+    return '<span class="pill ' + cls + '">' + esc(s.label || 'Checking') + '</span>';
   }
   function meter(label, used, cap, violet) {
     var pct = cap > 0 ? Math.min(100, Math.round(used / cap * 100)) : 0;
@@ -46,7 +46,8 @@
   }
   function kv(rows) {
     return rows.map(function (r) {
-      return '<div class="kv"><span class="k">' + esc(r[0]) + '</span><span class="v">' + esc(r[1]) + '</span></div>';
+      var mono = /^(https?:|\d|127\.)/.test(String(r[1])) ? ' mono' : '';
+      return '<div class="kv"><span class="k">' + esc(r[0]) + '</span><span class="v' + mono + '">' + esc(r[1]) + '</span></div>';
     }).join('');
   }
   function notice(text, info) {
@@ -67,20 +68,20 @@
     out += '<div class="section"><h3>Memory</h3><div class="card">' +
       meter('MEMORY.md', L.memoryUsed || 0, L.memoryCap || 2200, false) +
       meter('USER.md', L.userUsed || 0, L.userCap || 1375, true) +
-      '<p style="color:var(--muted);margin:8px 0 0;font-size:13px">Bounded on purpose. When a cap fills, the agent consolidates instead of growing forever. Nothing writes itself: every change waits in the inbox for your approval.</p></div></div>';
+      '<p class="note" style="margin-top:10px">Bounded on purpose. When a cap fills, the agent consolidates instead of growing forever. Nothing writes itself: every change waits in the inbox for your approval.</p></div></div>';
     var inbox = L.inbox || [];
-    out += '<div class="section"><h3>Inbox, waiting on you (' + inbox.length + ')</h3>';
+    out += '<div class="section"><h3>Inbox, waiting on you: ' + inbox.length + ')</h3>';
     if (!inbox.length) {
       out += '<div class="card empty"><div class="big">Inbox is clear</div>Proposed memories and skills land here with where they came from. You approve or reject, nothing applies itself.</div>';
     } else {
-      out += inbox.map(function (item, i) {
-        return '<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">' +
+      out += '<div class="card">' + inbox.map(function (item, i) {
+        return '<div class="inboxitem"><div class="chiprow">' +
           chip(item.kind || 'memory', 'violet') + chip(item.source || 'session', 'cyan') + '</div>' +
-          '<div style="font-weight:650">' + esc(item.heading || item.title) + '</div>' +
-          '<p style="color:var(--muted);margin:4px 0 0;font-size:13px">' + esc(item.body || '') + '</p>' +
+          '<div class="head">' + esc(item.heading || item.title) + '</div>' +
+          '<p class="note" style="margin-top:4px">' + esc(item.body || '') + '</p>' +
           '<div class="btnrow"><button class="btn primary" data-act="inbox-approve" data-i="' + i + '">Approve</button>' +
           '<button class="btn danger" data-act="inbox-reject" data-i="' + i + '">Reject</button></div></div>';
-      }).join('');
+      }).join('') + '</div>';
     }
     out += '</div>';
     var journey = L.journey || [];
@@ -126,7 +127,7 @@
     }
     out += '<div class="stream" id="stream">';
     if (!stream.length) {
-      out += '<div class="empty" style="padding-top:36px"><div class="big">What should Styx build?</div>' +
+      out += '<div class="empty"><div class="big">What should Styx build?</div>' +
         'Describe a task. Tool calls, diffs, and approvals show here as cards, the same way Claude Code shows them. Type <code>/</code> for commands.</div>';
     }
     stream.forEach(function (m) {
@@ -157,7 +158,7 @@
       out += S.map(function (s) {
         return '<button class="row" data-act="session-open" data-id="' + esc(s.id) + '"><div class="grow">' +
           '<div class="name">' + esc(s.title || s.id) + '</div><div class="desc">' + esc(s.when || '') +
-          (s.cost ? ' · ' + esc(s.cost) : '') + '</div></div>' + chip(s.status || 'done', s.status === 'running' ? 'cyan' : 'green') + '</button>';
+          (s.cost ? ', ' + esc(s.cost) : '') + '</div></div>' + chip(s.status || 'done', s.status === 'running' ? 'cyan' : 'green') + '</button>';
       }).join('');
     }
     out += '</div></div>';
@@ -180,8 +181,8 @@
     });
     var counts = { active: 0, stale: 0, archived: 0 };
     all.forEach(function (s) { if (counts[s.state] != null) { counts[s.state]++; } });
-    var out = '<div class="grid" style="margin-bottom:12px">' +
-      '<div class="stat"><div class="v">' + all.length + '</div><div class="k">skills installed</div></div>' +
+    var out = '<div class="grid">' +
+      '<div class="stat"><div class="v">' + all.length + '</div><div class="k">installed</div></div>' +
       '<div class="stat"><div class="v">' + counts.active + '</div><div class="k">active</div></div>' +
       '<div class="stat"><div class="v">' + counts.stale + '</div><div class="k">stale</div></div>' +
       '<div class="stat"><div class="v">' + counts.archived + '</div><div class="k">archived</div></div></div>';
@@ -190,7 +191,7 @@
       out += '<div class="card empty"><div class="big">' + (all.length ? 'No match' : 'No skills found yet') + '</div>' +
         (all.length ? 'Try a different search.' : 'Add a folder with a SKILL.md under <code>~/.claude/skills</code>, then refresh. The body loads only when an agent invokes it, so a long library costs almost no context.') + '</div>';
     } else {
-      out += '<div class="card" style="padding:4px 14px">' + list.map(function (s, i) {
+      out += '<div class="card flush">' + list.map(function (s, i) {
         var tone = s.state === 'archived' ? 'red' : (s.state === 'stale' ? 'violet' : 'green');
         return '<button class="row" data-act="skill-open" data-i="' + all.indexOf(s) + '">' +
           '<div class="avatar">' + esc((s.name || '?')[0].toUpperCase()) + '</div>' +
@@ -207,7 +208,7 @@
     if (!s) { return skillsHtml(); }
     return '<button class="btn ghost" data-act="skill-back" style="margin-bottom:12px">Back to library</button>' +
       '<div class="card hero"><h2>' + esc(s.name) + '</h2><p>' + esc(s.description || 'No description in frontmatter.') + '</p>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' + chip(s.state || 'active', 'green') +
+      '<div class="chiprow" style="margin-top:12px;margin-bottom:0">' + chip(s.state || 'active', 'green') +
       chip(s.scope || 'personal', 'cyan') + (s.category ? chip(s.category, 'violet') : '') + '</div></div>' +
       '<div class="section" style="margin-top:14px"><h3>Progressive disclosure</h3><div class="card">' + kv([
         ['Metadata in prompt', 'name and description only'],
@@ -225,11 +226,11 @@
     if (!r.running) {
       out += notice('<b>Router is not answering at ' + esc(r.url || '') + '.</b> It starts with the editor. If it stays down, this build may have no router bundle, or the server log names the failure.');
     }
-    out += '<div class="grid" style="margin-bottom:12px">' +
+    out += '<div class="grid">' +
       '<div class="stat"><div class="v">' + (r.running ? 'Live' : 'Down') + '</div><div class="k">gateway</div></div>' +
       '<div class="stat"><div class="v">' + esc(r.port || 20128) + '</div><div class="k">local port</div></div>' +
-      '<div class="stat"><div class="v">' + esc(r.models != null ? r.models : '—') + '</div><div class="k">models routed</div></div>' +
-      '<div class="stat"><div class="v">' + esc(r.providers != null ? r.providers : '—') + '</div><div class="k">providers</div></div></div>';
+      '<div class="stat"><div class="v">' + esc(r.models != null ? r.models : 'n/a') + '</div><div class="k">models</div></div>' +
+      '<div class="stat"><div class="v">' + esc(r.providers != null ? r.providers : 'n/a') + '</div><div class="k">providers</div></div></div>';
     out += '<div class="section"><h3>Endpoint</h3><div class="card">' + kv([
       ['Base URL', r.url || 'http://127.0.0.1:20128/'],
       ['Health', r.note || (r.running ? 'answering' : 'no answer')],
@@ -238,7 +239,7 @@
     ]) + '<div class="btnrow"><button class="btn primary" data-act="open" ' + (r.running ? '' : 'disabled') + '>Open dashboard</button>' +
       '<button class="btn" data-act="refresh">Recheck</button></div></div></div>';
     var models = r.modelList || [];
-    out += '<div class="section"><h3>Models</h3><div class="card" style="padding:4px 14px">';
+    out += '<div class="section"><h3>Models</h3><div class="card flush">';
     if (!models.length) {
       out += '<div class="empty"><div class="big">No model list yet</div>' + (r.running ?
         'The gateway is up but did not return a model list to this panel. Open the dashboard to configure providers.' :
@@ -251,7 +252,7 @@
     }
     out += '</div></div>';
     out += '<div class="section"><h3>Route test</h3><div class="card">' +
-      '<p style="color:var(--muted);margin:0">Send one small request through the gateway and see which provider answers, with latency. Uses your configured keys, nothing leaves the phone except the provider call itself.</p>' +
+      '<p class="note">Send one small request through the gateway and see which provider answers, with latency. Uses your configured keys, nothing leaves the phone except the provider call itself.</p>' +
       (r.testResult ? '<pre>' + esc(r.testResult) + '</pre>' : '') +
       '<div class="btnrow"><button class="btn violet" data-act="route-test" ' + (r.running ? '' : 'disabled') + '>Test a route</button>' +
       '<button class="btn ghost" data-act="terminal">Terminal</button></div></div></div>';
@@ -265,11 +266,11 @@
     if (!r.running) {
       out += notice('<b>StyxRoom server is not answering at ' + esc(r.url || '') + '.</b> It starts with the editor. Recheck in a moment, or open the terminal to see the server log.');
     }
-    out += '<div class="grid" style="margin-bottom:12px">' +
-      '<div class="stat"><div class="v">' + (r.running ? 'Live' : 'Down') + '</div><div class="k">room server</div></div>' +
+    out += '<div class="grid">' +
+      '<div class="stat"><div class="v">' + (r.running ? 'Live' : 'Down') + '</div><div class="k">server</div></div>' +
       '<div class="stat"><div class="v">' + esc(r.port || 8787) + '</div><div class="k">local port</div></div>' +
-      '<div class="stat"><div class="v">' + esc(r.agents != null ? r.agents : '—') + '</div><div class="k">agents</div></div>' +
-      '<div class="stat"><div class="v">' + esc(r.sessions != null ? r.sessions : '—') + '</div><div class="k">sessions</div></div></div>';
+      '<div class="stat"><div class="v">' + esc(r.agents != null ? r.agents : 'n/a') + '</div><div class="k">agents</div></div>' +
+      '<div class="stat"><div class="v">' + esc(r.sessions != null ? r.sessions : 'n/a') + '</div><div class="k">sessions</div></div></div>';
     out += '<div class="section"><h3>Room</h3><div class="card">' + kv([
       ['Address', r.url || 'http://127.0.0.1:8787/'],
       ['Health', r.note || (r.running ? 'answering' : 'no answer')],
@@ -281,7 +282,7 @@
       '<button class="btn ghost" data-act="drive-restore">Restore</button></div>' +
       (r.driveResult ? '<pre>' + esc(r.driveResult) + '</pre>' : '') + '</div></div>';
     var agents = r.agentList || [];
-    out += '<div class="section"><h3>Agents in the room</h3><div class="card" style="padding:4px 14px">';
+    out += '<div class="section"><h3>Agents in the room</h3><div class="card flush">';
     if (!agents.length) {
       out += '<div class="empty"><div class="big">No agent list yet</div>Open the room to see who is inside. This panel shows the roster once the server reports it.</div>';
     } else {
@@ -299,16 +300,21 @@
   function stackHtml() {
     var parts = state.parts || [];
     var live = parts.filter(function (p) { return p.tone === 'ok'; }).length;
-    var out = '<div class="section"><h3>Parts · ' + live + ' of ' + parts.length + ' answering</h3>';
+    var out = '<div class="section"><h3>Parts, ' + live + ' of ' + parts.length + ' answering</h3><div class="card flush">';
     out += parts.map(function (p) {
       return '<button class="stackcard" data-act="launch" data-target="' + esc(p.id) + '">' +
-        '<div class="avatar">' + (ICONS[p.id] || ICONS.stack) + '</div>' +
+        '<div class="mark' + ((p.id === 'room' || p.id === 'skills') ? ' violet' : '') + '">' + (ICONS[p.id] || ICONS.stack) + '</div>' +
         '<div class="grow"><div class="name">' + esc(p.name) + '</div><div class="desc">' + esc(p.desc) + '</div></div>' +
         '<span class="chip ' + (p.tone === 'ok' ? 'green' : p.tone === 'down' ? 'red' : 'violet') + '">' + esc(p.label) + '</span>' +
-        '<span class="chev">›</span></button>';
+        '<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></button>';
     }).join('');
-    out += '</div><div class="section"><h3>Skill</h3><div class="card">' +
-      '<p style="color:var(--muted);margin:0">One SKILL.md for the whole stack. Agents use it to check health, route a model, open the room, load a skill.</p>' +
+    out += '</div></div><div class="section"><h3>On this phone</h3><div class="card">' + kv([
+      ['Router endpoint', '127.0.0.1:20128'],
+      ['Room endpoint', '127.0.0.1:8787'],
+      ['Scope', 'loopback only'],
+      ['Learning', 'inbox approval, never self-applied']
+    ]) + '</div></div><div class="section"><h3>Skill</h3><div class="card">' +
+      '<p class="note">One SKILL.md for the whole stack. Agents use it to check health, route a model, open the room, load a skill.</p>' +
       '<div class="btnrow"><button class="btn" data-act="open-skill">Open SKILL.md</button>' +
       '<button class="btn ghost" data-act="refresh">Recheck all</button></div></div></div>';
     return out;
@@ -339,8 +345,8 @@
     var s = state;
     return '<div class="composer"><div class="statusline">' +
       '<span>model <b>' + esc(s.model || 'router default') + '</b></span>' +
-      '<span>context <b>' + esc(s.contextPct != null ? s.contextPct + '%' : '—') + '</b></span>' +
-      '<span>cost <b>' + esc(s.cost || '—') + '</b></span>' +
+      '<span>context <b>' + esc(s.contextPct != null ? s.contextPct + '%' : 'n/a') + '</b></span>' +
+      '<span>cost <b>' + esc(s.cost || 'n/a') + '</b></span>' +
       '<span>mode <b>' + (s.planMode ? 'plan' : 'build') + '</b></span></div>' +
       '<div class="slash"><div id="slashmenu"></div><div class="inputrow">' +
       '<textarea id="prompt" rows="1" placeholder="Ask Styx to build or fix. / for commands"></textarea>' +
@@ -356,14 +362,14 @@
   function render() {
     var tabs = boot.tabs || [];
     document.getElementById('root').innerHTML =
-      '<div class="app"><header class="topbar"><div class="mark">' + (ICONS[app] || ICONS.stack) + '</div>' +
+      '<div class="app"><header class="topbar"><div class="mark' + ((app === 'room' || app === 'skills') ? ' violet' : '') + '">' + (ICONS[app] || ICONS.stack) + '</div>' +
       '<div class="titlewrap"><div class="title">' + esc(boot.heading || 'Styx') + '</div>' +
       '<div class="subtitle">' + esc(boot.subtitle || '') + '</div></div>' + statusPill() +
       '<button class="iconbtn" data-act="refresh" aria-label="Refresh">' + ICONS.refresh + '</button></header>' +
       (tabs.length > 1 ? '<nav class="tabs">' + tabs.map(function (t) {
         return '<button class="tab' + (t.id === tab ? ' active' : '') + '" data-tab="' + esc(t.id) + '">' + esc(t.label) + '</button>';
       }).join('') + '</nav>' : '') +
-      (app === 'harness' && tab === 'chat' && state.planMode ? '<div style="padding:10px 14px 0"><div class="planbanner" style="margin:0"><b>Plan mode</b><span style="color:var(--muted)">Reads and proposes. No edits until you approve.</span></div></div>' : '') +
+      (app === 'harness' && tab === 'chat' && state.planMode ? '<div class="planbanner"><b>Plan mode</b><span>Reads and proposes. No edits until you approve.</span></div>' : '') +
       '<main class="scroll" id="scroll">' + bodyHtml() + '</main>' + composerHtml() + '</div>';
     bind();
     var sc = document.getElementById('scroll');
