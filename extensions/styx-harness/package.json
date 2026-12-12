@@ -1,0 +1,69 @@
+{
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "darrencode.styxHarness.openTerminal",
+        "title": "Styx Harness: Open Terminal"
+      },
+      {
+        "command": "darrencode.styxHarness.showAbout",
+        "title": "Styx Harness: Show Parity and About"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "darrencode.styxHarness.openTerminal"
+        },
+        {
+          "command": "darrencode.styxHarness.showAbout"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "darrencode.styxHarness.openTerminal",
+          "group": "navigation",
+          "when": "view == styxHarness.about"
+        },
+        {
+          "command": "darrencode.styxHarness.showAbout",
+          "group": "navigation",
+          "when": "view == styxHarness.about"
+        }
+      ]
+    },
+    "views": {
+      "styx-harness": [
+        {
+          "id": "styxHarness.about",
+          "name": "Styx Harness",
+          "type": "webview"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "icon": "media/styx-harness.svg",
+          "id": "styx-harness",
+          "title": "Styx Harness"
+        }
+      ]
+    }
+  },
+  "description": "Terminal and about panel for the Styx coding agent CLI.",
+  "displayName": "Styx Harness",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./extension.js",
+  "name": "darrencode-styx-harness",
+  "publisher": "darrencode",
+  "version": "1.0.0"
+}

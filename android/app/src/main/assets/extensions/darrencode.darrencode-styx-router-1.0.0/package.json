@@ -1,0 +1,99 @@
+{
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "darrencode.styxRouter.openDashboard",
+        "title": "%command.styxRouter.openDashboard%"
+      },
+      {
+        "command": "darrencode.styxRouter.refresh",
+        "title": "%command.styxRouter.refresh%"
+      },
+      {
+        "command": "darrencode.styxRouter.openTerminal",
+        "title": "%command.styxRouter.openTerminal%"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "darrencode.styxRouter.openDashboard"
+        },
+        {
+          "command": "darrencode.styxRouter.refresh"
+        },
+        {
+          "command": "darrencode.styxRouter.openTerminal"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "darrencode.styxRouter.openDashboard",
+          "group": "navigation",
+          "when": "view == styxRouter.status"
+        },
+        {
+          "command": "darrencode.styxRouter.refresh",
+          "group": "navigation",
+          "when": "view == styxRouter.status"
+        },
+        {
+          "command": "darrencode.styxRouter.openTerminal",
+          "group": "navigation",
+          "when": "view == styxRouter.status"
+        }
+      ]
+    },
+    "views": {
+      "styx-router": [
+        {
+          "id": "styxRouter.status",
+          "name": "%view.status.name%",
+          "type": "webview"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "icon": "media/styx-router.svg",
+          "id": "styx-router",
+          "title": "%activitybar.title%"
+        }
+      ]
+    },
+    "configuration": {
+      "properties": {
+        "styxRouter.host": {
+          "default": "127.0.0.1",
+          "description": "%config.host.description%",
+          "type": "string"
+        },
+        "styxRouter.port": {
+          "default": 20128,
+          "description": "%config.port.description%",
+          "maximum": 65535,
+          "minimum": 1,
+          "type": "number"
+        }
+      },
+      "title": "Styx Router"
+    }
+  },
+  "description": "%description%",
+  "displayName": "%displayName%",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./extension.js",
+  "name": "darrencode-styx-router",
+  "publisher": "darrencode",
+  "version": "1.0.0",
+  "l10n": "./l10n"
+}

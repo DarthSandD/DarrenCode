@@ -1,0 +1,8 @@
+{
+  "displayName": "Styx Skills",
+  "description": "Lists the SKILL.md skills installed on this phone for your agents.",
+  "command.styxSkills.openPicker": "Styx Skills: Open Skill Picker",
+  "command.styxSkills.refresh": "Styx Skills: Recheck Installed Skills",
+  "view.picker.name": "Styx Skills",
+  "activitybar.title": "Styx Skills"
+}

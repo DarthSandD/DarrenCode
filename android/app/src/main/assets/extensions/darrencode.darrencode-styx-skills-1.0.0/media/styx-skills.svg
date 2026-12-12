@@ -1,0 +1,5 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Styx Skills activity bar icon: an open playbook. -->
+  <path d="M12 6 C10 4.6 7.2 4.2 4.5 4.8 V18.5 C7.2 17.9 10 18.3 12 19.7 C14 18.3 16.8 17.9 19.5 18.5 V4.8 C16.8 4.2 14 4.6 12 6 Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M12 6 V19.7" stroke="currentColor" stroke-width="1.5"/>
+</svg>
