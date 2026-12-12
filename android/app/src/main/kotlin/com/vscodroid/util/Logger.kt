@@ -4,7 +4,12 @@ import android.content.Context
 import android.util.Log
 
 object Logger {
-    private const val TAG_PREFIX = "VSCodroid"
+    /**
+     * The prefix every log tag carries, so `adb logcat -s DarrenCode.*` and a bug
+     * report both name the app. A constant rather than the resource: [Logger] is
+     * reached from threads with no context, and a log line is not worth a lookup.
+     */
+    private const val TAG_PREFIX = "DarrenCode"
     var debugEnabled = false
         private set
 

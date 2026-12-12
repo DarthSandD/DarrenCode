@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import com.google.android.play.core.assetpacks.AssetPackManagerFactory
 import com.vscodroid.util.Environment
+import com.vscodroid.R
 import com.vscodroid.util.Logger
 import io.mockk.Runs
 import io.mockk.every
@@ -63,6 +64,8 @@ class NonInteractiveShellEnvTest {
         every { Logger.e(any(), any(), any()) } just Runs
 
         context = mockk(relaxed = true)
+        // The shell warning prefix is the app name, lowercased.
+        every { context.getString(R.string.app_name) } returns "DarrenCode"
         every { context.filesDir } returns filesDir
         every { context.cacheDir } returns File(filesDir, "cache")
         every { context.applicationInfo } returns ApplicationInfo().apply {
@@ -313,7 +316,7 @@ class NonInteractiveShellEnvTest {
         )
 
         assertEquals(
-            1, out.count { it.startsWith("vscodroid: this folder is on shared storage") },
+            1, out.count { it.startsWith("darrencode: this folder is on shared storage") },
             "the cause was not named exactly once per shell: $out",
         )
         assertTrue(
@@ -344,7 +347,7 @@ class NonInteractiveShellEnvTest {
 
         val failed = runBash(cwd, bashEnvFile().path, "node() { return 7; }\nnpm install; echo \"status=\$?\"")
         assertFalse(
-            failed.any { it.startsWith("vscodroid:") },
+            failed.any { it.startsWith("darrencode:") },
             "a folder that can hold links was told it cannot: $failed",
         )
         assertTrue(failed.contains("status=7"), "the exit status did not survive: $failed")
@@ -364,7 +367,7 @@ class NonInteractiveShellEnvTest {
         python3() { [ "${'$'}1" = -P ] || echo NO_SAFE_PATH; printf '%s\n' "${'$'}ERRORS" > "${'$'}4"; return 3; }
     """.trimIndent() + "\n"
 
-    private val buildNote = "vscodroid: a package failed to build"
+    private val buildNote = "darrencode: a package failed to build"
 
     /**
      * A failed `pip install` names the cause once, and only when pip reported a
@@ -437,7 +440,7 @@ class NonInteractiveShellEnvTest {
         )
         assertFalse(out.contains("NO_SAFE_PATH"), "pip runs without -P, so the folder's own files come first: $out")
         assertFalse(
-            out.takeWhile { it != "---" }.any { it.startsWith("vscodroid:") },
+            out.takeWhile { it != "---" }.any { it.startsWith("darrencode:") },
             "a package that does not exist was told it failed to build: $out",
         )
         assertEquals(
@@ -555,7 +558,7 @@ class NonInteractiveShellEnvTest {
             """.trimIndent(),
         )
         assertEquals(
-            2, out.count { it.startsWith("vscodroid: tkinter") },
+            2, out.count { it.startsWith("darrencode: tkinter") },
             "an install of tkinter or tk was not told they are not included, or `pip show` was: $out",
         )
         assertFalse(out.any { it.startsWith(buildNote) }, "a missing tkinter was told it failed to build: $out")
@@ -581,11 +584,11 @@ class NonInteractiveShellEnvTest {
             """.trimIndent(),
         )
         assertFalse(
-            values.takeWhile { it != "---" }.any { it.startsWith("vscodroid: tkinter") },
+            values.takeWhile { it != "---" }.any { it.startsWith("darrencode: tkinter") },
             "an option's value was read as a package name: $values",
         )
         assertEquals(
-            3, values.dropWhile { it != "---" }.count { it.startsWith("vscodroid: tkinter") },
+            3, values.dropWhile { it != "---" }.count { it.startsWith("darrencode: tkinter") },
             "skipping option values also skipped a package, or the subcommand: $values",
         )
     }

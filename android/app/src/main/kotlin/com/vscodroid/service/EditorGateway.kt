@@ -75,7 +75,7 @@ internal class EditorGateway(
     // not be back in the pool when the client that takes its slot asks for its own.
     private val workers = ThreadPoolExecutor(
         0, slots * 2 + 2, 30, TimeUnit.SECONDS, SynchronousQueue(),
-        { task -> Thread(null, task, "VSCodroid editor relay", 256 * 1024L).apply { isDaemon = true } },
+        { task -> Thread(null, task, "DarrenCode editor relay", 256 * 1024L).apply { isDaemon = true } },
     )
 
     val boundPort: Int?
@@ -122,7 +122,7 @@ internal class EditorGateway(
         }
         listener = channel
         opened++
-        acceptThread = Thread({ accept(channel) }, "VSCodroid editor listener").apply {
+        acceptThread = Thread({ accept(channel) }, "DarrenCode editor listener").apply {
             isDaemon = true
             start()
         }

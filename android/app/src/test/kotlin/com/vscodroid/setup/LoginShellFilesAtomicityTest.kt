@@ -1,6 +1,7 @@
 package com.vscodroid.setup
 
 import android.content.Context
+import com.vscodroid.R
 import com.vscodroid.util.Environment
 import com.vscodroid.util.Logger
 import io.mockk.Runs
@@ -78,6 +79,8 @@ class LoginShellFilesAtomicityTest {
         // Pinned so the welcome README lands somewhere this test can read,
         // rather than at whatever a relaxed mock invents for the external dir.
         every { context.getExternalFilesDir(null) } returns File(filesDir, "external")
+        // The welcome README opens with the app's name, which is a resource now.
+        every { context.getString(R.string.app_name) } returns "DarrenCode"
 
         File(filesDir, "home").mkdirs()
     }
@@ -205,7 +208,7 @@ class LoginShellFilesAtomicityTest {
 
         invoke("createWelcomeProject")
 
-        assertTrue(welcome.readText().contains("# Welcome to VSCodroid"))
+        assertTrue(welcome.readText().contains("# Welcome to DarrenCode"))
     }
 
     /**
@@ -233,7 +236,7 @@ class LoginShellFilesAtomicityTest {
         blocker.close()
         invoke("createWelcomeProject")
         val delivered = welcome.readText()
-        assertTrue(delivered.startsWith("# Welcome to VSCodroid\n"))
+        assertTrue(delivered.startsWith("# Welcome to DarrenCode\n"))
         assertTrue(delivered.contains("`${welcome.parentFile!!.absolutePath}/`"))
         invoke("createWelcomeProject")
         assertEquals(delivered, welcome.readText())

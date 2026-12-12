@@ -3,6 +3,7 @@ package com.vscodroid.setup
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import com.vscodroid.util.Environment
+import com.vscodroid.R
 import com.vscodroid.util.Logger
 import io.mockk.Runs
 import io.mockk.every
@@ -59,6 +60,7 @@ class ShellFunctionSpellingTest {
             nativeLibraryDir = "/data/app/~~hash==/com.vscodroid-hash==/lib/arm64"
         }
         every { context.getExternalFilesDir(null) } returns File(filesDir, "external")
+        every { context.getString(R.string.app_name) } returns APP_NAME
 
         bashrc = File(filesDir, "home/.bashrc")
         bashrc.parentFile?.mkdirs()
@@ -167,9 +169,9 @@ class ShellFunctionSpellingTest {
 
     @Test
     fun `the blocks this app writes now are the frozen ones of the last release, respelled`() {
-        assertEquals(npmBashFunctions(), modernizeBlock(LEGACY_NPM_V1_2))
-        assertEquals(pipBashFunctions(), modernizeBlock(LEGACY_PIP_V1_6))
-        assertEquals(claudeBashFunction(), modernizeBlock(LEGACY_CLAUDE_V1_4))
+        assertEquals(npmBashFunctions(APP_NAME), modernizeBlock(LEGACY_NPM_V1_2))
+        assertEquals(pipBashFunctions(APP_NAME), modernizeBlock(LEGACY_PIP_V1_6))
+        assertEquals(claudeBashFunction(APP_NAME), modernizeBlock(LEGACY_CLAUDE_V1_4))
         assertTrue(modernizeBlock(LEGACY_SSH_V1_7).contains("function ssh {"), "ssh is not respelled")
         assertEquals(
             String(PROMPT_BLOCK.toByteArray(), Charsets.ISO_8859_1),
@@ -372,6 +374,9 @@ class ShellFunctionSpellingTest {
     }
 
     companion object {
+        /** The app name the blocks are built with, and the stub above answers. */
+        const val APP_NAME = "DarrenCode"
+
         @JvmStatic
         fun blocks(): List<Int> = LEGACY_FUNCTION_BLOCKS.indices.toList()
 

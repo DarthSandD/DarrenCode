@@ -2,6 +2,7 @@ package com.vscodroid.setup
 
 import android.content.Context
 import android.content.res.AssetManager
+import com.vscodroid.R
 import com.vscodroid.util.Logger
 import io.mockk.Runs
 import io.mockk.every
@@ -33,6 +34,10 @@ import java.nio.file.Files
  */
 class PipConfigTest {
 
+    private companion object {
+        const val APP_NAME = "DarrenCode"
+    }
+
     @TempDir
     lateinit var filesDir: File
 
@@ -41,6 +46,9 @@ class PipConfigTest {
     private val users get() = File(filesDir, "home/.config/pip/pip.conf")
 
     private val url = wheelhouseUrl("3.14")
+
+    /** The header is a function of the app name now, so the test names it once. */
+    private val HEADER get() = pipConfHeader(APP_NAME)
 
     @BeforeEach
     fun setUp() {
@@ -52,6 +60,7 @@ class PipConfigTest {
         context = mockk(relaxed = true)
         every { context.filesDir } returns filesDir
         every { context.assets } returns assets
+        every { context.getString(R.string.app_name) } returns APP_NAME
     }
 
     @AfterEach
@@ -62,7 +71,7 @@ class PipConfigTest {
         FirstRunSetup(context).ensurePipConfig()
 
         val text = owned.readText()
-        assertTrue(text.startsWith(PIP_CONF_HEADER), "the file cannot be recognised as ours next launch")
+        assertTrue(text.startsWith(HEADER), "the file cannot be recognised as ours next launch")
         assertEquals(1, text.lines().count { it.trim() == "[global]" })
         assertTrue(text.contains("find-links = $url"), "pip is not shown the wheelhouse")
         assertTrue(text.contains("prefer-binary = true"))
@@ -73,11 +82,11 @@ class PipConfigTest {
     @Test
     fun `a file this app wrote earlier is brought up to date`() {
         owned.parentFile!!.mkdirs()
-        owned.writeText("$PIP_CONF_HEADER\n[global]\nfind-links = https://old.test/wheels.html\n")
+        owned.writeText("$HEADER\n[global]\nfind-links = https://old.test/wheels.html\n")
 
         FirstRunSetup(context).ensurePipConfig()
 
-        assertEquals(pipConfigContent("3.14"), owned.readText())
+        assertEquals(pipConfigContent("3.14", APP_NAME), owned.readText())
     }
 
     @Test
@@ -131,7 +140,7 @@ class PipConfigTest {
 
         FirstRunSetup(context).ensurePipConfig()
 
-        assertEquals(pipConfigContent("3.14"), owned.readText())
+        assertEquals(pipConfigContent("3.14", APP_NAME), owned.readText())
     }
 
     @Test
@@ -141,7 +150,7 @@ class PipConfigTest {
 
         FirstRunSetup(context).ensurePipConfig()
 
-        assertEquals(pipConfigContent("3.14"), owned.readText())
+        assertEquals(pipConfigContent("3.14", APP_NAME), owned.readText())
     }
 
     /**
@@ -150,7 +159,7 @@ class PipConfigTest {
      */
     @Test
     fun `a file that cannot be read is not replaced`() {
-        val stale = "$PIP_CONF_HEADER\n[global]\nfind-links = https://old.test/wheels.html\n"
+        val stale = "$HEADER\n[global]\nfind-links = https://old.test/wheels.html\n"
         owned.parentFile!!.mkdirs()
         owned.writeText(stale)
         owned.setReadable(false)
@@ -178,21 +187,21 @@ class PipConfigTest {
         FirstRunSetup(context).ensurePipConfig()
 
         assertTrue(Files.isSymbolicLink(owned.toPath()), "the link was replaced by a copy")
-        assertEquals(pipConfigContent("3.14"), target.readText())
+        assertEquals(pipConfigContent("3.14", APP_NAME), target.readText())
     }
 
     /** Brought up to date like an unlinked one, in the file the link names, and the link stays. */
     @Test
     fun `a linked pip conf this app wrote earlier is brought up to date through the link`() {
         val target = File(filesDir, "projects/dotfiles/pip.conf").apply { parentFile!!.mkdirs() }
-        target.writeText("$PIP_CONF_HEADER\n[global]\nfind-links = https://old.test/wheels.html\n")
+        target.writeText("$HEADER\n[global]\nfind-links = https://old.test/wheels.html\n")
         owned.parentFile!!.mkdirs()
         Files.createSymbolicLink(owned.toPath(), target.toPath())
 
         FirstRunSetup(context).ensurePipConfig()
 
         assertTrue(Files.isSymbolicLink(owned.toPath()), "the link was replaced by a copy")
-        assertEquals(pipConfigContent("3.14"), target.readText())
+        assertEquals(pipConfigContent("3.14", APP_NAME), target.readText())
     }
 
     /** A link into a folder that has gone is left as it is, and the folder is not made again. */

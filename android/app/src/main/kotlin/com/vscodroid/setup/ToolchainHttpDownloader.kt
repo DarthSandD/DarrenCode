@@ -49,6 +49,14 @@ internal class ToolchainHttpDownloader(private val manager: ToolchainManager) {
         private const val MAX_RETRIES = 2
         private const val DOWNLOAD_BUFFER_SIZE = 8192
         private const val MAX_REDIRECTS = 5
+
+        /**
+         * What the download names itself, in the spelling a user agent has to have:
+         * ASCII, no spaces. It is the app's name, so a rename reaches the one place a
+         * remote server sees it. A constant rather than a resource because this runs
+         * off the main thread and has no context to resolve one.
+         */
+        private const val USER_AGENT = "DarrenCode"
     }
 
     /** Disconnects an active HTTP request off the calling thread so UI cancel stays non-blocking. */
@@ -355,7 +363,7 @@ internal class ToolchainHttpDownloader(private val manager: ToolchainManager) {
                 conn.connectTimeout = HTTP_TIMEOUT_MS
                 conn.readTimeout = HTTP_TIMEOUT_MS
                 conn.instanceFollowRedirects = false
-                conn.setRequestProperty("User-Agent", "VSCodroid")
+                conn.setRequestProperty("User-Agent", USER_AGENT)
                 conn.setRequestProperty("Accept-Encoding", "identity")
                 requestHeaders.forEach { (name, value) -> conn.setRequestProperty(name, value) }
 
@@ -507,7 +515,7 @@ internal class ToolchainHttpDownloader(private val manager: ToolchainManager) {
             conn.readTimeout = HTTP_TIMEOUT_MS
             conn.instanceFollowRedirects = false
             conn.requestMethod = "HEAD"
-            conn.setRequestProperty("User-Agent", "VSCodroid")
+            conn.setRequestProperty("User-Agent", USER_AGENT)
             val code = conn.responseCode
             return when {
                 code in 300..399 ->
@@ -553,7 +561,7 @@ internal class ToolchainHttpDownloader(private val manager: ToolchainManager) {
             conn.readTimeout = HTTP_TIMEOUT_MS
             conn.instanceFollowRedirects = false
             conn.requestMethod = "HEAD"
-            conn.setRequestProperty("User-Agent", "VSCodroid")
+            conn.setRequestProperty("User-Agent", USER_AGENT)
             val code = conn.responseCode
             return when {
                 code in 200..399 -> true

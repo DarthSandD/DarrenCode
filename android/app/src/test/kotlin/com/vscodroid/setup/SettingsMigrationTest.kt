@@ -24,6 +24,7 @@ import java.io.File
 import java.nio.file.Files
 import java.io.IOException
 import java.lang.reflect.InvocationTargetException
+import com.vscodroid.R
 
 /**
  * Tests the one-shot move of settings.json from the path this app used to write
@@ -70,6 +71,8 @@ class SettingsMigrationTest {
         every { Logger.e(any(), any(), any()) } just Runs
 
         context = mockk(relaxed = true)
+        // The shell blocks and the pip header name the app, which is a resource now.
+        every { context.getString(R.string.app_name) } returns "DarrenCode"
         every { context.filesDir } returns filesDir
         every { context.applicationInfo } returns ApplicationInfo().apply {
             nativeLibraryDir = "/data/app/~~hash==/com.vscodroid-hash==/lib/arm64"

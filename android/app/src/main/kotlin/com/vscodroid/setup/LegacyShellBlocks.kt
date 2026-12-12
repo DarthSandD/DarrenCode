@@ -43,6 +43,11 @@ private val OLD_DEFINITION = Regex("""(?m)^([A-Za-z_][A-Za-z0-9_]*)\(\) \{""")
 internal fun modernizeBlock(block: String): String =
     OLD_DEFINITION.replace(block) { "function ${it.groupValues[1]} {" }
         .replace("function pip3 { pip \"\$@\"; }", "function pip3 { \\pip \"\$@\"; }")
+        // The prefix on these warnings names the app, and the app was renamed. The
+        // frozen blocks keep the wording that release wrote, which is what the
+        // fixtures are for; this turns it into what this release writes, beside
+        // the respelling above.
+        .replace("\"vscodroid: ", "\"darrencode: ")
 
 
 /**

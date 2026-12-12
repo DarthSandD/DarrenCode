@@ -636,6 +636,7 @@ internal fun FirstRunSetup.writeSshConfig(): Boolean {
  * Safe to call on every launch: only appends if functions are missing.
  */
 internal fun FirstRunSetup.createNpmWrappersImpl() {
+    val appName = getString(R.string.app_name)
     val nativeLibDir = context.applicationInfo.nativeLibraryDir
     val filesDir = context.filesDir.absolutePath
     val npmCliJs = "$filesDir/usr/lib/node_modules/npm/bin/npm-cli.js"
@@ -669,8 +670,8 @@ internal fun FirstRunSetup.createNpmWrappersImpl() {
         // carrying the bytes through is what keeps that property.
         val existing = bashrc.readBytes()
         val original = String(existing, Charsets.ISO_8859_1)
-        val withCurrentClaude = original.replace(legacyClaudeBlock, claudeBashFunction())
-            .replace(legacyClaudeBlockFrom110, claudeBashFunction())
+        val withCurrentClaude = original.replace(legacyClaudeBlock, claudeBashFunction(appName))
+            .replace(legacyClaudeBlockFrom110, claudeBashFunction(appName))
         // The blocks earlier releases appended come to the current spelling, each only when it is exactly the
         // text that release wrote (see [modernizeLegacyBlocks]). Before the guards below, which count the
         // definitions in what is left.
@@ -684,7 +685,7 @@ internal fun FirstRunSetup.createNpmWrappersImpl() {
         // matches `npm()`, so that guard froze whatever the release which
         // first wrote the file happened to say.
         if (!content.contains(npmBlockMarker)) {
-            additions.append(npmBashFunctions())
+            additions.append(npmBashFunctions(appName))
             added += "npm/npx"
         }
         // Its own guard, for the reason the npm block's is separate: a build
@@ -703,7 +704,7 @@ internal fun FirstRunSetup.createNpmWrappersImpl() {
         }
         // Migrate only the exact older block; keep any custom function.
         if (!CLAUDE_DEFINITION.containsMatchIn(content)) {
-            additions.append(claudeBashFunction())
+            additions.append(claudeBashFunction(appName))
             added += "claude"
         }
         // Its own guard, for the reason the claude block states: every
@@ -719,7 +720,7 @@ internal fun FirstRunSetup.createNpmWrappersImpl() {
         val theirOwnPip = PIP_DEFINITION.findAll(content).count() > ourPipBlocks ||
             PIP3_DEFINITION.findAll(content).count() > ourPipBlocks
         if (!content.contains(pipBlockMarker) && !theirOwnPip) {
-            additions.append(pipBashFunctions())
+            additions.append(pipBashFunctions(appName))
             added += "pip/pip3"
         }
         // Each OpenSSH command block opens with its own header and defines one
@@ -1011,9 +1012,16 @@ internal fun FirstRunSetup.repairTruncatedSetupFilesImpl() {
             val bytes = runCatching { bashrc.readBytes() }.getOrNull()
             val text = bytes?.let { String(it, Charsets.UTF_8) }
             val emptied = text != null && isLeftBlank(text)
-            val afterHeader = text
-                ?.takeIf { it.startsWith(BASHRC_HEADER) && !it.contains("export PROJECTS_DIR") }
-                ?.removePrefix(BASHRC_HEADER)
+            // Either wording: a file written before the rename starts with the
+            // legacy line, and one written since starts with the current one.
+            val header = text?.let { written ->
+                listOf(BASHRC_HEADER, LEGACY_BASHRC_HEADER).firstOrNull(written::startsWith)
+            }
+            val afterHeader = if (header != null && !text.contains("export PROJECTS_DIR")) {
+                text.removePrefix(header)
+            } else {
+                null
+            }
             val headerWithoutBody = afterHeader != null
             // A header with nothing after it is a cut-short copy of ours, and so is text that is no more than
             // the beginning of what this app writes there ([isCutShortStockBashrc]). Any other text is a
@@ -1022,7 +1030,11 @@ internal fun FirstRunSetup.repairTruncatedSetupFilesImpl() {
             // the only trace, so it is left as it is.
             val beyondHeader = afterHeader != null && !isLeftBlank(afterHeader)
             val editedByPerson = beyondHeader &&
-                !isCutShortStockBashrc(String(bytes ?: ByteArray(0), Charsets.ISO_8859_1).removePrefix(BASHRC_HEADER))
+                !isCutShortStockBashrc(
+                    listOf(BASHRC_HEADER, LEGACY_BASHRC_HEADER)
+                        .fold(String(bytes ?: ByteArray(0), Charsets.ISO_8859_1)) { rest, line -> rest.removePrefix(line) },
+                    getString(R.string.app_name),
+                )
             // And a link is the file they keep elsewhere, often in a repository other machines read:
             // the rewrite would put this device's paths into what the link names. Left as it is.
             val linked = beyondHeader && Files.isSymbolicLink(bashrc.toPath())
@@ -1297,6 +1309,7 @@ internal fun FirstRunSetup.ensureToolchainEnvSourcingImpl() {
  * those same substitutions.
  */
 internal fun FirstRunSetup.createBashEnvFileImpl() {
+    val appName = getString(R.string.app_name)
     val envFile = File(Environment.getBashEnvPath(context))
     // platform-fix.js reaches a shell through NODE_OPTIONS, and VS Code deletes
     // NODE_OPTIONS from the extension host's environment. A bash the extension
@@ -1314,8 +1327,8 @@ case " ${'$'}{NODE_OPTIONS-} " in
     *) export NODE_OPTIONS="--require=$platformFix${'$'}{NODE_OPTIONS:+ ${'$'}NODE_OPTIONS}" ;;
 esac
 """
-    val content = BASH_ENV_HEADER + preload + npmBashFunctions() + claudeBashFunction() +
-        pipBashFunctions() + styxrouterBashFunctions() + sshBashFunction() + scpBashFunction() + sftpBashFunction() + """
+    val content = BASH_ENV_HEADER + preload + npmBashFunctions(appName) + claudeBashFunction(appName) +
+        pipBashFunctions(appName) + styxrouterBashFunctions() + sshBashFunction() + scpBashFunction() + sftpBashFunction() + """
 
 # On-demand toolchain env vars
 [ -f "${'$'}HOME/.vscodroid/toolchain-env.sh" ] && . "${'$'}HOME/.vscodroid/toolchain-env.sh"
@@ -1594,7 +1607,7 @@ function styxrouter {
  * expanded in the BODY of a function when it is defined, which is why `pip3`
  * calls `\pip` and not `pip`: with `alias pip=pip3` the second would call itself.
  */
-internal fun npmBashFunctions(): String = """
+internal fun npmBashFunctions(appName: String): String = """
 
 # npm/npx: shell functions (SELinux blocks exec of scripts under filesDir)
 # VSCODROID_PLATFORM_FIX=1: override process.platform to "linux" for npm only
@@ -1634,9 +1647,9 @@ function __vscodroid_symlink_note {
         return 0
     fi
     __VSCODROID_SYMLINK_NOTED=1
-    echo "vscodroid: this folder is on shared storage, which cannot hold symbolic links," >&2
-    echo "vscodroid: so npm cannot create node_modules/.bin here. Move the project to" >&2
-    echo "vscodroid: internal storage and open it there:  mv \"${'$'}PWD\" ~/" >&2
+    echo "${appName.lowercase()}: this folder is on shared storage, which cannot hold symbolic links," >&2
+    echo "${appName.lowercase()}: so npm cannot create node_modules/.bin here. Move the project to" >&2
+    echo "${appName.lowercase()}: internal storage and open it there:  mv \"${'$'}PWD\" ~/" >&2
 }
 """
 
@@ -1659,7 +1672,7 @@ function __vscodroid_symlink_note {
  * `python3` and not `python`, because [setupToolSymlinks] guarantees the
  * first and the second is only conventionally the same thing.
  */
-internal fun pipBashFunctions(): String = """
+internal fun pipBashFunctions(appName: String): String = """
 
 $PIP_BLOCK_HEADER pip is installed as a library, not as a program:
 # its console script is a #! text file under filesDir, which SELinux refuses to
@@ -1763,18 +1776,18 @@ function __vscodroid_pip_explain {
     done
     [ "${'$'}__command" = install ] || return 0
     if [ -n "${'$'}__tk" ]; then
-        echo "vscodroid: tkinter and turtle are not included, and pip cannot add them;" >&2
-        echo "vscodroid: 'tk' on PyPI is an unrelated package." >&2
-        echo "vscodroid: https://rmyndharis.github.io/VSCodroid/guide.html#python-packages-written-in-c" >&2
+        echo "${appName.lowercase()}: tkinter and turtle are not included, and pip cannot add them;" >&2
+        echo "${appName.lowercase()}: 'tk' on PyPI is an unrelated package." >&2
+        echo "${appName.lowercase()}: https://rmyndharis.github.io/VSCodroid/guide.html#python-packages-written-in-c" >&2
     fi
     [ "${'$'}__status" -eq 0 ] && return 0
     [ -n "${'$'}{__VSCODROID_PIP_NOTED-}" ] && return 0
     grep -qE 'Failed building |metadata.generation.failed| when getting requirements to build' "${'$'}__errors" 2>/dev/null || return 0
     __VSCODROID_PIP_NOTED=1
-    echo "vscodroid: a package failed to build. Native builds may need the optional C/C++ toolchain" >&2
-    echo "vscodroid: and Android-compatible dependencies, or a compatible prebuilt wheel." >&2
-    echo "vscodroid: Check pip's error output for the cause." >&2
-    echo "vscodroid: https://rmyndharis.github.io/VSCodroid/guide.html#python-packages-written-in-c" >&2
+    echo "${appName.lowercase()}: a package failed to build. Native builds may need the optional C/C++ toolchain" >&2
+    echo "${appName.lowercase()}: and Android-compatible dependencies, or a compatible prebuilt wheel." >&2
+    echo "${appName.lowercase()}: Check pip's error output for the cause." >&2
+    echo "${appName.lowercase()}: https://rmyndharis.github.io/VSCodroid/guide.html#python-packages-written-in-c" >&2
 }
 """
 
@@ -1810,7 +1823,7 @@ function __vscodroid_pip_explain {
  * `expanduser("~")` rather than a platformdirs lookup, so it is the same
  * file whatever environment pip runs in.
  *
- * Owned only while it carries [PIP_CONF_HEADER] or is blank: a
+ * Owned only while it carries [pipConfHeader] or is blank: a
  * `~/.pip/pip.conf` a user wrote themselves, or one that cannot be read, is
  * left alone, and pip then simply reads theirs. Rewritten on every launch
  * otherwise, so a changed URL reaches a device already in someone's hands
@@ -1820,7 +1833,9 @@ internal fun FirstRunSetup.ensurePipConfigImpl() {
     val runtime = pythonRuntimeInAssets() ?: return
     val minor = runtime.removePrefix("libpython").removeSuffix(".so")
     val conf = File(context.filesDir, "home/.pip/pip.conf")
-    val content = pipConfigContent(minor)
+    val appName = getString(R.string.app_name)
+    val content = pipConfigContent(minor, appName)
+    val header = pipConfHeader(appName)
     holdingWriteLock(conf) {
         val existing = if (conf.exists()) {
             // A file that cannot be read may be the user's, and is left alone.
@@ -1834,7 +1849,7 @@ internal fun FirstRunSetup.ensurePipConfigImpl() {
         if (existing == content) return@holdingWriteLock
         // Blank is ours, as it is for .bashrc and settings.json.
         val blank = existing != null && isLeftBlank(existing)
-        if (existing != null && !blank && !existing.startsWith(PIP_CONF_HEADER)) {
+        if (existing != null && !blank && !existing.startsWith(header)) {
             Logger.i(tag, "Left ${conf.path} alone: it was not written by this app")
             return@holdingWriteLock
         }
@@ -2011,7 +2026,7 @@ private val legacyClaudeBlockFrom110 =
  * terminal and the extension are always on the same version, and the glob
  * picks up whatever version is installed without this needing to change.
  */
-internal fun claudeBashFunction(): String = """
+internal fun claudeBashFunction(appName: String): String = """
 
 # claude: the CLI the Claude Code extension brings with it. Started through
 # libclaude-launch.so, which execs musl's loader with the seccomp shim as its
@@ -2060,7 +2075,7 @@ internal fun FirstRunSetup.createWelcomeProjectImpl() {
     val welcomeFile = File(projectsDir, "README.md")
     if (!welcomeFile.exists()) {
         val content = """
-            # Welcome to VSCodroid
+            # Welcome to ${getString(R.string.app_name)}
 
             This is your default projects directory. Create folders here to start coding.
 
@@ -2285,7 +2300,7 @@ internal fun FirstRunSetup.createTmuxConfImpl() {
 /** The guardless half of [createTmuxConf], through a link at the path. */
 internal fun FirstRunSetup.writeTmuxConf(): Boolean {
     val content = """
-        # VSCodroid tmux configuration
+        # ${getString(R.string.app_name)} tmux configuration
         set -g mouse on
         set -g default-terminal "xterm-256color"
         set -g history-limit 10000
@@ -2322,7 +2337,17 @@ internal const val LINKED_SETTINGS_UNWRITTEN =
  * this line with nothing that should follow it, and if the writer's wording
  * moved the repair would silently stop recognising its own output.
  */
-private const val BASHRC_HEADER = "# VSCodroid bash configuration"
+internal const val BASHRC_HEADER = "# DarrenCode bash configuration"
+
+/**
+ * The first line earlier versions wrote.
+ *
+ * Kept because recognition, not writing, is what needs it: an install that
+ * upgrades carries a `.bashrc` starting with this line, and a repair that only
+ * knew the current one would treat that file as the person's own and stop
+ * fixing a shell it wrote itself. Nothing writes this any more.
+ */
+internal const val LEGACY_BASHRC_HEADER = "# VSCodroid bash configuration"
 
 
 /** What [ensureToolchainEnvSourcing] appends to a `.bashrc` that does not source the toolchain file. */
@@ -2351,9 +2376,10 @@ private fun latin1View(text: String) = String(text.toByteArray(), Charsets.ISO_8
  * are where a power loss took the text and kept the length (f2fs), so they are not held against it. A person's
  * own text is not a prefix of any of this, and neither is a block they have changed.
  */
-private fun isCutShortStockBashrc(afterHeader: String): Boolean {
+private fun isCutShortStockBashrc(afterHeader: String, appName: String): Boolean {
     val appended = LEGACY_FUNCTION_BLOCKS + listOf(
-        npmBashFunctions(), pipBashFunctions(), claudeBashFunction(), sshBashFunction(), scpBashFunction(),
+        npmBashFunctions(appName), pipBashFunctions(appName), claudeBashFunction(appName),
+        sshBashFunction(), scpBashFunction(),
         sftpBashFunction(), TOOLCHAIN_SOURCING_BLOCK,
     ).map(::latin1View)
     // The NULs a power loss leaves where the end of the text was are no part of what the person wrote.
@@ -2380,7 +2406,7 @@ private val DEVICE_NPMRC_LINE =
  * `.bashrc` beside it is the opposite: appended to, never regenerated, so a user
  * may edit that one freely.
  */
-private const val BASH_ENV_HEADER = """# VSCodroid: sourced by NON-INTERACTIVE bash through BASH_ENV.
+private const val BASH_ENV_HEADER = """# DarrenCode: sourced by NON-INTERACTIVE bash through BASH_ENV.
 # Generated at every launch -- edit ~/.bashrc instead, which is yours.
 #
 # npm, npx, pip, claude and the toolchain binaries are shell functions because

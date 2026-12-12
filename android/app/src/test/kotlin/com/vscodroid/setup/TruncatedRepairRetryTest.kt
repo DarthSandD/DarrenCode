@@ -58,6 +58,12 @@ import java.nio.file.Paths
  */
 class TruncatedRepairRetryTest {
 
+    private companion object {
+        /** The app name the shell blocks are built with, matching the stub below. */
+        const val APP_NAME = "DarrenCode"
+    }
+
+
     @TempDir
     lateinit var filesDir: File
 
@@ -76,6 +82,7 @@ class TruncatedRepairRetryTest {
         every { Logger.e(any(), any(), any()) } just Runs
 
         context = mockk(relaxed = true)
+        every { context.getString(R.string.app_name) } returns APP_NAME
         every { context.filesDir } returns filesDir
         every { context.applicationInfo } returns ApplicationInfo().apply {
             nativeLibraryDir = "/data/app/~~hash==/com.vscodroid-hash==/lib/arm64"
@@ -197,13 +204,13 @@ class TruncatedRepairRetryTest {
      */
     @Test
     fun `our own blocks appended after a cut-short copy leave it ours and after a person's text leave it theirs`() {
-        bashrc.writeText(cutShort + npmBashFunctions() + claudeBashFunction())
+        bashrc.writeText(cutShort + npmBashFunctions(APP_NAME) + claudeBashFunction(APP_NAME))
 
         FirstRunSetup(context).repairTruncatedSetupFiles()
 
         assertTrue(bashrc.readText().contains("export PROJECTS_DIR"), "a copy that is still ours was left as it was")
 
-        val own = theirs + npmBashFunctions()
+        val own = theirs + npmBashFunctions(APP_NAME)
         bashrc.writeText(own)
 
         FirstRunSetup(context).repairTruncatedSetupFiles()

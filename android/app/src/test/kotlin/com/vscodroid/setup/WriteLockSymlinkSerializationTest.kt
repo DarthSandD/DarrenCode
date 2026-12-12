@@ -24,6 +24,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
+import com.vscodroid.R
 
 /**
  * Verifies that [holdingWriteLock] resolves symlink targets to match [writeAtomically]
@@ -48,6 +49,8 @@ class WriteLockSymlinkSerializationTest {
         every { Logger.e(any(), any(), any()) } just Runs
 
         context = mockk(relaxed = true)
+        // The shell blocks and the pip header name the app, which is a resource now.
+        every { context.getString(R.string.app_name) } returns "DarrenCode"
         every { context.filesDir } returns filesDir
         every { context.cacheDir } returns File(filesDir, "cache").apply { mkdirs() }
         every { context.applicationInfo } returns ApplicationInfo().apply {

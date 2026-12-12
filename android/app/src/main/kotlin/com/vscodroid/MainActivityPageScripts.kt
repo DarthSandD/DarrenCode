@@ -3636,7 +3636,7 @@ internal fun MainActivity.injectBridgeRelay() {
                         ch.postMessage({
                             id: d.id, ok: false,
                             error: 'The installed Android System WebView cannot scale the interface. ' +
-                                'Update it from Google Play, then reopen VSCodroid.'
+                                'Update it from Google Play, then reopen ${getString(R.string.app_name)}.'
                         });
                     } else if (d.cmd === 'openExternalUrl') {
                         // The only branch here whose bridge method can decline. Every
@@ -3687,7 +3687,7 @@ internal fun MainActivity.injectBridgeRelay() {
                         // worth most.
                         ch.postMessage({
                             id: d.id, ok: false,
-                            error: 'VSCodroid does not know the command ' + d.cmd
+                            error: '${getString(R.string.app_name)} does not know the command ' + d.cmd
                         });
                     }
                 } catch(err) {

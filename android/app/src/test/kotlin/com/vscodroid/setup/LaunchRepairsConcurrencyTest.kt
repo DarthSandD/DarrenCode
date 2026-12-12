@@ -19,6 +19,7 @@ import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import com.vscodroid.R
 
 /**
  * Two launches at once over one install, on real files: the `.bashrc` writers among the launch repairs each read the
@@ -60,6 +61,8 @@ class LaunchRepairsConcurrencyTest {
         File(filesDir, "home/.bashrc").apply { parentFile?.mkdirs() }.writeText(legacyBashrc)
         File(filesDir, "usr/lib/node_modules/npm/bin/npm-cli.js").apply { parentFile?.mkdirs() }.writeText("// npm")
         val context = mockk<Context>(relaxed = true)
+        // The shell blocks and the pip header name the app, which is a resource now.
+        every { context.getString(R.string.app_name) } returns "DarrenCode"
         every { context.filesDir } returns filesDir
         every { context.applicationInfo } returns ApplicationInfo().apply {
             nativeLibraryDir = "/data/app/~~hash==/com.vscodroid-hash==/lib/arm64"

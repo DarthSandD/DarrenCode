@@ -23,6 +23,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import java.io.File
 import java.nio.file.Files
+import com.vscodroid.R
 
 /**
  * `ssh` in a shell reads the config the app writes.
@@ -63,6 +64,8 @@ class SshShellFunctionTest {
         every { Logger.e(any(), any(), any()) } just Runs
 
         context = mockk(relaxed = true)
+        // The shell blocks and the pip header name the app, which is a resource now.
+        every { context.getString(R.string.app_name) } returns "DarrenCode"
         every { context.filesDir } returns filesDir
         every { context.applicationInfo } returns ApplicationInfo().apply {
             nativeLibraryDir = "/data/app/~~hash==/com.vscodroid-hash==/lib/arm64"
