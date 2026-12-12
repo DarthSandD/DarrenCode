@@ -20,7 +20,7 @@ function dashboardHtml(context, webview, boot) {
     const bootJson = JSON.stringify(boot).replace(/</g, '\\u003c');
     return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
         '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; ' +
-        'style-src ' + webview.cspSource + '; script-src \'nonce-' + nonce + '\'; img-src ' + webview.cspSource + ' data:;">' +
+        'style-src ' + webview.cspSource + '; font-src ' + webview.cspSource + '; script-src \'nonce-' + nonce + '\'; img-src ' + webview.cspSource + ' data:;">' +
         '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">' +
         '<link rel="stylesheet" href="' + css + '"></head><body><div id="root"></div>' +
         '<script nonce="' + nonce + '">window.__STYX_BOOT__ = ' + bootJson + ';</script>' +
