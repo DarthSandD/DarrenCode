@@ -3606,6 +3606,9 @@ internal fun MainActivity.injectBridgeRelay() {
                     } else if (d.cmd === 'openToolchainSettings') {
                         AndroidBridge.openToolchainSettings(token);
                         ch.postMessage({id: d.id, ok: true});
+                    } else if (d.cmd === 'openBackupSettings') {
+                        AndroidBridge.openBackupSettings(token);
+                        ch.postMessage({id: d.id, ok: true});
                     } else if (d.cmd === 'generateSshKey') {
                         result = AndroidBridge.generateSshKey(token, d.comment || '');
                         ch.postMessage({id: d.id, ok: true, data: result});

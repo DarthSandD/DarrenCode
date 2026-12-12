@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Icon for the "Backup" launcher shortcut. Same filled-disc shape as
+  ic_shortcut_toolchain.xml, for the same reason: the launcher renders
+  this outside the app theme, so the disc carries its own contrast.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <path
+        android:fillColor="#5EE7FF"
+        android:pathData="M0,24 A24,24 0 1,1 48,24 A24,24 0 1,1 0,24 Z" />
+
+    <!-- An archive box with a lid line: settings kept somewhere safe. -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M13,19 L35,19 L35,35 L13,35 Z"
+        android:strokeColor="#0B1226"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.6" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M11,13 L37,13 L37,19 L11,19 Z"
+        android:strokeColor="#0B1226"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.6" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M20,25 L28,25"
+        android:strokeColor="#0B1226"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.6" />
+</vector>

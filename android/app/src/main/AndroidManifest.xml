@@ -207,6 +207,13 @@
             android:parentActivityName=".MainActivity"
             android:theme="@style/Theme.DarrenCode" />
 
+        <!-- Backup settings: back up and restore settings and memory -->
+        <activity
+            android:name=".BackupActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:theme="@style/Theme.DarrenCode" />
+
         <!-- Node.js server service: runs the Code - OSS server locally -->
         <!-- stopWithTask is false by default and is written down rather than
              left to it: with it false the service keeps running when the user
