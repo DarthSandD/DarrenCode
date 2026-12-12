@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<!-- Preview data: all names, figures and states on this page are sample content for design review, not live product data. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=412, initial-scale=1">
+<title>Styx identity sheet, Ferryman direction</title><style>
+:root{
+--paper:#F4EFE6;--sheet:#FBF8F1;--sheet2:#EFE7D8;--ink:#1C1917;--ink2:#44403C;--muted:#6B6259;
+--rust:#9A451F;--rust-bright:#B4552D;--olive:#5A6B3A;--ochre:#8A5A12;--brick:#9E2B25;
+--rule:#D8CDBB;--rule-dark:#B9AB93;--add:#E4E8D2;--del:#F0DCD2;
+--serif:Georgia,'Times New Roman',serif;--sans:Barlow,'DejaVu Sans',sans-serif;--mono:ui-monospace,'DejaVu Sans Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:412px;height:915px;overflow:hidden;overflow-x:clip;background:var(--paper);color:var(--ink);font-family:var(--sans)}
+button{font-family:var(--sans);cursor:pointer;background:none;border:none;color:inherit;min-height:44px;min-width:44px}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+button:active{transform:scale(.98)}
+.page{height:915px;display:flex;flex-direction:column;padding:16px 24px 0}
+.mast{display:flex;justify-content:space-between;align-items:baseline}
+.wordmark{font-family:var(--serif);font-size:23px;font-weight:700}
+.wordmark span{color:var(--rust)}
+.mast-date{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.mast-sub{display:flex;justify-content:space-between;align-items:center;margin-top:3px;font-size:13px;color:var(--muted)}
+.tally{font-family:var(--mono);font-size:13px;color:var(--rust);letter-spacing:2px}
+.double-rule{border-top:2.5px solid var(--ink);margin-top:12px;position:relative}
+.double-rule:after{content:"";display:block;border-top:1px solid var(--ink);margin-top:2.5px}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--rule)}
+.tab{font-size:15.5px;color:var(--muted);padding:0 2px;position:relative}
+.tab.active{color:var(--ink);font-weight:600}
+.tab.active:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2.5px;background:var(--rust)}
+.title-row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px}
+h1{font-family:var(--serif);font-size:35px;line-height:1.02;font-weight:700}
+.lede{font-family:var(--serif);font-size:15.5px;line-height:1.38;color:var(--ink2);margin-top:6px;max-width:340px}
+.preview{font-size:11.5px;color:var(--muted);margin-top:8px}
+.preview b{color:var(--ochre);font-weight:600}
+main{flex:1;min-height:0}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid var(--ink);padding-bottom:5px;margin-top:15px}
+.sec-head h2{font-family:var(--serif);font-size:19px}
+.sec-head span{font-size:13px;color:var(--muted)}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+/* 160ms ease-out fade is the product motion spec; preview stays static so captures are not mid-fade */
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}button:active{transform:none}}
+
+.page{padding:16px 24px 12px}.tabs{display:none}
+h1{font-size:34px}
+.concept{font-family:var(--serif);font-size:14px;line-height:1.4;color:var(--ink2);margin-top:6px}
+.concept b{color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.spec-serif{font-family:var(--serif);font-size:21px;line-height:1.12;margin-top:6px}
+.spec-sans{font-size:14.5px;line-height:1.35;margin-top:7px;color:var(--ink2)}
+.spec-mono{font-family:var(--mono);font-size:12.5px;margin-top:8px;color:var(--ink2)}
+.type-note{font-size:12px;color:var(--muted);line-height:1.4;margin-top:6px}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-top:4px}
+.sw{display:flex;gap:7px;align-items:center;padding:4px 0;border-bottom:1px solid var(--rule)}
+.sw i{width:20px;height:20px;border-radius:4px;border:1px solid var(--rule-dark);flex:none}
+.sw b{font-size:13px;display:block;white-space:nowrap}
+.sw span{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap}
+.sw em{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--ink2);text-align:right;white-space:nowrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cols ul{list-style:none;margin-top:8px}
+.cols li{font-size:12.5px;line-height:1.28;color:var(--ink2);padding:2.5px 0;border-bottom:1px solid var(--rule)}
+.cols li b{color:var(--ink)}
+.bottom{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+.bottom p{font-size:12.5px;line-height:1.38;color:var(--ink2);margin-top:5px}
+.icons{display:flex;gap:16px;margin-top:8px;color:var(--ink)}
+.icons .icon{width:21px;height:21px}
+.sig{display:flex;align-items:center;gap:12px;margin-top:9px;color:var(--rust)}
+.sig .icon{width:30px;height:30px}
+.sig p{margin:0;font-size:13px}
+.sec-head{margin-top:10px}
+.sec-head h2{font-size:17px}
+</style></head>
+<body><div class="page">
+<header>
+<div class="mast"><div class="wordmark">Styx<span>.</span></div><div class="mast-date">Sat 12 Dec 2026</div></div>
+<div class="mast-sub"><span>DarrenCode, the crossing ledger</span><span class="tally" aria-hidden="true">||||</span></div>
+<div class="double-rule"></div>
+<nav class="tabs" aria-label="Styx panels"><button class="tab active" aria-current="page">Harness</button><button class="tab" aria-current="false">Learning</button><button class="tab" aria-current="false">Stack</button></nav>
+</header>
+
+<main>
+<div class="title-row"><h1>Ferryman</h1><span class="tally">||||</span></div>
+<p class="concept">A warm editorial instrument. <b>The crossing ledger</b>: every entry and tally written down before the boat moves.</p>
+<div class="sec-head"><h2>Type pairing</h2><span>serif leads, sans labels</span></div>
+<div class="grid2"><div><div class="spec-serif">The plan is written down.</div>
+<p class="type-note">Georgia in preview. Newsreader (OFL) to bundle. Headings and prose, 35 / 19 / 16px.</p></div>
+<div><div class="spec-sans">Plan mode is on. Approve, decline, check again.</div>
+<div class="spec-mono">127.0.0.1:20128, $0.42, 38%</div>
+<p class="type-note">Barlow labels, sentence case, 15px. DejaVu Sans Mono for code.</p></div></div>
+<div class="sec-head"><h2>Colour</h2><span>contrast on paper #F4EFE6</span></div>
+<div class="swatches">
+<div class="sw"><i style="background:#F4EFE6"></i><div><b>Bone paper</b><span>#F4EFE6 ground</span></div><em>base</em></div>
+<div class="sw"><i style="background:#1C1917"></i><div><b>Warm ink</b><span>#1C1917 text</span></div><em>15.3:1</em></div>
+<div class="sw"><i style="background:#44403C"></i><div><b>Ink soft</b><span>#44403C secondary</span></div><em>9.0:1</em></div>
+<div class="sw"><i style="background:#6B6259"></i><div><b>Muted umber</b><span>#6B6259 quiet</span></div><em>5.2:1</em></div>
+<div class="sw"><i style="background:#9A451F"></i><div><b>Rust clay</b><span>#9A451F action</span></div><em>5.7:1</em></div>
+<div class="sw"><i style="background:#5A6B3A"></i><div><b>Olive</b><span>#5A6B3A live</span></div><em>5.1:1</em></div>
+<div class="sw"><i style="background:#8A5A12"></i><div><b>Ochre</b><span>#8A5A12 decision</span></div><em>5.2:1</em></div>
+<div class="sw"><i style="background:#9E2B25"></i><div><b>Brick</b><span>#9E2B25 destructive</span></div><em>6.5:1</em></div>
+</div>
+<p class="type-note">All text roles pass WCAG AA. Brighter clay #B4552D (4.3:1) is for large marks only. State is a word first, colour second.</p>
+<div class="cols"><div><div class="sec-head"><h2>Taken</h2></div><ul>
+<li><b>Claude:</b> warm calm, prose first.</li>
+<li><b>Things 3:</b> restraint, quiet labels.</li>
+<li><b>Linear:</b> type discipline, exact figures.</li></ul></div>
+<div><div class="sec-head"><h2>Refused</h2></div><ul>
+<li>Cards, pills, badges, icon tiles.</li>
+<li>Gradients, glow, dark glass.</li>
+<li>Tracked capitals, decorative numbers.</li></ul></div></div>
+<div class="bottom"><div><div class="sec-head"><h2>Signature</h2></div>
+<div class="sig"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-2.5 4h-13z"/><path d="M12 15V5"/><path d="M12 5l6 7h-6"/><path d="M2 21c2-1.4 4-1.4 6 0s4 1.4 6 0 4-1.4 6 0"/></svg><p>Masthead, date line, double rule, margin times, tally. Numbers only where sequence is real.</p></div></div>
+<div><div class="sec-head"><h2>Motion and icons</h2></div>
+<p>160ms ease-out fades, press scale 0.98, off under reduced motion. Radius 4 to 6px.</p>
+<div class="icons"><svg class="icon" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/></svg><svg class="icon" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg><svg class="icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+<p>1.5px line icons, inline SVG. No tiles, no emoji.</p></div></div>
+<p class="preview"><b>Preview data.</b> Direction 1, v5 exploration. PR #8 design untouched.</p>
+</main>
+
+</div></body></html>

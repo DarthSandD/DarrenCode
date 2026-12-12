@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=412, initial-scale=1">
+<title>Styx Signal identity sheet</title>
+<style>
+:root{
+ --bg:#101012; --panel:#171719; --raised:#1D1D1F; --inset:#0C0C0E;
+ --line:#2A2A2C; --line-soft:#222224;
+ --text:#ECE9E2; --secondary:#B8B3A8; --muted:#9A968C; --faint:#8A877F;
+ --amber:#FFB224; --amber-ink:#1A1405; --sage:#A8C3A0; --sage-deep:#8FAE8B; --red:#FF7A6B;
+ --radius:4px;
+ --font-display:"Space Grotesk","Barlow",sans-serif;
+ --font-body:"Barlow",sans-serif;
+ --font-mono:"DejaVu Sans Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080809;font-family:var(--font-body);color:var(--text);-webkit-font-smoothing:antialiased}
+.sheet{width:412px;min-height:915px;margin:0 auto;background:var(--bg);overflow:hidden;overflow-x:clip;display:flex;flex-direction:column}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.head{padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+.head .row{display:flex;align-items:center;gap:10px}
+.mark{width:28px;height:28px;border:1.5px solid var(--text);border-radius:3px;display:grid;place-items:center;font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--amber)}
+h1{font-family:var(--font-display);font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+h1 span{color:var(--muted);font-weight:500}
+.head .tag{margin-left:auto;text-align:right;font-family:var(--font-mono);font-size:10.5px;color:var(--faint);line-height:1.5}
+.head .tag b{color:var(--amber);font-weight:400}
+.head p{font-size:13px;color:var(--secondary);line-height:1.45;margin-top:8px}
+.head p b{color:var(--text)}
+
+.cmdstrip{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--inset);border-bottom:1px solid var(--line);font-family:var(--font-mono);font-size:12px;white-space:nowrap}
+.cmdstrip .prompt{color:var(--amber);font-weight:700}
+.cmdstrip .arg{color:var(--sage)}
+.cursor{display:inline-block;width:8px;height:15px;background:var(--amber);vertical-align:-2px}
+.cmdstrip .note{margin-left:auto;color:var(--faint);font-size:10.5px}
+
+section{padding:10px 14px 2px}
+h2{font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px}
+h2 .meta{margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--faint);font-weight:400}
+
+.swatches{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.sw{border:1px solid var(--line-soft);border-radius:var(--radius);overflow:hidden;background:var(--panel)}
+.sw .chip{height:22px;box-shadow:inset 0 0 0 1px var(--line-soft);border-bottom:1px solid var(--line-soft)}
+.sw .info{padding:5px 7px 6px}
+.sw .name{font-size:11.5px;font-weight:700;line-height:1.25}
+.sw .hex{font-family:var(--font-mono);font-size:10px;color:var(--secondary)}
+.sw .role{font-size:10.5px;color:var(--muted);line-height:1.3;margin-top:2px}
+.sw .ratio{font-family:var(--font-mono);font-size:10px;color:var(--sage);margin-top:3px}
+.colour-note{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:7px}
+.colour-note b{color:var(--amber);font-weight:600}
+
+.type-rows{margin-top:6px;border-top:1px solid var(--line-soft)}
+.type-row{display:flex;align-items:baseline;gap:10px;padding:6px 0;border-bottom:1px solid var(--line-soft)}
+.type-row .spec{flex:0 0 118px;font-family:var(--font-mono);font-size:10px;color:var(--faint);line-height:1.5}
+.type-row .sample{min-width:0}
+.display-sample{font-family:var(--font-display);font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.body-sample{font-size:14px;line-height:1.4;color:var(--secondary)}
+.body-sample b{color:var(--text)}
+.mono-sample{font-family:var(--font-mono);font-size:11.5px;color:var(--secondary);font-variant-numeric:tabular-nums}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.two h3{font-size:12.5px;font-weight:700;margin-bottom:4px}
+.two h3.taken{color:var(--sage)} .two h3.refused{color:var(--red)}
+.two ul{list-style:none}
+.two li{font-size:12px;color:var(--secondary);line-height:1.4;padding:2.5px 0 2.5px 14px;position:relative;border-bottom:1px solid var(--line-soft)}
+.two li:before{content:"+";position:absolute;left:0;font-family:var(--font-mono);color:var(--sage-deep)}
+.two ul.refused li:before{content:"x";color:var(--red)}
+
+.rules{margin-top:6px;border-top:1px solid var(--line-soft)}
+.rule{display:flex;gap:10px;padding:5.5px 0;border-bottom:1px solid var(--line-soft);font-size:12.5px;line-height:1.4;color:var(--secondary)}
+.rule .k{flex:0 0 86px;font-family:var(--font-mono);font-size:10.5px;color:var(--amber);padding-top:2px}
+.rule b{color:var(--text)}
+
+.foot{margin-top:auto;padding:9px 14px 12px;border-top:1px solid var(--line);background:var(--inset);display:flex;gap:12px;align-items:center;font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+.foot .icons{display:flex;gap:10px;color:var(--secondary);margin-left:auto}
+.foot .mode{color:var(--sage)}
+</style></head>
+<body><main class="sheet" aria-label="Styx Signal identity sheet">
+<header class="head">
+ <div class="row">
+  <div class="mark" aria-hidden="true">&gt;_</div>
+  <h1>Signal <span>direction 2</span></h1>
+  <div class="tag"><b>[preview]</b> exploration<br>not the live design</div>
+ </div>
+ <p>A terminal instrument, not a dashboard. <b>The command line is the identity:</b> a persistent command strip, mono data, ruled rows, and an editor style status bar. Amber means action or live, and nothing else gets to borrow it.</p>
+</header>
+
+<div class="cmdstrip" aria-label="Signature command strip"><span class="prompt">$</span><span>styx run <span class="arg">--plan</span></span><span class="cursor" aria-hidden="true"></span><span class="note">signature: prompt, block cursor, keys</span></div>
+
+<section aria-label="Colour">
+ <h2>Colour <span class="meta">ratios on graphite #101012, WCAG AA</span></h2>
+ <div class="swatches">
+  <div class="sw"><div class="chip" style="background:#101012"></div><div class="info"><div class="name">Graphite</div><div class="hex">#101012</div><div class="role">Background, no blue cast</div><div class="ratio">base</div></div></div>
+  <div class="sw"><div class="chip" style="background:#ECE9E2"></div><div class="info"><div class="name">Warm white</div><div class="hex">#ECE9E2</div><div class="role">Primary text</div><div class="ratio">15.68 to 1</div></div></div>
+  <div class="sw"><div class="chip" style="background:#B8B3A8"></div><div class="info"><div class="name">Warm grey</div><div class="hex">#B8B3A8</div><div class="role">Secondary text</div><div class="ratio">9.10 to 1</div></div></div>
+  <div class="sw"><div class="chip" style="background:#9A968C"></div><div class="info"><div class="name">Muted</div><div class="hex">#9A968C</div><div class="role">Meta and notes</div><div class="ratio">6.44 to 1</div></div></div>
+  <div class="sw"><div class="chip" style="background:#8A877F"></div><div class="info"><div class="name">Faint</div><div class="hex">#8A877F</div><div class="role">Hints, still AA small</div><div class="ratio">5.30 to 1</div></div></div>
+  <div class="sw"><div class="chip" style="background:#FFB224"></div><div class="info"><div class="name">Signal amber</div><div class="hex">#FFB224</div><div class="role">Action and live only</div><div class="ratio">10.54 to 1</div></div></div>
+  <div class="sw"><div class="chip" style="background:#A8C3A0"></div><div class="info"><div class="name">Sage</div><div class="hex">#A8C3A0</div><div class="role">Plan and learning</div><div class="ratio">9.94 to 1</div></div></div>
+  <div class="sw"><div class="chip" style="background:#FF7A6B"></div><div class="info"><div class="name">Red</div><div class="hex">#FF7A6B</div><div class="role">Destructive only</div><div class="ratio">7.47 to 1</div></div></div>
+  <div class="sw"><div class="chip" style="background:#1A1405"></div><div class="info"><div class="name">Amber ink</div><div class="hex">#1A1405</div><div class="role">Text on amber fills</div><div class="ratio">10.16 to 1 on amber</div></div></div>
+ </div>
+ <p class="colour-note">Panel #171719 and raised #1D1D1F sit one step up, still neutral. Every text colour clears AA for small text on graphite and on panel (faint is the floor at 4.99 to 1 on panel). <b>Amber is Darren Labs equity, spent sparingly</b> so a glance answers: what is live, and what needs me.</p>
+</section>
+
+<section aria-label="Typography">
+ <h2>Type <span class="meta">tight scale, tabular figures</span></h2>
+ <div class="type-rows">
+  <div class="type-row"><div class="spec">Space Grotesk<br>19 to 24, bold</div><div class="sample display-sample">Styx harness</div></div>
+  <div class="type-row"><div class="spec">Barlow<br>13 to 14.5</div><div class="sample body-sample"><b>Plan before acting.</b> Plain sentences, sentence case, no tracked capitals.</div></div>
+  <div class="type-row"><div class="spec">Mono<br>10.5 to 12</div><div class="sample mono-sample">127.0.0.1:20128&nbsp; ctx 62%&nbsp; [live]</div></div>
+ </div>
+</section>
+
+<section aria-label="References">
+ <h2>References <span class="meta">concepts only, no borrowed assets</span></h2>
+ <div class="two">
+  <div><h3 class="taken">Taken</h3><ul>
+   <li>Raycast: command first, keyboard hints in view</li>
+   <li>Linear: precision, ruled rows, quiet hierarchy</li>
+   <li>Claude Code: terminal honesty, exact approvals</li>
+  </ul></div>
+  <div><h3 class="refused">Refused</h3><ul class="refused">
+   <li>Navy SaaS dark theme and blue cast greys</li>
+   <li>Pills, badges, tiles, gradients, glow, glass</li>
+   <li>Cards for everything, radius over 4px</li>
+  </ul></div>
+ </div>
+</section>
+
+<section aria-label="Rules">
+ <h2>Rules <span class="meta">state as words: [live] [plan] [pending]</span></h2>
+ <div class="rules">
+  <div class="rule"><span class="k">signature</span><span>Command strip under the top bar on every panel, <b>block cursor</b> blinking in the app, static in stills. Status bar above the composer: model, context, cost, mode.</span></div>
+  <div class="rule"><span class="k">density</span><span>Tight ruled rows, but <b>tap targets stay 44px</b>. Density is visual, never at the thumb's expense.</span></div>
+  <div class="rule"><span class="k">motion</span><span>Instant. <b>100ms linear</b> state changes, 1px press shift, no easing theatre. Reduced motion turns both off.</span></div>
+  <div class="rule"><span class="k">icons</span><span>Geometric, <b>1.5px stroke</b>, square caps, no tiles behind them, no emoji. Icons label, they do not decorate.</span></div>
+  <div class="rule"><span class="k">honesty</span><span>Exact commands before approval, caps shown as numbers, dead services say so with the last error. <b>Preview data is labelled.</b></span></div>
+ </div>
+</section>
+
+<footer class="foot">
+ <span>qwen3-27b</span><span>ctx 62%</span><span class="mode">[signal]</span>
+ <span class="icons" aria-hidden="true">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M4 5l6 6-6 6"/><path d="M12 19h8"/></svg>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><rect x="3" y="13" width="18" height="7"/><path d="M8 13V6M16 13V6"/></svg>
+ </span>
+</footer>
+</main></body></html>

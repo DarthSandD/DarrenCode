@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!-- Preview data: all names, figures and states on this page are sample content for design review, not live product data. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=412, initial-scale=1">
+<title>Styx Learning, Ferryman direction</title><style>
+:root{
+--paper:#F4EFE6;--sheet:#FBF8F1;--sheet2:#EFE7D8;--ink:#1C1917;--ink2:#44403C;--muted:#6B6259;
+--rust:#9A451F;--rust-bright:#B4552D;--olive:#5A6B3A;--ochre:#8A5A12;--brick:#9E2B25;
+--rule:#D8CDBB;--rule-dark:#B9AB93;--add:#E4E8D2;--del:#F0DCD2;
+--serif:Georgia,'Times New Roman',serif;--sans:Barlow,'DejaVu Sans',sans-serif;--mono:ui-monospace,'DejaVu Sans Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:412px;height:915px;overflow:hidden;overflow-x:clip;background:var(--paper);color:var(--ink);font-family:var(--sans)}
+button{font-family:var(--sans);cursor:pointer;background:none;border:none;color:inherit;min-height:44px;min-width:44px}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+button:active{transform:scale(.98)}
+.page{height:915px;display:flex;flex-direction:column;padding:16px 24px 0}
+.mast{display:flex;justify-content:space-between;align-items:baseline}
+.wordmark{font-family:var(--serif);font-size:23px;font-weight:700}
+.wordmark span{color:var(--rust)}
+.mast-date{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.mast-sub{display:flex;justify-content:space-between;align-items:center;margin-top:3px;font-size:13px;color:var(--muted)}
+.tally{font-family:var(--mono);font-size:13px;color:var(--rust);letter-spacing:2px}
+.double-rule{border-top:2.5px solid var(--ink);margin-top:12px;position:relative}
+.double-rule:after{content:"";display:block;border-top:1px solid var(--ink);margin-top:2.5px}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--rule)}
+.tab{font-size:15.5px;color:var(--muted);padding:0 2px;position:relative}
+.tab.active{color:var(--ink);font-weight:600}
+.tab.active:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2.5px;background:var(--rust)}
+.title-row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px}
+h1{font-family:var(--serif);font-size:35px;line-height:1.02;font-weight:700}
+.lede{font-family:var(--serif);font-size:15.5px;line-height:1.38;color:var(--ink2);margin-top:6px;max-width:340px}
+.preview{font-size:11.5px;color:var(--muted);margin-top:8px}
+.preview b{color:var(--ochre);font-weight:600}
+main{flex:1;min-height:0}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid var(--ink);padding-bottom:5px;margin-top:15px}
+.sec-head h2{font-family:var(--serif);font-size:19px}
+.sec-head span{font-size:13px;color:var(--muted)}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+/* 160ms ease-out fade is the product motion spec; preview stays static so captures are not mid-fade */
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}button:active{transform:none}}
+
+.sec-head{margin-top:12px}
+.cap{padding:7px 0 7px;border-bottom:1px solid var(--rule)}
+.cap-top{display:flex;justify-content:space-between;align-items:baseline}
+.cap-top b{font-family:var(--serif);font-size:17px}
+.cap-top span{font-family:var(--mono);font-size:12.5px;color:var(--ink2)}
+.cap p{font-size:13.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+.bar{height:5px;background:var(--sheet2);border:1px solid var(--rule);border-radius:2px;margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+.bar.rust i{background:var(--rust)}
+.inbox-item{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:7px 0 5px;position:relative;border-bottom:1px solid var(--rule)}
+.num{font-family:var(--mono);font-size:13px;color:var(--rust);padding-top:2px}
+.inbox-item p{font-family:var(--serif);font-size:15px;line-height:1.38}
+.prov{font-size:12.5px;color:var(--muted);margin-top:5px;max-width:56%;line-height:1.35}
+.decide{display:flex;gap:14px;position:absolute;right:0;bottom:0}
+.decide button{font-size:14.5px;font-weight:600;padding:0 4px;display:flex;align-items:center;gap:6px}
+.decide .yes{color:var(--olive)}.decide .no{color:var(--brick)}
+.journey{margin-top:4px}
+.step{display:grid;grid-template-columns:34px 1fr auto;gap:12px;padding:6px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.step .num{color:var(--muted)}
+.step b{font-size:15px;font-weight:600;display:block}
+.step p{font-size:13px;color:var(--muted);line-height:1.35;margin-top:2px}
+.step time{font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
+.foot-note{font-family:var(--serif);font-style:italic;font-size:14px;color:var(--ink2);line-height:1.38;margin-top:10px;border-left:3px solid var(--rust);padding-left:13px}
+</style></head>
+<body><div class="page">
+<header>
+<div class="mast"><div class="wordmark">Styx<span>.</span></div><div class="mast-date">Sat 12 Dec 2026</div></div>
+<div class="mast-sub"><span>DarrenCode, the crossing ledger</span><span class="tally" aria-hidden="true">||||</span></div>
+<div class="double-rule"></div>
+<nav class="tabs" aria-label="Styx panels"><button class="tab" aria-current="false">Harness</button><button class="tab active" aria-current="page">Learning</button><button class="tab" aria-current="false">Stack</button></nav>
+</header>
+
+<main>
+<div class="title-row"><h1>Learning</h1></div>
+<p class="lede">What Styx remembers, and what is still waiting for your word.</p>
+<div class="sec-head"><h2>Memory held</h2><span>caps are hard limits</span></div>
+<div class="cap"><div class="cap-top"><b>Working memory</b><span>1,842 / 2,200 chars</span></div>
+<p>Project facts and decisions Styx carries into every session.</p>
+<div class="bar rust"><i style="width:84%"></i></div></div>
+<div class="cap"><div class="cap-top"><b>Profile</b><span>961 / 1,375 chars</span></div>
+<p>How you like to work. Short by design, so it stays true.</p>
+<div class="bar"><i style="width:70%"></i></div></div>
+<div class="sec-head"><h2>Inbox</h2><span>3 waiting for you</span></div>
+<div class="inbox-item"><div class="num">01</div><div>
+<p>DarrenCode builds must keep one pinned signing key, or fresh installs fail over the old app.</p>
+<div class="prov">From harness session, 18:33</div>
+<div class="decide"><button class="yes"><svg class="icon" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Approve</button><button class="no">Reject</button></div></div></div>
+<div class="inbox-item"><div class="num">02</div><div>
+<p>Show the exact command before asking for approval. Never summarise a push.</p>
+<div class="prov">From your correction, 11 Dec</div>
+<div class="decide"><button class="yes"><svg class="icon" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Approve</button><button class="no">Reject</button></div></div></div>
+<div class="inbox-item"><div class="num">03</div><div>
+<p>StyxRoom stays public under AGPL. Styx Router stays MIT.</p>
+<div class="prov">From release notes, 7 Dec</div>
+<div class="decide"><button class="yes"><svg class="icon" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Approve</button><button class="no">Reject</button></div></div></div>
+<div class="sec-head"><h2>Journey</h2><span>how it got here</span></div>
+<div class="journey">
+<div class="step"><div class="num">01</div><div><b>First crossing</b><p>Answered from the phone, via the router.</p></div><time>9 Dec</time></div>
+<div class="step"><div class="num">02</div><div><b>Memory capped</b><p>Limits set: 2,200 and 1,375 chars.</p></div><time>10 Dec</time></div>
+<div class="step"><div class="num">03</div><div><b>Approvals in writing</b><p>Saved memory passes this inbox first.</p></div><time>11 Dec</time></div>
+</div>
+<p class="foot-note">Nothing enters memory on its own. Unapproved means unkept. Preview data.</p>
+</main>
+
+</div></body></html>
