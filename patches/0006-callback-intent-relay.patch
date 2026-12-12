@@ -89,7 +89,7 @@ diff --git a/src/vs/code/browser/workbench/callback.html b/src/vs/code/browser/w
 +				// time a timeout would fire.
 +				try {
 +					const payload = encodeURIComponent(JSON.stringify({ id: id, uri: uri }));
-+					window.location.href = 'intent://callback?data=' + payload + '#Intent;scheme=vscodroid;end';
++					window.location.href = 'intent://callback?data=' + payload + '#Intent;scheme=darrencode;end';
 +				} catch (e) { }
 +			}
  		</script>

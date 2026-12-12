@@ -46,9 +46,9 @@
     <string name="setup_step_done">Tamamlandı!</string>
     <!-- Shown once on the splash screen when the launch repair replaced the person's .bashrc, which opened with
          this app's first line and ended where a cut-short copy of ours would. What the file held is kept as
-         ~/.vscodroid/bashrc.before-repair and the sentence names it. A .bashrc a person edited is not replaced,
+         ~/.darrencode/bashrc.before-repair and the sentence names it. A .bashrc a person edited is not replaced,
          so this is not said for one. The paths are written out as they are typed in the terminal. -->
-    <string name="setup_bashrc_replaced">~/.bashrc dosyanız yarım kalmıştı, bu yüzden DarrenCode yeni bir dosya yazdı. Eski metin ~/.vscodroid/bashrc.before-repair olarak kaydedildi.</string>
+    <string name="setup_bashrc_replaced">~/.bashrc dosyanız yarım kalmıştı, bu yüzden DarrenCode yeni bir dosya yazdı. Eski metin ~/.darrencode/bashrc.before-repair olarak kaydedildi.</string>
     <string name="error_server_start">Geliştirme sunucusu başlatılamadı</string>
     <string name="error_server_timeout">Sunucunun başlaması çok uzun sürdü</string>
 
@@ -75,7 +75,7 @@
          settings.json inside the editor, which is the surface this message is
          about to become reachable again, and a user who is not told which
          setting to look for has nothing to search on. -->
-    <string name="heap_override_suspended">settings.json içindeki özel bellek sınırı, art arda gelen çökmelerden sonra kapatıldı. Başka bir değer denemek için vscodroid.server.heapCeilingMb ayarını değiştirin ve uygulamayı yeniden başlatın.</string>
+    <string name="heap_override_suspended">settings.json içindeki özel bellek sınırı, art arda gelen çökmelerden sonra kapatıldı. Başka bir değer denemek için darrencode.server.heapCeilingMb ayarını değiştirin ve uygulamayı yeniden başlatın.</string>
     <string name="notice_editor_away_from_home">Başka bir uygulama %1$d bağlantı noktasını kullandığı için ayarlarınız ve oturum açma bilgileriniz yüklenmedi. Bunlar güvende: o uygulamayı kapatın, Sunucuyu Durdur düğmesine dokunun (veya DarrenCode\'i bildiriminden durdurun) ve DarrenCode\'i yeniden açın.</string>
     <!-- The figure is passed in rather than written here, and it is the
          SHORTFALL the refusal measured, not the size of the unpack: this asks
@@ -214,11 +214,11 @@
          that got there first, and the only thing the user needs is to stop tapping. -->
     <string name="toolchain_already_installing">Bu araç zinciri zaten yükleniyor.</string>
     <string name="toolchain_failed_internal">Yükleme başarısız oldu. Ayrıntılar uygulama günlüğünde.</string>
-    <!-- Shown when an install or a Remove is refused because ~/.vscodroid/toolchains.json, the list of what is
+    <!-- Shown when an install or a Remove is refused because ~/.darrencode/toolchains.json, the list of what is
          installed, holds text that is not a list. It may be a person's edit or the cut half of the real list,
          so the app does not write over it, and the sentence says what to do instead of sending the person to
          the log. -->
-    <string name="toolchain_failed_record">~/.vscodroid/toolchains.json içindeki araç zinciri listesi bozuk. Bu dosyayı yeniden adlandırıp tekrar deneyin.</string>
+    <string name="toolchain_failed_record">~/.darrencode/toolchains.json içindeki araç zinciri listesi bozuk. Bu dosyayı yeniden adlandırıp tekrar deneyin.</string>
     <!-- Shown when Remove did not take a toolchain away: a file it names could not be deleted, or the
          removal stopped on an error. Its own sentence rather than "Install failed",
          and the card stays on Remove, because the record still names the toolchain. -->

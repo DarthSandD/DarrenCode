@@ -679,7 +679,7 @@ if [ ! -f "$SPDLOG_DIR/package.json" ]; then
     failed=1
 else
     cat > "$SPDLOG_DIR/index.js" <<'JSEOF'
-// VSCodroid: pure-JavaScript stand-in for the @vscode/spdlog native addon.
+// DarrenCode: pure-JavaScript stand-in for the @vscode/spdlog native addon.
 //
 // Installed by scripts/build-native-addons.sh, which also deletes
 // build/Release/spdlog.node. Do not restore the published index.js: it loads
@@ -825,7 +825,7 @@ async function createLogger(loggerType, name, filepath, maxFileSize, maxFiles) {
 	return new Logger(loggerType, name, filepath, maxFileSize, maxFiles);
 }
 
-exports.version = 'vscodroid-js-shim';
+exports.version = 'darrencode-js-shim';
 exports.Logger = Logger;
 exports.setLevel = function (level) { globalLevel = level; };
 // Accepted and ignored: writes are synchronous, so every message is already on

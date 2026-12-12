@@ -7,7 +7,7 @@
 R8 failing is caught by Gradle; R8 succeeding while stripping or renaming a
 reflectively invoked member is silent until the minified APK runs on a device.
 This script parses AndroidManifest.xml, the @JavascriptInterface bridge
-methods, VSCodroidApp, and every Throwable subclass under com.vscodroid, then
+methods, DarrenCodeApp, and every Throwable subclass under com.darrencode, then
 verifies against R8's seeds.txt and mapping.txt that every expected class and
 bridge method survived unstripped and unrenamed.
 """
@@ -26,8 +26,8 @@ import xml.etree.ElementTree as ET
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT_MAPPING_DIR = REPO_ROOT / "android/app/build/outputs/mapping/release"
 DEFAULT_MANIFEST = REPO_ROOT / "android/app/src/main/AndroidManifest.xml"
-DEFAULT_KOTLIN_ROOT = REPO_ROOT / "android/app/src/main/kotlin/com/vscodroid"
-APP_NAMESPACE = "com.vscodroid"
+DEFAULT_KOTLIN_ROOT = REPO_ROOT / "android/app/src/main/kotlin/com/darrencode"
+APP_NAMESPACE = "com.darrencode"
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 
 ANNOTATION_LINE = re.compile(r"^[ \t]*@(?:android\.webkit\.)?JavascriptInterface\b", re.M)
@@ -321,7 +321,7 @@ def parse_bridge_methods(kotlin_root: pathlib.Path) -> tuple[dict[str, set[str]]
 
 
 def parse_throwable_subclasses(kotlin_root: pathlib.Path) -> list[str]:
-    """Collect every com.vscodroid Throwable/Exception/Error subclass in Kotlin sources."""
+    """Collect every com.darrencode Throwable/Exception/Error subclass in Kotlin sources."""
     found: set[str] = set()
     for kt_file in sorted(kotlin_root.rglob("*.kt")):
         clean = strip_kotlin_non_code(kt_file.read_text(encoding="utf-8"))
@@ -494,8 +494,8 @@ def verify(
         return 1
 
     app_fqcn, components = parse_manifest_components(manifest_path)
-    if app_fqcn != f"{APP_NAMESPACE}.VSCodroidApp":
-        report(False, "AndroidManifest.xml declares com.vscodroid.VSCodroidApp",
+    if app_fqcn != f"{APP_NAMESPACE}.DarrenCodeApp":
+        report(False, "AndroidManifest.xml declares com.darrencode.DarrenCodeApp",
                f"found {app_fqcn!r}")
     else:
         ok, why = class_kept_unrenamed(app_fqcn, seed_classes, class_map)
@@ -546,7 +546,7 @@ def verify(
 
     throwables = parse_throwable_subclasses(kotlin_root)
     if not throwables:
-        report(False, "com.vscodroid Throwable subclasses discovered", "found 0 subclasses")
+        report(False, "com.darrencode Throwable subclasses discovered", "found 0 subclasses")
     else:
         bad_throwables: list[str] = []
         for cls in throwables:
@@ -555,9 +555,9 @@ def verify(
                 bad_throwables.append(f"{cls}: {why}")
         if bad_throwables:
             for item in bad_throwables:
-                report(False, "com.vscodroid Throwable subclass kept unrenamed", item)
+                report(False, "com.darrencode Throwable subclass kept unrenamed", item)
         else:
-            report(True, f"all {len(throwables)} com.vscodroid Throwable subclasses kept unrenamed")
+            report(True, f"all {len(throwables)} com.darrencode Throwable subclasses kept unrenamed")
 
     # ShortcutManagerCompat, ShortcutInfoCompat (including `$` inner classes and
     # horizontally merged/inlined member frames), and IconCompat.getUriInputStream
@@ -580,7 +580,7 @@ def self_test() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
         manifest = root / "AndroidManifest.xml"
-        kotlin = root / "kotlin/com/vscodroid"
+        kotlin = root / "kotlin/com/darrencode"
         mapping_dir = root / "mapping"
         (kotlin / "bridge").mkdir(parents=True)
         (kotlin / "setup").mkdir(parents=True)
@@ -589,7 +589,7 @@ def self_test() -> int:
         manifest.write_text(
             '<?xml version="1.0" encoding="utf-8"?>\n'
             '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n'
-            '  <application android:name=".VSCodroidApp">\n'
+            '  <application android:name=".DarrenCodeApp">\n'
             '    <activity android:name=".MainActivity" />\n'
             '    <service android:name=".service.NodeService" />\n'
             '    <provider android:name=".storage.FixtureProvider" />\n'
@@ -598,7 +598,7 @@ def self_test() -> int:
             encoding="utf-8",
         )
         (kotlin / "bridge/AndroidBridge.kt").write_text(
-            'package com.vscodroid.bridge\n'
+            'package com.darrencode.bridge\n'
             'class AndroidBridge(\n'
             '    private val onBack: () -> Boolean = { false },\n'
             '    private val onAnswer: (String, Boolean) -> Unit = { _, _ -> },\n'
@@ -613,7 +613,7 @@ def self_test() -> int:
             encoding="utf-8",
         )
         (kotlin / "setup/ErrorsFixture.kt").write_text(
-            'package com.vscodroid.setup\n'
+            'package com.darrencode.setup\n'
             'import java.io.IOException\n'
             'class Outer {\n'
             '    private class NestedFailure(msg: String) : IOException(msg)\n'
@@ -627,28 +627,28 @@ def self_test() -> int:
         )
 
         good_seeds = "\n".join([
-            "com.vscodroid.VSCodroidApp",
-            "com.vscodroid.MainActivity",
-            "com.vscodroid.service.NodeService",
-            "com.vscodroid.storage.FixtureProvider",
-            "com.vscodroid.bridge.AndroidBridge",
-            "com.vscodroid.bridge.AndroidBridge: boolean copyToClipboard(java.lang.String,java.lang.String)",
-            "com.vscodroid.bridge.AndroidBridge: void openFolder(java.lang.String)",
-            "com.vscodroid.setup.Outer$NestedFailure",
-            "com.vscodroid.setup.TopFailure",
+            "com.darrencode.DarrenCodeApp",
+            "com.darrencode.MainActivity",
+            "com.darrencode.service.NodeService",
+            "com.darrencode.storage.FixtureProvider",
+            "com.darrencode.bridge.AndroidBridge",
+            "com.darrencode.bridge.AndroidBridge: boolean copyToClipboard(java.lang.String,java.lang.String)",
+            "com.darrencode.bridge.AndroidBridge: void openFolder(java.lang.String)",
+            "com.darrencode.setup.Outer$NestedFailure",
+            "com.darrencode.setup.TopFailure",
         ]) + "\n"
         good_mapping = "\n".join([
-            "com.vscodroid.VSCodroidApp -> com.vscodroid.VSCodroidApp:",
-            '# {"id":"sourceFile","fileName":"VSCodroidApp.kt"}',
-            "com.vscodroid.MainActivity -> com.vscodroid.MainActivity:",
-            "com.vscodroid.service.NodeService -> com.vscodroid.service.NodeService:",
-            "com.vscodroid.storage.FixtureProvider -> com.vscodroid.storage.FixtureProvider:",
-            "com.vscodroid.bridge.AndroidBridge -> com.vscodroid.bridge.AndroidBridge:",
+            "com.darrencode.DarrenCodeApp -> com.darrencode.DarrenCodeApp:",
+            '# {"id":"sourceFile","fileName":"DarrenCodeApp.kt"}',
+            "com.darrencode.MainActivity -> com.darrencode.MainActivity:",
+            "com.darrencode.service.NodeService -> com.darrencode.service.NodeService:",
+            "com.darrencode.storage.FixtureProvider -> com.darrencode.storage.FixtureProvider:",
+            "com.darrencode.bridge.AndroidBridge -> com.darrencode.bridge.AndroidBridge:",
             '# {"id":"sourceFile","fileName":"AndroidBridge.kt"}',
             "    1:5:boolean copyToClipboard(java.lang.String,java.lang.String):10:14 -> copyToClipboard",
             "    6:9:void openFolder(java.lang.String):20:23 -> openFolder",
-            "com.vscodroid.setup.Outer$NestedFailure -> com.vscodroid.setup.Outer$NestedFailure:",
-            "com.vscodroid.setup.TopFailure -> com.vscodroid.setup.TopFailure:",
+            "com.darrencode.setup.Outer$NestedFailure -> com.darrencode.setup.Outer$NestedFailure:",
+            "com.darrencode.setup.TopFailure -> com.darrencode.setup.TopFailure:",
             "androidx.core.graphics.drawable.IconCompat -> androidx.core.graphics.drawable.IconCompat:",
             "    1:4:androidx.core.graphics.drawable.IconCompat createWithResource(android.content.res.Resources,java.lang.String,int):239:239 -> a",
         ]) + "\n"
@@ -674,7 +674,7 @@ def self_test() -> int:
         cases = [
             (
                 "missing @JavascriptInterface seed",
-                good_seeds.replace("com.vscodroid.bridge.AndroidBridge: void openFolder(java.lang.String)\n", ""),
+                good_seeds.replace("com.darrencode.bridge.AndroidBridge: void openFolder(java.lang.String)\n", ""),
                 good_mapping,
                 "AndroidBridge.openFolder",
             ),
@@ -696,25 +696,25 @@ def self_test() -> int:
             ),
             (
                 "missing manifest service seed",
-                good_seeds.replace("com.vscodroid.service.NodeService\n", ""),
+                good_seeds.replace("com.darrencode.service.NodeService\n", ""),
                 good_mapping,
                 "NodeService",
             ),
             (
-                "renamed VSCodroidApp",
+                "renamed DarrenCodeApp",
                 good_seeds,
                 good_mapping.replace(
-                    "com.vscodroid.VSCodroidApp -> com.vscodroid.VSCodroidApp:",
-                    "com.vscodroid.VSCodroidApp -> x0:",
+                    "com.darrencode.DarrenCodeApp -> com.darrencode.DarrenCodeApp:",
+                    "com.darrencode.DarrenCodeApp -> x0:",
                 ),
-                "VSCodroidApp",
+                "DarrenCodeApp",
             ),
             (
                 "renamed Throwable subclass",
                 good_seeds,
                 good_mapping.replace(
-                    "com.vscodroid.setup.TopFailure -> com.vscodroid.setup.TopFailure:",
-                    "com.vscodroid.setup.TopFailure -> oo:",
+                    "com.darrencode.setup.TopFailure -> com.darrencode.setup.TopFailure:",
+                    "com.darrencode.setup.TopFailure -> oo:",
                 ),
                 "TopFailure",
             ),
@@ -722,8 +722,8 @@ def self_test() -> int:
                 "stripped nested Throwable subclass",
                 good_seeds,
                 good_mapping.replace(
-                    "com.vscodroid.setup.Outer$NestedFailure -> com.vscodroid.setup.Outer$NestedFailure:",
-                    "com.vscodroid.setup.Outer$NestedFailure -> R8$$REMOVED$$CLASS$$1:",
+                    "com.darrencode.setup.Outer$NestedFailure -> com.darrencode.setup.Outer$NestedFailure:",
+                    "com.darrencode.setup.Outer$NestedFailure -> R8$$REMOVED$$CLASS$$1:",
                 ),
                 "Outer$NestedFailure",
             ),
@@ -743,8 +743,8 @@ def self_test() -> int:
                 "horizontally merged/inlined ShortcutManagerCompat method without class header",
                 good_seeds,
                 good_mapping.replace(
-                    "com.vscodroid.MainActivity -> com.vscodroid.MainActivity:\n",
-                    "com.vscodroid.MainActivity -> com.vscodroid.MainActivity:\n"
+                    "com.darrencode.MainActivity -> com.darrencode.MainActivity:\n",
+                    "com.darrencode.MainActivity -> com.darrencode.MainActivity:\n"
                     "    1:8:boolean androidx.core.content.pm.ShortcutManagerCompat.pushDynamicShortcut(android.content.Context,androidx.core.content.pm.ShortcutInfoCompat):100:107 -> a\n",
                 ),
                 "ShortcutManagerCompat.pushDynamicShortcut",
@@ -759,8 +759,8 @@ def self_test() -> int:
                 "inlined ShortcutInfoCompat inner class frame without class header",
                 good_seeds,
                 good_mapping.replace(
-                    "com.vscodroid.MainActivity -> com.vscodroid.MainActivity:\n",
-                    "com.vscodroid.MainActivity -> com.vscodroid.MainActivity:\n"
+                    "com.darrencode.MainActivity -> com.darrencode.MainActivity:\n",
+                    "com.darrencode.MainActivity -> com.darrencode.MainActivity:\n"
                     "    1:4:androidx.core.content.pm.ShortcutInfoCompat androidx.core.content.pm.ShortcutInfoCompat$Builder.build():50:53 -> b\n",
                 ),
                 "ShortcutInfoCompat$Builder.build",
@@ -776,8 +776,8 @@ def self_test() -> int:
                 "inlined IconCompat.getUriInputStream frame under another class",
                 good_seeds,
                 good_mapping.replace(
-                    "com.vscodroid.MainActivity -> com.vscodroid.MainActivity:\n",
-                    "com.vscodroid.MainActivity -> com.vscodroid.MainActivity:\n"
+                    "com.darrencode.MainActivity -> com.darrencode.MainActivity:\n",
+                    "com.darrencode.MainActivity -> com.darrencode.MainActivity:\n"
                     "    1:10:java.io.InputStream androidx.core.graphics.drawable.IconCompat.getUriInputStream(android.content.Context):610:619 -> d\n",
                 ),
                 "IconCompat.getUriInputStream",
@@ -786,21 +786,21 @@ def self_test() -> int:
                 "cross-class method parameter referencing ShortcutInfoCompat names offending type",
                 good_seeds,
                 good_mapping.replace(
-                    "com.vscodroid.MainActivity -> com.vscodroid.MainActivity:\n",
-                    "com.vscodroid.MainActivity -> com.vscodroid.MainActivity:\n"
+                    "com.darrencode.MainActivity -> com.darrencode.MainActivity:\n",
+                    "com.darrencode.MainActivity -> com.darrencode.MainActivity:\n"
                     "    1:4:void publish(androidx.core.content.pm.ShortcutInfoCompat):50:53 -> b\n",
                 ),
-                "method com.vscodroid.MainActivity.publish (-> b) [references androidx.core.content.pm.ShortcutInfoCompat]",
+                "method com.darrencode.MainActivity.publish (-> b) [references androidx.core.content.pm.ShortcutInfoCompat]",
             ),
             (
                 "cross-class method return type referencing ShortcutInfoCompat inner class names offending type",
                 good_seeds,
                 good_mapping.replace(
-                    "com.vscodroid.MainActivity -> com.vscodroid.MainActivity:\n",
-                    "com.vscodroid.MainActivity -> com.vscodroid.MainActivity:\n"
+                    "com.darrencode.MainActivity -> com.darrencode.MainActivity:\n",
+                    "com.darrencode.MainActivity -> com.darrencode.MainActivity:\n"
                     "    1:4:androidx.core.content.pm.ShortcutInfoCompat$Builder makeBuilder():50:53 -> c\n",
                 ),
-                "method com.vscodroid.MainActivity.makeBuilder (-> c) [references androidx.core.content.pm.ShortcutInfoCompat$Builder]",
+                "method com.darrencode.MainActivity.makeBuilder (-> c) [references androidx.core.content.pm.ShortcutInfoCompat$Builder]",
             ),
             (
                 "non-4-space indented line does not wipe current_class for forbidden member lines",

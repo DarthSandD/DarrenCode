@@ -27,7 +27,7 @@ set -euo pipefail
 #
 # Output: android/app/src/main/assets/extensions/Anthropic.claude-code-2.1.337/,
 # which the ordinary `extensions` extraction on first run copies to
-# filesDir/home/.vscodroid/extensions. The directory name must match the
+# filesDir/home/.darrencode/extensions. The directory name must match the
 # manifest exactly (BundledExtensionVersionTest reads publisher, name and
 # version from package.json and compares): the publisher is "Anthropic" with
 # a capital A, so the directory keeps it.

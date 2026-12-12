@@ -59,7 +59,7 @@ const util = require('util');
 const vm = require('vm');
 
 const MAIN_ACTIVITY = path.join(
-    __dirname, '..', 'android/app/src/main/kotlin/com/vscodroid/MainActivityPageScripts.kt',
+    __dirname, '..', 'android/app/src/main/kotlin/com/darrencode/MainActivityPageScripts.kt',
 );
 
 /**
@@ -141,7 +141,7 @@ const onCompositionUpdate = listeners.find((l) => l.type === 'compositionupdate'
  * dispatched in its place, and the key row's latch state it left.
  */
 function press(init, { latched, inEditor = false, inQuickInput = false, trusted = true } = {}) {
-    win.__vscodroid = latched && { ctrl: false, alt: false, shift: false, ...latched };
+    win.__darrencode = latched && { ctrl: false, alt: false, shift: false, ...latched };
     const dispatched = [];
     const target = {
         tagName: 'INPUT',
@@ -170,7 +170,7 @@ function press(init, { latched, inEditor = false, inQuickInput = false, trusted 
         stopped,
         prevented,
         dispatched,
-        latch: win.__vscodroid ? { ...win.__vscodroid } : null,
+        latch: win.__darrencode ? { ...win.__darrencode } : null,
     };
 }
 
@@ -360,7 +360,7 @@ function acceptedThenTyped(latched, route) {
     vm.runInContext(extractScript(), context);
     const flush = () => { for (const fn of timers.splice(0)) fn(); };
     const mods = () => {
-        const m = window.__vscodroid;
+        const m = window.__darrencode;
         return { ctrl: !!m.ctrl, alt: !!m.alt, shift: !!m.shift };
     };
     const nextChords = [];
@@ -376,7 +376,7 @@ function acceptedThenTyped(latched, route) {
         }
     }, false);
     input.dispatchEvent(new FakeCompositionEvent('compositionupdate', { data: 'file', bubbles: true }));
-    Object.assign(window.__vscodroid, CLEAR, latched);
+    Object.assign(window.__darrencode, CLEAR, latched);
     flush();
     const enter = new FakeKeyboardEvent('keydown', { ...gboardEnter, isComposing: true, bubbles: true, cancelable: true });
     Object.defineProperty(enter, 'isTrusted', { value: true });

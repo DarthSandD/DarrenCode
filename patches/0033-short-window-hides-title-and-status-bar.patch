@@ -39,7 +39,7 @@ index 75f9238f..59ca3d9c 100644
  const DEFAULT_WORKSPACE_WINDOW_DIMENSIONS = new Dimension(DEFAULT_WORKSPACE_WINDOW_SIZE.width, DEFAULT_WORKSPACE_WINDOW_SIZE.height);
  
 +/**
-+ * VSCodroid: on a phone held in landscape the soft keyboard leaves the page about 122px.
++ * DarrenCode: on a phone held in landscape the soft keyboard leaves the page about 122px.
 + * The title bar and the status bar take 63 of those, so the editor showed one line. Below
 + * SHORT_WINDOW_HEIGHT both are put away, and they come back from SHORT_WINDOW_RELEASE_HEIGHT
 + * up, which is far enough past the first that a keyboard still settling cannot toggle them.

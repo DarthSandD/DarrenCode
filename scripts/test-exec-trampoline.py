@@ -37,7 +37,7 @@ class ExecTrampolineTest(unittest.TestCase):
         table.write_text("\tTRAMPOLINE_FIXTURE\tkept\n" + "\t".join(["java", str(self.target), *row_args]) + "\n")
         return subprocess.run(
             [str(self.command), *caller_args],
-            env={**os.environ, "VSCODROID_EXEC_TABLE": str(table)},
+            env={**os.environ, "DARRENCODE_EXEC_TABLE": str(table)},
             capture_output=True, text=True,
         )
 
@@ -69,7 +69,7 @@ class ExecTrampolineTest(unittest.TestCase):
             table = table.encode()
         path = self.root / "table.tsv"
         path.write_bytes(table)
-        env.setdefault("VSCODROID_EXEC_TABLE", str(path))
+        env.setdefault("DARRENCODE_EXEC_TABLE", str(path))
         return subprocess.run([str(self.command), *caller_args], env=env, capture_output=True)
 
     def test_an_environment_row_supplies_what_the_caller_lacks_wherever_it_sits(self):
@@ -86,15 +86,15 @@ class ExecTrampolineTest(unittest.TestCase):
         self.assertEqual("the caller's", json.loads(result.stdout)["TRAMPOLINE_FIXTURE"])
 
     def test_the_table_is_found_from_prefix_when_its_variable_is_gone(self):
-        home = self.root / "prefix-case/home/.vscodroid"
+        home = self.root / "prefix-case/home/.darrencode"
         home.mkdir(parents=True)
         (self.root / "prefix-case/usr").mkdir()
         (home / "toolchain-exec.tsv").write_text(f"java\t{self.target}\n")
-        result = self.run_table("", {"VSCODROID_EXEC_TABLE": "", "PREFIX": str(self.root / "prefix-case/usr")},
+        result = self.run_table("", {"DARRENCODE_EXEC_TABLE": "", "PREFIX": str(self.root / "prefix-case/usr")},
                                 ["from prefix"])
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual(["from prefix"], json.loads(result.stdout))
-        result = self.run_table("", {"VSCODROID_EXEC_TABLE": ""})
+        result = self.run_table("", {"DARRENCODE_EXEC_TABLE": ""})
         self.assertEqual(127, result.returncode)
         self.assertIn(b"no toolchain table in the environment", result.stderr)
 

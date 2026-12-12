@@ -48,7 +48,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 WORKFLOW = ".github/workflows/codeoss-build.yml"
 # The record of the published tarball, and where its release is, as fetch-vscode-oss.sh names them.
 PIN = "SERVER_SHA256"
-REPO = os.environ.get("REPO", "rmyndharis/VSCodroid")
+REPO = os.environ.get("REPO", "DarthSandD/DarrenCode")
 
 # What the cache key must still name for this check to mean anything. A parse that came back
 # short would wave through every change to the files it missed.

@@ -25,8 +25,8 @@ diff --git a/src/vs/code/browser/workbench/workbench.ts b/src/vs/code/browser/wo
  
  	constructor(private readonly _callbackRoute: string) {
  		super();
-+		Object.defineProperty(mainWindow, '__vscodroidCallbackDocumentId', { get: () => this.androidDocumentId });
-+		this._register(addDisposableListener(mainWindow, 'vscodroid-bridge-ready', () => {
++		Object.defineProperty(mainWindow, '__darrencodeCallbackDocumentId', { get: () => this.androidDocumentId });
++		this._register(addDisposableListener(mainWindow, 'darrencode-bridge-ready', () => {
 +			try {
 +				this.flushAndroidCallbacks();
 +			} catch (error) {
@@ -39,13 +39,13 @@ diff --git a/src/vs/code/browser/workbench/workbench.ts b/src/vs/code/browser/wo
 +	private flushAndroidCallbacks(): void {
 +		const browser = mainWindow as typeof mainWindow & {
 +			AndroidBridge?: { registerAuthCallback(id: string, nonce: string, documentId: string, generation: number, token: string): boolean };
-+			__vscodroid?: { authToken?: string; pageGeneration?: number; authCallbacksReady?: boolean };
++			__darrencode?: { authToken?: string; pageGeneration?: number; authCallbacksReady?: boolean };
 +		};
 +		if (!browser.AndroidBridge) {
 +			this.androidCallbacks.clear();
 +			return;
 +		}
-+		const metadata = browser.__vscodroid;
++		const metadata = browser.__darrencode;
 +		if (!metadata?.authToken || !Number.isSafeInteger(metadata.pageGeneration)) {
 +			return;
 +		}
@@ -69,7 +69,7 @@ diff --git a/src/vs/code/browser/workbench/workbench.ts b/src/vs/code/browser/wo
 +		const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)))
 +			.map(b => b.toString(16).padStart(2, '0'))
 +			.join('');
-+		queryParams.push(`vscodroid-nonce=${nonce}`);
++		queryParams.push(`darrencode-nonce=${nonce}`);
  
  		for (const key of LocalStorageURLCallbackProvider.QUERY_KEYS) {
  			const value = options[key];

@@ -1,0 +1,99 @@
+{
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "darrencode.styxRouter.openDashboard",
+        "title": "Styx Router: Open Dashboard"
+      },
+      {
+        "command": "darrencode.styxRouter.refresh",
+        "title": "Styx Router: Recheck Status"
+      },
+      {
+        "command": "darrencode.styxRouter.openTerminal",
+        "title": "Styx Router: Open Terminal"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "darrencode.styxRouter.openDashboard"
+        },
+        {
+          "command": "darrencode.styxRouter.refresh"
+        },
+        {
+          "command": "darrencode.styxRouter.openTerminal"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "darrencode.styxRouter.openDashboard",
+          "group": "navigation",
+          "when": "view == styxRouter.status"
+        },
+        {
+          "command": "darrencode.styxRouter.refresh",
+          "group": "navigation",
+          "when": "view == styxRouter.status"
+        },
+        {
+          "command": "darrencode.styxRouter.openTerminal",
+          "group": "navigation",
+          "when": "view == styxRouter.status"
+        }
+      ]
+    },
+    "views": {
+      "styx-router": [
+        {
+          "id": "styxRouter.status",
+          "name": "Styx Router",
+          "type": "webview"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "icon": "media/styx-router.svg",
+          "id": "styx-router",
+          "title": "Styx Router"
+        }
+      ]
+    },
+    "configuration": {
+      "properties": {
+        "styxRouter.host": {
+          "default": "127.0.0.1",
+          "description": "Address of the Styx Router this phone hosts. Loopback only: any other value falls back to 127.0.0.1.",
+          "type": "string"
+        },
+        "styxRouter.port": {
+          "default": 20128,
+          "description": "Port of the Styx Router this phone hosts. 20128 is the port the bundled server starts on.",
+          "maximum": 65535,
+          "minimum": 1,
+          "type": "number"
+        }
+      },
+      "title": "Styx Router"
+    }
+  },
+  "description": "Status, dashboard, and terminal for the Styx Router gateway this phone hosts.",
+  "displayName": "Styx Router",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./extension.js",
+  "name": "darrencode-styx-router",
+  "publisher": "darrencode",
+  "version": "1.0.0",
+  "l10n": "./l10n"
+}

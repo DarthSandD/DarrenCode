@@ -24,7 +24,7 @@ name: Shrinker
 # In addition to failing when R8, resource shrinking or lintVital fails, this
 # workflow runs scripts/verify-r8-keeps.py against the generated seeds.txt and
 # mapping.txt to verify manifest components, @JavascriptInterface methods,
-# VSCodroidApp and app Throwable subclasses survived unstripped and unrenamed.
+# DarrenCodeApp and app Throwable subclasses survived unstripped and unrenamed.
 # Full runtime verification of a minified build still requires an ARM64 device
 # or emulator (see .github/workflows/device-e2e.yml and
 # android/app/src/androidTest/README.md).
@@ -197,7 +197,7 @@ jobs:
       # checkPatchFingerprints or validateSigningRelease.
       - name: Run the release-only gates
         working-directory: android
-        run: ./gradlew :app:optimizeReleaseResources :app:lintVitalRelease -Pvscodroid.stubAssets=true
+        run: ./gradlew :app:optimizeReleaseResources :app:lintVitalRelease -Pdarrencode.stubAssets=true
 
       # Verify R8 keep rules against the generated seeds.txt and mapping.txt so
       # a stripped or renamed @JavascriptInterface method, manifest component,

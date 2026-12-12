@@ -29,7 +29,7 @@
 
 DarrenCode is a self-contained agent workspace on your phone: an editor, agent CLIs, and a hosted room, with a server that keeps running while you work.
 
-It starts from [VSCodroid](https://github.com/rmyndharis/VSCodroid), a full VS Code-compatible IDE for Android, and builds on it in the Darren Labs direction: the editor is the workspace, the agents live inside it, and the phone itself hosts the room the agents share.
+A full VS Code-compatible IDE for Android, built in the Darren Labs direction: the editor is the workspace, the agents live inside it, and the phone itself hosts the room the agents share.
 
 - **Real VS Code on Android**: Monaco editor, workbench, command palette, and extensions from [Open VSX](https://open-vsx.org), running on your device, not in a cloud.
 - **Claude Code inside the editor**: the Claude Code extension installs from Open VSX on first run, so an agent works in the same files you are editing.
@@ -209,7 +209,7 @@ If you discover a security vulnerability, please **do not** open a public issue.
 
 ## Legal
 
-DarrenCode is a personal fork of [VSCodroid](https://github.com/rmyndharis/VSCodroid) by Yudhi Armyndharis, extended by [Darren Labs](https://darrenlabs.pages.dev/) into an agent workspace. It is **not affiliated with or endorsed by Microsoft Corporation**.
+DarrenCode is developed by [Darren Labs](https://darrenlabs.pages.dev/) as an agent workspace. Third-party attribution is in [NOTICE.md](NOTICE.md). It is **not affiliated with or endorsed by Microsoft Corporation**.
 
 The bundled editor server is built from the MIT-licensed [Code - OSS](https://github.com/microsoft/vscode) source, with this project's Android patches and branding applied before the build. Its licence and third-party notices ship inside the tree, at `android/app/src/main/assets/vscode-reh/LICENSE.txt` and `ThirdPartyNotices.txt`.
 

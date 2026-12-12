@@ -29,7 +29,7 @@
     "anywhere, and the browser workbench builds its own from userRoamingDataHome",
     "without consulting the key at all. So no ~/.vscode-oss-shared exists on any",
     "install and there is nothing to migrate; what this buys is that an upstream",
-    "version which starts calling that getter writes ~/.vscodroid-shared instead."
+    "version which starts calling that getter writes ~/.darrencode-shared instead."
   ],
   "remove": [
     "webviewContentExternalBaseUrlTemplate",

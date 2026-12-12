@@ -1,20 +1,20 @@
-# VSCodroid Legal Notices
+# DarrenCode Legal Notices
 
 ## Disclaimer
 
-VSCodroid is built from the MIT-licensed **Code - OSS** source code (https://github.com/microsoft/vscode).
+DarrenCode is built from the MIT-licensed **Code - OSS** source code (https://github.com/microsoft/vscode).
 
-VSCodroid is **not affiliated with, endorsed by, or sponsored by Microsoft Corporation**.
+DarrenCode is **not affiliated with, endorsed by, or sponsored by Microsoft Corporation**.
 
 "Visual Studio Code," "VS Code," and "Visual Studio" are trademarks of Microsoft Corporation. The use of these names in this document is solely for identification and reference purposes.
 
-VSCodroid uses the **Open VSX** extension registry (https://open-vsx.org), not the Microsoft Visual Studio Code Marketplace. The Microsoft Visual Studio Code Marketplace is a separate service with its own terms of use, and is not used by this application.
+DarrenCode uses the **Open VSX** extension registry (https://open-vsx.org), not the Microsoft Visual Studio Code Marketplace. The Microsoft Visual Studio Code Marketplace is a separate service with its own terms of use, and is not used by this application.
 
 ---
 
 ## Open Source Licenses
 
-VSCodroid incorporates the following open source projects. We are grateful to the developers and communities behind each of them.
+DarrenCode incorporates the following open source projects. We are grateful to the developers and communities behind each of them.
 
 Versions are given only where this repository actually pins one. Most bundled tools are installed from the Termux package index at build time, so the version a given release shipped is a property of that build, not of this file; stating a number here would only go stale silently. Where a version is pinned, the entry names the file that pins it.
 
@@ -110,7 +110,7 @@ Node.js includes V8 (BSD-3-Clause), libuv (MIT), OpenSSL (Apache-2.0), ICU (Unic
 - **License**: GNU General Public License v2.0 (GPL-2.0-only)
 - **Copyright**: Copyright (c) Junio C Hamano and the Git contributors
 - **Full license**: `licenses/COPYING.GPLv2`, which ships in the app at **About > Licenses > License Texts**; also https://github.com/git/git/blob/master/COPYING
-- **Source availability**: The source code for the Git binary included in VSCodroid is available from the Termux packages repository at https://github.com/termux/termux-packages
+- **Source availability**: The source code for the Git binary included in DarrenCode is available from the Termux packages repository at https://github.com/termux/termux-packages
 
 ### Bash
 
@@ -119,7 +119,7 @@ Node.js includes V8 (BSD-3-Clause), libuv (MIT), OpenSSL (Apache-2.0), ICU (Unic
 - **License**: GNU General Public License v3.0 (GPL-3.0-or-later)
 - **Copyright**: Copyright (c) Free Software Foundation, Inc.
 - **Full license**: `licenses/COPYING.GPLv3`, which ships in the app at **About > Licenses > License Texts**; also https://www.gnu.org/licenses/gpl-3.0.html
-- **Source availability**: The source code for the Bash binary included in VSCodroid is available from the Termux packages repository at https://github.com/termux/termux-packages
+- **Source availability**: The source code for the Bash binary included in DarrenCode is available from the Termux packages repository at https://github.com/termux/termux-packages
 
 ### OpenSSH
 
@@ -143,7 +143,7 @@ Node.js includes V8 (BSD-3-Clause), libuv (MIT), OpenSSL (Apache-2.0), ICU (Unic
 - **License**: GNU General Public License v3.0 (GPL-3.0-or-later)
 - **Copyright**: Copyright (c) Free Software Foundation, Inc.
 - **Full license**: `licenses/COPYING.GPLv3`, which ships in the app at **About > Licenses > License Texts**; also https://www.gnu.org/licenses/gpl-3.0.html
-- **Source availability**: The source code for the Make binary included in VSCodroid is available from the Termux packages repository at https://github.com/termux/termux-packages
+- **Source availability**: The source code for the Make binary included in DarrenCode is available from the Termux packages repository at https://github.com/termux/termux-packages
 
 ### ripgrep
 
@@ -583,10 +583,10 @@ Releases 1.1.0 to 1.4.0 (Code - OSS 1.133.0) also carried the chat agent host's 
 | Condition (§2) | Assessment |
 |---|---|
 | Distributed only in unmodified form | **Judgment call (see below).** |
-| Redistributed solely as part of an application providing material functionality beyond the Software | Met. VSCodroid is a full IDE; the Copilot package is a dependency of one built-in extension. |
+| Redistributed solely as part of an application providing material functionality beyond the Software | Met. DarrenCode is a full IDE; the Copilot package is a dependency of one built-in extension. |
 | Not distributed standalone or as a primary product | Met. It is not separately installable, not advertised, and not reachable except through the extension, and the standalone executable form is not part of it. |
 | A copy of the license is included and notices retained | Met. `LICENSE.md` travels with the copy in the tree, and `NOTICE.md` attributes the component. |
-| The application is licensed independently of the Software | Met. VSCodroid's own source is MIT; the root `LICENSE` covers only that. |
+| The application is licensed independently of the Software | Met. DarrenCode's own source is MIT; the root `LICENSE` covers only that. |
 
 **The judgment call on "unmodified form".** The question is not whether the tree matches npm exactly (it does not) but what the differences actually are. Measured file by file against the upstream tarballs:
 
@@ -598,7 +598,7 @@ Releases 1.1.0 to 1.4.0 (Code - OSS 1.133.0) also carried the chat agent host's 
 
 Nothing else from the two tarballs is in the copy: the extension's `postinstall` takes only some of the platform package's directories, and the pruning, which follows the upstream build's own `build/.moduleignore` and `build/lib/copilot.ts`, leaves out part of what it takes and the loader package's `README.md`.
 
-Every change of content or layout above is made by GitHub's or Microsoft's own build tooling. VSCodroid runs that tooling as published except in three places, and none of them changes a byte of the Software:
+Every change of content or layout above is made by GitHub's or Microsoft's own build tooling. DarrenCode runs that tooling as published except in three places, and none of them changes a byte of the Software:
 
 - `patches/0010-moduleignore-keep-copilot-sdk-entry.patch` only narrows a pruning rule. From 1.139 upstream's `.moduleignore` strips the extension's whole `@github/copilot` package, `LICENSE.md` included; the patch puts back the per-directory list 1.138 used, minus its line for `sdk/index.js`, so the native and optional payload directories are still stripped and the rest is kept. The result is closer to the published package than upstream's rule would leave it, not further from it.
 - `scripts/build-vscode-oss.sh` runs the extension's compile task, `compile-copilot-extension-build`, a second time when the staged copy has no `sdk/index.js` after the first. That is the same upstream task run again.
@@ -608,7 +608,7 @@ We read "unmodified form" as directed at the redistributor altering the Software
 
 The weakest point in our reading is the `ripgrep` substitution, because a binary component is replaced rather than merely omitted.
 
-**This is a reasoned engineering position, not legal advice.** It records how the maintainers understand the terms and why the component is bundled. Anyone redistributing VSCodroid, or building a product on it, should reach their own conclusion and take their own advice.
+**This is a reasoned engineering position, not legal advice.** It records how the maintainers understand the terms and why the component is bundled. Anyone redistributing DarrenCode, or building a product on it, should reach their own conclusion and take their own advice.
 
 ### Claude Code
 
@@ -628,13 +628,13 @@ The audio-capture module (`resources/audio-capture/arm64-linux/audio-capture.nod
 
 **Why we believe redistribution is permitted.** The extension is published on Open VSX for installation into VS Code and its forks, and this build installs it into the VS Code server the app ships, in unmodified form apart from the dropped audio module above, as part of the application rather than standalone. The version is pinned, the download is verified against its sha256, and the licence is recorded here and in `NOTICE.md`.
 
-**This is a reasoned engineering position, not legal advice.** It records how the maintainers understand the terms and why the component is bundled. Anyone redistributing VSCodroid, or building a product on it, should reach their own conclusion and take their own advice.
+**This is a reasoned engineering position, not legal advice.** It records how the maintainers understand the terms and why the component is bundled. Anyone redistributing DarrenCode, or building a product on it, should reach their own conclusion and take their own advice.
 
 ---
 
 ## Mirrored Python Wheels
 
-`pip` on the device is pointed at a page listing prebuilt Android wheels that VSCodroid re-hosts on the `wheels-<python-version>-<n>` prereleases of this repository. `wheelhouse.json` pins each one and records where it came from. One of them, cffi, is compiled by this project, because nobody publishes an Android build of it. They are not bundled in the APK; pip downloads one only when a user installs that package.
+`pip` on the device is pointed at a page listing prebuilt Android wheels that DarrenCode re-hosts on the `wheels-<python-version>-<n>` prereleases of this repository. `wheelhouse.json` pins each one and records where it came from. One of them, cffi, is compiled by this project, because nobody publishes an Android build of it. They are not bundled in the APK; pip downloads one only when a user installs that package.
 
 | Wheel | Built by | Licence | Notices |
 |---|---|---|---|
@@ -643,22 +643,22 @@ The audio-capture module (`resources/audio-capture/arm64-linux/audio-capture.nod
 | pydantic-core 2.41.5 | Termux User Repository | MIT, with statically linked Rust crates | Inside the wheel, as upstream ships it: its licence and a CycloneDX SBOM |
 | psutil 7.2.2 | Termux (`python-psutil`), repacked into a wheel | BSD-3-Clause | Inside the wheel |
 | cryptography 50.0.2 | Termux (`python-cryptography`), repacked into a wheel | Apache-2.0 OR BSD-3-Clause, with statically linked Rust crates; it links the OpenSSL the app bundles | Inside the wheel: the three licence files PyPI's wheel of this version carries, and a CycloneDX SBOM of the crates |
-| cffi 2.1.1 | VSCodroid (`scripts/build-cffi-wheel.py`), compiled from cffi's source distribution on PyPI; it links the libffi the app bundles | MIT-0 | Inside the wheel |
+| cffi 2.1.1 | DarrenCode (`scripts/build-cffi-wheel.py`), compiled from cffi's source distribution on PyPI; it links the libffi the app bundles | MIT-0 | Inside the wheel |
 
 ## Termux Project Attribution
 
-Many of the command-line tools bundled with VSCodroid (Node.js, Python, Bash, Git, tmux, Make, OpenSSH, and their dependencies) are built from recipes and patches maintained by the **Termux** project.
+Many of the command-line tools bundled with DarrenCode (Node.js, Python, Bash, Git, tmux, Make, OpenSSH, and their dependencies) are built from recipes and patches maintained by the **Termux** project.
 
 - **Project**: https://termux.dev
 - **Repository**: https://github.com/termux/termux-packages
 - **License**: Apache License 2.0 (build scripts and patches)
 - **Copyright**: Copyright (c) 2015-2024 Fredrik Fornwall and Termux contributors
 
-We thank the Termux community for their extensive work in porting these tools to Android. Without their efforts, projects like VSCodroid would be significantly more difficult to build.
+We thank the Termux community for their extensive work in porting these tools to Android. Without their efforts, projects like DarrenCode would be significantly more difficult to build.
 
 ## Open VSX Attribution
 
-VSCodroid uses the **Open VSX** registry for its extension marketplace.
+DarrenCode uses the **Open VSX** registry for its extension marketplace.
 
 - **Project**: https://open-vsx.org
 - **Operated by**: Eclipse Foundation
@@ -669,7 +669,7 @@ Open VSX is an open, vendor-neutral alternative to the Microsoft Visual Studio C
 
 ## Android SDK and NDK
 
-VSCodroid is built using the Android SDK and NDK provided by Google.
+DarrenCode is built using the Android SDK and NDK provided by Google.
 
 - **Android SDK**: Subject to the Android SDK License Agreement
 - **Android NDK**: Subject to the Android NDK License Agreement
@@ -677,7 +677,7 @@ VSCodroid is built using the Android SDK and NDK provided by Google.
 
 ## Google Play Asset Delivery
 
-On Play Store installs, on-demand toolchain packs (Ruby, Java, C/C++, Codex) are delivered via Google Play Asset Delivery, a feature of Google Play. On installs that did not come from the Play Store, the same packs are downloaded as ZIPs from this project's GitHub Releases (https://github.com/rmyndharis/VSCodroid/releases), which the terms below do not govern.
+On Play Store installs, on-demand toolchain packs (Ruby, Java, C/C++, Codex) are delivered via Google Play Asset Delivery, a feature of Google Play. On installs that did not come from the Play Store, the same packs are downloaded as ZIPs from this project's GitHub Releases (https://github.com/DarthSandD/DarrenCode/releases), which the terms below do not govern.
 
 - **Terms**: https://play.google.com/about/developer-distribution-agreement.html
 
@@ -685,7 +685,7 @@ On Play Store installs, on-demand toolchain packs (Ruby, Java, C/C++, Codex) are
 
 ## GPL Source Code Availability
 
-VSCodroid bundles binaries licensed under the GNU General Public License (GPL). In compliance with the GPL, the complete corresponding source code for these binaries is available:
+DarrenCode bundles binaries licensed under the GNU General Public License (GPL). In compliance with the GPL, the complete corresponding source code for these binaries is available:
 
 - **Bash** (GPL-3.0): Source available at https://github.com/termux/termux-packages (package: `bash`)
 - **Git** (GPL-2.0): Source available at https://github.com/termux/termux-packages (package: `git`)
@@ -862,7 +862,7 @@ All other trademarks are the property of their respective owners. The use of the
 For questions about licenses, trademarks, or legal notices:
 
 - **Email**: yudhi@rmyndharis.com
-- **GitHub**: https://github.com/rmyndharis/VSCodroid
+- **GitHub**: https://github.com/DarthSandD/DarrenCode
 
 ---
 

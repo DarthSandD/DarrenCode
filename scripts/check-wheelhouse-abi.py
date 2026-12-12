@@ -33,9 +33,9 @@ import sys
 REPO = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST = REPO / "wheelhouse.json"
 LIB_DIR = REPO / "android/app/src/main/assets/usr/lib"
-RELEASES = "https://github.com/rmyndharis/VSCodroid/releases/download"
+RELEASES = "https://github.com/DarthSandD/DarrenCode/releases/download"
 
-# Where a person looks for what pip is pointed at, and where the software VSCodroid re-hosts is credited.
+# Where a person looks for what pip is pointed at, and where the software DarrenCode re-hosts is credited.
 DOCUMENTS = ("docs/USER_GUIDE.md", "NOTICE.md", "docs/LEGAL_NOTICES.md")
 
 

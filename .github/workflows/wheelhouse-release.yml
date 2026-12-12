@@ -1,0 +1,39 @@
+name: Wheelhouse release
+
+# Publishes the mirrored Python wheels to this repository's own release,
+# so pip on the device never depends on another project's hosting.
+# Manual dispatch only: creating the release is a deliberate act.
+# The tag must match wheelhouse.json (wheels-3.14-2 today); the script
+# verifies digests and the ELF gate before anything is uploaded.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to create or update
+        required: true
+        default: wheels-3.14-2
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build and verify the wheelhouse
+        run: python3 scripts/build-wheelhouse.py
+
+      - name: Create or update the prerelease with the wheels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" .build/wheelhouse/*.whl .build/wheelhouse/*-THIRD-PARTY-NOTICES.txt --clobber
+          else
+            gh release create "$TAG" --prerelease --title "Python wheelhouse $TAG" \
+              .build/wheelhouse/*.whl .build/wheelhouse/*-THIRD-PARTY-NOTICES.txt
+          fi

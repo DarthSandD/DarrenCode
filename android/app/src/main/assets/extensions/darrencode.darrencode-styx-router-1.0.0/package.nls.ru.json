@@ -1,0 +1,11 @@
+{
+  "displayName": "Styx Router",
+  "description": "Status, dashboard, and terminal for the Styx Router gateway this phone hosts.",
+  "command.styxRouter.openDashboard": "Styx Router: Open Dashboard",
+  "command.styxRouter.refresh": "Styx Router: Recheck Status",
+  "command.styxRouter.openTerminal": "Styx Router: Open Terminal",
+  "config.host.description": "Address of the Styx Router this phone hosts. Loopback only: any other value falls back to 127.0.0.1.",
+  "config.port.description": "Port of the Styx Router this phone hosts. 20128 is the port the bundled server starts on.",
+  "view.status.name": "Styx Router",
+  "activitybar.title": "Styx Router"
+}

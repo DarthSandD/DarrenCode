@@ -28,7 +28,7 @@ new file mode 100644
 +
 +type AndroidWindow = typeof mainWindow & {
 +	AndroidBridge?: { claimWorkspacePaths(token: string, pathsJson: string): boolean };
-+	__vscodroid?: { authToken?: string };
++	__darrencode?: { authToken?: string };
 +};
 +
 +/** Claims resolved members before publication and mirror paths before filesystem access. */
@@ -41,7 +41,7 @@ new file mode 100644
 +	if (!paths.length) return;
 +	const unavailable = () => new Error(localize('deviceFolderUnavailable', 'The local copy of this device folder is unavailable. Open the folder from the device again.'));
 +	const claim = (): boolean => {
-+		const token = browser.__vscodroid?.authToken;
++		const token = browser.__darrencode?.authToken;
 +		if (!token) return false;
 +		if (typeof browser.AndroidBridge?.claimWorkspacePaths !== 'function' ||
 +			!browser.AndroidBridge.claimWorkspacePaths(token, JSON.stringify(paths))) {
@@ -64,9 +64,9 @@ new file mode 100644
 +		const timer = setTimeout(() => { cleanup(); reject(unavailable()); }, 5000);
 +		const cleanup = () => {
 +			clearTimeout(timer);
-+			mainWindow.removeEventListener('vscodroid-bridge-ready', finish);
++			mainWindow.removeEventListener('darrencode-bridge-ready', finish);
 +		};
-+		mainWindow.addEventListener('vscodroid-bridge-ready', finish);
++		mainWindow.addEventListener('darrencode-bridge-ready', finish);
 +	});
 +}
 +

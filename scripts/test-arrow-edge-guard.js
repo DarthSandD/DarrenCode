@@ -54,7 +54,7 @@ const path = require('path');
 const vm = require('vm');
 
 const KEY_INJECTOR = path.join(
-    __dirname, '..', 'android/app/src/main/kotlin/com/vscodroid/keyboard/KeyInjector.kt',
+    __dirname, '..', 'android/app/src/main/kotlin/com/darrencode/keyboard/KeyInjector.kt',
 );
 
 /**
@@ -645,7 +645,7 @@ for (const tag of ['INPUT', 'TEXTAREA']) {
         // The terminal's textarea: focusable, with no EditContext, so nothing is lent to it.
         const terminal = { tagName: 'TEXTAREA', classList: { contains: () => false } };
         document.activeElement = startOnTerminal ? terminal : host;
-        window.__vscodroid = {};
+        window.__darrencode = {};
         const event = function (type, init) { return { type, ...init }; };
         // The workbench's side of a chord, as far as the editor's focus goes. The
         // first key of a chord switches its IME off, and the editor answers by
@@ -717,7 +717,7 @@ for (const tag of ['INPUT', 'TEXTAREA']) {
             },
             // What ExtraKeyRow pushes, all three flags at once.
             latch(mods = {}) {
-                const m = window.__vscodroid;
+                const m = window.__darrencode;
                 m.ctrl = !!mods.ctrl; m.alt = !!mods.alt; m.shift = !!mods.shift;
                 page.flush();
             },
@@ -764,7 +764,7 @@ for (const tag of ['INPUT', 'TEXTAREA']) {
             frameFocusin() { dispatch(document.activeElement, { type: 'focusin', bubbles: true }); },
             // Focus on nothing in particular, as when a tap lands on a spot that takes none: no focusin comes.
             focusNowhere() { document.activeElement = null; },
-            mods: () => window.__vscodroid,
+            mods: () => window.__darrencode,
         };
         return page;
     }

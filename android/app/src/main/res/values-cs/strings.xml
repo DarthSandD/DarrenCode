@@ -46,9 +46,9 @@
     <string name="setup_step_done">Hotovo!</string>
     <!-- Shown once on the splash screen when the launch repair replaced the person's .bashrc, which opened with
          this app's first line and ended where a cut-short copy of ours would. What the file held is kept as
-         ~/.vscodroid/bashrc.before-repair and the sentence names it. A .bashrc a person edited is not replaced,
+         ~/.darrencode/bashrc.before-repair and the sentence names it. A .bashrc a person edited is not replaced,
          so this is not said for one. The paths are written out as they are typed in the terminal. -->
-    <string name="setup_bashrc_replaced">Váš soubor ~/.bashrc byl useknutý, proto DarrenCode vytvořil nový. Starý text je uložen jako ~/.vscodroid/bashrc.before-repair.</string>
+    <string name="setup_bashrc_replaced">Váš soubor ~/.bashrc byl useknutý, proto DarrenCode vytvořil nový. Starý text je uložen jako ~/.darrencode/bashrc.before-repair.</string>
     <string name="error_server_start">Vývojový server se nepodařilo spustit</string>
     <string name="error_server_timeout">Spuštění serveru trvalo příliš dlouho</string>
 
@@ -75,7 +75,7 @@
          settings.json inside the editor, which is the surface this message is
          about to become reachable again, and a user who is not told which
          setting to look for has nothing to search on. -->
-    <string name="heap_override_suspended">Vlastní limit paměti v souboru settings.json byl po opakovaných pádech vypnut. Chcete-li vyzkoušet jinou hodnotu, změňte vscodroid.server.heapCeilingMb a restartujte aplikaci.</string>
+    <string name="heap_override_suspended">Vlastní limit paměti v souboru settings.json byl po opakovaných pádech vypnut. Chcete-li vyzkoušet jinou hodnotu, změňte darrencode.server.heapCeilingMb a restartujte aplikaci.</string>
     <string name="notice_editor_away_from_home">Vaše nastavení a přihlášení se nenačetla, protože port %1$d používá jiná aplikace. Jsou v bezpečí: zavřete tuto aplikaci, klepněte na Zastavit server (nebo zastavte DarrenCode z jeho oznámení) a DarrenCode znovu otevřete.</string>
     <!-- The figure is passed in rather than written here, and it is the
          SHORTFALL the refusal measured, not the size of the unpack: this asks
@@ -214,11 +214,11 @@
          that got there first, and the only thing the user needs is to stop tapping. -->
     <string name="toolchain_already_installing">Tato sada nástrojů se už instaluje.</string>
     <string name="toolchain_failed_internal">Instalace se nezdařila. Podrobnosti jsou v protokolu aplikace.</string>
-    <!-- Shown when an install or a Remove is refused because ~/.vscodroid/toolchains.json, the list of what is
+    <!-- Shown when an install or a Remove is refused because ~/.darrencode/toolchains.json, the list of what is
          installed, holds text that is not a list. It may be a person's edit or the cut half of the real list,
          so the app does not write over it, and the sentence says what to do instead of sending the person to
          the log. -->
-    <string name="toolchain_failed_record">Seznam sad nástrojů v ~/.vscodroid/toolchains.json je poškozený. Přejmenujte tento soubor a zkuste to znovu.</string>
+    <string name="toolchain_failed_record">Seznam sad nástrojů v ~/.darrencode/toolchains.json je poškozený. Přejmenujte tento soubor a zkuste to znovu.</string>
     <!-- Shown when Remove did not take a toolchain away: a file it names could not be deleted, or the
          removal stopped on an error. Its own sentence rather than "Install failed",
          and the card stays on Remove, because the record still names the toolchain. -->

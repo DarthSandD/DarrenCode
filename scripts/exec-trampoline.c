@@ -114,26 +114,26 @@ static const char *base_name(const char *path) {
 // disagree about exactly that.
 
 int main(int argc, char **argv) {
-    const char *name = base_name(argc > 0 && argv[0] ? argv[0] : "vscodroid");
+    const char *name = base_name(argc > 0 && argv[0] ? argv[0] : "darrencode");
 
-    // The app exports VSCODROID_EXEC_TABLE into the server process, and every
+    // The app exports DARRENCODE_EXEC_TABLE into the server process, and every
     // terminal, extension host and task descends from that one process. PREFIX
     // is the fallback because it is exported by the same map and by every
     // bundled shell, so a child that kept one and lost the other still works.
     char derived[PATH_MAX];
-    const char *table = getenv("VSCODROID_EXEC_TABLE");
+    const char *table = getenv("DARRENCODE_EXEC_TABLE");
     if (!table || !*table) {
         const char *prefix = getenv("PREFIX");
         if (!prefix || !*prefix) {
             // Loud, not silent. A caller that scrubbed the environment (env -i)
             // gets a sentence naming the cause rather than a command that
             // mysteriously does nothing.
-            fprintf(stderr, "vscodroid: %s: no toolchain table in the environment\n", name);
+            fprintf(stderr, "darrencode: %s: no toolchain table in the environment\n", name);
             return EXIT_NOT_FOUND;
         }
-        if (snprintf(derived, sizeof(derived), "%s/../home/.vscodroid/toolchain-exec.tsv",
+        if (snprintf(derived, sizeof(derived), "%s/../home/.darrencode/toolchain-exec.tsv",
                      prefix) >= (int)sizeof(derived)) {
-            fprintf(stderr, "vscodroid: %s: toolchain table path is too long\n", name);
+            fprintf(stderr, "darrencode: %s: toolchain table path is too long\n", name);
             return EXIT_NOT_FOUND;
         }
         table = derived;
@@ -141,7 +141,7 @@ int main(int argc, char **argv) {
 
     FILE *f = fopen(table, "r");
     if (!f) {
-        fprintf(stderr, "vscodroid: %s: cannot read %s: %s\n", name, table, strerror(errno));
+        fprintf(stderr, "darrencode: %s: cannot read %s: %s\n", name, table, strerror(errno));
         return EXIT_NOT_FOUND;
     }
 
@@ -169,7 +169,7 @@ int main(int argc, char **argv) {
         // absolute. It would reach the loader as a real request to run
         // something the table never named, so the record is skipped instead.
         if (strlen(line) != len) {
-            fprintf(stderr, "vscodroid: %s: skipping a damaged toolchain entry\n", name);
+            fprintf(stderr, "darrencode: %s: skipping a damaged toolchain entry\n", name);
             continue;
         }
         if (len > 0 && line[len - 1] == '\n') line[--len] = '\0';
@@ -203,7 +203,7 @@ int main(int argc, char **argv) {
         for (char *rest = strchr(found, '\t'); rest; rest = strchr(rest, '\t')) {
             *rest++ = '\0';
             if (found_nargs == MAX_ROW_ARGS) {
-                fprintf(stderr, "vscodroid: %s: toolchain entry has too many arguments\n", name);
+                fprintf(stderr, "darrencode: %s: toolchain entry has too many arguments\n", name);
                 fclose(f);
                 return EXIT_NOT_FOUND;
             }
@@ -214,7 +214,7 @@ int main(int argc, char **argv) {
         // it inherits whatever the caller had, so a relative target would name a
         // different file depending on where the command was run from.
         if (found[0] != '/') {
-            fprintf(stderr, "vscodroid: %s: toolchain entry is not an absolute path\n", name);
+            fprintf(stderr, "darrencode: %s: toolchain entry is not an absolute path\n", name);
             fclose(f);
             return EXIT_NOT_FOUND;
         }
@@ -225,7 +225,7 @@ int main(int argc, char **argv) {
             if (!args[nargs]) target = NULL;
         }
         if (!target) {
-            fprintf(stderr, "vscodroid: %s: out of memory\n", name);
+            fprintf(stderr, "darrencode: %s: out of memory\n", name);
             fclose(f);
             return EXIT_CANNOT_EXEC;
         }
@@ -239,14 +239,14 @@ int main(int argc, char **argv) {
     fclose(f);
 
     if (!target) {
-        fprintf(stderr, "vscodroid: %s: no toolchain entry; reinstall the toolchain\n", name);
+        fprintf(stderr, "darrencode: %s: no toolchain entry; reinstall the toolchain\n", name);
         return EXIT_NOT_FOUND;
     }
 
     // loader, target, the row's arguments, argv[1..], NULL.
     char **next = calloc((size_t)argc + MAX_ROW_ARGS + 3, sizeof(char *));
     if (!next) {
-        fprintf(stderr, "vscodroid: %s: out of memory\n", name);
+        fprintf(stderr, "darrencode: %s: out of memory\n", name);
         return EXIT_CANNOT_EXEC;
     }
     int n = 0;
@@ -257,6 +257,6 @@ int main(int argc, char **argv) {
     next[n] = NULL;
 
     execv(kLoader, next);
-    fprintf(stderr, "vscodroid: %s: cannot run %s: %s\n", name, kLoader, strerror(errno));
+    fprintf(stderr, "darrencode: %s: cannot run %s: %s\n", name, kLoader, strerror(errno));
     return EXIT_CANNOT_EXEC;
 }

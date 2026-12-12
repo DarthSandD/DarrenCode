@@ -39,7 +39,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 META=android/gradle/verification-metadata.xml
 # The unit test class run to make Gradle resolve the test runtime classpath: any small class
 # does, and one that no longer exists makes Gradle say "No tests found" naming it.
-TEST_CLASS="com.vscodroid.util.ServerLogTest"
+TEST_CLASS="com.darrencode.util.ServerLogTest"
 
 for tool in git python3 tar; do
     command -v "$tool" >/dev/null 2>&1 || { echo "  ERROR: $tool is needed and was not found" >&2; exit 1; }
@@ -104,8 +104,8 @@ password="$(python3 -c 'import secrets; print(secrets.token_hex(16))')"
 "$KEYTOOL" -genkeypair -keystore "$WORK/throwaway.p12" -storetype PKCS12 -alias throwaway -keyalg RSA \
     -keysize 2048 -validity 1 -storepass "$password" -keypass "$password" \
     -dname "CN=Throwaway,OU=Local,O=Local,L=Local,ST=Local,C=US" >/dev/null 2>&1
-export VSCODROID_KEYSTORE_FILE="$WORK/throwaway.p12" VSCODROID_KEYSTORE_PASSWORD="$password"
-export VSCODROID_KEY_ALIAS=throwaway VSCODROID_KEY_PASSWORD="$password"
+export DARRENCODE_KEYSTORE_FILE="$WORK/throwaway.p12" DARRENCODE_KEYSTORE_PASSWORD="$password"
+export DARRENCODE_KEY_ALIAS=throwaway DARRENCODE_KEY_PASSWORD="$password"
 
 # A Gradle home of its own, empty. Gradle records the files it resolves during the run, and keeps
 # what it parsed of a module's POM and metadata in a cache, so a warm home does not look at the
@@ -118,7 +118,7 @@ echo
 echo "=== Resolving every configuration the CI jobs build (cold Gradle home: this downloads everything) ==="
 rm -f gradle/verification-metadata.xml
 ./gradlew --write-verification-metadata sha256 --continue --console=plain \
-    -Pvscodroid.stubAssets=true \
+    -Pdarrencode.stubAssets=true \
     :app:assembleDebug \
     :app:assembleDebugAndroidTest \
     :app:testDebugUnitTest --tests "$TEST_CLASS" \
@@ -127,7 +127,7 @@ rm -f gradle/verification-metadata.xml
     :app:assembleRelease :app:bundleRelease
 
 # What no task above asks for but a person can: the instrumented test runner, and JaCoCo for the
-# coverage report (`-PvscodroidCoverage`, which docs/07-TESTING_STRATEGY.md tells a contributor to
+# coverage report (`-PdarrencodeCoverage`, which docs/07-TESTING_STRATEGY.md tells a contributor to
 # run). Every configuration that can be resolved on its own is resolved, and the only failure let
 # through is a configuration that cannot choose among the app's own variants without the
 # attributes of a task, which the build above resolved: a download that failed, or anything else,
@@ -161,7 +161,7 @@ GRADLE
 echo
 echo "=== Resolving every other configuration (instrumented tests, coverage) ==="
 ./gradlew -I "$WORK/resolve-all.init.gradle" --write-verification-metadata sha256 --console=plain \
-    -Pvscodroid.stubAssets=true -PvscodroidCoverage resolveEveryConfiguration
+    -Pdarrencode.stubAssets=true -PdarrencodeCoverage resolveEveryConfiguration
 
 echo
 echo "=== Adding the aapt2 of the other operating systems ==="

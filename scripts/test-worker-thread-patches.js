@@ -22,8 +22,8 @@ if (typeof stripTypeScriptTypes !== 'function') {
 }
 
 const root = path.join(__dirname, '..');
-const patchesDir = process.env.VSCODROID_PATCHES_DIR
-	? path.resolve(process.env.VSCODROID_PATCHES_DIR)
+const patchesDir = process.env.DARRENCODE_PATCHES_DIR
+	? path.resolve(process.env.DARRENCODE_PATCHES_DIR)
 	: path.join(root, 'patches');
 
 const UPSTREAM_BOOTSTRAP_FORK = [

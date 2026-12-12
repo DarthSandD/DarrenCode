@@ -167,7 +167,7 @@ def resolved_entries() -> list[tuple[str, str, str]]:
 
 def collect() -> list[str]:
     lines = [
-        "# VSCodroid build manifest",
+        "# DarrenCode build manifest",
         "# What this build resolved. A record, not a lock -- see",
         "# scripts/write-build-manifest.py for why.",
         "",

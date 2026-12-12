@@ -7,7 +7,7 @@ Every shared library under `assets/usr/lib` and every executable under
 `jniLibs/arm64-v8a` is redistributed inside the APK, and nearly all of them
 arrive from Termux or Alpine. The exceptions are ripgrep, copied out of the
 server tree, and the few built from this repository's own source, which
-LIBRARIES marks "VSCodroid". Permissive licences require their notice to travel
+LIBRARIES marks "DarrenCode". Permissive licences require their notice to travel
 with the binary; GPL and LGPL additionally require an offer of the corresponding
 source. Neither obligation is discharged by code, so nothing in the build could
 previously notice when one went unmet.
@@ -134,7 +134,7 @@ BINARY_MAGIC = (
 
 # soname (or executable) -> (component name as written in LEGAL_NOTICES, licence)
 #
-# "VSCodroid" as the component means the file is built from this repository's
+# "DarrenCode" as the component means the file is built from this repository's
 # own source and is covered by the root LICENSE; it needs no third-party
 # attribution. Three families qualify. The glibc-shim stubs carry glibc's
 # DT_NEEDED names but contain none of glibc's code; libexec-trampoline.so is
@@ -146,22 +146,22 @@ BINARY_MAGIC = (
 # alone; and so is libmove-noreplace.so, from scripts/move-noreplace.c.
 LIBRARIES = {
     # --- built here, MIT, no third-party obligation ---
-    "libglibc-shim.so": ("VSCodroid", "MIT"),
-    "libc.so.6": ("VSCodroid", "MIT"),
-    "libdl.so.2": ("VSCodroid", "MIT"),
-    "libm.so.6": ("VSCodroid", "MIT"),
-    "libpthread.so.0": ("VSCodroid", "MIT"),
-    "librt.so.1": ("VSCodroid", "MIT"),
-    "libutil.so.1": ("VSCodroid", "MIT"),
-    "libresolv.so.2": ("VSCodroid", "MIT"),
-    "libcrypt.so.1": ("VSCodroid", "MIT"),
-    "ld-linux-aarch64.so.1": ("VSCodroid", "MIT"),
-    "libgcc_s.so.1": ("VSCodroid", "MIT"),
-    "libexec-trampoline.so": ("VSCodroid", "MIT"),
-    "libclaude-launch.so": ("VSCodroid", "MIT"),
-    "libseccomp-shim.so": ("VSCodroid", "MIT"),
-    "libselfexe.so": ("VSCodroid", "MIT"),
-    "libmove-noreplace.so": ("VSCodroid", "MIT"),
+    "libglibc-shim.so": ("DarrenCode", "MIT"),
+    "libc.so.6": ("DarrenCode", "MIT"),
+    "libdl.so.2": ("DarrenCode", "MIT"),
+    "libm.so.6": ("DarrenCode", "MIT"),
+    "libpthread.so.0": ("DarrenCode", "MIT"),
+    "librt.so.1": ("DarrenCode", "MIT"),
+    "libutil.so.1": ("DarrenCode", "MIT"),
+    "libresolv.so.2": ("DarrenCode", "MIT"),
+    "libcrypt.so.1": ("DarrenCode", "MIT"),
+    "ld-linux-aarch64.so.1": ("DarrenCode", "MIT"),
+    "libgcc_s.so.1": ("DarrenCode", "MIT"),
+    "libexec-trampoline.so": ("DarrenCode", "MIT"),
+    "libclaude-launch.so": ("DarrenCode", "MIT"),
+    "libseccomp-shim.so": ("DarrenCode", "MIT"),
+    "libselfexe.so": ("DarrenCode", "MIT"),
+    "libmove-noreplace.so": ("DarrenCode", "MIT"),
     # --- copyleft: attribution AND a source offer ---
     "libbash.so": ("Bash", "GPL-3.0"),
     "libgit.so": ("Git", "GPL-2.0"),
@@ -175,7 +175,7 @@ LIBRARIES = {
     "liblzma.so.5": ("xz / liblzma", "LGPL-2.1, GPL-2.0, GPL-3.0"),
     "libzstd.so.1": ("Zstandard", "GPL-2.0"),
     # Built here from pinned upstream source by build-termux-exec.sh, so it is
-    # attributed as upstream's rather than as VSCodroid's. termux-exec-package
+    # attributed as upstream's rather than as DarrenCode's. termux-exec-package
     # is Apache-2.0 and the termux-core-package it links in statically is MIT,
     # except where a file says otherwise, and three linked files do:
     # termux-core's Canonicalize.c is GPL-2.0-only with the Classpath
@@ -1114,7 +1114,7 @@ def main():
     native = {
         entry[0]
         for n, entry in for_check
-        if entry and entry[0] != "VSCodroid" and (n in names or n in built)
+        if entry and entry[0] != "DarrenCode" and (n in names or n in built)
     }
     # Everything below the top level of those two directories, held to exactly
     # the same three checks. Identified by path, so the three lists cannot
@@ -1235,7 +1235,7 @@ def main():
             unknown.append(name)
             continue
         component, licence = entry
-        if component == "VSCodroid":
+        if component == "DarrenCode":
             continue
         if not licence.strip():
             # An empty licence answers the copyleft question with "no" for free,
@@ -1269,7 +1269,7 @@ def main():
     if unknown or unattributed or unoffered or unlicensed:
         return 1
 
-    covered = {c for _, (c, _) in ((n, e) for n, e in for_check if e) } - {"VSCodroid"}
+    covered = {c for _, (c, _) in ((n, e) for n, e in for_check if e) } - {"DarrenCode"}
     # The manifest count is in the line because the toolchain figure is otherwise
     # unreadable: "0 toolchain libraries" is what a tree with no packs prints and
     # also what a run before the download step prints, and those are opposite

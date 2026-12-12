@@ -151,7 +151,7 @@ def pack(dest, version, tag, module, package, metadata, licences, points, source
     files[f"{info}top_level.txt"] = f"{module.name.split('.', 1)[0]}\n{NAME}\n".encode()
     files[f"{info}WHEEL"] = (
         "Wheel-Version: 1.0\n"
-        f"Generator: VSCodroid build-cffi-wheel.py (compiled from {source})\n"
+        f"Generator: DarrenCode build-cffi-wheel.py (compiled from {source})\n"
         "Root-Is-Purelib: false\n"
         f"Tag: {tag}\n"
     ).encode()

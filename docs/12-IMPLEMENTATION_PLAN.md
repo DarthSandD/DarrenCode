@@ -1,6 +1,6 @@
 # Implementation Plan
 
-**Project**: VSCodroid
+**Project**: DarrenCode
 **Version**: 1.0-draft
 **Date**: 2026-02-10
 
@@ -11,7 +11,7 @@
 > with `git apply`, and release and local builds fetch the built server with
 > `scripts/fetch-vscode-oss.sh`. The former `scripts/download-vscode-server.sh` path is absent,
 > so where the plan below names it, read the code instead: `scripts/build-vscode-oss.sh`, `patches/`, and
-> the Kotlin under `android/app/src/main/kotlin/com/vscodroid/`. `CONTRIBUTING.md` is the prose
+> the Kotlin under `android/app/src/main/kotlin/com/darrencode/`. `CONTRIBUTING.md` is the prose
 > kept current alongside it.
 >
 > Note also that the `docker build ... toolchains/` step below cannot run: `toolchains/` is a gitignored download work dir holding no Dockerfile and no build scripts. Most bundled binaries come from Termux packages, via `scripts/download-*.sh`. The exceptions are `libldmusl.so`, Alpine's musl loader (`scripts/download-musl-loader.sh`), `libripgrep.so`, copied out of the server tree by `scripts/fetch-vscode-oss.sh`, and four built here with the NDK: `libexec-trampoline.so`, `libclaude-launch.so`, `libseccomp-shim.so` and `libmove-noreplace.so` (`jniLibProducers` in `android/app/build.gradle.kts` names the script behind each binary).
@@ -27,7 +27,7 @@
 > Three capabilities below are plans the app does not ship, so read them as plan rather
 > than description:
 >
-> - **"Open with VSCodroid" file-type intent filters** (M2-T6). `AndroidManifest.xml` declares no
+> - **"Open with DarrenCode" file-type intent filters** (M2-T6). `AndroidManifest.xml` declares no
 >   VIEW filter for `file://` or `content://`, and says why in their place: a `content://` URI has
 >   no POSIX path and the server only ever sees POSIX paths, so the file has to be materialised
 >   locally, at which point saving writes to a copy and the edits never reach the file that was
@@ -41,8 +41,8 @@
 >   reports a failed start rather than a healthy one.
 >   Readiness and adoption also verify a fresh nonce response signed with the private server run
 >   identifier; a version response alone does not establish listener ownership.
-> - **A GitHub OAuth flow owned by Kotlin** (`vscodroid://oauth/github`, `startGitHubOAuth`).
->   No such method exists in the Kotlin. What ships is one opaque relay on `vscodroid://callback`,
+> - **A GitHub OAuth flow owned by Kotlin** (`darrencode://oauth/github`, `startGitHubOAuth`).
+>   No such method exists in the Kotlin. What ships is one opaque relay on `darrencode://callback`,
 >   gated by an issued callback identity, the current workbench navigation generation, and whether
 >   this app itself opened that sign-in in the last ten minutes
 >   (`AndroidBridge.AUTH_TAB_WINDOW_MILLIS`); `docs/05-API_SPEC.md` §2.5 describes the shipped
@@ -52,7 +52,7 @@
 
 ## 1. Overview
 
-This document translates the VSCodroid documentation suite (PRD, SRS, Architecture, Technical Spec, Milestones) into an actionable, week-by-week implementation plan with explicit task dependencies, file inventories, and validation checkpoints.
+This document translates the DarrenCode documentation suite (PRD, SRS, Architecture, Technical Spec, Milestones) into an actionable, week-by-week implementation plan with explicit task dependencies, file inventories, and validation checkpoints.
 
 ### 1.1 Guiding Principles
 
@@ -71,7 +71,7 @@ This document translates the VSCodroid documentation suite (PRD, SRS, Architectu
 
 ```mermaid
 gantt
-  title VSCodroid Implementation Timeline
+  title DarrenCode Implementation Timeline
   dateFormat YYYY-MM-DD
   axisFormat %b %d
   tickInterval 1month
@@ -212,7 +212,7 @@ Files to create:
 ├── server/                        ← M1 creates this (code-server submodule)
 ├── patches/
 │   ├── code-server/               ← M1 populates
-│   └── vscodroid/                 ← M1 populates
+│   └── darrencode/                 ← M1 populates
 ├── toolchains/
 │   ├── Dockerfile                 ← M0 creates
 │   ├── build-node.sh              ← M0 creates
@@ -281,8 +281,8 @@ android/
 │   └── src/
 │       └── main/
 │           ├── AndroidManifest.xml     (permissions, services, activities)
-│           ├── kotlin/com/vscodroid/
-│           │   ├── VSCodroidApp.kt     (Application class)
+│           ├── kotlin/com/darrencode/
+│           │   ├── DarrenCodeApp.kt     (Application class)
 │           │   └── MainActivity.kt     (WebView host, placeholder)
 │           ├── res/
 │           │   ├── layout/
@@ -301,10 +301,10 @@ android/
 2. Configure `app/build.gradle.kts`:
    ```kotlin
    android {
-       namespace = "com.vscodroid"
+       namespace = "com.darrencode"
        compileSdk = 36
        defaultConfig {
-           applicationId = "com.vscodroid"
+           applicationId = "com.darrencode"
            minSdk = 33
            targetSdk = 36
            versionCode = 1
@@ -320,7 +320,7 @@ android/
    - `INTERNET`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS` permissions
    - `MainActivity` declaration
    - `NodeService` declaration (placeholder)
-4. Create `VSCodroidApp.kt` with `WebView.setDataDirectorySuffix("vscodroid")` in `onCreate()`
+4. Create `DarrenCodeApp.kt` with `WebView.setDataDirectorySuffix("darrencode")` in `onCreate()`
 5. Create `MainActivity.kt` with basic WebView setup
 6. Create `activity_main.xml` with WebView filling the layout
 
@@ -329,7 +329,7 @@ android/
 - [ ] `./gradlew assembleDebug` succeeds
 - [ ] APK installs on ARM64 device
 - [ ] App launches and shows blank WebView
-- [ ] Logcat shows "VSCodroid" tag
+- [ ] Logcat shows "DarrenCode" tag
 
 ---
 
@@ -371,7 +371,7 @@ toolchains/
        --dest-cpu=arm64 --dest-os=android --cross-compiling \
        --partly-static --with-intl=small-icu --openssl-no-asm \
        --without-inspector --without-node-snapshot --shared-zlib \
-       --prefix=/data/data/com.vscodroid/files/usr
+       --prefix=/data/data/com.darrencode/files/usr
      ```
    - Start build: `make -j$(nproc)`
 
@@ -417,10 +417,10 @@ toolchains/
    - Android NDK r27 pre-installed
    - Build dependencies (python3, make, gcc, etc.)
    - Environment variables for NDK paths
-2. Build and test: `docker build -t vscodroid/build-env toolchains/`
+2. Build and test: `docker build -t darrencode/build-env toolchains/`
 3. Verify NDK compiler works inside container:
    ```bash
-   docker run vscodroid/build-env aarch64-linux-android28-clang --version
+   docker run darrencode/build-env aarch64-linux-android28-clang --version
    ```
 
 **Acceptance criteria**:
@@ -438,7 +438,7 @@ toolchains/
 **Files to create / modify**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 ├── service/
 │   └── ProcessManager.kt       (Node.js process lifecycle)
 ├── util/
@@ -514,16 +514,16 @@ android/app/src/main/kotlin/com/vscodroid/
 **Files to modify**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 ├── MainActivity.kt              (add WebView configuration + loadUrl)
 └── webview/
-    ├── VSCodroidWebView.kt      (WebView settings configuration)
-    └── VSCodroidWebViewClient.kt (URL loading, error handling)
+    ├── DarrenCodeWebView.kt      (WebView settings configuration)
+    └── DarrenCodeWebViewClient.kt (URL loading, error handling)
 ```
 
 **Implementation steps**:
 
-1. **VSCodroidWebView.kt** (configure WebView settings):
+1. **DarrenCodeWebView.kt** (configure WebView settings):
 
    ```kotlin
    fun configure(webView: WebView) {
@@ -540,7 +540,7 @@ android/app/src/main/kotlin/com/vscodroid/
    }
    ```
 
-2. **VSCodroidWebViewClient.kt** (handle page load errors):
+2. **DarrenCodeWebViewClient.kt** (handle page load errors):
    - `onReceivedError()`: show retry UI
    - `onReceivedHttpError()`: log
 
@@ -565,7 +565,7 @@ android/app/src/main/kotlin/com/vscodroid/
 **Files to create / modify**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 ├── service/
 │   └── NodeService.kt           (Foreground Service)
 ├── MainActivity.kt              (bind to service)
@@ -691,7 +691,7 @@ server/                             (git submodule → code-server fork)
 
 patches/
 ├── code-server/
-│   ├── product.diff                (branding → "VSCodroid", Open VSX URLs)
+│   ├── product.diff                (branding → "DarrenCode", Open VSX URLs)
 │   ├── disable-telemetry.diff
 │   ├── disable-update-check.diff
 │   ├── marketplace.diff            (Open VSX integration)
@@ -700,7 +700,7 @@ patches/
 │   ├── browser-command.diff
 │   ├── github-auth.diff
 │   └── local-storage.diff
-└── vscodroid/                      (empty for M1, populated M2+)
+└── darrencode/                      (empty for M1, populated M2+)
 
 scripts/
 ├── apply-patches.sh
@@ -719,13 +719,13 @@ scripts/
 
 2. **Day 2 (apply and customize patches)**:
    - Run `./ci/dev/patch-vscode.sh` to apply code-server patches
-   - Create `patches/code-server/product.diff` with VSCodroid branding:
+   - Create `patches/code-server/product.diff` with DarrenCode branding:
      ```json
      {
-       "nameShort": "VSCodroid",
-       "nameLong": "VSCodroid",
-       "applicationName": "vscodroid",
-       "dataFolderName": ".vscodroid",
+       "nameShort": "DarrenCode",
+       "nameLong": "DarrenCode",
+       "applicationName": "darrencode",
+       "dataFolderName": ".darrencode",
        "extensionsGallery": {
          "serviceUrl": "https://open-vsx.org/vscode/gallery",
          "itemUrl": "https://open-vsx.org/vscode/item",
@@ -777,7 +777,7 @@ android/app/src/main/assets/
 ├── vscode-reh/                  (from M1-T1 build output)
 └── server.js                    (bootstrap script, replaces test-server.js)
 
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 ├── service/
 │   ├── NodeService.kt           (update to launch VS Code server)
 │   └── ProcessManager.kt        (update server launch command)
@@ -791,16 +791,16 @@ android/app/src/main/kotlin/com/vscodroid/
 1. **FirstRunSetup.kt** (extract VS Code assets):
    - Check if `files/server/vscode-reh/` exists
    - If not, extract from APK assets to app-private storage
-   - Create required directories: `home/`, `home/.vscodroid/`, `home/.vscodroid/extensions/`
+   - Create required directories: `home/`, `home/.darrencode/`, `home/.darrencode/extensions/`
    - Track extraction version for future upgrades
    - Configure VS Code settings (`settings.json`):
      ```json
      {
        "terminal.integrated.profiles.linux": {
-         "bash": { "path": "/data/data/com.vscodroid/files/usr/bin/bash" }
+         "bash": { "path": "/data/data/com.darrencode/files/usr/bin/bash" }
        },
        "terminal.integrated.defaultProfile.linux": "bash",
-       "git.path": "/data/data/com.vscodroid/files/usr/bin/git"
+       "git.path": "/data/data/com.darrencode/files/usr/bin/git"
      }
      ```
 
@@ -820,9 +820,9 @@ android/app/src/main/kotlin/com/vscodroid/
        "$filesDir/server/server.js",
        "--host=127.0.0.1",
        "--port=$port",
-       "--extensions-dir=$home/.vscodroid/extensions",
-       "--user-data-dir=$home/.vscodroid",
-       "--server-data-dir=$home/.vscodroid",
+       "--extensions-dir=$home/.darrencode/extensions",
+       "--user-data-dir=$home/.darrencode",
+       "--server-data-dir=$home/.darrencode",
        "--log=info"
    )
    ```
@@ -895,7 +895,7 @@ toolchains/
 3. Configure and build:
    ```bash
    ./configure --host=aarch64-linux-android \
-     --prefix=/data/data/com.vscodroid/files/usr \
+     --prefix=/data/data/com.darrencode/files/usr \
      ac_cv_fread_reads_directories=no ac_cv_snprintf_returns_bogus=no
    make -j$(nproc) NO_GETTEXT=YesPlease NO_TCLTK=YesPlease
    ```
@@ -957,11 +957,11 @@ toolchains/
 **Files to modify**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 └── util/
     └── Environment.kt              (add SHELL, TERMINFO, etc.)
 
-patches/vscodroid/
+patches/darrencode/
 └── terminal-tmux.diff              (VS Code terminal → tmux integration)
 ```
 
@@ -983,7 +983,7 @@ patches/vscodroid/
 
 4. **Day 4** (test and verify phantom process count):
    - Open 3 terminal tabs
-   - `adb shell ps -A | grep vscodroid` → verify only 1 tmux process
+   - `adb shell ps -A | grep darrencode` → verify only 1 tmux process
    - Test: terminal I/O, colors, interactive programs (vim, top)
 
 **Acceptance criteria**:
@@ -1003,7 +1003,7 @@ patches/vscodroid/
 **Files to modify**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 └── util/
     └── Environment.kt              (add GIT_EXEC_PATH)
 ```
@@ -1071,7 +1071,7 @@ test/
 └── extensions/                 (test VSIX files)
 
 android/app/src/androidTest/    (instrumented tests)
-└── kotlin/com/vscodroid/
+└── kotlin/com/darrencode/
     ├── NodeLaunchTest.kt
     ├── WebViewLoadTest.kt
     ├── TerminalTest.kt
@@ -1114,7 +1114,7 @@ android/app/src/androidTest/    (instrumented tests)
 | 7   | File explorer shows files, CRUD works                    | Create/edit/save test                        |
 | 8   | Git works in terminal                                    | `git init`, `git add`, `git commit`          |
 | 9   | Git SCM panel works                                      | Verify status updates                        |
-| 10  | Phantom processes ≤ 5                                    | `adb shell ps -A \| grep vscodroid`          |
+| 10  | Phantom processes ≤ 5                                    | `adb shell ps -A \| grep darrencode`          |
 | 11  | Node.js startup + health check stable 30 min             | Automated stability test                     |
 
 ---
@@ -1147,7 +1147,7 @@ flowchart TD
 **Files to create**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 └── keyboard/
     ├── ExtraKeyRow.kt              (ViewPager2-based multi-page key row)
     ├── ExtraKeyButton.kt           (individual key button with long-press popup)
@@ -1223,12 +1223,12 @@ android/app/src/main/res/
 **Files to modify**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 ├── MainActivity.kt              (soft input mode)
 └── webview/
-    └── VSCodroidWebView.kt      (viewport handling)
+    └── DarrenCodeWebView.kt      (viewport handling)
 
-patches/vscodroid/
+patches/darrencode/
 └── keyboard-aware.diff           (VS Code viewport fixes)
 ```
 
@@ -1255,14 +1255,14 @@ patches/vscodroid/
 **Files to create / modify**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 ├── bridge/
 │   ├── AndroidBridge.kt            (bridge with security model)
 │   ├── ClipboardBridge.kt          (clipboard methods)
 │   └── IntentBridge.kt             (external URL, back button)
 └── MainActivity.kt                 (back button handling)
 
-patches/vscodroid/
+patches/darrencode/
 └── touch-ui.diff                   (touch target adjustments)
 ```
 
@@ -1275,10 +1275,10 @@ patches/vscodroid/
 
 2. **ClipboardBridge.kt**:
    - `copyToClipboard(text)`, `readFromClipboard(authToken)`, `hasClipboardText()`
-   - Test: copy in Chrome → paste in VSCodroid and vice versa
+   - Test: copy in Chrome → paste in DarrenCode and vice versa
 
 3. **IntentBridge.kt**:
-   - `openExternalUrl(url, authToken)`: planned as a scheme allowlist (https, mailto only); shipped without one. The token is checked, and the one URL refused is this app's own sign-in callback (`vscodroid://callback`, `isExtensionCallback`), so a page cannot hand itself a sign-in return
+   - `openExternalUrl(url, authToken)`: planned as a scheme allowlist (https, mailto only); shipped without one. The token is checked, and the one URL refused is this app's own sign-in callback (`darrencode://callback`, `isExtensionCallback`), so a page cannot hand itself a sign-in return
    - `onBackPressed()`: close panels/dialogs first, then minimize
    - `minimizeApp()`
 
@@ -1289,7 +1289,7 @@ patches/vscodroid/
 
 **Acceptance criteria**:
 
-- [ ] Copy/paste works between VSCodroid and other apps
+- [ ] Copy/paste works between DarrenCode and other apps
 - [ ] Back button closes panels/dialogs before minimizing
 - [ ] External URLs open in system browser (https only)
 - [ ] Long-press selects text in editor (not WebView default)
@@ -1304,7 +1304,7 @@ patches/vscodroid/
 **Files to create / modify**:
 
 ```
-patches/vscodroid/
+patches/darrencode/
 └── orientation.diff                (rotation handling)
 
 android/app/src/main/
@@ -1334,7 +1334,7 @@ android/app/src/main/
 **Files to modify**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 └── keyboard/
     ├── ExtraKeyRow.kt              (add contentDescription)
     └── ExtraKeyButton.kt           (add contentDescription)
@@ -1369,13 +1369,13 @@ android/app/src/main/res/
 ```
 android/app/src/main/
 ├── AndroidManifest.xml             (intent filter for code files)
-└── kotlin/com/vscodroid/
+└── kotlin/com/darrencode/
     ├── MainActivity.kt             (intent handling, crash recovery)
     └── webview/
-        └── VSCodroidWebViewClient.kt  (onRenderProcessGone)
+        └── DarrenCodeWebViewClient.kt  (onRenderProcessGone)
 
-patches/vscodroid/
-└── android-intent.diff             ("Open with VSCodroid")
+patches/darrencode/
+└── android-intent.diff             ("Open with DarrenCode")
 ```
 
 **Implementation steps**:
@@ -1389,7 +1389,7 @@ patches/vscodroid/
 
 **Acceptance criteria**:
 
-- [ ] ~~"Open with VSCodroid" appears in Android share/open menus for code files~~ **Withdrawn**, and
+- [ ] ~~"Open with DarrenCode" appears in Android share/open menus for code files~~ **Withdrawn**, and
       not to be restored as written: see the M2-T6 note at the top of this document
 - [ ] File opens in editor after intent
 - [ ] WebView crash → recovery → editor reloads (no data loss)
@@ -1410,7 +1410,7 @@ patches/vscodroid/
 | 6   | Portrait, landscape, split-screen work                | Rotation test                |
 | 7   | TalkBack works for native controls                    | TalkBack navigation test     |
 | 8   | Touch targets ≥ 48dp                                  | Layout Inspector measurement |
-| 9   | ~~"Open with VSCodroid" works~~ **withdrawn, see M2-T6 note** | n/a: the app registers no file filter |
+| 9   | ~~"Open with DarrenCode" works~~ **withdrawn, see M2-T6 note** | n/a: the app registers no file filter |
 | 10  | Crash recovery works (WebView + Node.js)              | Kill process tests           |
 | 11  | Validated on at least 2 device models                 | Test on Pixel + Samsung      |
 
@@ -1510,7 +1510,7 @@ scripts/
 **Files to modify**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 └── setup/
     └── FirstRunSetup.kt            (createNpmWrappers function)
 ```
@@ -1553,9 +1553,9 @@ android/app/src/main/assets/
     ├── ms-python.python/
     ├── eamodio.gitlens/
     ├── bradlc.vscode-tailwindcss/
-    ├── vscodroid.vscodroid-welcome-1.0.0/
-    ├── vscodroid.vscodroid-saf-bridge-1.0.0/
-    └── vscodroid.vscodroid-process-monitor-1.2.0/
+    ├── darrencode.darrencode-welcome-1.0.0/
+    ├── darrencode.darrencode-saf-bridge-1.0.0/
+    └── darrencode.darrencode-process-monitor-1.2.0/
 ```
 
 **Implementation steps**:
@@ -1564,10 +1564,10 @@ android/app/src/main/assets/
    - Download 6 VSIX files from Open VSX: Material Icon Theme, Prettier, ESLint, Python, GitLens, Tailwind CSS
    - Extract to `assets/extensions/` directory
 
-2. **Day 2** (develop 3 custom VSCodroid extensions):
-   - `vscodroid-welcome`: Welcome tab with quick actions ("Open Folder", "Clone Repo", "New File", tool versions)
-   - `vscodroid-saf-bridge`: VS Code UI for SAF folder management (used in M4)
-   - `vscodroid-process-monitor`: Phantom process monitoring UI (used in M4)
+2. **Day 2** (develop 3 custom DarrenCode extensions):
+   - `darrencode-welcome`: Welcome tab with quick actions ("Open Folder", "Clone Repo", "New File", tool versions)
+   - `darrencode-saf-bridge`: VS Code UI for SAF folder management (used in M4)
+   - `darrencode-process-monitor`: Phantom process monitoring UI (used in M4)
 
 3. **Day 3** (integration):
    - `FirstRunSetup.extractBundledExtensions()` extracts all 9 extensions
@@ -1590,7 +1590,7 @@ android/app/src/main/assets/
 **Files to create / modify**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 ├── SplashActivity.kt               (first-run progress screen)
 └── setup/
     └── FirstRunSetup.kt            (update: extraction + welcome project)
@@ -1672,7 +1672,7 @@ flowchart TD
 **Files to create**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 └── util/
     ├── CrashReporter.kt            (in-app crash capture)
     └── Logger.kt                   (debug logging with tag filtering)
@@ -1683,7 +1683,7 @@ android/app/src/main/kotlin/com/vscodroid/
 **Implementation steps**:
 
 1. **CrashReporter.kt**:
-   - Initialize in `VSCodroidApp.onCreate()` (app-level, catches all crashes)
+   - Initialize in `DarrenCodeApp.onCreate()` (app-level, catches all crashes)
    - Local-only, privacy-respecting (no remote telemetry)
    - Capture uncaught exceptions + ANR detection
    - Store crash logs in app-private directory
@@ -1692,7 +1692,7 @@ android/app/src/main/kotlin/com/vscodroid/
    - Tag-based logging with level filtering (DEBUG, INFO, WARN, ERROR)
    - Debug logging toggle in settings
    - "Report a Bug" option in settings → generates log bundle
-   - All VSCodroid components use Logger instead of raw `Log.d()`
+   - All DarrenCode components use Logger instead of raw `Log.d()`
 
 3. **User-facing error messages**:
    - Map common error codes (E001-E305 from API Spec §7) to human-readable messages
@@ -1715,11 +1715,11 @@ android/app/src/main/kotlin/com/vscodroid/
 **Files to modify**:
 
 ```
-# Note: the VSCodroid patches (extension host, ptyHost, and the rest) are
+# Note: the DarrenCode patches (extension host, ptyHost, and the rest) are
 # numbered unified diffs in patches/, applied with git apply by
 # scripts/build-vscode-oss.sh before the Code - OSS build.
 
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 └── MainActivity.kt                 (onTrimMemory handling)
 ```
 
@@ -1771,7 +1771,7 @@ android/app/src/main/kotlin/com/vscodroid/
 **Files to create / modify**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 └── service/
     └── PhantomProcessMonitor.kt    (process count tracking)
 ```
@@ -1781,7 +1781,7 @@ android/app/src/main/kotlin/com/vscodroid/
 1. Implement process counting and monitoring
 2. Track child processes spawned by Node.js (extension host, terminal sessions)
 3. Enforce budget: total child processes ≤ 5
-4. Integrate with `vscodroid-process-monitor` extension (from M3)
+4. Integrate with `darrencode-process-monitor` extension (from M3)
 5. Aggressive cleanup: kill idle processes when budget exceeded
 
 **Acceptance criteria**:
@@ -1789,7 +1789,7 @@ android/app/src/main/kotlin/com/vscodroid/
 - [ ] Process monitor tracks all child processes
 - [ ] Process count stays ≤ 5 in typical use (editor + 3 terminals)
 - [ ] Process monitor extension shows real-time count
-- [ ] `adb shell ps -A | grep vscodroid` confirms count
+- [ ] `adb shell ps -A | grep darrencode` confirms count
 
 ---
 
@@ -1800,7 +1800,7 @@ android/app/src/main/kotlin/com/vscodroid/
 **Files to create**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 └── setup/
     └── StorageManager.kt           (track storage per component)
 ```
@@ -1828,19 +1828,19 @@ android/app/src/main/kotlin/com/vscodroid/
 **Files to create / modify**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 └── bridge/
     └── AndroidBridge.kt            (add startGitHubOAuth)
 
-patches/vscodroid/
+patches/darrencode/
 └── github-auth-android.diff        (OAuth via Chrome Custom Tabs)
 ```
 
 **Implementation steps**:
 
 1. `startGitHubOAuth(scopes, authToken)` opens Chrome Custom Tabs
-2. Handle deep link callback: `vscodroid://oauth/github?code=...&state=...`
-3. Forward OAuth token to WebView via `window.vscodroid.onOAuthCallback()`
+2. Handle deep link callback: `darrencode://oauth/github?code=...&state=...`
+3. Forward OAuth token to WebView via `window.darrencode.onOAuthCallback()`
 4. VS Code's built-in GitHub auth uses the callback
 5. Test: login → push/pull to GitHub
 
@@ -1860,12 +1860,12 @@ patches/vscodroid/
 **Files to create**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 └── storage/
     ├── SafStorageManager.kt        (SAF document tree handling)
     └── SafSyncEngine.kt            (bidirectional sync)
 
-patches/vscodroid/
+patches/darrencode/
 └── android-fs.diff                 (SAF bridge for external storage)
 ```
 
@@ -1884,7 +1884,7 @@ patches/vscodroid/
    - Handle conflicts gracefully
 
 3. **Day 5** (integration):
-   - `vscodroid-saf-bridge` extension (from M3) provides UI
+   - `darrencode-saf-bridge` extension (from M3) provides UI
    - "Open External Folder" option in Welcome tab
    - Permission request UX with clear explanation
 
@@ -1931,7 +1931,7 @@ flowchart TD
 ```
 
 > [!NOTE]
-> **Package Manager** (`vscodroid pkg`) was originally scoped for M5 but has been deferred to the **Post-Release Roadmap**. Similarly, **Rust** and **C/C++ (Clang)** toolchains were deferred to Post-Release; M5 focused on Go, Ruby, and Java only. What ships today is Ruby, Java 25, C/C++ and Codex (`ToolchainRegistry.kt`): Go shipped and was withdrawn on 2026-08-18, Java moved from 17 to 21 in 1.6.0 and to 25 in 1.8.0, C/C++ shipped as `toolchain_cpp` (see section 7.5 of the technical specification), and Codex was added in #609 and #610 as a pack the first-run picker does not offer. Rust has not shipped. Toolchain compatibility verification and the APK size check have been moved to M6 (Release) where they logically belong as verification/release activities.
+> **Package Manager** (`darrencode pkg`) was originally scoped for M5 but has been deferred to the **Post-Release Roadmap**. Similarly, **Rust** and **C/C++ (Clang)** toolchains were deferred to Post-Release; M5 focused on Go, Ruby, and Java only. What ships today is Ruby, Java 25, C/C++ and Codex (`ToolchainRegistry.kt`): Go shipped and was withdrawn on 2026-08-18, Java moved from 17 to 21 in 1.6.0 and to 25 in 1.8.0, C/C++ shipped as `toolchain_cpp` (see section 7.5 of the technical specification), and Codex was added in #609 and #610 as a pack the first-run picker does not offer. Rust has not shipped. Toolchain compatibility verification and the APK size check have been moved to M6 (Release) where they logically belong as verification/release activities.
 
 ---
 
@@ -1942,7 +1942,7 @@ flowchart TD
 > **Note**: these two ship as unified diffs against the Code - OSS source,
 > `patches/0003-ptyhost-as-worker-thread.patch` and
 > `patches/0004-exthost-as-worker-thread.patch`, applied with `git apply` by
-> `scripts/build-vscode-oss.sh`. There is no `patches/vscodroid/` directory.
+> `scripts/build-vscode-oss.sh`. There is no `patches/darrencode/` directory.
 
 **Target VS Code files** (see Tech Spec §6.1 The Patch Set, and the patches themselves):
 
@@ -1997,7 +1997,7 @@ The files above are what the two patches change; the plan named four others that
 **Files to create**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 └── setup/
     └── ToolchainManager.kt         (asset pack management)
 ```
@@ -2088,7 +2088,7 @@ android/settings.gradle.kts         (register asset pack modules)
 **Files to create**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 ├── ToolchainActivity.kt                (settings screen for toolchain management)
 └── setup/
     └── ToolchainPickerAdapter.kt       (shared adapter: PICKER + MANAGER modes)
@@ -2119,7 +2119,7 @@ android/app/src/main/res/layout/
    instead, and there is no Settings entry anywhere in the app:
    - `ToolchainPickerAdapter(ToolchainCardMode.MANAGER)`: shows installed/available/downloading state
    - Action buttons: Install, Remove (with confirmation dialog), Cancel, Retry
-   - Opened from the launcher shortcut `SplashActivity.publishToolchainShortcut()` pushes, or from the Command Palette: the bundled SAF bridge extension registers **VSCodroid: Manage Toolchains**, which sends `openToolchainSettings` over the relay to `AndroidBridge`
+   - Opened from the launcher shortcut `SplashActivity.publishToolchainShortcut()` pushes, or from the Command Palette: the bundled SAF bridge extension registers **DarrenCode: Manage Toolchains**, which sends `openToolchainSettings` over the relay to `AndroidBridge`
    - Refreshes installed state on `onStart()`
 
 4. **Day 5** (polish):
@@ -2211,8 +2211,8 @@ flowchart TD
 
 **Implementation steps**:
 
-1. **Extension OAuth callback relay**: Chrome Custom Tabs → Android Intent → WebView (`vscodroid://callback`)
-2. **Persist extension secrets across app restarts**: the workbench's `LocalStorageSecretStorageProvider`, switched on by the `vscode-secret-key-path` cookie, with its key answered by `VSCodroidWebViewClient`. Patching `isEncryptionAvailable()` → `true` (0007) was tried first and never took effect: `BrowserSecretStorageService` passes `useInMemoryStorage=true`, so `isEncryptionAvailable()` is never read, and without an embedder provider its secrets stay in memory
+1. **Extension OAuth callback relay**: Chrome Custom Tabs → Android Intent → WebView (`darrencode://callback`)
+2. **Persist extension secrets across app restarts**: the workbench's `LocalStorageSecretStorageProvider`, switched on by the `vscode-secret-key-path` cookie, with its key answered by `DarrenCodeWebViewClient`. Patching `isEncryptionAvailable()` → `true` (0007) was tried first and never took effect: `BrowserSecretStorageService` passes `useInMemoryStorage=true`, so `isEncryptionAvailable()` is never read, and without an embedder provider its secrets stay in memory
 3. **White screen on app reopen**: `isServerHealthy()` (synchronous HTTP) threw `NetworkOnMainThreadException` on the main thread when reconnecting to an already-running server. What shipped is `NodeService.isServerReady()`, which reports what the health probe already found and costs no I/O. Not a process-liveness check: `Process.isAlive` is true from the moment the process is spawned and for the whole of a post-crash restart, so navigating on it points the WebView at a port with nothing listening. The liveness wrapper has been removed from `NodeService` and `ServerReadinessCallSiteTest` fails the build if it comes back
 4. **Mobile menu CSS**: touch-friendly hamburger dropdown (44px touch targets, 14px font, 280px min-width) appended to workbench.css
 5. **Keyboard/ExtraKeyRow positioning**: fix double-compensation (adjustResize + bottomMargin). Switch to edge-to-edge (`setDecorFitsSystemWindows=false`) with manual insets padding for consistent behavior on Android 13-16
@@ -2234,7 +2234,7 @@ flowchart TD
 **Files to create / modify**:
 
 ```
-android/app/src/main/kotlin/com/vscodroid/
+android/app/src/main/kotlin/com/darrencode/
 └── bridge/
     └── SshKeyBridge.kt             (SSH key generation + management)
 ```
@@ -2344,7 +2344,7 @@ android/app/src/main/kotlin/com/vscodroid/
 
 - [ ] Security review completed (no exposed secrets, sandbox intact)
 - [x] WebView CSP headers: not ours to configure. The workbench ships its own policy and nothing in this app's Kotlin sets one. Three changes are this project's, recorded here because this list is where someone would look for them. Patch 0005 **widens** the webview document's policy: it adds `'unsafe-inline'` to `script-src` because `script-src` pins the document's inline script by sha256, patching that script changes its digest, and the build does not recompute the hash. `default-src` stays `'none'` and `frame-src` stays `'self'`. `assets/platform-fix.js` also **widens** one policy it relays, the Google Antigravity engine page's: a `frame-ancestors` that lists `vscode-webview:` gets `https://*.vscode-cdn.net` added (`widenFrameAncestors`), because here a webview is served from that origin rather than from `vscode-webview:`. Patch 0006 **narrows** the sign-in callback page's policy, adding `frame-ancestors 'none'` and `X-Frame-Options: DENY` so no other page can frame it
-- [x] No URL allowlist in `SecurityManager`: there are no entries to validate. A development environment has to reach a LAN dev server, a private registry and a staging host, so the destination is deliberately unjudged; the session token is what is checked. The one destination `AndroidBridge.openExternalUrl` refuses is this app's own sign-in callback (`vscodroid://callback`), so a page cannot deliver a sign-in return to itself
+- [x] No URL allowlist in `SecurityManager`: there are no entries to validate. A development environment has to reach a LAN dev server, a private registry and a staging host, so the destination is deliberately unjudged; the session token is what is checked. The one destination `AndroidBridge.openExternalUrl` refuses is this app's own sign-in callback (`darrencode://callback`), so a page cannot deliver a sign-in return to itself
 - [x] Cleartext HTTP is permitted app-wide, not restricted to localhost: a dev server is served over
       plain HTTP at the device's own address, and this file cannot express an address range
 - [x] Localhost matching uses `Uri.parse()` for exact host comparison
@@ -2432,14 +2432,14 @@ docs/
 
 **Implementation steps**:
 
-1. Design VSCodroid icon/logo (original, not VS Code's)
+1. Design DarrenCode icon/logo (original, not VS Code's)
 2. Adaptive icon for Android 13+ (foreground + background layers)
 3. App screenshots for Play Store (phone + tablet)
 4. Feature graphic (1024×500)
 
 **Acceptance criteria**:
 
-- [ ] Original VSCodroid icon designed (not VS Code's blue icon)
+- [ ] Original DarrenCode icon designed (not VS Code's blue icon)
 - [ ] Adaptive icon layers created
 - [ ] Phone + tablet screenshots generated
 - [ ] Feature graphic ready
@@ -2511,7 +2511,7 @@ android/app/src/main/res/
 4. **pages.yml**: docs site deployment to GitHub Pages
 5. `libnode.so` fetching: `LIBNODE_URL` secret → current tag release → latest release → stub fallback. Superseded: every build now installs Termux's `nodejs-lts` as `libnode.so` through `scripts/download-node.sh`, and no workflow reads a `LIBNODE_URL` secret
 6. Caching strategy for Node.js binary, VS Code build, Gradle, tarballs + generated assets
-7. Secrets management: keystore env vars (`VSCODROID_KEYSTORE_*`); the `LIBNODE_URL` secret is no longer read
+7. Secrets management: keystore env vars (`DARRENCODE_KEYSTORE_*`); the `LIBNODE_URL` secret is no longer read
 8. CI fix: node-pty subshell path resolved with `ROOT_DIR` (Build + Unit Tests green)
 9. CI fix: release workflow. Remove AAB build (needs toolchain asset packs), fix libnode.so download (try current tag first), remove deprecated `api-level` param (Release workflow green). The AAB is built again today: `release.yml` runs `./gradlew bundleRelease` and publishes the bundle, which carries the four toolchain packs
 10. Build toolchain ZIPs and upload as GitHub Release assets: fallback download URL served from GitHub Releases
@@ -2533,7 +2533,7 @@ android/app/src/main/res/
 
 **Implementation steps**:
 
-1. Title: "VSCodroid"
+1. Title: "DarrenCode"
 2. Short description + full description with feature list
 3. Screenshots: phone + tablet (from M6-T8)
 4. Category: Developer Tools
@@ -2619,7 +2619,7 @@ ships beside the server is covered by plain Node scripts (`scripts/test-*.js`), 
 "Check the bundled JavaScript runtime" step in `lint.yml`. The instrumented suite under
 `androidTest/` is compiled by `build.yml` and run by a person on a device.
 
-**Coverage**: opt-in, with no threshold. `./gradlew :app:createDebugUnitTestCoverageReport -PvscodroidCoverage` turns on `enableUnitTestCoverage` for that run (`android/app/build.gradle.kts`); no workflow passes the property, so the suite CI gates on stays uninstrumented.
+**Coverage**: opt-in, with no threshold. `./gradlew :app:createDebugUnitTestCoverageReport -PdarrencodeCoverage` turns on `enableUnitTestCoverage` for that run (`android/app/build.gradle.kts`); no workflow passes the property, so the suite CI gates on stays uninstrumented.
 
 ### 10.2 Documentation Updates
 
@@ -2674,13 +2674,13 @@ Total new files created across all milestones:
 | **Kotlin sources**         | ~30 files    | MainActivity, NodeService, ProcessManager, AndroidBridge, ExtraKeyRow, GestureTrackpad, ToolchainManager, SafStorageManager, SshKeyBridge, CrashReporter, etc.                                                               |
 | **Layouts (XML)**          | 6 files      | activity_main, activity_splash, activity_toolchain, layout_toolchain_picker, layout_toolchain_progress, item_toolchain_card. ExtraKeyRow builds its views in code, so it has no layout file                                          |
 | **Build/download scripts** | ~13 files    | download-node.sh, download-python.sh, download-go.sh, download-ruby.sh, download-java.sh, build-git.sh, build-bash.sh, build-tmux.sh, build-node-pty.sh, download-termux-tools.sh, build-all.sh, apply-patches.sh, deploy.sh |
-| **VS Code patches**        | ~19 files    | 9 code-server patches + 10 VSCodroid patches (incl. ext-host-worker, pty-host-worker, android-fs)                                                                                                                            |
+| **VS Code patches**        | ~19 files    | 9 code-server patches + 10 DarrenCode patches (incl. ext-host-worker, pty-host-worker, android-fs)                                                                                                                            |
 | **Gradle configs**         | ~6 files     | root + app + 3 asset pack modules (Go, Ruby, Java) + settings                                                                                                                                                                |
 | **CI workflows**           | 4 files      | build.yml, lint.yml, release.yml, pages.yml                                                                                                                                                                                  |
 | **Test files**             | ~15+ files   | Unit tests (JUnit), integration tests (Espresso), E2E tests, test fixtures                                                                                                                                                   |
 | **Assets**                 | ~6 dirs      | vscode-web/, vscode-reh/, usr/lib/python3.12/, extensions/ (9 extensions), server.js                                                                                                                                         |
 | **Native binaries (.so)**  | 8 files      | libnode, libpython, libgit, libbash, libtmux, libmake, libc++\_shared, libnode_pty                                                                                                                                           |
-| **Custom extensions**      | 3 dirs       | vscodroid-welcome, vscodroid-saf-bridge, vscodroid-process-monitor                                                                                                                                                           |
+| **Custom extensions**      | 3 dirs       | darrencode-welcome, darrencode-saf-bridge, darrencode-process-monitor                                                                                                                                                           |
 
 ---
 

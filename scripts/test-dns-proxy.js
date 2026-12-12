@@ -246,7 +246,7 @@ async function main() {
     assert.strictEqual(anonymous.status, 407, 'unauthenticated HTTP was not rejected');
     assert.match(anonymous.headers['proxy-authenticate'] || '', /^Basic /, 'no Basic challenge on 407');
 
-    const wrongToken = await proxiedGet(proxyPort, `http://127.0.0.1:${originPort}/`, 'vscodroid:not-the-token');
+    const wrongToken = await proxiedGet(proxyPort, `http://127.0.0.1:${originPort}/`, 'darrencode:not-the-token');
     assert.strictEqual(wrongToken.status, 407, 'a wrong token was accepted');
 
     // The plain 407 has to close the connection, and for a different reason
@@ -312,7 +312,7 @@ async function main() {
     const duplicated = await rawExchange(
         proxyPort,
         `GET http://127.0.0.1:${originPort}/ HTTP/1.1\r\nHost: 127.0.0.1:${originPort}\r\n` +
-            `Proxy-Authorization: Basic ${Buffer.from('vscodroid:wrong').toString('base64')}\r\n` +
+            `Proxy-Authorization: Basic ${Buffer.from('darrencode:wrong').toString('base64')}\r\n` +
             `Proxy-Authorization: Basic ${Buffer.from(goodCredentials).toString('base64')}\r\n\r\n`,
     );
     assert.match(duplicated, /^HTTP\/1\.1 407 /, `a duplicated header slipped a bad credential through: ${duplicated}`);
@@ -448,7 +448,7 @@ async function main() {
 
     const badTunnel = await rawExchange(
         proxyPort,
-        `${connectHead}Proxy-Authorization: Basic ${Buffer.from('vscodroid:wrong').toString('base64')}\r\n\r\n`,
+        `${connectHead}Proxy-Authorization: Basic ${Buffer.from('darrencode:wrong').toString('base64')}\r\n\r\n`,
     );
     assert.match(badTunnel, /^HTTP\/1\.1 407 /, 'a wrong token opened a tunnel');
 

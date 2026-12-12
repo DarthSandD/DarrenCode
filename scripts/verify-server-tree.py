@@ -24,7 +24,7 @@ import sys
 AARCH64 = 0xB7
 MACHINES = {0x3E: "x86-64", AARCH64: "aarch64", 0x28: "arm", 0xF3: "riscv"}
 
-# The paths VSCodroid loads by name. server.js:57 forks the first, rewrites the
+# The paths DarrenCode loads by name. server.js:57 forks the first, rewrites the
 # second on every start, and the Search service execs into the third.
 REQUIRED = [
     "out/server-main.js",
@@ -587,7 +587,7 @@ def main(tree):
         # app supplies that key itself: assets/server.js rewrites product.json on
         # every start with an nlsCoreBaseUrl pointing at a path on this app's own
         # origin, which the WebView answers from the bundles inside the APK
-        # (VSCodroidWebViewClient.nlsBundleRequested, util/EditorLocale.kt). The
+        # (DarrenCodeWebViewClient.nlsBundleRequested, util/EditorLocale.kt). The
         # interface therefore follows the device's language, and the built tree
         # must carry no nls URL of its own: upstream's names Microsoft's CDN, and
         # a value the runtime override does not happen to replace by name points
@@ -609,7 +609,7 @@ def main(tree):
               f"product.json now carries {', '.join(nls)}, pointing the page at "
               "Microsoft's CDN over the network. Interface strings come from the "
               "bundles in the APK instead: assets/server.js sets nlsCoreBaseUrl at "
-              "every start and VSCodroidWebViewClient.nlsBundleRequested answers "
+              "every start and DarrenCodeWebViewClient.nlsBundleRequested answers "
               "it. Add the key to the \"remove\" list in branding/product.json so "
               "the build drops it rather than serving it.")
 
@@ -723,7 +723,7 @@ def main(tree):
 
     # The callback page hands the address back to the Android side inside `uri`,
     # and that is where the per-request secret rides: patch 0019 mints
-    # vscodroid-nonce into the callback URL, callback.html strips only the
+    # darrencode-nonce into the callback URL, callback.html strips only the
     # vscode- parameters, and what is left becomes uri.query. MainActivity
     # refuses a sign-in callback whose query does not carry the secret the
     # address it opened did. A page that handed over something other than `uri`
@@ -826,7 +826,7 @@ def main(tree):
     except OSError as e:
         check(False, "workbench.css is readable", str(e))
     if css is not None:
-        check("VSCodroid: Mobile-friendly" in css,
+        check("DarrenCode: Mobile-friendly" in css,
               "workbench.css carries the mobile menu overrides",
               "the Mobile CSS append did not run")
         check('aria-label="Manage"' not in css,
@@ -888,7 +888,7 @@ def main(tree):
     # set. check-patch-fingerprints.py is where that claim is computed.
     check_branded_artwork(tree)
 
-    manifest = present(tree / "vscodroid-patches.json", "vscodroid-patches.json")
+    manifest = present(tree / "darrencode-patches.json", "darrencode-patches.json")
     if manifest:
         check(True, "the tree records which patches built it")
     elif manifest is False and os.environ.get("ALLOW_UNADAPTED"):
@@ -903,11 +903,11 @@ def main(tree):
         # no manifest is refused there by check-patch-fingerprints.py, which
         # fetch-vscode-oss.sh and the Gradle packaging gate both run and which
         # honours no such escape hatch.
-        print("  note    no vscodroid-patches.json, and ALLOW_UNADAPTED is set: "
+        print("  note    no darrencode-patches.json, and ALLOW_UNADAPTED is set: "
               "this tree was built without the patches on purpose")
     elif manifest is False:
         check(False, "the tree records which patches built it",
-              "no vscodroid-patches.json at the tree root, so this tree predates "
+              "no darrencode-patches.json at the tree root, so this tree predates "
               "them (or was built with ALLOW_UNADAPTED). The callback branding "
               "and nls checks are skipped: they describe what those patches do, "
               "and nothing here says the branding was lost. Rebuild the server "
@@ -976,7 +976,7 @@ def main(tree):
     # webviewContentExternalBaseUrlTemplate default in workbench.js, and the bare
     # host that builds `vscode-resource.vscode-cdn.net` in workbench.js and in
     # both extension host bundles. Those are the addresses
-    # VSCodroidWebViewClient's shouldInterceptRequest answers locally; the
+    # DarrenCodeWebViewClient's shouldInterceptRequest answers locally; the
     # workbench hardcodes them and product.json cannot reach them, so a tree
     # stripped of them would render no webview at all. Widening this walk to
     # every `vscode-cdn.net` would fail every build there is.
@@ -1152,7 +1152,7 @@ def self_test() -> int:
         (tree / "extensions/theme-defaults").mkdir(parents=True)
         (tree / "extensions/theme-defaults/package.json").write_text(json.dumps(
             {"contributes": {"themes": [{"id": "Dark Modern", "label": "%darkModern%"}]}}))
-        welcome = bundled / "darrencode.darrencode-welcome-1.0.0"
+        welcome = bundled / "darrencode.darrencode-welcome-1.10.1"
         welcome.mkdir(parents=True)
         for name, verdict in (("Default Dark Modern", "FAIL    "), ("Dark Modern", "ok      ")):
             (welcome / "package.json").write_text(json.dumps(

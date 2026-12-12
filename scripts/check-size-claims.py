@@ -47,9 +47,9 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-REGISTRY = ROOT / "android/app/src/main/kotlin/com/vscodroid/setup/ToolchainRegistry.kt"
-MANAGER = ROOT / "android/app/src/main/kotlin/com/vscodroid/setup/ToolchainManager.kt"
-SETUP = ROOT / "android/app/src/main/kotlin/com/vscodroid/setup/FirstRunSetup.kt"
+REGISTRY = ROOT / "android/app/src/main/kotlin/com/darrencode/setup/ToolchainRegistry.kt"
+MANAGER = ROOT / "android/app/src/main/kotlin/com/darrencode/setup/ToolchainManager.kt"
+SETUP = ROOT / "android/app/src/main/kotlin/com/darrencode/setup/FirstRunSetup.kt"
 README = ROOT / "README.md"
 GUIDE = ROOT / "docs/USER_GUIDE.md"
 SRS = ROOT / "docs/02-SRS.md"

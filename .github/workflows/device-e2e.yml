@@ -156,24 +156,24 @@ jobs:
           }
           trap cleanup_keystore EXIT
 
-          if [ ! -f android/signing.properties ] && [ -z "${VSCODROID_KEYSTORE_FILE:-}" ]; then
+          if [ ! -f android/signing.properties ] && [ -z "${DARRENCODE_KEYSTORE_FILE:-}" ]; then
             SMOKE_KEYSTORE="${RUNNER_TEMP:-/tmp}/smoke-release.jks"
             SMOKE_PASS=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
             rm -f "$SMOKE_KEYSTORE"
             keytool -genkeypair \
               -keystore "$SMOKE_KEYSTORE" \
               -storetype PKCS12 \
-              -alias vscodroid-smoke \
+              -alias darrencode-smoke \
               -keyalg RSA \
               -keysize 2048 \
               -validity 1 \
               -storepass "$SMOKE_PASS" \
               -keypass "$SMOKE_PASS" \
-              -dname "CN=VSCodroid Smoke,OU=CI,O=VSCodroid,L=Local,ST=Local,C=US"
-            export VSCODROID_KEYSTORE_FILE="$SMOKE_KEYSTORE"
-            export VSCODROID_KEYSTORE_PASSWORD="$SMOKE_PASS"
-            export VSCODROID_KEY_ALIAS="vscodroid-smoke"
-            export VSCODROID_KEY_PASSWORD="$SMOKE_PASS"
+              -dname "CN=DarrenCode Smoke,OU=CI,O=DarrenCode,L=Local,ST=Local,C=US"
+            export DARRENCODE_KEYSTORE_FILE="$SMOKE_KEYSTORE"
+            export DARRENCODE_KEYSTORE_PASSWORD="$SMOKE_PASS"
+            export DARRENCODE_KEY_ALIAS="darrencode-smoke"
+            export DARRENCODE_KEY_PASSWORD="$SMOKE_PASS"
           fi
 
           (cd android && ./gradlew :app:assembleRelease)
@@ -209,20 +209,20 @@ jobs:
           }
 
           # Stop and uninstall any previous smoke-signed install to avoid signature mismatch.
-          "${ADB[@]}" shell am force-stop com.vscodroid >/dev/null 2>&1 || true
-          "${ADB[@]}" uninstall com.vscodroid >/dev/null 2>&1 || true
+          "${ADB[@]}" shell am force-stop com.darrencode >/dev/null 2>&1 || true
+          "${ADB[@]}" uninstall com.darrencode >/dev/null 2>&1 || true
           "${ADB[@]}" install -r "$APK"
-          "${ADB[@]}" shell am force-stop com.vscodroid >/dev/null 2>&1 || true
-          "${ADB[@]}" shell pm clear com.vscodroid
+          "${ADB[@]}" shell am force-stop com.darrencode >/dev/null 2>&1 || true
+          "${ADB[@]}" shell pm clear com.darrencode
           # Grant POST_NOTIFICATIONS on API 33+ so the permission prompt does not stall first launch.
-          "${ADB[@]}" shell pm grant com.vscodroid android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+          "${ADB[@]}" shell pm grant com.darrencode android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
           "${ADB[@]}" logcat -c || true
-          "${ADB[@]}" shell am start -n com.vscodroid/com.vscodroid.SplashActivity
+          "${ADB[@]}" shell am start -n com.darrencode/com.darrencode.SplashActivity
 
           # Budget 360s to cover first-run asset extraction (up to 300s) plus server startup.
           READY=0
           for _ in $(seq 1 180); do
-            LOG=$("${ADB[@]}" logcat -d -s VSCodroid.NodeService:I VSCodroid.ProcessManager:I AndroidRuntime:E 2>/dev/null || true)
+            LOG=$("${ADB[@]}" logcat -d -s DarrenCode.NodeService:I DarrenCode.ProcessManager:I AndroidRuntime:E 2>/dev/null || true)
             if printf '%s\n' "$LOG" | grep -qE "FATAL EXCEPTION|ClassNotFoundException|NoSuchMethodError|VerifyError|IncompatibleClassChangeError"; then
               echo "::error::R8-minified APK crashed during boot smoke check."
               printf '%s\n' "$LOG"

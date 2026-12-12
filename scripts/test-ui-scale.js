@@ -44,8 +44,8 @@ const vm = require('vm');
 const { newestExtensionDir } = require('./lib/bundled-extension');
 
 const MAIN_ACTIVITY_SOURCES = [
-    path.join(__dirname, '..', 'android/app/src/main/kotlin/com/vscodroid/MainActivityHelpers.kt'),
-    path.join(__dirname, '..', 'android/app/src/main/kotlin/com/vscodroid/MainActivityPageScripts.kt'),
+    path.join(__dirname, '..', 'android/app/src/main/kotlin/com/darrencode/MainActivityHelpers.kt'),
+    path.join(__dirname, '..', 'android/app/src/main/kotlin/com/darrencode/MainActivityPageScripts.kt'),
 ];
 
 /** How a literal dollar is written inside a Kotlin raw string. */
@@ -139,9 +139,9 @@ function newPage(options) {
         observers,
         get content() { return viewport && viewport.content; },
         get watching() { return observers.some((o) => o.connected); },
-        get hook() { return page.win.__vscodroidUiScale; },
+        get hook() { return page.win.__darrencodeUiScale; },
         get queuedFrames() { return frames.length; },
-        state: () => plain(page.win.__vscodroidUiScale.state()),
+        state: () => plain(page.win.__darrencodeUiScale.state()),
         /** The parser inserting the nodes before the element, with mutations to report. */
         parseHead() { for (const o of observers.slice()) if (o.connected) o.fn([], o); },
         /** The parser inserting the element, and the observers told of it. */
@@ -430,7 +430,7 @@ async function main() {
     Object.assign(page.win, {
         AndroidBridge: {},
         BroadcastChannel,
-        __vscodroid: { authToken: 'test-token' },
+        __darrencode: { authToken: 'test-token' },
     });
     vm.runInContext(RELAY, page.win);
 
@@ -519,7 +519,7 @@ async function main() {
 
     // Any script on the origin can post here. A size this screen is not offered
     // is refused by the page, which answers with the size in force.
-    const raw = new BroadcastChannel('vscodroid-bridge');
+    const raw = new BroadcastChannel('darrencode-bridge');
     const answers = [];
     raw.onmessage = (e) => { if (e.data && e.data.id === 'raw') answers.push(e.data); };
     raw.postMessage({ cmd: 'setUiScale', id: 'raw', scale: 1.5 });
@@ -531,14 +531,14 @@ async function main() {
 
     // A WebView that cannot run document-start scripts leaves no hook, and the
     // command says what to do about it.
-    const hook = page.win.__vscodroidUiScale;
+    const hook = page.win.__darrencodeUiScale;
     // Cleared rather than deleted: a property the context defined survives a delete
     // from outside it.
-    page.win.__vscodroidUiScale = undefined;
+    page.win.__darrencodeUiScale = undefined;
     r = await run(() => assert.fail('the quick pick opened with no hook to answer it'));
     assert.ok(r.error.length === 1 && /Android System WebView/.test(r.error[0]) && r.picks.length === 0,
         'with no hook in the page the command did not say why: ' + JSON.stringify(r));
-    page.win.__vscodroidUiScale = hook;
+    page.win.__darrencodeUiScale = hook;
 
     // Non-English locale rendering: picker labels, confirmation, and narrow-screen notice.
     {

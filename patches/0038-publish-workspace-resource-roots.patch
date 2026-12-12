@@ -11,12 +11,12 @@ diff --git a/src/vs/workbench/browser/safMirrorUsage.ts b/src/vs/workbench/brows
  
  type AndroidWindow = typeof mainWindow & {
 -	AndroidBridge?: { claimWorkspacePaths(token: string, pathsJson: string): boolean };
--	__vscodroid?: { authToken?: string };
+-	__darrencode?: { authToken?: string };
 +	AndroidBridge?: {
 +		claimWorkspacePaths(token: string, pathsJson: string): boolean;
 +		publishWorkspaceRoots?(token: string, generation: number, pathsJson: string): boolean;
 +	};
-+	__vscodroid?: { authToken?: string; pageGeneration?: number };
++	__darrencode?: { authToken?: string; pageGeneration?: number };
  };
  
  /** Claims resolved members before publication and mirror paths before filesystem access. */
@@ -31,7 +31,7 @@ diff --git a/src/vs/workbench/browser/safMirrorUsage.ts b/src/vs/workbench/brows
 +	if (!paths.length && !publishRoots) return;
  	const unavailable = () => new Error(localize('deviceFolderUnavailable', 'The local copy of this device folder is unavailable. Open the folder from the device again.'));
  	const claim = (): boolean => {
- 		const token = browser.__vscodroid?.authToken;
+ 		const token = browser.__darrencode?.authToken;
  		if (!token) return false;
 -		if (typeof browser.AndroidBridge?.claimWorkspacePaths !== 'function' ||
 -			!browser.AndroidBridge.claimWorkspacePaths(token, JSON.stringify(paths))) {
@@ -40,7 +40,7 @@ diff --git a/src/vs/workbench/browser/safMirrorUsage.ts b/src/vs/workbench/brows
  			throw unavailable();
  		}
 +		if (publishRoots) {
-+			const generation = browser.__vscodroid?.pageGeneration;
++			const generation = browser.__darrencode?.pageGeneration;
 +			if (typeof generation !== 'number' || typeof browser.AndroidBridge?.publishWorkspaceRoots !== 'function' ||
 +				!browser.AndroidBridge.publishWorkspaceRoots(token, generation, JSON.stringify(paths))) throw unavailable();
 +		}

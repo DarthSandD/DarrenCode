@@ -15,7 +15,7 @@
  * two listeners runs first and whichever way it cancels, because the page the
  * user is then asked about is the one they have to be able to see. And nothing
  * may be left standing: a navigation that never commits, one the app hands to
- * another app or refuses (the page is told, `vscodroid-navigation-declined`), a
+ * another app or refuses (the page is told, `darrencode-navigation-declined`), a
  * page restored from the back-forward cache, a second leave after a first that
  * was vetoed or declined.
  *
@@ -33,7 +33,7 @@
  * new one fails the replacement case; leaving the timer running when the
  * curtain is lowered fails the stale timer case; dropping the guard fails the
  * one that runs the script twice; a fixed dark colour for a page that has none
- * fails the two colourless cases; dropping the `vscodroid-navigation-declined`
+ * fails the two colourless cases; dropping the `darrencode-navigation-declined`
  * listener fails the case that declines and the one that counts listeners; and
  * lowering the curtain on it without clearing the timer fails the case that
  * declines.
@@ -49,7 +49,7 @@ const path = require('path');
 const vm = require('vm');
 
 const MAIN_ACTIVITY = path.join(
-    __dirname, '..', 'android/app/src/main/kotlin/com/vscodroid/MainActivityPageScripts.kt',
+    __dirname, '..', 'android/app/src/main/kotlin/com/darrencode/MainActivityPageScripts.kt',
 );
 
 /**
@@ -175,8 +175,8 @@ function page({ rootColor = '#1e1e1e', bodyColor = '', body = true, install = 1 
         /** What `MainActivity.liftLeaveCurtain` dispatches when the app turns the navigation down. */
         declined() {
             listeners
-                .filter((l) => l.type === 'vscodroid-navigation-declined')
-                .forEach((l) => l.fn({ type: 'vscodroid-navigation-declined' }));
+                .filter((l) => l.type === 'darrencode-navigation-declined')
+                .forEach((l) => l.fn({ type: 'darrencode-navigation-declined' }));
         },
     };
 }
@@ -347,7 +347,7 @@ add('a document with no body and no root colour is left alone', () => {
 add('running the script twice installs one listener of each kind', () => {
     const p = page({ install: 2 });
     const kinds = p.listeners.map((l) => l.type).sort();
-    assert.deepStrictEqual(kinds, ['beforeunload', 'pageshow', 'vscodroid-navigation-declined']);
+    assert.deepStrictEqual(kinds, ['beforeunload', 'pageshow', 'darrencode-navigation-declined']);
     p.leave();
     assert.strictEqual(p.onRoot.length, 1);
 });

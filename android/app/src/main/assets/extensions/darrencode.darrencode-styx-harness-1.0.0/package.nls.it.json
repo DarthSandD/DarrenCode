@@ -1,0 +1,8 @@
+{
+  "displayName": "Styx Harness",
+  "description": "Terminal and about panel for the Styx coding agent CLI.",
+  "command.styxHarness.openTerminal": "Styx Harness: Open Terminal",
+  "command.styxHarness.showAbout": "Styx Harness: Show Parity and About",
+  "view.about.name": "Styx Harness",
+  "activitybar.title": "Styx Harness"
+}

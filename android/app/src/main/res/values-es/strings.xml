@@ -46,9 +46,9 @@
     <string name="setup_step_done">¡Listo!</string>
     <!-- Shown once on the splash screen when the launch repair replaced the person's .bashrc, which opened with
          this app's first line and ended where a cut-short copy of ours would. What the file held is kept as
-         ~/.vscodroid/bashrc.before-repair and the sentence names it. A .bashrc a person edited is not replaced,
+         ~/.darrencode/bashrc.before-repair and the sentence names it. A .bashrc a person edited is not replaced,
          so this is not said for one. The paths are written out as they are typed in the terminal. -->
-    <string name="setup_bashrc_replaced">Tu archivo ~/.bashrc estaba incompleto, así que DarrenCode escribió uno nuevo. El texto anterior se guardó como ~/.vscodroid/bashrc.before-repair.</string>
+    <string name="setup_bashrc_replaced">Tu archivo ~/.bashrc estaba incompleto, así que DarrenCode escribió uno nuevo. El texto anterior se guardó como ~/.darrencode/bashrc.before-repair.</string>
     <string name="error_server_start">No se pudo iniciar el servidor de desarrollo</string>
     <string name="error_server_timeout">El servidor tardó demasiado en iniciarse</string>
 
@@ -75,7 +75,7 @@
          settings.json inside the editor, which is the surface this message is
          about to become reachable again, and a user who is not told which
          setting to look for has nothing to search on. -->
-    <string name="heap_override_suspended">El límite de memoria personalizado de settings.json se desactivó después de varios fallos seguidos. Cambia vscodroid.server.heapCeilingMb y reinicia la aplicación para probar otro valor.</string>
+    <string name="heap_override_suspended">El límite de memoria personalizado de settings.json se desactivó después de varios fallos seguidos. Cambia darrencode.server.heapCeilingMb y reinicia la aplicación para probar otro valor.</string>
     <string name="notice_editor_away_from_home">Tu configuración y tus inicios de sesión no se cargaron porque otra aplicación está usando el puerto %1$d. Están a salvo: cierra esa aplicación, toca Detener servidor (o detén DarrenCode desde su notificación) y vuelve a abrirlo.</string>
     <!-- The figure is passed in rather than written here, and it is the
          SHORTFALL the refusal measured, not the size of the unpack: this asks
@@ -214,11 +214,11 @@
          that got there first, and the only thing the user needs is to stop tapping. -->
     <string name="toolchain_already_installing">Esa cadena de herramientas ya se está instalando.</string>
     <string name="toolchain_failed_internal">La instalación falló. Consulta el registro de la aplicación.</string>
-    <!-- Shown when an install or a Remove is refused because ~/.vscodroid/toolchains.json, the list of what is
+    <!-- Shown when an install or a Remove is refused because ~/.darrencode/toolchains.json, the list of what is
          installed, holds text that is not a list. It may be a person's edit or the cut half of the real list,
          so the app does not write over it, and the sentence says what to do instead of sending the person to
          the log. -->
-    <string name="toolchain_failed_record">La lista de cadenas de herramientas de ~/.vscodroid/toolchains.json está dañada. Cambia el nombre de ese archivo e inténtalo de nuevo.</string>
+    <string name="toolchain_failed_record">La lista de cadenas de herramientas de ~/.darrencode/toolchains.json está dañada. Cambia el nombre de ese archivo e inténtalo de nuevo.</string>
     <!-- Shown when Remove did not take a toolchain away: a file it names could not be deleted, or the
          removal stopped on an error. Its own sentence rather than "Install failed",
          and the card stays on Remove, because the record still names the toolchain. -->

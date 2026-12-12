@@ -1,0 +1,118 @@
+{
+  "name": "darrencode-saf-bridge",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "1.12.8",
+  "publisher": "darrencode",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "browser": "./extension.js",
+  "l10n": "./l10n",
+  "contributes": {
+    "commands": [
+      {
+        "command": "darrencode.openFolderFromDevice",
+        "title": "%command.openFolderFromDevice%"
+      },
+      {
+        "command": "darrencode.openRecentFolder",
+        "title": "%command.openRecentFolder%"
+      },
+      {
+        "command": "darrencode.openInBrowser",
+        "title": "%command.openInBrowser%"
+      },
+      {
+        "command": "darrencode.generateSshKey",
+        "title": "%command.generateSshKey%"
+      },
+      {
+        "command": "darrencode.copySshPublicKey",
+        "title": "%command.copySshPublicKey%"
+      },
+      {
+        "command": "darrencode.showStorageUsage",
+        "title": "%command.showStorageUsage%"
+      },
+      {
+        "command": "darrencode.manageDeviceFolders",
+        "title": "%command.manageDeviceFolders%"
+      },
+      {
+        "command": "darrencode.clearCaches",
+        "title": "%command.clearCaches%"
+      },
+      {
+        "command": "darrencode.manageToolchains",
+        "title": "%command.manageToolchains%"
+      },
+      {
+        "command": "darrencode.toggleExtraKeyRow",
+        "title": "%command.toggleExtraKeyRow%"
+      },
+      {
+        "command": "darrencode.uiScale",
+        "title": "%command.uiScale%"
+      },
+      {
+        "command": "darrencode.about",
+        "title": "%command.about%"
+      },
+      {
+        "command": "darrencode.copyBugReport",
+        "title": "%command.copyBugReport%"
+      },
+      {
+        "command": "darrencode.runFile",
+        "title": "%command.runFile%",
+        "icon": "$(play)"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "darrencode.runFile",
+          "group": "navigation@0",
+          "when": "resourceLangId =~ /^(javascript|typescript|ruby|java|c|cpp|shellscript)$/ && resourceExtname =~ /^\\.(js|mjs|cjs|ts|mts|cts|rb|java|c|cc|cpp|cxx|c\\+\\+|sh|bash)$/ && resourceScheme =~ /^(file|vscode-remote)$/ && !isInDiffEditor && shellExecutionSupported"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "darrencode.runFile",
+          "when": "resourceLangId =~ /^(javascript|typescript|ruby|java|c|cpp|shellscript)$/ && resourceExtname =~ /^\\.(js|mjs|cjs|ts|mts|cts|rb|java|c|cc|cpp|cxx|c\\+\\+|sh|bash)$/ && resourceScheme =~ /^(file|vscode-remote)$/ && !isInDiffEditor && shellExecutionSupported"
+        }
+      ],
+      "statusBar/remoteIndicator": [
+        {
+          "command": "darrencode.openFolderFromDevice",
+          "group": "remote_10_darrencode_folder"
+        },
+        {
+          "command": "darrencode.openRecentFolder",
+          "group": "remote_10_darrencode_folder"
+        },
+        {
+          "command": "darrencode.toggleExtraKeyRow",
+          "group": "remote_20_darrencode_keys"
+        },
+        {
+          "command": "darrencode.about",
+          "group": "remote_90_darrencode_about"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "explorer",
+        "contents": "%viewsWelcome.explorer.deviceFolder%"
+      }
+    ]
+  }
+}

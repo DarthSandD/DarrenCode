@@ -30,7 +30,7 @@ DEFAULT_NLS_DIR = REPO_ROOT / "android/app/src/main/assets/nls"
 def load_supported_locales() -> list[str]:
     """Read LOCALES from scripts/build-nls-bundles.py so the list has one owner."""
     builder_path = pathlib.Path(__file__).with_name("build-nls-bundles.py")
-    spec = importlib.util.spec_from_file_location("vscodroid_build_nls_bundles", builder_path)
+    spec = importlib.util.spec_from_file_location("darrencode_build_nls_bundles", builder_path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"could not load {builder_path}")
     module = importlib.util.module_from_spec(spec)

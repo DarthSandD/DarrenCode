@@ -1,4 +1,4 @@
-# VSCodroid Documentation
+# DarrenCode Documentation
 
 ## Document Index
 

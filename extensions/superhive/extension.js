@@ -314,7 +314,7 @@ async function startStyxRoomChild() {
  *
  * The scripts ship inside this extension, so they are found from the
  * extension's own install path, not from a guessed app directory: the
- * extension is extracted to home/.vscodroid/extensions, and its scripts/
+ * extension is extracted to home/.darrencode/extensions, and its scripts/
  * folder travels with it. The token and the backups live under the home
  * directory the app's Linux layer uses, which is the same home the Python
  * scripts see through expanduser("~"), so the paths agree.
@@ -589,12 +589,12 @@ async function driveRestore(context, onProgress) {
             const text = lastLines(restored);
             if (/newer than this backup/i.test(text)) {
                 const choice = await vscode.window.showWarningMessage(
-                    'Restore will replace newer local state',
+                    vscode.l10n.t('Restore will replace newer local state'),
                     { modal: true },
-                    'Restore anyway',
-                    'Cancel'
+                    vscode.l10n.t('Restore anyway'),
+                    vscode.l10n.t('Cancel')
                 );
-                if (choice !== 'Restore anyway') {
+                if (choice !== vscode.l10n.t('Restore anyway')) {
                     return { ok: false, text: 'Restore cancelled: local state is newer than the backup.' };
                 }
                 report('Restore step 4 of 5: restoring with --force (replacing newer local state).');
@@ -964,7 +964,7 @@ function activate(context) {
     // Legacy command IDs, kept registered as aliases for one release so
     // existing keybindings and settings.json entries keep working. The
     // source copy used bare superhive.* and the bundled copy used
-    // vscodroid.superhive.*; both now use darrencode.superhive.*.
+    // darrencode.superhive.*; both now use darrencode.superhive.*.
     for (const [legacy, current] of [
         ['superhive.open', COMMAND_OPEN],
         ['superhive.refresh', COMMAND_REFRESH],
@@ -972,12 +972,6 @@ function activate(context) {
         ['superhive.driveBackup', COMMAND_DRIVE_BACKUP],
         ['superhive.driveRestore', COMMAND_DRIVE_RESTORE],
         ['superhive.driveRefresh', COMMAND_DRIVE_REFRESH],
-        ['vscodroid.superhive.open', COMMAND_OPEN],
-        ['vscodroid.superhive.refresh', COMMAND_REFRESH],
-        ['vscodroid.superhive.driveSignin', COMMAND_DRIVE_SIGNIN],
-        ['vscodroid.superhive.driveBackup', COMMAND_DRIVE_BACKUP],
-        ['vscodroid.superhive.driveRestore', COMMAND_DRIVE_RESTORE],
-        ['vscodroid.superhive.driveRefresh', COMMAND_DRIVE_REFRESH],
     ]) {
         context.subscriptions.push(
             vscode.commands.registerCommand(legacy, () => vscode.commands.executeCommand(current))

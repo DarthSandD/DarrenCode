@@ -1,6 +1,6 @@
 # Development Guide
 
-**Project**: VSCodroid
+**Project**: DarrenCode
 **Version**: 1.0-draft
 **Date**: 2026-02-10
 
@@ -51,4 +51,4 @@ documentation losing a build step outright.
 | Repository layout | `CONTRIBUTING.md`, Project Structure |
 | Manual on-device pass | [`DEVICE_TEST_CHECKLIST.md`](./DEVICE_TEST_CHECKLIST.md), plus `scripts/device-test.sh` |
 | Release strategy and rollout | [`10-RELEASE_PLAN.md`](./10-RELEASE_PLAN.md) |
-| What the code does | The code. Start at `scripts/build-all.sh` and `android/app/src/main/kotlin/com/vscodroid/` |
+| What the code does | The code. Start at `scripts/build-all.sh` and `android/app/src/main/kotlin/com/darrencode/` |

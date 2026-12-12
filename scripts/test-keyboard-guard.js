@@ -15,7 +15,7 @@
  * after the keyboard restarts for the new orientation. What makes the finish
  * work is order and state, which text matching cannot see: the blur and refocus
  * run in the same dispatch as the key, the editor's gesture or an explicit
- * `window.__vscodroidFinishComposition()` and before the editor's own handler,
+ * `window.__darrencodeFinishComposition()` and before the editor's own handler,
  * only while the focused EditContext host is composing, and without the guard's
  * own focusin handler answering the refocus by changing `inputmode`, which
  * restarts input. An open suggest list is the exception, because ending a
@@ -51,7 +51,7 @@
  *
  * The cases after those check when the guard lets the keyboard up at all: the
  * hold put back when the keyboard goes away, which Kotlin reports through
- * `window.__vscodroidKeyboardDismissed`, and a read-only editor, whose
+ * `window.__darrencodeKeyboardDismissed`, and a read-only editor, whose
  * EditContext host Monaco marks with `aria-autocomplete="none"`, never lifting
  * it. Against main at 353ede38, before both, 8 of the 53 cases fail; the two
  * that pass there are the controls, a writable editor and the textarea path.
@@ -61,7 +61,7 @@
  * hardware keyboard is attached, and is not written there for it, that the
  * terminal's textarea is held down and let up as the editor's host is, that
  * typing in a text box with the keyboard up counts as aiming at text, that
- * `window.__vscodroidKeyboardDismissed` ignores a dismissal whose hide report
+ * `window.__darrencodeKeyboardDismissed` ignores a dismissal whose hide report
  * preceded the last tap on text and otherwise waits out a fixed 4 s window
  * after text took focus before writing the hold only if the keyboard is still
  * reported down when that window ends, and
@@ -94,10 +94,10 @@ const util = require('util');
 const vm = require('vm');
 
 const MAIN_ACTIVITY = path.join(
-    __dirname, '..', 'android/app/src/main/kotlin/com/vscodroid/MainActivity.kt',
+    __dirname, '..', 'android/app/src/main/kotlin/com/darrencode/MainActivity.kt',
 );
 const MAIN_ACTIVITY_PAGE_SCRIPTS = path.join(
-    __dirname, '..', 'android/app/src/main/kotlin/com/vscodroid/MainActivityPageScripts.kt',
+    __dirname, '..', 'android/app/src/main/kotlin/com/darrencode/MainActivityPageScripts.kt',
 );
 
 /**
@@ -129,7 +129,7 @@ function extractGuard(name = 'injectKeyboardGuard', start = true) {
     // A `$` before a name or `{` is a Kotlin template; before `/` it is literal.
     assert.ok(!/\$[A-Za-z_{]/.test(js),
         'the guard gained a Kotlin interpolation this check does not know how to fill');
-    assert.ok(js.includes(name === 'injectKeyboardGuard' ? 'function applyAll()' : '__vscodroidFinishComposition'),
+    assert.ok(js.includes(name === 'injectKeyboardGuard' ? 'function applyAll()' : '__darrencodeFinishComposition'),
         `the extracted ${name} script does not contain its expected entry point`);
     return js;
 }
@@ -378,7 +378,7 @@ function newPage({ textarea = false, keybindings = false, terminal = false, imeV
     page.microtasks = [];
     page.queueMicrotask = (fn) => { page.microtasks.push(fn); };
     // What ExtraKeyRow reports, and the API the guard hides the keyboard with.
-    page.window.__vscodroidImeVisible = imeVisible;
+    page.window.__darrencodeImeVisible = imeVisible;
     const navigator = { virtualKeyboard: { hide: () => log.push('hide') } };
     vm.runInContext(GUARD, vm.createContext({
         window: page.window, document: doc, Date: FakeDate, setTimeout, clearTimeout, queueMicrotask: page.queueMicrotask, navigator, performance, KeyboardEvent,
@@ -657,9 +657,9 @@ check('after a tap outside text, End finishes the word once and never writes inp
 check('an explicit finish of a composing word never writes inputmode',
     typing(), (p) => {
         touch(p, p.tabs, 100);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         log = [];
-        task(p, () => { p.window.__vscodroidFinishComposition(); });
+        task(p, () => { p.window.__darrencodeFinishComposition(); });
     }, ['blur host', 'focus host']);
 check('a window resize event alone does not end a composing word',
     typing(), (p) => {
@@ -667,31 +667,31 @@ check('a window resize event alone does not end a composing word',
     }, []);
 check('an explicit finish with no word composing does nothing',
     typing({ composing: false }), (p) => {
-        task(p, () => { p.window.__vscodroidFinishComposition(); });
+        task(p, () => { p.window.__darrencodeFinishComposition(); });
     }, []);
 check('an explicit finish while the keyboard stays up leaves inputmode alone',
     typing(), (p) => {
-        p.window.__vscodroidImeVisible = true;
-        task(p, () => { p.window.__vscodroidFinishComposition(); });
+        p.window.__darrencodeImeVisible = true;
+        task(p, () => { p.window.__darrencodeFinishComposition(); });
     }, ['blur host', 'focus host']);
 check('an explicit finish while a suggest row has focus does not blur the editor host',
     openList(typing()), (p) => {
         p.rows[0].focus();
         log = [];
-        task(p, () => { p.window.__vscodroidFinishComposition(); });
+        task(p, () => { p.window.__darrencodeFinishComposition(); });
     }, []);
 check('a word composed after a screen turn finishes on the next caret key',
     typing(), (p) => {
-        task(p, () => { p.window.__vscodroidFinishComposition(); });
+        task(p, () => { p.window.__darrencodeFinishComposition(); });
         p.host.editContext.start();
         log = [];
         press(p, 'ArrowRight');
     }, ['blur host', 'focus host', 'editor ArrowRight']);
-check('calling __vscodroidFinishComposition twice in a row blurs and focuses once',
+check('calling __darrencodeFinishComposition twice in a row blurs and focuses once',
     typing(), (p) => {
         task(p, () => {
-            p.window.__vscodroidFinishComposition();
-            p.window.__vscodroidFinishComposition();
+            p.window.__darrencodeFinishComposition();
+            p.window.__darrencodeFinishComposition();
         });
     }, ['blur host', 'focus host']);
 
@@ -712,19 +712,19 @@ check('rotation refreshes a host whose old composition already ended',
     typing({ composing: false }), (p) => { assert.strictEqual(rotationVerdict(p), true); }, []);
 check('rotation before the keyboard guard loads leaves native input alone',
     typing(), (p) => {
-        delete p.window.__vscodroidFinishCompositionOnTurn;
+        delete p.window.__darrencodeFinishCompositionOnTurn;
         assert.strictEqual(rotationVerdict(p), false);
     }, []);
 check('rotation ignores a nonfunction composition hook',
     typing(), (p) => {
-        p.window.__vscodroidFinishCompositionOnTurn = {};
+        p.window.__darrencodeFinishCompositionOnTurn = {};
         assert.strictEqual(rotationVerdict(p), false);
     }, []);
 check('rotation leaves the textarea input path alone',
     typing({ textarea: true }), (p) => { assert.strictEqual(rotationVerdict(p), false); }, []);
 check('rotation leaves a held keyboard down after finishing composition',
     typing(), (p) => {
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         p.host.attrs.set('inputmode', 'none');
         assert.strictEqual(rotationVerdict(p), 'wait');
         advance(p, 1000);
@@ -1094,7 +1094,7 @@ const wallAt = (ms) => 1_700_000_000_000 + ms;
 /** What Kotlin runs when the soft keyboard goes away. */
 function keyboardGone(p, after = 4500, byPerson, gestureAtMs) {
     p.now += after;
-    const hook = p.window.__vscodroidKeyboardDismissed;
+    const hook = p.window.__darrencodeKeyboardDismissed;
     if (typeof hook !== 'function') log.push('no dismissal hook');
     else hook(byPerson, gestureAtMs);
 }
@@ -1138,7 +1138,7 @@ check('the keyboard put away by the user is held down again, so a scroll leaves 
 function nudge(p, target, { dragged }) {
     const at = { bubbles: true, pointerId: 1, clientY: 20 };
     dispatch(p, target, { ...at, type: 'pointerdown', clientX: 20, timeStamp: 1000 });
-    if (dragged) p.window.__vscodroidCaretDragged = true;
+    if (dragged) p.window.__darrencodeCaretDragged = true;
     dispatch(p, target, { ...at, type: 'pointerup', clientX: 29, timeStamp: 1100 });
 }
 
@@ -1225,7 +1225,7 @@ check('the same tap once the keyboard is reported down lets it up with the refoc
     typing({ composing: false }), (p) => {
         touch(p, p.explorer, 100);
         flushTimers(p);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p);
         log = [];
         touch(p, p.lines, 100);
@@ -1274,7 +1274,7 @@ check('a tap in an open context menu asks nothing',
     },
     []);
 check('with the keyboard already down a tap outside text asks nothing',
-    typing({ composing: false }), (p) => { p.window.__vscodroidImeVisible = false; touch(p, p.explorer, 100); flushTimers(p); },
+    typing({ composing: false }), (p) => { p.window.__darrencodeImeVisible = false; touch(p, p.explorer, 100); flushTimers(p); },
     ['host inputmode=none']);
 // Two requests inside the second the first one waits for its report, the
 // second for a host that took focus without a tap, such as the chat input
@@ -1327,7 +1327,7 @@ check('with the terminal focused and the keyboard up, a tap outside text asks th
 check('the keyboard put away from the terminal is held down, so a tap outside text leaves it down',
     terminalTyping(), (p) => {
         keyboardGone(p);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         touch(p, p.explorer, 100);
         flushTimers(p);
         inputmode(p, p.term);
@@ -1392,7 +1392,7 @@ check('an untrusted beforeinput, as a chord from the key row sends, counts for n
     paletteFromMenu(), (p) => { typeInto(p, p.palette, false); newTerminal(p); }, held);
 check('typing with the keyboard down, on a hardware keyboard, counts for nothing',
     paletteFromMenu(), (p) => {
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         typeInto(p, p.palette);
         newTerminal(p);
     },
@@ -1465,9 +1465,9 @@ for (const [how, outside] of [
 }
 check('after a turn of the phone that reports the keyboard down and up again, the same',
     restartsAt(typing({ composing: false }), 'ArrowDown'), (p) => {
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         press(p, 'ArrowDown');
         inputmode(p);
     },
@@ -1481,9 +1481,9 @@ check('a word composing through the drag, ended at Up and then restarted, is not
     ['blur host', 'focus host', 'editor ArrowUp', 'blur host', 'focus host', 'inputmode null']);
 check('a word started over the hold a turn of the phone left, and ended by a caret key, takes the hold off as it ends',
     typing({ composing: false }), (p) => {
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         p.host.editContext.start();
         press(p, 'ArrowLeft');
         inputmode(p);
@@ -1491,7 +1491,7 @@ check('a word started over the hold a turn of the phone left, and ended by a car
     ['host inputmode=none', 'blur host', 'host -inputmode', 'focus host', 'editor ArrowLeft', 'inputmode null']);
 check('with the keyboard down, the restart at Down leaves the hold on',
     restartsAt(typing({ composing: false }), 'ArrowDown'), (p) => {
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p);
         press(p, 'ArrowDown');
         inputmode(p);
@@ -1500,9 +1500,9 @@ check('with the keyboard down, the restart at Down leaves the hold on',
 check('blurred in one task and focused in a later one, the host is focused anew and stays held',
     typing({ composing: false }), (p) => {
         // The hold a turn of the phone leaves, with the keyboard up again.
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         p.host.blur();
         task(p, () => {
             p.host.focus();
@@ -1540,10 +1540,10 @@ check('once that hold has taken the keyboard down it counts for nothing: typed i
         const file = newFile(p);
         restartsAt(p, 'ArrowDown', file);
         file.focus();
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p);
         // The Command Palette typed into, then Escape, which gives the file focus back.
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         const palette = new El(p, 'palette', 'input', [], p.document.body);
         palette.focus();
         typeInto(p, palette);
@@ -1572,7 +1572,7 @@ check('a file Quick Open opens after typing there, through a gap with the page f
         // rebuilt for the file, and the keyboard goes down with nothing focused.
         p.host.focus();
         p.host.blur();
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p);
         log = [];
         const file = newFile(p);
@@ -1589,7 +1589,7 @@ check('a file created with Enter in the New File box, through focus on the Explo
         box.focus();
         typeInto(p, box);
         list.focus();
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p);
         log = [];
         const file = newFile(p);
@@ -1600,7 +1600,7 @@ check('a file created with Enter in the New File box, through focus on the Explo
 check('the keyboard put away with Back while the box typed into has focus still counts',
     paletteFromMenu(), (p) => {
         typeInto(p, p.palette);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p);
         log = [];
         newTerminal(p);
@@ -1631,7 +1631,7 @@ function inWindowEditorOpen() {
     typeInto(p, p.palette);
     p.host.focus();
     p.host.blur();
-    p.window.__vscodroidImeVisible = false;
+    p.window.__darrencodeImeVisible = false;
     p.now = 1000;
     const file = newFile(p);
     file.focus();
@@ -1643,7 +1643,7 @@ check('the dismissal hook called 500 ms after an editor host took focus leaves i
         keyboardGone(p, 500);
         log.push(`at 500`);
         inputmode(p, file);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         advance(p, 3500);
         log.push(`up at 4000`);
         inputmode(p, file);
@@ -1666,7 +1666,7 @@ check('the dismissal hook called 500 ms after a text box took focus leaves it un
             q.now = 3000;
             const box = new El(q, 'box', 'input', [], q.document.body);
             box.focus();
-            q.window.__vscodroidImeVisible = false;
+            q.window.__darrencodeImeVisible = false;
             return q;
         };
         setupBox(p);
@@ -1674,7 +1674,7 @@ check('the dismissal hook called 500 ms after a text box took focus leaves it un
         keyboardGone(p, 500);
         log.push(`at 500`);
         inputmode(p);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         advance(p, 3500);
         log.push(`up at 4000`);
         inputmode(p);
@@ -1689,17 +1689,17 @@ check('the dismissal hook called 500 ms after a text box took focus leaves it un
         'host inputmode=none', 'down at 4000', 'inputmode none']);
 check('the dismissal hook called 500 ms after a text field took focus at time 0 leaves it unheld when up again and holds at 4 s when still down',
     typing({ composing: false }), (p) => {
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500);
         log.push(`at 500`);
         inputmode(p);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         advance(p, 3500);
         log.push(`up at 4000`);
         inputmode(p);
 
         const q = keepLog(() => typing({ composing: false }));
-        q.window.__vscodroidImeVisible = false;
+        q.window.__darrencodeImeVisible = false;
         keyboardGone(q, 500);
         advance(q, 3500);
         log.push(`down at 4000`);
@@ -1712,7 +1712,7 @@ check('the dismissal hook called 3999 ms after a text field took focus waits 1 m
         keyboardGone(p, 3999);
         log.push(`at 3999`);
         inputmode(p, file);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         advance(p, 1);
         log.push(`up at 4000`);
         inputmode(p, file);
@@ -1756,7 +1756,7 @@ check('a slow rise reaching the screen at 3500 ms leaves an inside-window dismis
         log.push(`at 3000: timers ${p.timers.length}`);
         inputmode(p, file);
         advance(p, 500);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         log.push(`at 3500: timers ${p.timers.length}`);
         advance(p, 500);
         log.push(`at 4000: timers ${p.timers.length}`);
@@ -1771,7 +1771,7 @@ check('the dismissal hook called with focus on the page 500 ms after a text fiel
         p.now = 1000;
         p.host.focus();
         p.host.blur();
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500);
         log = [];
         inputmode(p);
@@ -1811,7 +1811,7 @@ check('a second focus inside the wait extends the window and decides at the new 
             return h;
         });
         advance(q, 2800);
-        q.window.__vscodroidImeVisible = true;
+        q.window.__darrencodeImeVisible = true;
         advance(q, 1200);
         log.push(`second end up`);
         inputmode(q, secondUp);
@@ -1836,10 +1836,10 @@ check('a keyboard reported visible inside the 4 s window does not end the wait e
     inWindowEditorOpen(), ({ p, file }) => {
         keyboardGone(p, 500);
         advance(p, 200);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         log.push(`at visible: timers ${p.timers.length}`);
         advance(p, 200);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500);
         log.push(`at 1400: timers ${p.timers.length}`);
         inputmode(p, file);
@@ -1857,20 +1857,20 @@ check('a keyboard reported visible inside the 4 s window does not end the wait e
 check('a dismissal after an early visible bounce inside 4 s still waits out the focus window when the keyboard returns',
     paletteFromMenu(), (p) => {
         typeInto(p, p.palette);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         p.now = 1000;
         const file = newFile(p);
         file.focus();
         log = [];
         advance(p, 252);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         advance(p, 162);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 824);
         log.push(`at 1238: timers ${p.timers.length}`);
         inputmode(p, file);
         advance(p, 1);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         advance(p, 2761);
         log.push(`at 4000: timers ${p.timers.length}`);
         inputmode(p, file);
@@ -1880,19 +1880,19 @@ check('a dismissal after an early visible bounce inside 4 s still waits out the 
 check('a tap on text after an early visible bounce and dismissal inside 4 s keeps the keyboard unheld when visibility returns',
     paletteFromMenu(), (p) => {
         typeInto(p, p.palette);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         p.now = 1000;
         const file = newFile(p);
         file.focus();
         log = [];
         advance(p, 300);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         advance(p, 300);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500);
         log.push(`at 1100: timers ${p.timers.length}`);
         advance(p, 4);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         touch(p, p.lines, 100);
         advance(p, 3000);
         log.push(`after 4000: timers ${p.timers.length}`);
@@ -1904,9 +1904,9 @@ check('a dismissal callback arriving inside the wait from a hide reported before
     inWindowEditorOpen(), ({ p, file }) => {
         keyboardGone(p, 209);
         advance(p, 300);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         advance(p, 776);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         advance(p, 282);
         touch(p, p.lines, 100);
         log = [];
@@ -1922,16 +1922,16 @@ check('a dismissal callback arriving inside the wait from a hide reported before
 check('a dismissal callback arriving outside the 4 s limit from a hide reported before a tap on text is void, while a later hide still holds',
     typing({ composing: false }), (p) => {
         advance(p, 5000);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         advance(p, 300);
         touch(p, p.lines, 100);
         log = [];
         keyboardGone(p, 200);
         log.push(`stale hide`);
         inputmode(p);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         advance(p, 200);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500);
         log.push(`later hide`);
         inputmode(p);
@@ -1950,7 +1950,7 @@ check('a hide already present when the guard loads is also void once a tap on te
     ['inputmode null']);
 check('before Kotlin has reported keyboard visibility, the late check at the window end does nothing',
     inWindowEditorOpen(), ({ p, file }) => {
-        delete p.window.__vscodroidImeVisible;
+        delete p.window.__darrencodeImeVisible;
         keyboardGone(p, 500);
         log.push(`pending ${p.timers.length}`);
         advance(p, 3500);
@@ -1970,7 +1970,7 @@ check('pagehide clears a pending late check so nothing is left queued when the p
     ['before 1', 'after 0', 'inputmode null']);
 check('a tap on text inside the wait clears a pending late check before visibility is reported up',
     typing({ composing: false }), (p) => {
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500);
         log.push(`before ${p.timers.length}`);
         advance(p, 3400);
@@ -1983,7 +1983,7 @@ check('a tap on text inside the wait clears a pending late check before visibili
 check('fractional performance.now timestamps round the wait up so the late check runs in one timer',
     paletteFromMenu(), (p) => {
         typeInto(p, p.palette);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         p.now = 1000.7;
         const file = newFile(p);
         file.focus();
@@ -2004,9 +2004,9 @@ check('a hold put on at focus is cleared when the keyboard is reported down insi
         restartsAt(p, 'ArrowDown', file);
         p.now = 1000;
         file.focus();
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         const palette = new El(p, 'palette', 'input', [], p.document.body);
         palette.focus();
         typeInto(p, palette);
@@ -2061,7 +2061,7 @@ check('a button that opens a menu asks nothing for the workbench\'s tap either',
 check('the dismissal hook called 1.2, 1.9 and 2.4 s after the turn\'s focus on the host waits for the end of the 4 s and then holds a keyboard still reported down',
     typing({ composing: false }), (p) => {
         const later = (q, ms) => {
-            q.window.__vscodroidImeVisible = false;
+            q.window.__darrencodeImeVisible = false;
             keyboardGone(q, ms);
             log.push(`at ${ms}`);
             inputmode(q);
@@ -2079,15 +2079,15 @@ check('the dismissal hook called 1.2, 1.9 and 2.4 s after the turn\'s focus on t
 
 // ---- Turn and Quick Open dismissal interactions and terminal turn recovery
 
-// A turn inside 4 s of a Quick Open focus claims the single hidden report and never calls __vscodroidKeyboardDismissed,
+// A turn inside 4 s of a Quick Open focus claims the single hidden report and never calls __darrencodeKeyboardDismissed,
 // so the focus-window timer is never armed and the editor stays unheld.
 check('a turn inside 4 s of Quick Open focus claims the hide and does not call the dismissal hook',
     inWindowEditorOpen(), ({ p, file }) => {
         advance(p, 400);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         advance(p, 300);
         // Turn happens 700 ms after Quick Open focus: IME goes down at 800 ms, Kotlin owns the report and withholds keyboardGone.
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         advance(p, 3500);
         log.push(`after 4000: timers ${p.timers.length}`);
         inputmode(p, file);
@@ -2095,7 +2095,7 @@ check('a turn inside 4 s of Quick Open focus claims the hide and does not call t
     ['after 4000: timers 0', 'inputmode null']);
 
 // Quick Open opened late in a turn's window whose hide lands just past the turn window:
-// Kotlin calls __vscodroidKeyboardDismissed inside 4 s of the new file's focus, so the focus-window wait defers it;
+// Kotlin calls __darrencodeKeyboardDismissed inside 4 s of the new file's focus, so the focus-window wait defers it;
 // when the keyboard comes back up inside 4 s, the wait cancels and keeps the new file unheld.
 check('Quick Open focus-window wait overrides a default dismissal when the newly focused file raises the keyboard inside 4 s',
     inWindowEditorOpen(), ({ p, file }) => {
@@ -2103,7 +2103,7 @@ check('Quick Open focus-window wait overrides a default dismissal when the newly
         log.push('at 1100');
         inputmode(p, file);
         advance(p, 600);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         advance(p, 2300);
         log.push('at 4000');
         inputmode(p, file);
@@ -2115,17 +2115,17 @@ check('Quick Open focus-window wait overrides a default dismissal when the newly
 check('an explicit Back dismissal inside 4 s of Quick Open focus holds immediately and survives a visibility bounce',
     inWindowEditorOpen(), ({ p, file }) => {
         advance(p, 300);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         advance(p, 200);
-        // Person swipes Back at 500 ms; IME hides and Kotlin calls __vscodroidKeyboardDismissed(true) at 1000 ms.
-        p.window.__vscodroidImeVisible = false;
+        // Person swipes Back at 500 ms; IME hides and Kotlin calls __darrencodeKeyboardDismissed(true) at 1000 ms.
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500, true);
         log.push(`at 1000 after Back: inputmode ${file.getAttribute('inputmode')}`);
         // A brief visibility bounce at 1200..1300 ms leaves the person's explicit dismissal in force.
         advance(p, 200);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         advance(p, 100);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         advance(p, 2700);
         log.push(`at 4000 after Back: inputmode ${file.getAttribute('inputmode')}`);
     },
@@ -2137,30 +2137,30 @@ check('an explicit Back dismissal inside 4 s of Quick Open focus holds immediate
 check('default dismissal without the explicit flag inside 4 s of Quick Open focus keeps the focus wait and clears on visibility bounce',
     inWindowEditorOpen(), ({ p, file }) => {
         advance(p, 300);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         advance(p, 200);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500);
         log.push(`at 1000 default: inputmode ${file.getAttribute('inputmode')}`);
         advance(p, 200);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         advance(p, 100);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         advance(p, 2700);
         log.push(`at 4000 default: inputmode ${file.getAttribute('inputmode')}`);
     },
     ['at 1000 default: inputmode null', 'at 4000 default: inputmode null']);
 
 // Inside a turn's window, tapping outside text (e.g. Explorer icon) with the keyboard up hides the keyboard via
-// virtualKeyboard.hide(). Without a seen Back or edge cancel inside the turn window, __vscodroidKeyboardDismissed
+// virtualKeyboard.hide(). Without a seen Back or edge cancel inside the turn window, __darrencodeKeyboardDismissed
 // is withheld and restorePolicy resets virtualKeyboardPolicy=auto after 1 s, leaving the focused editor unheld.
 check('tapping Explorer inside a turn window hides the keyboard with no dismissal callback, leaving the focused editor unheld',
     typing({ composing: false }), (p) => {
         advance(p, 3000);
         touch(p, p.explorer, 100);
         flushTimers(p);
-        // Keyboard hides, producing one hidden report inside turnOwns: Kotlin withholds __vscodroidKeyboardDismissed.
-        p.window.__vscodroidImeVisible = false;
+        // Keyboard hides, producing one hidden report inside turnOwns: Kotlin withholds __darrencodeKeyboardDismissed.
+        p.window.__darrencodeImeVisible = false;
         advance(p, 1000);
         inputmode(p);
     },
@@ -2171,13 +2171,13 @@ check('tapping Explorer inside a turn window hides the keyboard with no dismissa
 check('an explicit Back dismissal arriving after a tap on text has answered its hide is void and leaves the keyboard unheld',
     typing({ composing: false }), (p) => {
         advance(p, 5000);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         advance(p, 200);
         touch(p, p.lines, 100);
         log = [];
         keyboardGone(p, 200, true);
         inputmode(p);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         advance(p, 500);
         inputmode(p);
     },
@@ -2216,7 +2216,7 @@ check('turning while the integrated terminal field is composing asks for no refo
 check('an unseen hide inside a turn window withholds the dismissal hook and leaves the focused editor unheld across a scroll',
     typing({ composing: false }), (p) => {
         advance(p, 4500);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         drag(p, p.lines);
         inputmode(p);
         keyboardGone(p, 500);
@@ -2231,18 +2231,18 @@ check('an unseen hide inside a turn window withholds the dismissal hook and leav
 check('an aborted edge gesture before Quick Open takes focus does not make a transient hide explicit and leaves the ordinary wait in place',
     typing({ composing: false }), (p) => {
         // Peek completed at t=1020; Quick Open input takes focus at t=1400; transient hide at t=1700;
-        // Kotlin invokes __vscodroidKeyboardDismissed(true, wallAt(1020)) at t=2200 (< textFocusedWallAt 1400).
+        // Kotlin invokes __darrencodeKeyboardDismissed(true, wallAt(1020)) at t=2200 (< textFocusedWallAt 1400).
         p.now = 1400;
         const quickOpen = new El(p, 'quickOpen', 'input', [], p.document.body);
         quickOpen.focus();
         log = [];
         advance(p, 300);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500, true, wallAt(1020));
         log.push(`at 2200: timers ${p.timers.length}`);
         inputmode(p);
         advance(p, 300);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         log.push(`at 2500 up: timers ${p.timers.length}`);
         const file = newFile(p);
         file.focus();
@@ -2258,7 +2258,7 @@ check('an aborted edge gesture before Quick Open takes focus does not make a tra
             return page;
         });
         advance(q, 300);
-        q.window.__vscodroidImeVisible = false;
+        q.window.__darrencodeImeVisible = false;
         keyboardGone(q, 500, true, wallAt(1020));
         advance(q, 3199);
         log.push(`at 5399: timers ${q.timers.length}`);
@@ -2277,21 +2277,21 @@ check('an aborted edge gesture before Quick Open takes focus does not make a tra
 check('a Back or edge gesture made after Quick Open takes focus still holds at once and survives a visibility bounce',
     typing({ composing: false }), (p) => {
         // Quick Open input focuses at t=1400; Back or edge pair at t=1920; hide at t=2100;
-        // Kotlin invokes __vscodroidKeyboardDismissed(true, wallAt(1920)) at t=2600 (>= textFocusedWallAt 1400).
+        // Kotlin invokes __darrencodeKeyboardDismissed(true, wallAt(1920)) at t=2600 (>= textFocusedWallAt 1400).
         p.now = 1400;
         const quickOpen = new El(p, 'quickOpen', 'input', [], p.document.body);
         quickOpen.focus();
         log = [];
         advance(p, 700);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500, true, wallAt(1920));
         log.push(`at 2600: timers ${p.timers.length}`);
         inputmode(p);
         // Transient visibility bounce and opening a file from Quick Open keep the person's hold in place.
         advance(p, 200);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         advance(p, 100);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         const file = newFile(p);
         file.focus();
         advance(p, 2500);
@@ -2310,12 +2310,12 @@ check('an evaluateJavascript delivery delay does not let an aborted peek before 
         quickOpen.focus();
         log = [];
         advance(p, 300);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 600, true, wallAt(1370));
         log.push(`at 2300: timers ${p.timers.length}`);
         inputmode(p);
         advance(p, 200);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         log.push(`at 2500 up: timers ${p.timers.length}`);
         const file = newFile(p);
         file.focus();
@@ -2333,7 +2333,7 @@ check('a dismissal while a word is composing holds at compositionend without dou
         // Explicit dismissal right after typing (inside the 4 s focus window) while "two" is composing.
         p.now = 1400;
         advance(p, 300);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500, true, wallAt(1680));
         inputmode(p);
         commitWord(p);
@@ -2346,7 +2346,7 @@ check('a dismissal while a word is composing holds at compositionend without dou
 
         // Default dismissal after the focus window behaves the same way, and so does a textarea host.
         const q = keepLog(() => wordPage());
-        q.window.__vscodroidImeVisible = false;
+        q.window.__darrencodeImeVisible = false;
         keyboardGone(q);
         inputmode(q);
         commitWord(q);
@@ -2355,7 +2355,7 @@ check('a dismissal while a word is composing holds at compositionend without dou
         assert.strictEqual(q.host.editContext.text, 'line two');
 
         const t = keepLog(() => typing({ textarea: true }));
-        t.window.__vscodroidImeVisible = false;
+        t.window.__darrencodeImeVisible = false;
         keyboardGone(t);
         inputmode(t);
         dispatch(t, t.host, { type: 'compositionend', bubbles: true });
@@ -2374,7 +2374,7 @@ check('focusout drops a pending hold without writing inputmode on a blurred host
     wordPage(), (p) => {
         p.now = 1400;
         advance(p, 300);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500, true, wallAt(1680));
         // Focus leaves the composing host (focusout before compositionend): pending hold is dropped,
         // so inputmode is not written mid-composition and closing commit leaves the word intact.
@@ -2393,7 +2393,7 @@ check('focusout drops a pending hold without writing inputmode on a blurred host
         const q = keepLog(() => wordPage());
         q.now = 1400;
         advance(q, 300);
-        q.window.__vscodroidImeVisible = false;
+        q.window.__darrencodeImeVisible = false;
         keyboardGone(q, 500, true, wallAt(1680));
         q.host.blur();
         inputmode(q);
@@ -2410,19 +2410,19 @@ check('a dismissal while composing is cancelled when the keyboard becomes visibl
     wordPage(), (p) => {
         p.now = 1400;
         advance(p, 300);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500, true, wallAt(1680));
         inputmode(p);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         commitWord(p);
         log.push(`text ${p.host.editContext.text}`);
         drag(p, p.lines);
         inputmode(p);
 
         const q = keepLog(() => wordPage());
-        q.window.__vscodroidImeVisible = false;
+        q.window.__darrencodeImeVisible = false;
         keyboardGone(q);
-        q.window.__vscodroidImeVisible = true;
+        q.window.__darrencodeImeVisible = true;
         commitWord(q);
         drag(q, q.lines);
         inputmode(q);
@@ -2437,9 +2437,9 @@ check('characterization - returning visibility before compositionend leaves prio
     wordPage(), (p) => {
         p.now = 1400;
         advance(p, 300);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500, true, wallAt(1680));
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         commitWord(p);
         const file = newFile(p);
         file.focus();
@@ -2453,7 +2453,7 @@ check('characterization - an EditContext composition cleared without composition
     wordPage(), (p) => {
         p.now = 1400;
         advance(p, 300);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500, true, wallAt(1680));
         const c = p.host.editContext;
         c.composing = false;
@@ -2472,7 +2472,7 @@ check('a dismissal with no word composing writes the hold immediately, keeps it 
         p.host.editContext.text = 'line two';
         p.now = 1400;
         advance(p, 300);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500, true, wallAt(1680));
         log.push(`text ${p.host.editContext.text}`);
         drag(p, p.lines);
@@ -2499,7 +2499,7 @@ check('a turn while a dismissal waits for compositionend still leaves the host h
         };
         p.now = 1400;
         advance(p, 300);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500, true, wallAt(1680));
         assert.strictEqual(p.host.getAttribute('inputmode'), null, 'setup: the hold waits for compositionend');
         assert.strictEqual(rotationVerdict(p), 'wait');
@@ -2530,7 +2530,7 @@ check('after the page refocused a host whose word went on, a real blur still dro
     wordPage(), (p) => {
         p.now = 1400;
         advance(p, 300);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500, true, wallAt(1680));
         const blur = p.host.blur;
         p.host.blur = function () {
@@ -2539,7 +2539,7 @@ check('after the page refocused a host whose word went on, a real blur still dro
             p.document.activeElement = p.document.body;
             dispatch(p, this, { type: 'focusout', bubbles: true });
         };
-        p.window.__vscodroidFinishComposition();
+        p.window.__darrencodeFinishComposition();
         p.host.blur = blur;
         assert.strictEqual(p.host.editContext.composing, true, 'setup: the word went on through the refocus');
         log = [];
@@ -2555,7 +2555,7 @@ check('a turn refocused from the timer and again by the poll writes a waiting ho
     wordPage(), (p) => {
         p.now = 1400;
         advance(p, 300);
-        p.window.__vscodroidImeVisible = false;
+        p.window.__darrencodeImeVisible = false;
         keyboardGone(p, 500, true, wallAt(1680));
         reopeningKeyboard(p, 100);
         log = [];
@@ -2587,7 +2587,7 @@ function waitingHold(p) {
     };
     p.now = 1400;
     advance(p, 300);
-    p.window.__vscodroidImeVisible = false;
+    p.window.__darrencodeImeVisible = false;
     keyboardGone(p, 500, true, wallAt(1680));
     assert.strictEqual(p.host.getAttribute('inputmode'), null, 'setup: the hold waits for compositionend');
 }
@@ -2613,7 +2613,7 @@ check('focus that moves elsewhere inside the refocus leaves the written hold on 
         const focus = p.host.focus.bind(p.host);
         p.host.focus = () => { p.explorer.focus(); };
         log = [];
-        p.window.__vscodroidFinishComposition();
+        p.window.__darrencodeFinishComposition();
         p.host.focus = focus;
         log = [`active ${p.document.activeElement.name}`, `composing ${p.host.editContext.composing}`];
         inputmode(p);
@@ -2634,7 +2634,7 @@ check('a refocus interrupted by a throw leaves refocusing set; a real blur of th
         // blur() throwing before any event: the page's own refocus left half done.
         p.host.blur = function () { log.push(`blur ${this.name}`); throw new Error('blur failed'); };
         log = [];
-        try { p.window.__vscodroidFinishComposition(); } catch (e) { log.push('threw'); }
+        try { p.window.__darrencodeFinishComposition(); } catch (e) { log.push('threw'); }
         p.host.blur = blur;
         // The person's own blur of the host (a tap elsewhere), the word still open, then the word ends while the host is blurred.
         p.host.blur();
@@ -2646,9 +2646,9 @@ check('a refocus interrupted by a throw leaves refocusing set; a real blur of th
 check('with the keyboard visible during the refocus, the written hold is taken off again by the refocus itself',
     wordPage(), (p) => {
         waitingHold(p);
-        p.window.__vscodroidImeVisible = true;
+        p.window.__darrencodeImeVisible = true;
         log = [];
-        p.window.__vscodroidFinishComposition();
+        p.window.__darrencodeFinishComposition();
         inputmode(p);
     },
     ['blur host', 'focus host', 'inputmode null']);

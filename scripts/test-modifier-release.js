@@ -93,7 +93,7 @@ const path = require('path');
 const vm = require('vm');
 
 const SOURCE = fs.readFileSync(path.join(
-    __dirname, '..', 'android/app/src/main/kotlin/com/vscodroid/keyboard/KeyInjector.kt',
+    __dirname, '..', 'android/app/src/main/kotlin/com/darrencode/keyboard/KeyInjector.kt',
 ), 'utf8').split('\n');
 
 /** The lines of the raw string that opens at `open`, dedented as `trimIndent()` would. */
@@ -225,7 +225,7 @@ function newPage({ emitter = true } = {}) {
     };
     if (emitter) page.attachEmitter();
     page.focused = document.activeElement = new Node('editor');
-    page.window.__vscodroid = {};
+    page.window.__darrencode = {};
     class KeyboardEvent {
         constructor(type, init) {
             Object.assign(this, { repeat: false, defaultPrevented: false, isTrusted: false }, init, { type });
@@ -279,10 +279,10 @@ function newPage({ emitter = true } = {}) {
     // what a composed chord there meets: each case below runs with both installed, as in the page.
     {
         const activity = fs.readFileSync(path.join(
-            __dirname, '..', 'android/app/src/main/kotlin/com/vscodroid/MainActivityPageScripts.kt',
+            __dirname, '..', 'android/app/src/main/kotlin/com/darrencode/MainActivityPageScripts.kt',
         ), 'utf8');
         const terminalScript = activity.split('internal fun MainActivity.injectTerminalTypedCharacters()')[1].split('"""')[1];
-        assert.ok(terminalScript.includes('__vscodroidTerminalTypedCharacters'), 'the terminal script was not found in MainActivity.kt');
+        assert.ok(terminalScript.includes('__darrencodeTerminalTypedCharacters'), 'the terminal script was not found in MainActivity.kt');
         let nextTimerId = 0;
         const cancelled = new Set();
         window.setTimeout = (fn, delay, ...args) => {
@@ -543,7 +543,7 @@ cases.push(['the target every other key lands at, as announceKeystroke chooses i
 {
     const page = newPage();
     const input = intercept(page);
-    page.window.__vscodroid.alt = true;
+    page.window.__darrencode.alt = true;
     input('insertText', 'p');
     cases.push(['soft keyboard p with Alt latched comes up as p, then Alt', sequence(page).join(', '),
         'keydown p alt, keyup p alt, keyup Alt']);
@@ -554,7 +554,7 @@ cases.push(['the target every other key lands at, as announceKeystroke chooses i
 {
     const page = newPage();
     const input = intercept(page);
-    page.window.__vscodroid.ctrl = true;
+    page.window.__darrencode.ctrl = true;
     input('deleteContentBackward', null);
     cases.push(['Backspace with Ctrl latched comes up as Backspace, then Ctrl', sequence(page).join(', '),
         'keydown Backspace ctrl, keyup Backspace ctrl, keyup Control']);
@@ -565,9 +565,9 @@ cases.push(['the target every other key lands at, as announceKeystroke chooses i
 {
     const page = newPage();
     const input = intercept(page);
-    page.window.__vscodroid.shift = true;
+    page.window.__darrencode.shift = true;
     input('insertText', 'a');
-    page.window.__vscodroid.ctrl = true;
+    page.window.__darrencode.ctrl = true;
     input('insertFromPaste', 'abc');
     cases.push(['a lone Shift and a paste dispatch nothing', sequence(page).join(', '), '']);
 }
@@ -857,7 +857,7 @@ const keys = (page, at = 'text-box') => sequence(page).filter((line, i) => page.
     const box = textBox(page);
     let atChord = null;
     box.addEventListener('keydown', (e) => { if (e.key === 'p') atChord = [box.value, box.composing()]; });
-    page.window.__vscodroid.ctrl = true;
+    page.window.__darrencode.ctrl = true;
     box.compose('p');
     cases.push(['a composed letter with Ctrl latched sends nothing while the letter goes in', keys(page).join(', '), '']);
     page.runTimers();
@@ -867,7 +867,7 @@ const keys = (page, at = 'text-box') => sequence(page).filter((line, i) => page.
     cases.push(['and the box is as it was before the letter',
         JSON.stringify([box.value, box.selectionStart, box.selectionEnd]), JSON.stringify(['', 0, 0])]);
     cases.push(['and the box never heard the letter', JSON.stringify([box.heardBefore, box.heard]), '[[],[]]']);
-    cases.push(['and Ctrl is spent', page.window.__vscodroid.ctrl, false]);
+    cases.push(['and Ctrl is spent', page.window.__darrencode.ctrl, false]);
     cases.push(['and the box keeps the focus throughout',
         page.document.activeElement === box && !page.log.some((e) => e.at === 'text-box' && e.type === 'blur'), true]);
     settled('a composed Ctrl+P', page);
@@ -890,13 +890,13 @@ const keys = (page, at = 'text-box') => sequence(page).filter((line, i) => page.
         box.connected = false;
     });
     for (const text of ['f', 'fo', 'foo']) box.compose(text);
-    page.window.__vscodroid.ctrl = true;
+    page.window.__darrencode.ctrl = true;
     box.compose('fooa');
     page.runTimers();
     cases.push(['Ctrl then a over a word in a box that commits on blur is Ctrl+A, and commits nothing',
         JSON.stringify([keys(page).filter((k) => k.startsWith('keydown')), committed, box.value]),
         JSON.stringify([['keydown a ctrl'], [], 'foo'])]);
-    cases.push(['and spends the latch', page.window.__vscodroid.ctrl, false]);
+    cases.push(['and spends the latch', page.window.__darrencode.ctrl, false]);
 }
 
 // Over a word the keyboard is still composing, as when the latch comes in the
@@ -907,7 +907,7 @@ const keys = (page, at = 'text-box') => sequence(page).filter((line, i) => page.
     const box = textBox(page);
     box.compose('f');
     box.compose('fo');
-    page.window.__vscodroid.ctrl = true;
+    page.window.__darrencode.ctrl = true;
     box.compose('fop');
     page.runTimers();
     cases.push(['a letter added to a composing word with Ctrl latched is Ctrl+P', keys(page).join(', '),
@@ -925,7 +925,7 @@ const keys = (page, at = 'text-box') => sequence(page).filter((line, i) => page.
     intercept(page);
     const box = textBox(page);
     for (const letter of ['a', 'c']) {
-        page.window.__vscodroid.ctrl = true;
+        page.window.__darrencode.ctrl = true;
         box.compose(letter);
         page.runTimers();
     }
@@ -938,7 +938,7 @@ const keys = (page, at = 'text-box') => sequence(page).filter((line, i) => page.
     const page = newPage();
     intercept(page);
     const box = textBox(page);
-    page.window.__vscodroid.ctrl = true;
+    page.window.__darrencode.ctrl = true;
     box.compose('P');
     page.runTimers();
     cases.push(['a composed capital with Ctrl latched is Ctrl+Shift+P', keys(page)[0], 'keydown P ctrl shift']);
@@ -951,14 +951,14 @@ const keys = (page, at = 'text-box') => sequence(page).filter((line, i) => page.
     intercept(page);
     const box = textBox(page);
     box.compose('teh');
-    page.window.__vscodroid.alt = true;
+    page.window.__darrencode.alt = true;
     box.compose('them');
-    page.window.__vscodroid.ctrl = true;
+    page.window.__darrencode.ctrl = true;
     box.compose('them\u00e9');
     page.runTimers();
     cases.push(['a rewritten word and a letter with no key are typed, with no chord',
         JSON.stringify([box.value, keys(page)]), JSON.stringify(['them\u00e9', []])]);
-    cases.push(['and spend the latch', JSON.stringify([page.window.__vscodroid.ctrl, page.window.__vscodroid.alt]),
+    cases.push(['and spend the latch', JSON.stringify([page.window.__darrencode.ctrl, page.window.__darrencode.alt]),
         JSON.stringify([false, false])]);
 }
 
@@ -969,11 +969,11 @@ const keys = (page, at = 'text-box') => sequence(page).filter((line, i) => page.
     const page = newPage();
     intercept(page);
     const box = textBox(page, { tagName: 'INPUT', selection: false });
-    page.window.__vscodroid.ctrl = true;
+    page.window.__darrencode.ctrl = true;
     box.compose('p');
     page.runTimers();
     cases.push(['a box with no selection API keeps a composed letter, with no chord, and spends the latch',
-        JSON.stringify([box.value, keys(page), page.window.__vscodroid.ctrl]), JSON.stringify(['p', [], false])]);
+        JSON.stringify([box.value, keys(page), page.window.__darrencode.ctrl]), JSON.stringify(['p', [], false])]);
 }
 
 // The editor's own textarea host reads compositions itself and is left alone.
@@ -981,7 +981,7 @@ const keys = (page, at = 'text-box') => sequence(page).filter((line, i) => page.
     const page = newPage();
     intercept(page);
     const box = textBox(page, { className: 'inputarea monaco-mouse-cursor-text' });
-    page.window.__vscodroid.ctrl = true;
+    page.window.__darrencode.ctrl = true;
     box.compose('p');
     page.runTimers();
     cases.push(["the editor's textarea keeps the letter, with no chord",
@@ -1005,7 +1005,7 @@ const keys = (page, at = 'text-box') => sequence(page).filter((line, i) => page.
     const page = newPage();
     intercept(page);
     const box = textBox(page);
-    page.window.__vscodroid.ctrl = true;
+    page.window.__darrencode.ctrl = true;
     box.compose('p');
     box.compose('pk');
     page.runTimers();
@@ -1018,7 +1018,7 @@ const keys = (page, at = 'text-box') => sequence(page).filter((line, i) => page.
     const page = newPage();
     intercept(page);
     const term = terminal(page);
-    page.window.__vscodroid.ctrl = true;
+    page.window.__darrencode.ctrl = true;
     term.compose('c');
     page.runTimers();
     cases.push(['a composed Ctrl+C in the terminal sends ^C alone', JSON.stringify(term.sent()), JSON.stringify(['\x03'])]);
@@ -1034,7 +1034,7 @@ for (const [name, latch, letter, code] of [
     const page = newPage();
     intercept(page);
     const term = terminal(page);
-    page.window.__vscodroid[latch] = true;
+    page.window.__darrencode[latch] = true;
     term.compose(letter);
     page.runTimers();
     cases.push([`a composed ${name} in the terminal sends its code alone`,
@@ -1049,7 +1049,7 @@ for (const [name, latch, letter, code] of [
     const term = terminal(page);
     term.compose('a');
     term.compose('ab');
-    page.window.__vscodroid.ctrl = true;
+    page.window.__darrencode.ctrl = true;
     term.compose('abc');
     page.runTimers();
     cases.push(['a composed Ctrl+C over `ab` in the terminal sends ab, then ^C',
@@ -1067,7 +1067,7 @@ for (const [name, latch, letter, code] of [
     const term = terminal(page);
     term.compose('a');
     term.compose('ab');
-    page.window.__vscodroid.ctrl = true;
+    page.window.__darrencode.ctrl = true;
     term.compose('abc');
     term.compose('abcd');
     page.runTimers();
@@ -1086,7 +1086,7 @@ for (const [name, latch, letter, code] of [
     });
     term.compose('a');
     term.compose('ab');
-    page.window.__vscodroid.ctrl = true;
+    page.window.__darrencode.ctrl = true;
     term.compose('abp');
     term.compose('abpx');
     page.runTimers();
@@ -1121,7 +1121,7 @@ for (const [name, latch, letter, code] of [
     page.window.addEventListener('keyup', (e) => { if (e.key === 'p') atKeyup = page.document.activeElement; }, true);
     term.compose('a');
     term.compose('ab');
-    page.window.__vscodroid.ctrl = true;
+    page.window.__darrencode.ctrl = true;
     term.compose('abp');
     page.runTimers();
     cases.push(['a chord the workbench takes from the terminal, focusing Quick Open, still lets ab reach the shell',
@@ -1154,7 +1154,7 @@ function committedChordInTerminal(keeps) {
         term.commit(letter);
         page.runTimers();
     }
-    page.window.__vscodroid.ctrl = true;
+    page.window.__darrencode.ctrl = true;
     term.commit('p');
     page.runTimers();
     return [term.sent(), atKeyup === view, page.document.activeElement === term];
@@ -1177,12 +1177,12 @@ for (const [view, keeps] of [['Quick Open', false], ['a view that keeps the focu
         term.commit(letter);
         page.runTimers();
     }
-    page.window.__vscodroid.ctrl = true;
+    page.window.__darrencode.ctrl = true;
     term.commit('c');
     page.runTimers();
     cases.push(['a committed Ctrl+C after ab in the terminal sends a, b, then ^C',
         JSON.stringify(term.sent()), JSON.stringify(['a', 'b', '\x03'])]);
-    cases.push(['and spends the latch', page.window.__vscodroid.ctrl, false]);
+    cases.push(['and spends the latch', page.window.__darrencode.ctrl, false]);
 }
 
 cases.push(['no timer threw', timerErrors.join('; '), '']);

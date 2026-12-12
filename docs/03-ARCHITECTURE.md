@@ -1,6 +1,6 @@
 # Architecture Design Document (ADD)
 
-**Project**: VSCodroid
+**Project**: DarrenCode
 **Version**: 1.0-draft
 **Date**: 2026-02-10
 **Standard Reference**: IEEE 1016 (adapted), C4 Model
@@ -10,14 +10,14 @@
 > vanilla Code - OSS, built from the MIT `microsoft/vscode` source by `scripts/build-vscode-oss.sh`
 > with the unified diffs in `patches/` applied before the build; release and local builds fetch the
 > result with `scripts/fetch-vscode-oss.sh`. Where this document and the code disagree, the code
-> wins: read those scripts and the sources under `android/app/src/main/kotlin/com/vscodroid/`, and
+> wins: read those scripts and the sources under `android/app/src/main/kotlin/com/darrencode/`, and
 > verify against them.
 
 ---
 
 ## 1. Architecture Overview
 
-VSCodroid follows a **local client-server architecture** where both the client (VS Code Web UI) and server (VS Code Server + Node.js) run on the same Android device. The app owns the loopback HTTP and WebSocket endpoint for its process lifetime; `EditorGateway` relays bytes to the editor through a private filesystem socket.
+DarrenCode follows a **local client-server architecture** where both the client (VS Code Web UI) and server (VS Code Server + Node.js) run on the same Android device. The app owns the loopback HTTP and WebSocket endpoint for its process lifetime; `EditorGateway` relays bytes to the editor through a private filesystem socket.
 
 ```mermaid
 flowchart TD
@@ -63,7 +63,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  USER["Developer (User)"] --> APP["VSCodroid (Android App)"]
+  USER["Developer (User)"] --> APP["DarrenCode (Android App)"]
   APP --> OVSX["Open VSX (Extensions Registry)"]
   APP --> GIT["GitHub/GitLab remotes"]
   APP --> PAD["Play Asset Delivery (toolchain packs)"]
@@ -84,7 +84,7 @@ APK is being built, and nothing in the app contacts it on device.
 
 ```mermaid
 flowchart TD
-  subgraph APP["VSCodroid App"]
+  subgraph APP["DarrenCode App"]
     subgraph SHELL["Kotlin Native Shell"]
       subgraph UI["UI Container"]
         WEBVIEW["WebView (vscode-web HTML/JS/CSS)"]
@@ -315,7 +315,7 @@ owning extension is what frees a slot.
 
 **Status**: Accepted
 
-**Context**: VSCodroid offers toolchains beyond the bundled core: Ruby, Java 25, C/C++ and Codex. Putting them in the base APK would make it very large, and most users want at most one of them. Options: (a) On-demand download from CDN, (b) Play Store install-time asset packs, (c) Play Store on-demand asset packs.
+**Context**: DarrenCode offers toolchains beyond the bundled core: Ruby, Java 25, C/C++ and Codex. Putting them in the base APK would make it very large, and most users want at most one of them. Options: (a) On-demand download from CDN, (b) Play Store install-time asset packs, (c) Play Store on-demand asset packs.
 
 **Decision**: Use Play Store on-demand asset packs for toolchain delivery, with a toolchain picker UI during first-run.
 
@@ -333,7 +333,7 @@ owning extension is what frees a slot.
 - Every binary the app installs is delivered by Play on a Play install, which keeps the app clear of the policy sentence on downloading executable code
 - Additional languages can be added later by two routes, and there is still no Settings entry:
   the launcher shortcut `SplashActivity.publishToolchainShortcut()` pushes (long-press the icon,
-  **Manage toolchains**), and the command palette entry **VSCodroid: Manage Toolchains**, which
+  **Manage toolchains**), and the command palette entry **DarrenCode: Manage Toolchains**, which
   the bundled saf-bridge extension contributes and which reaches `ToolchainActivity` through the
   `openToolchainSettings` relay command. `ToolchainActivity` is not exported, so those two are
   all of them
@@ -500,9 +500,9 @@ reinstall moves `nativeLibraryDir` and dangles it.
 
 ```mermaid
 flowchart TD
-  A["/data/data/com.vscodroid/"] --> B["files/"]
+  A["/data/data/com.darrencode/"] --> B["files/"]
   B --> B1["home/ ($HOME)"]
-  B1 --> B1a[".vscodroid/ (VS Code data folder)"]
+  B1 --> B1a[".darrencode/ (VS Code data folder)"]
   B1a --> B1a1["extensions/ (installed extensions)"]
   B1a --> B1a2["data/Machine/settings.json (remote USER settings: machine facts and server-only keys)"]
   B1a --> B1a3["data/logs/ (remoteagent.log, written by the server;<br/>server.log, the process output mirrored by ServerLog)"]
@@ -529,7 +529,7 @@ flowchart TD
   D --> D1["webview/"]
   D --> D2["tmp/ ($TMPDIR, $TMUX_TMPDIR)"]
   D --> D3["pycache/ ($PYTHONPYCACHEPREFIX, Python bytecode)"]
-  E["/storage/emulated/0/Android/data/com.vscodroid/files/"] --> E1["projects/ (kept only by an install that already had it)"]
+  E["/storage/emulated/0/Android/data/com.darrencode/files/"] --> E1["projects/ (kept only by an install that already had it)"]
 ```
 
 **The default workspace is `filesDir/projects` on a new install.** `Environment.getProjectsDir`
@@ -563,20 +563,20 @@ managers. Work that has to survive either belongs in a folder opened through the
 
 ### 8.2 Logging
 
-Everything the Kotlin side logs ends up in Logcat, and every tag is `VSCodroid.<class>`:
+Everything the Kotlin side logs ends up in Logcat, and every tag is `DarrenCode.<class>`:
 `Logger` prepends that prefix to the per-class tag it is handed, so nothing is ever logged
-under the bare `VSCodroid`. Filter on a full tag, for example
-`adb logcat -s VSCodroid.ProcessManager`.
+under the bare `DarrenCode`. Filter on a full tag, for example
+`adb logcat -s DarrenCode.ProcessManager`.
 
 | Component | Log Destination | Level |
 |-----------|----------------|-------|
-| Kotlin | Logcat, tag `VSCodroid.<class>` (`VSCodroid.MainActivity`, `VSCodroid.ProcessManager`, and so on) | INFO (release), DEBUG (debug) |
-| Node.js server | stdout with stderr merged into it, read by `ProcessManager.startOutputReader`, which both re-logs each line as `[node] ...` under `VSCodroid.ProcessManager` and appends it to `server.log` through `ServerLog` | the Logcat copy is DEBUG, so debug builds only; the `server.log` copy is written in every build |
+| Kotlin | Logcat, tag `DarrenCode.<class>` (`DarrenCode.MainActivity`, `DarrenCode.ProcessManager`, and so on) | INFO (release), DEBUG (debug) |
+| Node.js server | stdout with stderr merged into it, read by `ProcessManager.startOutputReader`, which both re-logs each line as `[node] ...` under `DarrenCode.ProcessManager` and appends it to `server.log` through `ServerLog` | the Logcat copy is DEBUG, so debug builds only; the `server.log` copy is written in every build |
 | Extension Host | worker_thread inside the server process (patch `0004`); `ExtensionHostConnection` pipes the worker's stdout and stderr into the server's log service, which writes them to `remoteagent.log` and prints them on the server console, from where the row above carries them into Logcat | INFO into `remoteagent.log` in every build; the Logcat copy is DEBUG, arriving as `[node]` lines |
-| WebView | `VSCodroidWebChromeClient.onConsoleMessage` mirrors every console message into Logcat under `VSCodroid.WebChromeClient`; Chrome DevTools additionally attaches on debug builds | ERROR and WARNING in every build, everything else DEBUG |
+| WebView | `DarrenCodeWebChromeClient.onConsoleMessage` mirrors every console message into Logcat under `DarrenCode.WebChromeClient`; Chrome DevTools additionally attaches on debug builds | ERROR and WARNING in every build, everything else DEBUG |
 
 `server.log` is written, `exthost.log` is not. `ProcessManager` holds a `ServerLog` over
-`Environment.getLogsDir` (`filesDir/home/.vscodroid/data/logs`) and appends every line
+`Environment.getLogsDir` (`filesDir/home/.darrencode/data/logs`) and appends every line
 `startOutputReader` receives to it, in every build rather than only in a debug one: the
 Logcat copy above is `Logger.d` and therefore nowhere in a release build, which is why the
 same line is also kept on disk. The token is replaced on the way in, and the file is
@@ -595,7 +595,7 @@ colour probe's own WebView records nothing.
 
 | Config | Location | Format |
 |--------|----------|--------|
-| VS Code settings | ~/.vscodroid/data/Machine/settings.json (the server rewrites `--user-data-dir` to `<server-data-dir>/data`. The web client parses it as the REMOTE USER settings and merges it **above** the user's own, which live in the WebView's IndexedDB as `vscode-userdata:/User/settings.json`, so this file holds machine facts and server-only keys and never a preference; app preferences are contributed as defaults by the bundled welcome extension. Three readers: the web client with the remote-machine scopes, the server with no scope filter, which is why an APPLICATION-scoped key it owns, `extensions.verifySignature`, does take effect, and `ProcessManager` for the heap ceiling) | JSON |
+| VS Code settings | ~/.darrencode/data/Machine/settings.json (the server rewrites `--user-data-dir` to `<server-data-dir>/data`. The web client parses it as the REMOTE USER settings and merges it **above** the user's own, which live in the WebView's IndexedDB as `vscode-userdata:/User/settings.json`, so this file holds machine facts and server-only keys and never a preference; app preferences are contributed as defaults by the bundled welcome extension. Three readers: the web client with the remote-machine scopes, the server with no scope filter, which is why an APPLICATION-scoped key it owns, `extensions.verifySignature`, does take effect, and `ProcessManager` for the heap ceiling) | JSON |
 | product.json | `vscode-reh/product.json`, rewritten by `server.js` on every start from its `productOverrides` | JSON |
 | Environment variables | Set by Kotlin ProcessBuilder | Shell |
 | App preferences | Android SharedPreferences | XML |

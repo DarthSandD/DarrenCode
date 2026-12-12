@@ -1,0 +1,8 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Styx Router activity bar icon: one hub routing to three endpoints. -->
+  <circle cx="5" cy="12" r="2.2" stroke="currentColor" stroke-width="1.5"/>
+  <circle cx="19" cy="5" r="2" stroke="currentColor" stroke-width="1.5"/>
+  <circle cx="19" cy="12" r="2" stroke="currentColor" stroke-width="1.5"/>
+  <circle cx="19" cy="19" r="2" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M7.2 11 L17 5.8 M7.2 12 L17 12 M7.2 13 L17 18.2" stroke="currentColor" stroke-width="1.5"/>
+</svg>

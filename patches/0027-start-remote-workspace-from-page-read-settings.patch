@@ -11,7 +11,7 @@ all: a folder whose settings name Light Modern under a user theme of Dark
 Modern showed Dark Modern from the start of the load until the file had been
 read. A remote workspace file is held the same way, folders included.
 
-The page that hosts the workbench, which VSCodroid adds a script to, reads the
+The page that hosts the workbench, which DarrenCode adds a script to, reads the
 folder's settings file, or the workspace file, over HTTP as it loads, before
 the workbench starts, and hands its text over in the new construction option
 initialWorkspaceSettings: null where there is no such file, nothing where the

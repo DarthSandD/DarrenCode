@@ -1,5 +1,5 @@
 /**
- * VSCodroid Process Monitor
+ * DarrenCode Process Monitor
  *
  * Scans /proc to count and classify the processes this app's uid owns, marks
  * the language servers among them idle once their CPU time has sat still, and
@@ -228,7 +228,7 @@ const lsCpuTracker = new Map();
 // tree and selects nothing is a false lead for whoever reads this next.
 function start(options) {
     const tmpDir = process.env.TMPDIR || '/tmp';
-    outputPath = path.join(tmpDir, 'vscodroid-processes.json');
+    outputPath = path.join(tmpDir, 'darrencode-processes.json');
     myUid = process.getuid();
     procRoot = (options && options.procRoot) || '/proc';
 
@@ -423,9 +423,9 @@ function classify(argv) {
 
     // Main Android app process: not a phantom, managed by Activity Manager.
     // Its cmdline is just the package name. Other processes also have the package
-    // name in their binary PATH (e.g. /data/app/.../com.vscodroid.debug-.../lib/...)
+    // name in their binary PATH (e.g. /data/app/.../com.darrencode.debug-.../lib/...)
     // so we must check for exact match, not substring.
-    if (/^com\.vscodroid(\.\w+)?$/.test(cmd)) return 'app';
+    if (/^com\.darrencode(\.\w+)?$/.test(cmd)) return 'app';
 
     // Only the executable and the interpreter's selected entrypoint identify
     // a process. Later arguments can name user inputs or output paths.
@@ -663,8 +663,8 @@ module.exports = { start, stop, REH_ROOT, SCAN_INTERVAL_MS };
 // before server-main.js loads, because fork() inherits process.execArgv by
 // default and the server forwards it to worker_threads too; leaving either in
 // place would start duplicate writers in forked helpers or worker threads.
-if (process.env.VSCODROID_PROCESS_MONITOR === '1') {
-    delete process.env.VSCODROID_PROCESS_MONITOR;
+if (process.env.DARRENCODE_PROCESS_MONITOR === '1') {
+    delete process.env.DARRENCODE_PROCESS_MONITOR;
     const isMonitorPath = (arg) => {
         const value = String(arg || '');
         return (

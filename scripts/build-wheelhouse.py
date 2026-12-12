@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the wheelhouse: the wheels VSCodroid mirrors, and the page pip reads.
+"""Build the wheelhouse: the wheels DarrenCode mirrors, and the page pip reads.
 
     build-wheelhouse.py                 verify the manifest, keep the wheels, emit the page
     build-wheelhouse.py --record        record a digest for an entry that has none
@@ -286,7 +286,7 @@ def repack_termux_deb(deb, name, version, python_version, dest):
 
     files[f"{dist_info}WHEEL"] = (
         "Wheel-Version: 1.0\n"
-        f"Generator: VSCodroid build-wheelhouse.py (repacked from {deb.name})\n"
+        f"Generator: DarrenCode build-wheelhouse.py (repacked from {deb.name})\n"
         "Root-Is-Purelib: false\n"
         f"Tag: {required_tag(python_version)}\n"
     ).encode()
@@ -423,7 +423,7 @@ def page(entries, release_tag):
     final URL, and a release-asset URL redirects to an expiring signed address
     on another host.
     """
-    base = f"https://github.com/rmyndharis/VSCodroid/releases/download/{release_tag}"
+    base = f"https://github.com/DarthSandD/DarrenCode/releases/download/{release_tag}"
     rows = []
     # A notices file is linked beside its wheel, with a digest like any other
     # link. pip skips a link that is not a distribution, measured with pip 26 on
@@ -441,9 +441,9 @@ def page(entries, release_tag):
         rows.append(f'    <a href="{url}#sha256={digest}">{filename}</a><br>')
     return (
         "<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\">\n"
-        "<title>VSCodroid wheelhouse</title></head>\n<body>\n"
-        "<h1>VSCodroid wheelhouse</h1>\n"
-        "<p>Prebuilt Android wheels mirrored for the Python VSCodroid bundles.\n"
+        "<title>DarrenCode wheelhouse</title></head>\n<body>\n"
+        "<h1>DarrenCode wheelhouse</h1>\n"
+        "<p>Prebuilt Android wheels mirrored for the Python DarrenCode bundles.\n"
         "Not compiled here, cffi excepted; the manifest records where each one came from.</p>\n"
         + "\n".join(rows)
         + "\n</body></html>\n"

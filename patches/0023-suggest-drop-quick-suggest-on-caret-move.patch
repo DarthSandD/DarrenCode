@@ -10,7 +10,7 @@ destination rather than where the word ended.
 
 On Android that is the ordinary order, not a race. Chromium keeps an
 EditContext composition's range where it was when the page moves the
-selection (crbug 379170477), so VSCodroid's keyboard guard
+selection (crbug 379170477), so DarrenCode's keyboard guard
 (MainActivity.injectKeyboardGuard) ends a composing word in the same task as
 the key that moves the caret, just before the key reaches the editor. End on
 a line ending in an identifier, or a trackpad drag down onto one, opened the

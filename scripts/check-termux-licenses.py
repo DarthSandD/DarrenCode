@@ -399,7 +399,7 @@ def main():
     # three here today, or a row whose package was renamed out from under it.
     # Printed rather than failed, because this script cannot tell those apart.
     orphans = sorted(name for name, (component, _) in records
-                     if name not in claimed and component != "VSCodroid")
+                     if name not in claimed and component != "DarrenCode")
     if orphans:
         print(f"   not termux {len(orphans)}: {', '.join(orphans)}")
 

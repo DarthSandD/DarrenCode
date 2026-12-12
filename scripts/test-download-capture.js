@@ -49,7 +49,7 @@ const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..');
 const MAIN_ACTIVITY = path.join(
-    ROOT, 'android/app/src/main/kotlin/com/vscodroid/MainActivityPageScripts.kt',
+    ROOT, 'android/app/src/main/kotlin/com/darrencode/MainActivityPageScripts.kt',
 );
 
 /** How a literal dollar is written inside a Kotlin raw string. */
@@ -222,7 +222,7 @@ function newPage(options) {
     };
     sandbox.window = sandbox;
     sandbox.AndroidBridge = AndroidBridge;
-    if (opts.token !== null) sandbox.__vscodroid = { authToken: opts.token || 'session-token' };
+    if (opts.token !== null) sandbox.__darrencode = { authToken: opts.token || 'session-token' };
     if (opts.noBridge) delete sandbox.AndroidBridge;
 
     const context = vm.createContext(sandbox);
@@ -237,7 +237,7 @@ function newPage(options) {
         return a;
     };
     state.revoke = (url) => sandbox.URL.revokeObjectURL(url);
-    state.send = (url, id) => sandbox.window.__vscodroidDownload.send(url, id);
+    state.send = (url, id) => sandbox.window.__darrencodeDownload.send(url, id);
     state.runScriptAgain = () => vm.runInContext(SCRIPT, context);
     // What the editor does: wrap the file's bytes in a Blob and mint a URL for
     // it. Through the page's own URL.createObjectURL, so the script sees it.
@@ -607,7 +607,7 @@ test('repeated clicks retain one hold until native finishes the admitted request
     page.revoke(url);
     assert.deepStrictEqual(page.revoked, []);
 
-    page.sandbox.__vscodroidDownload.release(url);
+    page.sandbox.__darrencodeDownload.release(url);
 
     assert.strictEqual(held.has(url), false);
     assert.strictEqual(made.has(url), false);

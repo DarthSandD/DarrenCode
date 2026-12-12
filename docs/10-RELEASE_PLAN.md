@@ -1,6 +1,6 @@
 # Release Plan
 
-**Project**: VSCodroid
+**Project**: DarrenCode
 **Version**: 1.0-draft
 **Date**: 2026-02-10
 
@@ -214,12 +214,12 @@ repeat, `versionCode` is an identity Play enforces and may not.
 # In CI (release.yml), failing the job if the secret decodes to nothing:
 printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/keystore.jks
 
-# The secrets reach Gradle as the VSCODROID_* variables signingProp() in
+# The secrets reach Gradle as the DARRENCODE_* variables signingProp() in
 # app/build.gradle.kts reads; the runner has no android/signing.properties.
-export VSCODROID_KEYSTORE_FILE="$GITHUB_WORKSPACE/android/keystore.jks"
-export VSCODROID_KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD"
-export VSCODROID_KEY_ALIAS="$KEY_ALIAS"
-export VSCODROID_KEY_PASSWORD="$KEY_PASSWORD"
+export DARRENCODE_KEYSTORE_FILE="$GITHUB_WORKSPACE/android/keystore.jks"
+export DARRENCODE_KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD"
+export DARRENCODE_KEY_ALIAS="$KEY_ALIAS"
+export DARRENCODE_KEY_PASSWORD="$KEY_PASSWORD"
 cd android
 ./gradlew assembleRelease   # "Build signed APK"
 ./gradlew bundleRelease     # "Build signed AAB", several steps later
@@ -233,7 +233,7 @@ cd android
 
 | Field | Value |
 |-------|-------|
-| App name | VSCodroid |
+| App name | DarrenCode |
 | Short description | A full desktop-class code editor on Android. Code anywhere. |
 | Category | Tools > Developer Tools |
 | Content rating | Everyone |
@@ -247,7 +247,7 @@ in the app's own `legal_disclaimer` string; keep all four lines together and cha
 them in all three places at once.
 
 ```
-VSCodroid is a full desktop-class code editor that runs entirely on your Android device.
+DarrenCode is a full desktop-class code editor that runs entirely on your Android device.
 
 Features:
 • A real editor: syntax highlighting, IntelliSense, multi-cursor
@@ -261,9 +261,9 @@ Features:
 The interface follows your phone's language, in 13 of them, the app's own screens
 included. Extensions you install from Open VSX carry their own translations, or none.
 
-Built for developers who code on-the-go. Whether you're on a train, in a coffee shop, or just prefer your tablet, VSCodroid gives you a real development environment.
+Built for developers who code on-the-go. Whether you're on a train, in a coffee shop, or just prefer your tablet, DarrenCode gives you a real development environment.
 
-VSCodroid is built from the MIT-licensed Code - OSS source code.
+DarrenCode is built from the MIT-licensed Code - OSS source code.
 Not affiliated with or endorsed by Microsoft Corporation.
 "Visual Studio Code" and "VS Code" are trademarks of Microsoft.
 Uses Open VSX extension registry, not Microsoft Marketplace.
@@ -285,8 +285,8 @@ what is translated and what is not, because a listing is read before the guide i
 |--------|-----------|
 | Binary execution | On a Play install, every binary the app itself installs is delivered by Play: the core tools in the base APK (the exec interceptor that lets the terminal run programs among them, shipped as an asset and unpacked under the app's own files), and the optional toolchains as on-demand asset packs. Core tools (Node.js, Python, Git plus its `git-remote-curl` helper, bash, tmux, make, ripgrep, ssh, ssh-keygen and the musl loader) ship as `.so` in the base APK's `jniLibs`. The optional toolchains (**Ruby, Java 25, C/C++ and Codex, those four and no others**) are never in the APK and arrive as on-demand asset packs, selected by the user and fetched by Play. Note that the app has a second delivery path outside Play's scope: an install whose installing package is neither `com.android.vending` nor Play's legacy `com.google.android.feedback` (sideload, debug build, `adb install`, and any installer that records no name at all) downloads the same toolchains as ZIPs over HTTPS from this project's GitHub Releases. The app never downloads executable code to change its own behaviour. What a user builds or installs inside the app's private storage (a compiled program, a package from pip or npm, a Git hook) runs inside the app's sandbox with the app's own permissions, through the system dynamic linker, the same route the Termux build on Google Play uses; a program an extension brings with it is started by the musl loader the app ships or, when it is built for Android, by the system loader, in the same sandbox. The editor gateway binds loopback and forwards to an app-private socket; its protected routes require a token. The Google Antigravity extension's engine listens on loopback behind a relay the extension host opens, and that engine, not the app, protects its own page and calls with its own token; the app holds back the extension's starts of what it keeps in `~/.gemini`, beyond the engine's version check, until the user turns on a setting that is off by default. Only what a start spells out is seen: a program told what to run (`sh -c`, an interpreter, `env` in front of the system loader) or a name a shell command builds from a variable or a pattern gets past it, so the setting holds back what an extension starts in the usual way and is no barrier against code in the extension host that sets out to run the engine. Commands and development servers started by the user may also listen on the network. |
 | Foreground Service (specialUse) | Local development server powering the code editor. Must run persistently to serve the IDE UI and handle file operations. |
-| Permissions | Six on the listing, four of them ours. `android/app/src/main/AndroidManifest.xml` declares INTERNET (the editor page's loopback link to the local server, extension marketplace, toolchain downloads), FOREGROUND_SERVICE + FOREGROUND_SERVICE_SPECIAL_USE (dev server) and POST_NOTIFICATIONS (service notification). The manifest merger then adds two the source file never names, and the Play listing shows that merged set: FOREGROUND_SERVICE_DATA_SYNC, from Play's asset delivery library, and `com.vscodroid.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which AndroidX defines for the app itself at signature protection level. **No WAKE_LOCK and no MANAGE_EXTERNAL_STORAGE**: this row claimed both as "optional" and neither was ever declared; MANAGE_EXTERNAL_STORAGE would pull in a Play declaration process the app has no need of. External folders are reached through SAF, which is a user grant per folder and not a permission. No camera/mic/location/contacts. Check the merged manifest a release build writes under `app/build/intermediates/merged_manifest/release/`, not this row and not the source file; `scripts/check-permission-claims.py` reads both halves and holds `docs/PRIVACY_POLICY.md` to what it finds. |
-| Privacy | No telemetry collected and nothing sent to any server of ours. One bundled feature does send user content to a third party and must be declared: GitHub Copilot Chat, which has no account and no chat until the user signs in to GitHub, after which the prompt and the code it attaches as context go to GitHub. When the extension is enabled, it still loads and runs from every start, signed in or not. Everything else stays on device. See §5.4 and https://rmyndharis.github.io/VSCodroid/privacy-policy.html |
+| Permissions | Six on the listing, four of them ours. `android/app/src/main/AndroidManifest.xml` declares INTERNET (the editor page's loopback link to the local server, extension marketplace, toolchain downloads), FOREGROUND_SERVICE + FOREGROUND_SERVICE_SPECIAL_USE (dev server) and POST_NOTIFICATIONS (service notification). The manifest merger then adds two the source file never names, and the Play listing shows that merged set: FOREGROUND_SERVICE_DATA_SYNC, from Play's asset delivery library, and `com.darrencode.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which AndroidX defines for the app itself at signature protection level. **No WAKE_LOCK and no MANAGE_EXTERNAL_STORAGE**: this row claimed both as "optional" and neither was ever declared; MANAGE_EXTERNAL_STORAGE would pull in a Play declaration process the app has no need of. External folders are reached through SAF, which is a user grant per folder and not a permission. No camera/mic/location/contacts. Check the merged manifest a release build writes under `app/build/intermediates/merged_manifest/release/`, not this row and not the source file; `scripts/check-permission-claims.py` reads both halves and holds `docs/PRIVACY_POLICY.md` to what it finds. |
+| Privacy | No telemetry collected and nothing sent to any server of ours. One bundled feature does send user content to a third party and must be declared: GitHub Copilot Chat, which has no account and no chat until the user signs in to GitHub, after which the prompt and the code it attaches as context go to GitHub. When the extension is enabled, it still loads and runs from every start, signed in or not. Everything else stays on device. See §5.4 and https://darthsandd.github.io/DarrenCode/privacy-policy.html |
 | Content rating | No user-generated content, no social features, no violence, no mature content. |
 
 ### 5.4 Data Safety Declaration
@@ -358,7 +358,7 @@ Black Formatter extension the app recommends. None of that is
 collection or sharing under Play's definition, because the app is not the party
 receiving it.
 
-Android's backup service copies `~/.vscodroid/data/Machine`, the editor
+Android's backup service copies `~/.darrencode/data/Machine`, the editor
 settings, to the user's own Google account when device backup is on. That is a
 platform feature rather than app collection, and it is described in the privacy
 policy under **Android Backup**.
@@ -432,7 +432,7 @@ with no section naming the version a user installed.
    open a fresh empty `## [Unreleased]` above it, and move the link definitions
    at the foot of the file with it: `[Unreleased]` now compares vX.Y.Z...HEAD,
    and a new `[X.Y.Z]` line compares the previous tag with vX.Y.Z
-2. Bump versionName and versionCode together in android/app/build.gradle.kts. The same version is written by hand in docs/04-TECHNICAL_SPEC.md (the `versionCode` and `versionName` block), in the `versionCode` and `versionName` block under this plan's release steps, and as the placeholder of `VSCodroid Version` in .github/ISSUE_TEMPLATE/bug_report.yml; change all four, since scripts/check-version-copies.py (lint.yml and release.yml) refuses a copy that differs from build.gradle.kts.
+2. Bump versionName and versionCode together in android/app/build.gradle.kts. The same version is written by hand in docs/04-TECHNICAL_SPEC.md (the `versionCode` and `versionName` block), in the `versionCode` and `versionName` block under this plan's release steps, and as the placeholder of `DarrenCode Version` in .github/ISSUE_TEMPLATE/bug_report.yml; change all four, since scripts/check-version-copies.py (lint.yml and release.yml) refuses a copy that differs from build.gradle.kts.
    release.yml refuses a tag that disagrees with versionName, and refuses a
    versionCode that is not greater than the previous v* tag's
 3. Land both on main, on the day of the tag. The tag is taken from main, so there
@@ -462,8 +462,8 @@ with no section naming the version a user installed.
      `android/app/src/main` and `android/app/src/androidTest`, so a change to
      either, a Kotlin-only one included, makes it stale and the run red
    - Build: `gh workflow run release.yml --ref main`. Once that run is green,
-     `gh run download <run-id> -n release-artifacts -D /tmp/vscodroid-rc`
-   - APK: /tmp/vscodroid-rc/android/app/build/outputs/apk/release/app-release.apk,
+     `gh run download <run-id> -n release-artifacts -D /tmp/darrencode-rc`
+   - APK: /tmp/darrencode-rc/android/app/build/outputs/apk/release/app-release.apk,
      signed with the key every GitHub release carries
    - Device: a fresh arm64 AVD, never a phone holding work. The uninstall below
      erases the app's files, and a Play-installed copy carries Play's key and
@@ -472,22 +472,22 @@ with no section naming the version a user installed.
      docs/DEVICE_TEST_CHECKLIST.md, which says what each one runs and expects
    - Before each half: `adb logcat -c`
    a. Upgrade: `gh release download v<previous> -p app-release.apk
-      -D /tmp/vscodroid-prev`, `adb install` it, finish setup, install Ruby and
+      -D /tmp/darrencode-prev`, `adb install` it, finish setup, install Ruby and
       open a device folder. Then `adb install -r` the new APK and launch it from
-      the launcher. Setup runs again, VSCodroid: About names X.Y.Z, the folder
+      the launcher. Setup runs again, DarrenCode: About names X.Y.Z, the folder
       reopens, `ruby --version` prints in a new terminal, and SF-2 passes
-   b. Fresh: `adb uninstall com.vscodroid`, install the new APK and finish
+   b. Fresh: `adb uninstall com.darrencode`, install the new APK and finish
       setup; the toolchain picker comes first, then the notification dialog.
       Run TC-2, SF-1, SF-2 and SF-16, and ED-6 pasting into a terminal with
-      "Terminal: Paste into Active Terminal". VSCodroid: About > Licenses shows
-      no "[... is missing from this build]" line, VSCodroid: Open in Browser on
+      "Terminal: Paste into Active Terminal". DarrenCode: About > Licenses shows
+      no "[... is missing from this build]" line, DarrenCode: Open in Browser on
       an https address opens a Custom Tab, and the extra key row swipes through
       its pages. Before the tag exists TC-2 pins the previous release ("falling
       back to the latest release"): this step tests the app, not the new ZIPs
    c. After each half, this prints nothing, and `adb logcat -d -b crash` holds
-      no com.vscodroid entry:
-      uid=$(adb shell pm list packages -U com.vscodroid |
-        sed -n 's/^package:com\.vscodroid uid://p')
+      no com.darrencode entry:
+      uid=$(adb shell pm list packages -U com.darrencode |
+        sed -n 's/^package:com\.darrencode uid://p')
       adb logcat -d --uid="$uid" | grep -v FeatureFlagsImplExport | grep -E \
         -e 'FATAL EXCEPTION|(Launch|Resume)-time refresh of' \
         -e 'NoClassDefFoundError|ClassNotFoundException|AbstractMethodError' \
@@ -603,7 +603,7 @@ holds whatever was compiled last.
 
 ### 8.3 The Python Wheelhouse
 
-`pip` on the device is pointed at `https://rmyndharis.github.io/VSCodroid/wheels/<minor>/wheels.html`,
+`pip` on the device is pointed at `https://darthsandd.github.io/DarrenCode/wheels/<minor>/wheels.html`,
 where `<minor>` is the bundled interpreter's (`wheelhouseUrl` in `FirstRunSetup.kt`, written into
 `~/.pip/pip.conf` on every launch). That page links to wheels attached to a release of their own,
 `release-tag` in `wheelhouse.json`. It is published as a **prerelease** and must stay one: toolchain

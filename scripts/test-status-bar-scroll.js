@@ -45,7 +45,7 @@ const path = require('path');
 const vm = require('vm');
 
 const MAIN_ACTIVITY = path.join(
-    __dirname, '..', 'android/app/src/main/kotlin/com/vscodroid/MainActivityPageScripts.kt',
+    __dirname, '..', 'android/app/src/main/kotlin/com/darrencode/MainActivityPageScripts.kt',
 );
 
 const STRIP_SELECTOR = '.part.statusbar > .right-items';
@@ -75,7 +75,7 @@ function extractScript() {
     const js = body.map((l) => (l.trim() ? l.slice(indent) : '')).join('\n');
     assert.ok(!js.includes('$'),
         'the script gained a Kotlin interpolation this check does not know how to fill');
-    assert.ok(js.includes("getElementById('vscodroid-touch-css')"),
+    assert.ok(js.includes("getElementById('darrencode-touch-css')"),
         'the extracted text is not the touch-target script, so the wrong block was extracted');
     return js;
 }

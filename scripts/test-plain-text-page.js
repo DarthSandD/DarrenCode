@@ -10,7 +10,7 @@
  * chrome-error://chromewebdata/. Neither paints a background, so behind its text is
  * the WebView's own, the colour the workbench page last painted, which is dark under
  * a dark theme. The script is JavaScript inside the Kotlin raw string of
- * `plainTextPageScript()` in `VSCodroidWebView.kt`, which
+ * `plainTextPageScript()` in `DarrenCodeWebView.kt`, which
  * `addPlainTextPageScript` registers to run at the start of every document of every
  * origin, so nothing compiles it and the Kotlin suite can only see that it is
  * registered. This runs the real script under `vm` against fake documents: a
@@ -34,7 +34,7 @@ const path = require('path');
 const vm = require('vm');
 
 const SOURCE = path.join(
-    __dirname, '..', 'android/app/src/main/kotlin/com/vscodroid/webview/VSCodroidWebView.kt',
+    __dirname, '..', 'android/app/src/main/kotlin/com/darrencode/webview/DarrenCodeWebView.kt',
 );
 
 /** The raw string after the declaration, as `trimIndent()` hands it to the WebView. */
@@ -43,7 +43,7 @@ function extract() {
     const lines = fs.readFileSync(SOURCE, 'utf8').split('\n');
     const fn = lines.findIndex((l) => l.includes(declaration));
     assert.notStrictEqual(fn, -1,
-        `${declaration} is gone from VSCodroidWebView.kt, so this check has nothing to run. ` +
+        `${declaration} is gone from DarrenCodeWebView.kt, so this check has nothing to run. ` +
         'If it moved, point this at its new home rather than deleting the check.');
     const open = lines.findIndex((l, i) => i > fn && l.trim() === '"""');
     const close = lines.findIndex((l, i) => i > open && l.trim().startsWith('"""'));

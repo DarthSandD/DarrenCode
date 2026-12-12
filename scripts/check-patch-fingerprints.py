@@ -76,7 +76,7 @@ PATCH_ID = re.compile(r"^(\d{4})-.*\.patch$")
 
 # Written into the packaged tree by build-vscode-oss.sh, read back from it here.
 # At the tree root rather than beside the bundles: it describes the whole build.
-MANIFEST_NAME = "vscodroid-patches.json"
+MANIFEST_NAME = "darrencode-patches.json"
 
 # Where a minifier is free to add or drop whitespace. A pattern is written the way
 # one esbuild version happened to emit it -- `case"android"`, `==="/callback"` --

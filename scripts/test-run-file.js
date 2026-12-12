@@ -10,7 +10,7 @@ const { newestExtensionDir } = require('./lib/bundled-extension');
 
 const extension = path.join(newestExtensionDir('darrencode.darrencode-saf-bridge-'), 'extension.js');
 const source = fs.readFileSync(extension, 'utf8');
-const home = '/data/user/0/com.vscodroid/files/home';
+const home = '/data/user/0/com.darrencode/files/home';
 
 async function run(code, { language = 'javascript', file = '/work/a.js', scheme = 'file', dirty = false,
     saved = true, schedule, read, choose, save, installed = '[{"name":"java"},{"name":"ruby"},{"name":"cpp"}]', readError, locale = 'en' } = {}) {
@@ -65,7 +65,7 @@ async function run(code, { language = 'javascript', file = '/work/a.js', scheme 
     const sandbox = { require: () => vscode, module: { exports: {} }, TextDecoder };
     vm.runInNewContext(code, sandbox, { filename: extension });
     sandbox.module.exports.activate({
-        extensionUri: new Uri(home + '/.vscodroid/extensions/vscodroid.saf-bridge-1.0.0'),
+        extensionUri: new Uri(home + '/.darrencode/extensions/darrencode.saf-bridge-1.0.0'),
         subscriptions: [], globalState: { get: (_, fallback) => fallback },
     });
     if (schedule) await schedule({ commands, document, events, vscode, Uri, extension: sandbox.module.exports });
@@ -94,7 +94,7 @@ async function checks(code) {
     assert.ok(refused.some((event) => event[0] === 'error'));
     assert.ok(!refused.some((event) => event[0] === 'terminal'));
     const java = await run(code, { language: 'java', file: '/work/Hello.java' });
-    assert.equal(java.find((event) => event[0] === 'read')[1], home + '/.vscodroid/toolchains.json');
+    assert.equal(java.find((event) => event[0] === 'read')[1], home + '/.darrencode/toolchains.json');
     assert.ok(java.some((event) => event[0] === 'line'));
     const missing = await run(code, { language: 'ruby', installed: '[]' });
     assert.ok(!missing.some((event) => event[0] === 'terminal'));

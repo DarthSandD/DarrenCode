@@ -46,9 +46,9 @@
     <string name="setup_step_done">Готово!</string>
     <!-- Shown once on the splash screen when the launch repair replaced the person's .bashrc, which opened with
          this app's first line and ended where a cut-short copy of ours would. What the file held is kept as
-         ~/.vscodroid/bashrc.before-repair and the sentence names it. A .bashrc a person edited is not replaced,
+         ~/.darrencode/bashrc.before-repair and the sentence names it. A .bashrc a person edited is not replaced,
          so this is not said for one. The paths are written out as they are typed in the terminal. -->
-    <string name="setup_bashrc_replaced">Файл ~/.bashrc оказался обрезанным, поэтому DarrenCode записал новый. Прежний текст сохранён как ~/.vscodroid/bashrc.before-repair.</string>
+    <string name="setup_bashrc_replaced">Файл ~/.bashrc оказался обрезанным, поэтому DarrenCode записал новый. Прежний текст сохранён как ~/.darrencode/bashrc.before-repair.</string>
     <string name="error_server_start">Не удалось запустить сервер разработки</string>
     <string name="error_server_timeout">Сервер запускался слишком долго</string>
 
@@ -75,7 +75,7 @@
          settings.json inside the editor, which is the surface this message is
          about to become reachable again, and a user who is not told which
          setting to look for has nothing to search on. -->
-    <string name="heap_override_suspended">Пользовательский предел памяти в settings.json отключён после повторяющихся сбоев. Измените vscodroid.server.heapCeilingMb и перезапустите приложение, чтобы попробовать другое значение.</string>
+    <string name="heap_override_suspended">Пользовательский предел памяти в settings.json отключён после повторяющихся сбоев. Измените darrencode.server.heapCeilingMb и перезапустите приложение, чтобы попробовать другое значение.</string>
     <string name="notice_editor_away_from_home">Ваши настройки и входы в аккаунты не загрузились, потому что порт %1$d занят другим приложением. Они в сохранности: закройте это приложение, нажмите «Остановить сервер» (или остановите DarrenCode через его уведомление) и снова откройте DarrenCode.</string>
     <!-- The figure is passed in rather than written here, and it is the
          SHORTFALL the refusal measured, not the size of the unpack: this asks
@@ -214,11 +214,11 @@
          that got there first, and the only thing the user needs is to stop tapping. -->
     <string name="toolchain_already_installing">Этот набор инструментов уже устанавливается.</string>
     <string name="toolchain_failed_internal">Не удалось установить. Подробности есть в журнале приложения.</string>
-    <!-- Shown when an install or a Remove is refused because ~/.vscodroid/toolchains.json, the list of what is
+    <!-- Shown when an install or a Remove is refused because ~/.darrencode/toolchains.json, the list of what is
          installed, holds text that is not a list. It may be a person's edit or the cut half of the real list,
          so the app does not write over it, and the sentence says what to do instead of sending the person to
          the log. -->
-    <string name="toolchain_failed_record">Список наборов инструментов в ~/.vscodroid/toolchains.json повреждён. Переименуйте этот файл и повторите попытку.</string>
+    <string name="toolchain_failed_record">Список наборов инструментов в ~/.darrencode/toolchains.json повреждён. Переименуйте этот файл и повторите попытку.</string>
     <!-- Shown when Remove did not take a toolchain away: a file it names could not be deleted, or the
          removal stopped on an error. Its own sentence rather than "Install failed",
          and the card stays on Remove, because the record still names the toolchain. -->

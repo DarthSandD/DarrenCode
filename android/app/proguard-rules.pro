@@ -1,5 +1,5 @@
 # ============================================================================
-# VSCodroid ProGuard / R8 Rules
+# DarrenCode ProGuard / R8 Rules
 # ============================================================================
 
 # ----------------------------------------------------------------------------
@@ -16,13 +16,13 @@
 # ----------------------------------------------------------------------------
 # All classes in the bridge package are accessed reflectively from the WebView.
 # Keep class names and all public members intact.
--keep class com.vscodroid.bridge.** { *; }
+-keep class com.darrencode.bridge.** { *; }
 
 # ----------------------------------------------------------------------------
 # Application class
 # ----------------------------------------------------------------------------
 # Referenced by name in AndroidManifest.xml.
--keep class com.vscodroid.VSCodroidApp { *; }
+-keep class com.darrencode.DarrenCodeApp { *; }
 
 # ----------------------------------------------------------------------------
 # Exception type names that reach the user
@@ -35,7 +35,7 @@
 # added later is legible without anyone remembering this file. -keepnames, so
 # unused classes are still removed and only the name is pinned; members stay
 # renameable because none of them is ever printed.
--keepnames class com.vscodroid.** extends java.lang.Throwable
+-keepnames class com.darrencode.** extends java.lang.Throwable
 
 # ----------------------------------------------------------------------------
 # WebKit
@@ -48,6 +48,6 @@
 # Keep-rule verification output
 # ----------------------------------------------------------------------------
 # Emit seeds.txt alongside mapping.txt so scripts/verify-r8-keeps.py can verify
-# that manifest components, @JavascriptInterface methods, VSCodroidApp and app
+# that manifest components, @JavascriptInterface methods, DarrenCodeApp and app
 # Throwable subclasses survived R8 unrenamed and unstripped.
 -printseeds build/outputs/mapping/release/seeds.txt

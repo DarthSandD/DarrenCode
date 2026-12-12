@@ -1,6 +1,6 @@
 {
   "_comment": [
-    "The wheels VSCodroid mirrors, so that pip install of a package with a compiled",
+    "The wheels DarrenCode mirrors, so that pip install of a package with a compiled",
     "part can succeed on a device that has no compiler and cannot run one.",
     "",
     "Most entries are prebuilt Android wheels built by the Termux User Repository,",
@@ -108,7 +108,7 @@
     {
       "name": "cffi",
       "version": "2.1.1",
-      "url": "https://github.com/rmyndharis/VSCodroid/releases/download/wheels-3.14-2/cffi-2.1.1-cp314-cp314-android_24_arm64_v8a.whl",
+      "url": "https://github.com/DarthSandD/DarrenCode/releases/download/wheels-3.14-2/cffi-2.1.1-cp314-cp314-android_24_arm64_v8a.whl",
       "built-from": {
         "script": "scripts/build-cffi-wheel.py",
         "sdist": "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz",

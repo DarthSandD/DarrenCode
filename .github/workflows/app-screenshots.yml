@@ -5,14 +5,14 @@ name: App screenshots
 # app, waits for first-run extraction to finish, and captures the screen
 # with adb screencap. The screenshots are uploaded as artifacts; a human
 # reviews them before they go anywhere public (README, docs site).
-# No screenshot here is drawn, mocked, or taken from upstream VSCodroid.
+# No screenshot here is drawn, mocked, or taken from upstream DarrenCode.
 #
 # Why an emulator: the APK ships arm64 native code only, so it cannot run
 # on the Linux VM. The standard Linux GitHub runner has no KVM, so the
 # emulator refuses to boot there ("Software CPU emulation (-accel off) is
 # not supported"). A macOS ARM runner has hardware acceleration, and the
 # arm64 emulator image runs the arm64-only APK natively.
-# No screenshot here is drawn, mocked, or taken from upstream VSCodroid.
+# No screenshot here is drawn, mocked, or taken from upstream DarrenCode.
 on:
   workflow_dispatch:
     inputs:
@@ -66,7 +66,7 @@ jobs:
             echo "installing $APK"
             adb install -g -r "$APK" 2>&1 | tail -3
             adb shell svc power stayon true
-            adb shell am start -n com.darrencode.app.debug/com.vscodroid.SplashActivity
+            adb shell am start -n com.darrencode.app.debug/com.darrencode.SplashActivity
             mkdir -p shots
             i=0
             for sleep_s in 60 120 120 180; do

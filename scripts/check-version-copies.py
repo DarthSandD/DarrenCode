@@ -6,7 +6,7 @@
 android/app/build.gradle.kts declares versionCode and versionName, and three
 places repeat them by hand: the `versionCode` and `versionName` block in
 docs/10-RELEASE_PLAN.md, the same block in the `defaultConfig` of
-docs/04-TECHNICAL_SPEC.md, and the placeholder of the `VSCodroid Version` field
+docs/04-TECHNICAL_SPEC.md, and the placeholder of the `DarrenCode Version` field
 in .github/ISSUE_TEMPLATE/bug_report.yml. A release bump has to change all
 four, and nothing compared them, so a copy could go on stating a version that
 was no longer the current one.

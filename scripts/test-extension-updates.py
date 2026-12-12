@@ -26,7 +26,7 @@ class ExtensionUpdatesTest(unittest.TestCase):
         self.git("init", "-q")
         self.git("config", "user.name", "Fixture")
         self.git("config", "user.email", "fixture@example.invalid")
-        self.directory = self.root / "android/app/src/main/assets/extensions/vscodroid.example-1.0.0"
+        self.directory = self.root / "android/app/src/main/assets/extensions/darrencode.example-1.0.0"
         self.directory.mkdir(parents=True)
         self.manifest = self.directory / "package.json"
         self.manifest.write_text('{"name":"example","version":"1.0.0","browser":"extension.js","enabled":false}')
@@ -51,7 +51,7 @@ class ExtensionUpdatesTest(unittest.TestCase):
         pkg["displayName"] = "Changed"
         self.manifest.write_text(json.dumps(pkg))
         self.assertNotEqual(0, self.check_status().returncode)
-        self.directory.rename(self.directory.with_name("vscodroid.example-1.0.1"))
+        self.directory.rename(self.directory.with_name("darrencode.example-1.0.1"))
         self.assertEqual(0, self.check_status().returncode)
 
     def test_formatting_does_not_require_version_bump(self):
@@ -79,7 +79,7 @@ class ExtensionUpdatesTest(unittest.TestCase):
         result = self.check_status()
         self.assertNotEqual(0, result.returncode)
         self.assertIn("package.nls.ja.json added without a directory version bump", result.stdout)
-        self.directory.rename(self.directory.with_name("vscodroid.example-1.0.1"))
+        self.directory.rename(self.directory.with_name("darrencode.example-1.0.1"))
         self.assertEqual(0, self.check_status().returncode)
 
     def test_removing_translation_requires_new_directory(self):
@@ -111,7 +111,7 @@ class ExtensionUpdatesTest(unittest.TestCase):
         # A bumped directory no release carries yet is on no device a user holds, so a
         # second commit to it, such as a fix-up in the same pull request, needs no
         # second bump.
-        bumped = self.directory.with_name("vscodroid.example-1.0.1")
+        bumped = self.directory.with_name("darrencode.example-1.0.1")
         self.directory.rename(bumped)
         manifest = bumped / "package.json"
         manifest.write_text(manifest.read_text().replace('"1.0.0"', '"1.0.1"'))
@@ -131,7 +131,7 @@ class ExtensionUpdatesTest(unittest.TestCase):
         # Changed in place after it was added but before any release carried it, then
         # released: what devices hold is the released content, so that is what an edit
         # is measured against, not the commit that first added the directory.
-        directory = self.directory.with_name("vscodroid.later-1.0.0")
+        directory = self.directory.with_name("darrencode.later-1.0.0")
         directory.mkdir()
         nls = directory / "package.nls.json"
         (directory / "package.json").write_text('{"name":"later","version":"1.0.0"}')
@@ -180,7 +180,7 @@ class ExtensionUpdatesTest(unittest.TestCase):
         self.assertIn("shallow", result.stdout + result.stderr)
 
     def test_main_entry_requires_new_directory(self):
-        node_ext = self.directory.with_name("vscodroid.node-ext-1.0.0")
+        node_ext = self.directory.with_name("darrencode.node-ext-1.0.0")
         node_ext.mkdir()
         (node_ext / "package.json").write_text('{"name":"node-ext","version":"1.0.0","main":"./extension.js"}')
         entry = node_ext / "extension.js"
@@ -195,7 +195,7 @@ class ExtensionUpdatesTest(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn("extension.js changed without a directory version bump", result.stdout)
 
-        node_ext.rename(node_ext.with_name("vscodroid.node-ext-1.0.1"))
+        node_ext.rename(node_ext.with_name("darrencode.node-ext-1.0.1"))
         self.assertEqual(0, self.check_status().returncode)
 
     def test_l10n_bundle_changes_require_new_directory(self):
@@ -213,7 +213,7 @@ class ExtensionUpdatesTest(unittest.TestCase):
 
         # A released extension carrying l10n bundles must bump on semantic edits or removals,
         # while formatting-only edits remain allowed.
-        localized = self.directory.with_name("vscodroid.localized-1.0.0")
+        localized = self.directory.with_name("darrencode.localized-1.0.0")
         (localized / "l10n").mkdir(parents=True)
         (localized / "package.json").write_text(
             '{"name":"localized","version":"1.0.0","main":"./extension.js","l10n":"./l10n"}'
@@ -243,7 +243,7 @@ class ExtensionUpdatesTest(unittest.TestCase):
         self.assertIn("l10n/bundle.l10n.de.json removed without a directory version bump", removed.stdout)
 
         # Bumping the directory version resolves it.
-        localized.rename(localized.with_name("vscodroid.localized-1.0.1"))
+        localized.rename(localized.with_name("darrencode.localized-1.0.1"))
         self.assertEqual(0, self.check_status().returncode)
 
 

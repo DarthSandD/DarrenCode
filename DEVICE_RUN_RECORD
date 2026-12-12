@@ -1,4 +1,4 @@
-# VSCodroid device run record. Written by scripts/device-test.sh --instrumented. Do not edit.
+# DarrenCode device run record. Written by scripts/device-test.sh --instrumented. Do not edit.
 main-tree 818fc74afeb47c36d2bf00d93dc416b0a9e682ec
 androidtest-tree dfc15f24dd7d667f257c657fb408941f97d8b712
 server-name vscode-reh-web-linux-arm64-1.141.2.tar.gz
