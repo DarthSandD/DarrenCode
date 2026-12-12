@@ -129,14 +129,14 @@ function activate(context) {
     outputChannel = vscode.window.createOutputChannel(vscode.l10n.t('DarrenCode Processes'));
 
     // Register commands
-    const showCmd = vscode.commands.registerCommand('darrencode.showProcesses', () => {
+    const showCmd = vscode.commands.registerCommand('vscodroid.showProcesses' // legacy-allowlist TODO(remove after one release, by 2027-02), () => {
         showProcessTree();
     });
 
-    // Old darrencode.* command ID, kept as a forwarding alias for one release.
+    // Old pre-rename command ID, kept as a forwarding alias for one release.
     // It is not listed in package.json contributes.
     context.subscriptions.push(
-        vscode.commands.registerCommand('darrencode.showProcesses', () => {
+        vscode.commands.registerCommand('vscodroid.showProcesses' // legacy-allowlist TODO(remove after one release, by 2027-02), () => {
             vscode.commands.executeCommand('darrencode.showProcesses');
         })
     );

@@ -35,6 +35,10 @@ ALLOWLIST = {
     "android/app/src/test/kotlin/com/darrencode/setup/SettingsMigrationTest.kt",
     "android/app/src/test/kotlin/com/darrencode/setup/StartupDirGuardTest.kt",
     "android/app/src/test/kotlin/com/darrencode/setup/WriteLockSymlinkSerializationTest.kt",
+    "android/app/src/main/assets/extensions/darrencode.darrencode-process-monitor-1.4.9/extension.js",
+    "android/app/src/main/assets/extensions/darrencode.darrencode-saf-bridge-1.12.8/extension.js",
+    "android/app/src/main/assets/extensions/darrencode.darrencode-serve-network-1.3.3/extension.js",
+    "android/app/src/main/assets/extensions/darrencode.darrencode-welcome-1.10.1/extension.js",
     # This gate names the pattern it bans.
     "scripts/check-no-legacy-leftovers.py",
 }

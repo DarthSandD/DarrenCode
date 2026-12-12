@@ -1039,23 +1039,23 @@ function activate(context) {
         runFileCmd
     );
 
-    // Old darrencode.* command IDs, kept as forwarding aliases for one release.
+    // Old pre-rename command IDs, kept as forwarding aliases for one release.
     // They are not listed in package.json contributes.
-    const LEGACY_COMMANDS = [
-        ['darrencode.openFolderFromDevice', 'darrencode.openFolderFromDevice'],
-        ['darrencode.openRecentFolder', 'darrencode.openRecentFolder'],
-        ['darrencode.openInBrowser', 'darrencode.openInBrowser'],
-        ['darrencode.generateSshKey', 'darrencode.generateSshKey'],
-        ['darrencode.copySshPublicKey', 'darrencode.copySshPublicKey'],
-        ['darrencode.showStorageUsage', 'darrencode.showStorageUsage'],
-        ['darrencode.manageDeviceFolders', 'darrencode.manageDeviceFolders'],
-        ['darrencode.clearCaches', 'darrencode.clearCaches'],
-        ['darrencode.manageToolchains', 'darrencode.manageToolchains'],
-        ['darrencode.toggleExtraKeyRow', 'darrencode.toggleExtraKeyRow'],
-        ['darrencode.uiScale', 'darrencode.uiScale'],
-        ['darrencode.about', 'darrencode.about'],
-        ['darrencode.copyBugReport', 'darrencode.copyBugReport'],
-        ['darrencode.runFile', 'darrencode.runFile']
+    const LEGACY_COMMANDS = [ // legacy-allowlist TODO(remove after one release, by 2027-02)
+        ['vscodroid.openFolderFromDevice', 'darrencode.openFolderFromDevice'],
+        ['vscodroid.openRecentFolder', 'darrencode.openRecentFolder'],
+        ['vscodroid.openInBrowser', 'darrencode.openInBrowser'],
+        ['vscodroid.generateSshKey', 'darrencode.generateSshKey'],
+        ['vscodroid.copySshPublicKey', 'darrencode.copySshPublicKey'],
+        ['vscodroid.showStorageUsage', 'darrencode.showStorageUsage'],
+        ['vscodroid.manageDeviceFolders', 'darrencode.manageDeviceFolders'],
+        ['vscodroid.clearCaches', 'darrencode.clearCaches'],
+        ['vscodroid.manageToolchains', 'darrencode.manageToolchains'],
+        ['vscodroid.toggleExtraKeyRow', 'darrencode.toggleExtraKeyRow'],
+        ['vscodroid.uiScale', 'darrencode.uiScale'],
+        ['vscodroid.about', 'darrencode.about'],
+        ['vscodroid.copyBugReport', 'darrencode.copyBugReport'],
+        ['vscodroid.runFile', 'darrencode.runFile']
     ];
     for (const [oldId, newId] of LEGACY_COMMANDS) {
         context.subscriptions.push(

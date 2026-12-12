@@ -242,7 +242,7 @@ function activate(context) {
     // the sort of small friction that makes a command not worth running.
     const remembered = new Set();
 
-    const command = vscode.commands.registerCommand('darrencode.serveOnNetwork', async () => {
+    const command = vscode.commands.registerCommand('vscodroid.serveOnNetwork' // legacy-allowlist TODO(remove after one release, by 2027-02), async () => {
         const addresses = networkAddresses();
         if (addresses.length === 0) {
             vscode.window.showWarningMessage(
@@ -366,10 +366,10 @@ function activate(context) {
 
     context.subscriptions.push(command);
 
-    // Old darrencode.* command ID, kept as a forwarding alias for one release.
+    // Old pre-rename command ID, kept as a forwarding alias for one release.
     // It is not listed in package.json contributes.
     context.subscriptions.push(
-        vscode.commands.registerCommand('darrencode.serveOnNetwork', (...args) =>
+        vscode.commands.registerCommand('vscodroid.serveOnNetwork' // legacy-allowlist TODO(remove after one release, by 2027-02), (...args) =>
             vscode.commands.executeCommand('darrencode.serveOnNetwork', ...args))
     );
 }

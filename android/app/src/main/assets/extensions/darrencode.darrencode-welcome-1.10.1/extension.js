@@ -258,7 +258,7 @@ function activate(context) {
 
     // Command to open the walkthrough manually (from Command Palette)
     context.subscriptions.push(
-        vscode.commands.registerCommand('darrencode.welcome.open', () => {
+        vscode.commands.registerCommand('vscodroid.welcome.open' // legacy-allowlist TODO(remove after one release, by 2027-02), () => {
             // Returned rather than dropped. The other three executeCommand calls
             // in this file are fire-and-forget and each carries its own rejection
             // handler, because nobody asked for them; this one is a palette entry
@@ -276,17 +276,17 @@ function activate(context) {
 
     // No-op command used as completion event for the tools step
     context.subscriptions.push(
-        vscode.commands.registerCommand('darrencode.welcome.toolsDismissed', () => {
+        vscode.commands.registerCommand('vscodroid.welcome.toolsDismissed' // legacy-allowlist TODO(remove after one release, by 2027-02), () => {
             // Completion event fires automatically when command runs
         })
     );
 
-    // Old darrencode.* command IDs, kept as forwarding aliases for one release.
+    // Old pre-rename command IDs, kept as forwarding aliases for one release.
     // They are not listed in package.json contributes.
     context.subscriptions.push(
-        vscode.commands.registerCommand('darrencode.welcome.open', () =>
+        vscode.commands.registerCommand('vscodroid.welcome.open' // legacy-allowlist TODO(remove after one release, by 2027-02), () =>
             vscode.commands.executeCommand('darrencode.welcome.open')),
-        vscode.commands.registerCommand('darrencode.welcome.toolsDismissed', () =>
+        vscode.commands.registerCommand('vscodroid.welcome.toolsDismissed' // legacy-allowlist TODO(remove after one release, by 2027-02), () =>
             vscode.commands.executeCommand('darrencode.welcome.toolsDismissed'))
     );
 
