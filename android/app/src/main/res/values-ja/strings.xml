@@ -736,7 +736,7 @@
     <string name="backup_schedule_change">設定が変わったとき</string>
     <string name="backup_schedule_change_desc">設定の変更から数分後に、アプリが閉じていてもバックグラウンドで実行されます。</string>
     <string name="backup_schedule_daily">毎日</string>
-    <string name="backup_schedule_daily_desc">アプリが閉じていても1日1回バックグラウンドで実行されます。端末がアイドル状態だとAndroidが遅らせることがあります。</string>
+    <string name="backup_schedule_daily_desc">アプリが閉じていても1日1回バックグラウンドで実行されます。デバイスがアイドル状態だとAndroidが遅らせることがあります。</string>
     <string name="backup_keep_title">最新のものを保持</string>
     <string name="backup_keep_desc">電話フォルダ内の古いバックアップは、新しいものができた後に削除されます。</string>
     <string name="backup_keep_value">%d 件のバックアップ</string>
@@ -762,7 +762,7 @@
     <string name="backup_encryption_desc">あなただけが知るパスフレーズでバックアップを暗号化します。パスフレーズは保存されないため、バックアップと復元のたびに入力します。暗号化がオンの間、スケジュールされたバックグラウンドバックアップは実行できません。パスフレーズを失うとバックアップは開けません。復旧方法はありません。</string>
     <string name="backup_encryption_on">バックアップを暗号化</string>
     <string name="backup_encryption_set_title">パスフレーズを設定</string>
-    <string name="backup_encryption_set_desc">バックアップ用のパスフレーズを選んでください。復元時にもう一度入力します。この端末には保存されません。</string>
+    <string name="backup_encryption_set_desc">バックアップ用のパスフレーズを選んでください。復元時にもう一度入力します。このデバイスには保存されません。</string>
     <string name="backup_passphrase_hint">パスフレーズ</string>
     <string name="backup_passphrase_confirm_hint">もう一度入力</string>
     <string name="backup_passphrase_mismatch">2つのパスフレーズが一致しません。もう一度お試しください。</string>

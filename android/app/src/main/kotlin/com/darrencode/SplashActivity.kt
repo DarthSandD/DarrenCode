@@ -821,10 +821,8 @@ class SplashActivity : AppCompatActivity() {
         // Background backups run through WorkManager; sync keeps the
         // enqueued work matching the settings, and the check-on-launch
         // fallback covers a system that deferred the background job.
-        repair("the scheduled backup check") {
-            BackupScheduler.sync(applicationContext)
-            BackupManager.maybeBackupOnLaunch(applicationContext)
-        }
+        repair("the backup schedule sync") { BackupScheduler.sync(applicationContext) }
+        repair("the scheduled backup check") { BackupManager.maybeBackupOnLaunch(applicationContext) }
         if (shouldOfferRestore()) {
             Logger.i(tag, "First run with no restore answer yet; offering a restore")
             showRestoreOffer()
