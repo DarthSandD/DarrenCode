@@ -8,8 +8,8 @@
   "contributes": {
     "commands": [
       {
-        "command": "darrencode.styxSkills.openPicker",
-        "title": "Styx Skills: Open Skill Picker"
+        "command": "darrencode.styxSkills.openLibrary",
+        "title": "Styx Skills: Open Skill Library"
       },
       {
         "command": "darrencode.styxSkills.refresh",
@@ -19,7 +19,7 @@
     "menus": {
       "commandPalette": [
         {
-          "command": "darrencode.styxSkills.openPicker"
+          "command": "darrencode.styxSkills.openLibrary"
         },
         {
           "command": "darrencode.styxSkills.refresh"
@@ -27,21 +27,21 @@
       ],
       "view/title": [
         {
-          "command": "darrencode.styxSkills.openPicker",
+          "command": "darrencode.styxSkills.openLibrary",
           "group": "navigation",
-          "when": "view == styxSkills.picker"
+          "when": "view == styxSkills.library"
         },
         {
           "command": "darrencode.styxSkills.refresh",
           "group": "navigation",
-          "when": "view == styxSkills.picker"
+          "when": "view == styxSkills.library"
         }
       ]
     },
     "views": {
       "styx-skills": [
         {
-          "id": "styxSkills.picker",
+          "id": "styxSkills.library",
           "name": "Styx Skills",
           "type": "webview"
         }
@@ -57,7 +57,7 @@
       ]
     }
   },
-  "description": "Lists the SKILL.md skills installed on this phone for your agents.",
+  "description": "Skill library dashboard: search, curator state, progressive disclosure.",
   "displayName": "Styx Skills",
   "engines": {
     "vscode": "^1.96.0"
@@ -65,5 +65,5 @@
   "main": "./extension.js",
   "name": "darrencode-styx-skills",
   "publisher": "darrencode",
-  "version": "1.0.0"
+  "version": "2.0.0"
 }

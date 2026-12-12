@@ -8,6 +8,79 @@ const cp = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+/* Shared dashboard host: every Styx panel renders the same shell from
+   media/dashboard.css and media/dashboard.js, loaded as real webview
+   resources with a strict CSP. State is retained while hidden so chat
+   and scroll survive tab switches, the way Claude Code keeps its panel. */
+function dashboardHtml(context, webview, boot) {
+    const media = vscode.Uri.joinPath(context.extensionUri, 'media');
+    const css = webview.asWebviewUri(vscode.Uri.joinPath(media, 'dashboard.css'));
+    const js = webview.asWebviewUri(vscode.Uri.joinPath(media, 'dashboard.js'));
+    const nonce = crypto.randomBytes(16).toString('base64');
+    const bootJson = JSON.stringify(boot).replace(/</g, '\\u003c');
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; ' +
+        'style-src ' + webview.cspSource + '; script-src \'nonce-' + nonce + '\'; img-src ' + webview.cspSource + ' data:;">' +
+        '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">' +
+        '<link rel="stylesheet" href="' + css + '"></head><body><div id="root"></div>' +
+        '<script nonce="' + nonce + '">window.__STYX_BOOT__ = ' + bootJson + ';</script>' +
+        '<script nonce="' + nonce + '" src="' + js + '"></script></body></html>';
+}
+function dashboardOptions(context) {
+    return {
+        enableScripts: true,
+        retainContextWhenHidden: true,
+        localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')]
+    };
+}
+
+function readLen(p) { try { return fs.readFileSync(p, 'utf8').length; } catch (e) { return 0; } }
+function learningState() {
+    const home = os.homedir();
+    const memDir = path.join(home, '.styx', 'memory');
+    const inbox = [];
+    for (const base of [path.join(home, '.styx'), path.join(home, 'data')]) {
+        try {
+            const lines = fs.readFileSync(path.join(base, 'memory_inbox.jsonl'), 'utf8').split('\n').filter(Boolean);
+            for (const line of lines.slice(-20)) {
+                try {
+                    const item = JSON.parse(line);
+                    if (item.status && item.status !== 'pending') { continue; }
+                    inbox.push({ kind: item.kind || 'memory', source: item.source || 'session',
+                                 heading: item.title || item.text || 'Proposed learning',
+                                 body: item.body || item.reason || '' });
+                } catch (e) { /* one bad line never hides the rest */ }
+            }
+        } catch (e) { /* no inbox yet is a state, not an error */ }
+    }
+    return {
+        memoryUsed: readLen(path.join(memDir, 'MEMORY.md')), memoryCap: 2200,
+        userUsed: readLen(path.join(memDir, 'USER.md')), userCap: 1375,
+        inbox, journey: []
+    };
+}
+function probeHttp(host, port, paths) {
+    const http = require('http');
+    const attempt = (p) => new Promise((resolve) => {
+        let settled = false;
+        const done = (v) => { if (!settled) { settled = true; resolve(v); } };
+        const req = http.get({ host, port, path: p, timeout: 3500 }, (res) => {
+            let body = '';
+            res.on('data', (c) => { if (body.length < 262144) { body += c; } });
+            res.on('end', () => done({ answered: true, statusCode: res.statusCode, body }));
+            res.on('error', () => done({ answered: true, statusCode: res.statusCode, body }));
+        });
+        req.once('timeout', () => { req.destroy(); done({ answered: false }); });
+        req.once('error', () => done({ answered: false }));
+    });
+    return (async () => {
+        for (const p of paths) {
+            const r = await attempt(p);
+            if (r.answered) { return r; }
+        }
+        return { answered: false };
+    })();
+}
 
 // The Hive Server this phone hosts, started by android/app/src/main/assets/
 // server.js on first run: `cli start --port 8787 --host 127.0.0.1 --no-open`.
@@ -639,11 +712,13 @@ class RoomViewProvider {
         this.timer = undefined;
         this.driveBusy = false;
         this.driveResult = '';
+        this.lastStatus = { running: false, starting: false };
+        this.lastDrive = null;
     }
 
     resolveWebviewView(webviewView) {
         this.view = webviewView;
-        webviewView.webview.options = { enableScripts: true };
+        webviewView.webview.options = dashboardOptions(this.context);
         webviewView.onDidDispose(() => {
             this.view = undefined;
             this.stopRefreshing();
@@ -669,6 +744,12 @@ class RoomViewProvider {
                 this.driveAction('restore');
             } else if (message.command === 'driveRefresh') {
                 this.refreshDrive();
+            } else if (message.command === 'ready') {
+                this.refresh(true);
+            } else if (message.command === 'drive-backup') {
+                this.driveAction('backup');
+            } else if (message.command === 'drive-restore') {
+                this.driveAction('restore');
             }
         });
         webviewView.webview.html = this.html(webviewView.webview);
@@ -700,13 +781,8 @@ class RoomViewProvider {
         if (!this.view) {
             return;
         }
-        this.view.webview.postMessage({
-            command: 'status',
-            running: status.running,
-            starting: status.starting,
-            version: status.version,
-            url: roomUrl(),
-        });
+        this.lastStatus = status;
+        this.pushState();
         // Drive status is checked on first show and on demand, not on the
         // 30 second timer: every check exchanges a token and calls Drive,
         // so polling it would spend network and rate limit for nothing.
@@ -729,16 +805,8 @@ class RoomViewProvider {
         if (!this.view) {
             return;
         }
-        this.view.webview.postMessage({
-            command: 'driveStatus',
-            signedIn: status.signedIn,
-            email: status.email,
-            reason: status.reason,
-            lastBackup: status.lastBackup,
-            scriptsMissing: status.scriptsMissing,
-            busy: this.driveBusy,
-            result: this.driveResult,
-        });
+        this.lastDrive = status;
+        this.pushState();
     }
 
     /**
@@ -803,152 +871,56 @@ class RoomViewProvider {
     postDriveResult(text) {
         this.driveResult = text;
         if (this.view) {
-            this.view.webview.postMessage({ command: 'driveResult', result: text, busy: this.driveBusy });
+            this.pushState();
         }
     }
 
     html(webview) {
-        // A CSP nonce must be unpredictable: Date.now plus Math.random is
-        // guessable, so the nonce comes from the crypto module instead.
-        const nonce = crypto.randomBytes(16).toString('base64');
-        return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<style>
-body { font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); color: var(--vscode-foreground); padding: 12px; margin: 0; }
-h2 { font-size: 13px; margin: 0 0 8px 0; }
-p { margin: 0 0 12px 0; line-height: 1.5; }
-button { background: var(--vscode-button-background); color: var(--vscode-button-foreground); border: none; padding: 6px 14px; margin: 0 8px 8px 0; cursor: pointer; font: inherit; }
-button:hover { background: var(--vscode-button-hoverBackground); }
-button.secondary { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); }
-button.secondary:hover { background: var(--vscode-button-secondaryHoverBackground); }
-button:disabled { opacity: 0.5; cursor: default; }
-#status { font-weight: 600; }
-.muted { color: var(--vscode-descriptionForeground); }
-</style>
-</head>
-<body>
-<h2>StyxRoom</h2>
-<p><span id="status">Checking the Hive Server&hellip;</span></p>
-<p id="detail" class="muted"></p>
-<p>
-<button id="open" disabled>Open Room</button>
-<button id="refresh" class="secondary">Recheck</button>
-</p>
-<p id="note" class="muted"></p>
-<h2>Google Drive Sync</h2>
-<p><span id="driveStatus">Checking Drive&hellip;</span></p>
-<p id="driveBackup" class="muted"></p>
-<p>
-<button id="driveSignin">Sign in with Google</button>
-<button id="driveBackupBtn">Backup now</button>
-<button id="driveRestoreBtn">Restore</button>
-<button id="driveRefreshBtn" class="secondary">Refresh</button>
-</p>
-<p id="driveResult" class="muted"></p>
-<script nonce="${nonce}">
-(function () {
-    var vscode = acquireVsCodeApi();
-    var statusEl = document.getElementById('status');
-    var detailEl = document.getElementById('detail');
-    var openEl = document.getElementById('open');
-    var refreshEl = document.getElementById('refresh');
-    var noteEl = document.getElementById('note');
-    var driveStatusEl = document.getElementById('driveStatus');
-    var driveBackupEl = document.getElementById('driveBackup');
-    var driveSigninEl = document.getElementById('driveSignin');
-    var driveBackupBtnEl = document.getElementById('driveBackupBtn');
-    var driveRestoreBtnEl = document.getElementById('driveRestoreBtn');
-    var driveRefreshBtnEl = document.getElementById('driveRefreshBtn');
-    var driveResultEl = document.getElementById('driveResult');
-    function setDriveBusy(busy) {
-        driveSigninEl.disabled = busy;
-        driveBackupBtnEl.disabled = busy;
-        driveRestoreBtnEl.disabled = busy;
-        driveRefreshBtnEl.disabled = busy;
+        return dashboardHtml(this.context, webview, {
+            app: 'room', heading: 'StyxRoom',
+            subtitle: 'Agent room with shared graph memory',
+            tabs: [{ id: 'main', label: 'Room' }, { id: 'learning', label: 'Learning' }],
+            state: this.dashboardState()
+        });
     }
-    openEl.addEventListener('click', function () {
-        vscode.postMessage({ command: 'open' });
-    });
-    refreshEl.addEventListener('click', function () {
-        statusEl.textContent = 'Checking the Hive Server\u2026';
-        openEl.disabled = true;
-        vscode.postMessage({ command: 'refresh' });
-    });
-    driveSigninEl.addEventListener('click', function () {
-        driveResultEl.textContent = 'Signing in with Google. Complete the sign-in in the browser.';
-        setDriveBusy(true);
-        vscode.postMessage({ command: 'driveSignin' });
-    });
-    driveBackupBtnEl.addEventListener('click', function () {
-        driveResultEl.textContent = 'Backing up to Drive.';
-        setDriveBusy(true);
-        vscode.postMessage({ command: 'driveBackup' });
-    });
-    driveRestoreBtnEl.addEventListener('click', function () {
-        driveResultEl.textContent = 'Restoring from Drive.';
-        setDriveBusy(true);
-        vscode.postMessage({ command: 'driveRestore' });
-    });
-    driveRefreshBtnEl.addEventListener('click', function () {
-        driveStatusEl.textContent = 'Checking Drive\u2026';
-        vscode.postMessage({ command: 'driveRefresh' });
-    });
-    window.addEventListener('message', function (event) {
-        var message = event.data;
-        if (message.command === 'status') {
-        if (message.running) {
-            statusEl.textContent = 'Hive Server is running';
-            detailEl.textContent = (message.version ? 'StyxRoom ' + message.version + ' at ' : 'Room at ') + message.url;
-            noteEl.textContent = 'The room opens in the browser. Agents started from the terminal and from the room share one database, so what you see there is the same room the CLIs joined.';
-            openEl.disabled = false;
-        } else if (message.starting) {
-            statusEl.textContent = 'Hive Server is starting';
-            detailEl.textContent = 'Room at ' + message.url;
-            noteEl.textContent = 'Wait a moment and press Recheck.';
-            openEl.disabled = true;
-        } else {
-            statusEl.textContent = 'Hive Server is not running';
-            detailEl.textContent = 'Nothing answers at ' + message.url;
-            noteEl.textContent = 'The server starts with the editor. If it stays down, the install has no StyxRoom bundle, or the server log at ~/.styxroom/launcher.log names the failure.';
-            openEl.disabled = true;
+
+    dashboardState() {
+        const status = this.lastStatus || { running: false, starting: false };
+        const drive = this.lastDrive;
+        const driveLine = !drive ? 'not checked yet'
+            : drive.signedIn ? ('signed in' + (drive.email ? ' as ' + drive.email : '') +
+                (drive.lastBackup ? ', last backup ' + drive.lastBackup : ', no backup yet'))
+            : (drive.reason || 'not signed in');
+        return {
+            status: status.running ? { label: 'Room live', tone: 'ok' }
+                : status.starting ? { label: 'Starting', tone: 'busy' }
+                : { label: 'Room down', tone: 'down' },
+            room: {
+                running: Boolean(status.running),
+                url: roomUrl(),
+                port: roomAddress().port,
+                note: status.running ? ('answering' + (status.version ? ', version ' + status.version : ''))
+                    : status.starting ? 'starting up' : 'no answer',
+                agents: null, sessions: null, agentList: [],
+                drive: driveLine,
+                driveResult: this.driveResult || ''
+            },
+            learning: learningState()
+        };
+    }
+
+    pushState() {
+        if (this.view) {
+            this.view.webview.postMessage({ command: 'state', state: this.dashboardState() });
         }
-        } else if (message.command === 'driveStatus') {
-            setDriveBusy(!!message.busy);
-            if (message.scriptsMissing) {
-                driveStatusEl.textContent = 'Drive sync is not available';
-                driveBackupEl.textContent = message.reason || '';
-            } else if (message.signedIn) {
-                driveStatusEl.textContent = 'Signed in to Google Drive as ' + message.email;
-                driveBackupEl.textContent = message.lastBackup
-                    ? 'Last backup: ' + message.lastBackup.name + ' at ' + message.lastBackup.createdTime
-                    : 'No backup in Drive yet.';
-            } else {
-                driveStatusEl.textContent = 'Not signed in to Google Drive';
-                driveBackupEl.textContent = message.reason || 'Press Sign in with Google to connect Drive.';
-            }
-            if (typeof message.result === 'string') {
-                driveResultEl.textContent = message.result;
-            }
-        } else if (message.command === 'driveResult') {
-            setDriveBusy(!!message.busy);
-            driveResultEl.textContent = message.result || '';
-        }
-    });
-})();
-</script>
-</body>
-</html>`;
     }
 }
 
 function activate(context) {
     const provider = new RoomViewProvider(context);
     context.subscriptions.push(
-        vscode.window.registerWebviewViewProvider(VIEW_TYPE, provider),
+        vscode.window.registerWebviewViewProvider(VIEW_TYPE, provider,
+            { webviewOptions: { retainContextWhenHidden: true } }),
         vscode.commands.registerCommand(COMMAND_OPEN, async () => {
             // Loopback opens without the external-link prompt: server.js leaves
             // 127.0.0.1 out of its trusted-domain list for exactly that reason,
