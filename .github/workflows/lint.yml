@@ -133,6 +133,9 @@ jobs:
       - name: Check the documented build steps match the workflows
         run: python3 scripts/check-build-steps.py
 
+      - name: Check no pre-rename leftovers outside the allowlist
+        run: python3 scripts/check-no-legacy-leftovers.py
+
       # Beside it because it asks the other half of the question: that one checks
       # which scripts the workflows run, this one checks that every step is a
       # step the runner will accept at all. Valid YAML is not valid workflow, and

@@ -1,6 +1,6 @@
 Size the activity bar overflow from the height an item is drawn at.
 
-VSCodroid raises .activitybar .action-item to 44px for a finger pointer (the touch
+DarrenCode raises .activitybar .action-item to 44px for a finger pointer (the touch
 stylesheet MainActivity injects). The overflow is sized from compositeSize, which up to
 1.133 was the constant 52, above that floor, so the bar always had room. In 1.139.1 it
 is the height the workbench draws an item at itself: 28px for the compact bar. By that
@@ -91,7 +91,7 @@ diff --git a/src/vs/workbench/browser/parts/activitybar/activitybarPart.ts b/src
  	static readonly COMPACT_ICON_SIZE = 16;
  
  	/**
-+	 * The height VSCodroid draws an item at for a finger pointer: the touch stylesheet in
++	 * The height DarrenCode draws an item at for a finger pointer: the touch stylesheet in
 +	 * MainActivity floors .activitybar .action-item at this, above the 28px a compact item
 +	 * gets here. ActivityBarItemSizeTest keeps the two numbers equal.
 +	 */

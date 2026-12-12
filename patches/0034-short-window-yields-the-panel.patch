@@ -39,7 +39,7 @@ index 59ca3d9c..dede8f40 100644
  				return !this.stateModel.getRuntimeValue(LayoutStateKeys.SIDEBAR_HIDDEN);
  			case Parts.PANEL_PART:
 -				return !this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_HIDDEN);
-+				// VSCodroid: a panel the grid has put away for a short window is not showing, so everything that asks
++				// DarrenCode: a panel the grid has put away for a short window is not showing, so everything that asks
 +				// treats it as hidden: a toggle shows it, and the size it had is the one the grid remembers.
 +				return !this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_HIDDEN) && !this.panelYielded;
  			case Parts.AUXILIARYBAR_PART:
@@ -112,7 +112,7 @@ index 59ca3d9c..dede8f40 100644
  		const wasHidden = !this.isVisible(Parts.PANEL_PART);
  		const isPanelMaximized = this.isPanelMaximized();
  
-+		// VSCodroid: showing or hiding the panel is the user's word on it, and ends the yield. The grid is told
++		// DarrenCode: showing or hiding the panel is the user's word on it, and ends the yield. The grid is told
 +		// below, and a flag left standing would make the next state read or flip act on a panel that is not there.
 +		this.panelYielded = false;
 +
@@ -123,7 +123,7 @@ index 59ca3d9c..dede8f40 100644
  		// Propagate layout changes to grid
  		this.workbenchGrid.setViewVisible(this.panelPartView, !hidden);
  
-+		// VSCodroid: a panel shown in a tall window after a short one comes back at the height it had before it,
++		// DarrenCode: a panel shown in a tall window after a short one comes back at the height it had before it,
 +		// and one the user hides in a tall window has no height to come back to.
 +		if (!this.shortWindow) {
 +			if (hidden) {
@@ -155,7 +155,7 @@ index 59ca3d9c..dede8f40 100644
  			return;
  		}
  
-+		// VSCodroid: a window turning short is acted on before the grid is sized, so the panel is hidden
++		// DarrenCode: a window turning short is acted on before the grid is sized, so the panel is hidden
 +		// at the size it had and that size is what the grid remembers for it; a window turning tall is
 +		// acted on after, because a panel shown into a grid that is still short is squeezed to its
 +		// minimum and the grid then gives the room it gains to the editor.
@@ -176,7 +176,7 @@ index 59ca3d9c..dede8f40 100644
 +	}
 +
 +	/**
-+	 * VSCodroid: the height the panel had when the window turned short, taken before anything is hidden: the
++	 * DarrenCode: the height the panel had when the window turned short, taken before anything is hidden: the
 +	 * live height of a panel that is showing, the height an earlier short window kept for one that is closed,
 +	 * or else the grid's memory of it. A panel that stays in a short window, because it holds the focus or
 +	 * because it was shown there, is squeezed to its minimum, and the grid gives the room the window gains to
@@ -198,7 +198,7 @@ index 59ca3d9c..dede8f40 100644
 +	}
 +
 +	/**
-+	 * VSCodroid: gives a panel that stayed in the short window back the height it had, capped at 70% of the
++	 * DarrenCode: gives a panel that stayed in the short window back the height it had, capped at 70% of the
 +	 * window it comes back to, which may be a different one after a turn. One the grid put away comes back at its
 +	 * size already and is left alone, and one that is closed keeps the memory for when it is next shown. A panel
 +	 * that was maximized in the meantime gets it as the height it returns to when it is un-maximized.
@@ -229,7 +229,7 @@ index 59ca3d9c..dede8f40 100644
 +	}
 +
 +	/**
-+	 * VSCodroid: a panel below the editor cannot shrink under 77px, so in a short window it left the
++	 * DarrenCode: a panel below the editor cannot shrink under 77px, so in a short window it left the
 +	 * editor less than one line. The panel is taken out of the grid for as long as the window is short,
 +	 * unless it holds the focus: hiding a terminal the keyboard is typing into would take the keyboard
 +	 * down with it. Only the grid is touched; the layout state still says the panel is open, so it is

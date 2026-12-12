@@ -68,7 +68,7 @@ function fixture({ bridge = true, ready = false, accept = true, nativeGeneration
         isAuthPageCurrent(token, generation) { assert.equal(token, 'session'); return generation === nativeGeneration; },
         registerAuthCallback(...args) { calls.push(args); return typeof accept === 'function' ? accept(...args) : accept; },
     };
-    if (ready) window.__vscodroid = { authToken: 'session', pageGeneration: 7 };
+    if (ready) window.__darrencode = { authToken: 'session', pageGeneration: 7 };
     class Disposable {
         constructor() { this.disposables = []; }
         _register(value) { this.disposables.push(value); return value; }
@@ -99,12 +99,12 @@ function fixture({ bridge = true, ready = false, accept = true, nativeGeneration
 
 {
     const { provider, calls, window } = fixture({ ready: true });
-    const callback = provider.create({ scheme: 'vscodroid', authority: 'example.test' });
+    const callback = provider.create({ scheme: 'darrencode', authority: 'example.test' });
     const query = new URLSearchParams(callback.query);
     assert.equal(calls.length, 1, 'create must register its actual minted identity before returning');
     assert.equal(calls[0][0], query.get('vscode-reqid'));
-    assert.equal(calls[0][1], query.get('vscodroid-nonce'));
-    assert.equal(calls[0][2], window.__vscodroidCallbackDocumentId);
+    assert.equal(calls[0][1], query.get('darrencode-nonce'));
+    assert.equal(calls[0][2], window.__darrencodeCallbackDocumentId);
     assert.equal(calls[0][3], 7);
     assert.equal(calls[0][4], 'session');
 }
@@ -113,32 +113,32 @@ function fixture({ bridge = true, ready = false, accept = true, nativeGeneration
     const callbacks = Array.from({ length: 32 }, () => provider.create({ authority: 'example.test' }));
     assert.equal(calls.length, 0);
     assert.throws(() => provider.create(), /Too many pending sign-in requests/);
-    window.__vscodroid = { authToken: 'session', pageGeneration: 9, authCallbacksReady: true };
-    window.dispatchEvent({ type: 'vscodroid-bridge-ready', detail: { id: '999', nonce: 'chosen' } });
+    window.__darrencode = { authToken: 'session', pageGeneration: 9, authCallbacksReady: true };
+    window.dispatchEvent({ type: 'darrencode-bridge-ready', detail: { id: '999', nonce: 'chosen' } });
     assert.equal(calls.length, 32);
     for (let index = 0; index < 32; index++) {
         const query = new URLSearchParams(callbacks[index].query);
         assert.equal(calls[index][0], query.get('vscode-reqid'));
-        assert.equal(calls[index][1], query.get('vscodroid-nonce'));
-        assert.equal(calls[index][2], window.__vscodroidCallbackDocumentId);
+        assert.equal(calls[index][1], query.get('darrencode-nonce'));
+        assert.equal(calls[index][2], window.__darrencodeCallbackDocumentId);
         assert.equal(calls[index][3], 9);
     }
-    window.dispatchEvent({ type: 'vscodroid-bridge-ready' });
+    window.dispatchEvent({ type: 'darrencode-bridge-ready' });
     assert.equal(calls.length, 32, 'repeated ready events must not duplicate registrations');
     provider.dispose();
-    assert.equal(listeners.has('vscodroid-bridge-ready'), false);
+    assert.equal(listeners.has('darrencode-bridge-ready'), false);
 }
 {
     const { provider, calls, window } = fixture({ accept: false });
     provider.create({ authority: 'example.test' });
-    window.__vscodroid = { authToken: 'session', pageGeneration: 10, authCallbacksReady: true };
-    window.dispatchEvent({ type: 'vscodroid-bridge-ready' });
-    assert.equal(window.__vscodroid.authCallbacksReady, false,
+    window.__darrencode = { authToken: 'session', pageGeneration: 10, authCallbacksReady: true };
+    window.dispatchEvent({ type: 'darrencode-bridge-ready' });
+    assert.equal(window.__darrencode.authCallbacksReady, false,
         'a swallowed event-listener exception must explicitly refuse bootstrap completion');
     assert.equal(calls.length, 1);
     window.AndroidBridge.registerAuthCallback = (...args) => { calls.push(args); return true; };
-    window.__vscodroid.authCallbacksReady = true;
-    window.dispatchEvent({ type: 'vscodroid-bridge-ready' });
+    window.__darrencode.authCallbacksReady = true;
+    window.dispatchEvent({ type: 'darrencode-bridge-ready' });
     assert.equal(calls.length, 2, 'a refused queued identity must remain available for a later flush');
     assert.equal(calls[1][0], calls[0][0]);
     assert.equal(calls[1][1], calls[0][1]);
@@ -146,7 +146,7 @@ function fixture({ bridge = true, ready = false, accept = true, nativeGeneration
 {
     const { provider, calls, delivered, storage } = fixture({ ready: true, accept: false });
     assert.throws(() => provider.create({ authority: 'example.test' }), /could not register/);
-    storage.set('vscode-web.url-callbacks[1]', '{"scheme":"vscodroid","authority":"example.test"}');
+    storage.set('vscode-web.url-callbacks[1]', '{"scheme":"darrencode","authority":"example.test"}');
     provider.checkCallbacks();
     assert.equal(delivered.length, 0, 'a refused create must not leave a pending consumer');
     assert.equal(calls.length, 1);
@@ -164,16 +164,16 @@ function fixture({ bridge = true, ready = false, accept = true, nativeGeneration
 {
     const first = fixture({ ready: true });
     const second = fixture({ ready: true });
-    const documentId = first.window.__vscodroidCallbackDocumentId;
+    const documentId = first.window.__darrencodeCallbackDocumentId;
     assert.match(documentId, /^[0-9a-f]{32}$/, 'the actual provider must own an immutable document identity');
-    assert.notEqual(documentId, second.window.__vscodroidCallbackDocumentId);
-    assert.throws(() => { first.window.__vscodroidCallbackDocumentId = 'chosen'; }, TypeError);
-    assert.throws(() => Object.defineProperty(first.window, '__vscodroidCallbackDocumentId', { value: 'chosen' }), TypeError);
+    assert.notEqual(documentId, second.window.__darrencodeCallbackDocumentId);
+    assert.throws(() => { first.window.__darrencodeCallbackDocumentId = 'chosen'; }, TypeError);
+    assert.throws(() => Object.defineProperty(first.window, '__darrencodeCallbackDocumentId', { value: 'chosen' }), TypeError);
     first.provider.dispose();
-    assert.equal(first.window.__vscodroidCallbackDocumentId, documentId);
+    assert.equal(first.window.__darrencodeCallbackDocumentId, documentId);
 }
-const pageScripts = fs.readFileSync(path.join(root, 'android/app/src/main/kotlin/com/vscodroid/MainActivityPageScripts.kt'), 'utf8');
-const activity = fs.readFileSync(path.join(root, 'android/app/src/main/kotlin/com/vscodroid/MainActivity.kt'), 'utf8');
+const pageScripts = fs.readFileSync(path.join(root, 'android/app/src/main/kotlin/com/darrencode/MainActivityPageScripts.kt'), 'utf8');
+const activity = fs.readFileSync(path.join(root, 'android/app/src/main/kotlin/com/darrencode/MainActivity.kt'), 'utf8');
 const injection = pageScripts.slice(pageScripts.indexOf('internal fun MainActivity.injectBridgeToken()'))
     .match(/targetView\.evaluateJavascript\("""([\s\S]*?)"""\.trimIndent\(\)\)/);
 assert.ok(injection, 'the real bridge bootstrap script was not found');
@@ -207,7 +207,7 @@ for (const change of [
     provider.create({ authority: 'example.test' });
     change(window);
     assert.equal(vm.runInNewContext(bootstrap, context), null);
-    assert.equal(window.__vscodroid, undefined, 'an unowned document must never receive the token');
+    assert.equal(window.__darrencode, undefined, 'an unowned document must never receive the token');
     assert.equal(calls.length, 0);
 }
 const callbackMatch = activity.slice(activity.indexOf('private fun handleExtensionCallback('))
@@ -219,17 +219,17 @@ function delivery(documentId, generation, code) {
         .replaceAll('$generation', String(generation))
         .replaceAll('$origin', JSON.stringify('http://127.0.0.1:13337'))
         .replaceAll('$key', JSON.stringify('vscode-web.url-callbacks[1]'))
-        .replaceAll('$value', JSON.stringify(JSON.stringify({ scheme: 'vscodroid', authority: 'example.test', query: 'code=' + code })));
+        .replaceAll('$value', JSON.stringify(JSON.stringify({ scheme: 'darrencode', authority: 'example.test', query: 'code=' + code })));
 }
 const pageA = fixture({ ready: true });
 pageA.provider.create({ authority: 'example.test' });
-const documentA = pageA.window.__vscodroidCallbackDocumentId;
+const documentA = pageA.window.__darrencodeCallbackDocumentId;
 const callbackA = delivery(documentA, 7, 'A');
 {
     const page = fixture({ ready: true });
     page.provider.create({ authority: 'example.test' });
     page.context.localStorage.setItem = () => { throw new Error('storage unavailable'); };
-    const script = delivery(page.window.__vscodroidCallbackDocumentId, 7, 'retry');
+    const script = delivery(page.window.__darrencodeCallbackDocumentId, 7, 'retry');
     assert.equal(vm.runInNewContext(script, page.context), false, 'a failed write must report no delivery');
     assert.equal(page.writes.length, 0);
     assert.equal(page.delivered.length, 0);
@@ -240,7 +240,7 @@ function replacementPage() {
     const created = page.provider.create({ authority: 'example.test' });
     assert.equal(new URLSearchParams(created.query).get('vscode-reqid'), '1');
     assert.equal(vm.runInNewContext(bootstrap, page.context), null);
-    assert.equal(page.window.__vscodroid, undefined, 'stale bootstrap wrote into its replacement');
+    assert.equal(page.window.__darrencode, undefined, 'stale bootstrap wrote into its replacement');
     return page;
 }
 {
@@ -250,7 +250,7 @@ function replacementPage() {
     assert.equal(pageB.writes.length, 0, 'an old callback must not write into the replacement document');
     assert.equal(pageB.delivered.length, 0, 'an old callback must not consume the replacement pending id');
     assert.equal(JSON.stringify(vm.runInNewContext(bootstrap.replaceAll('pageGeneration = 7', 'pageGeneration = 8').replaceAll('return [7,', 'return [8,').replaceAll('isAuthPageCurrent("session", 7)', 'isAuthPageCurrent("session", 8)'), pageB.context)), '[8,true]');
-    const callbackB = delivery(pageB.window.__vscodroidCallbackDocumentId, 8, 'B');
+    const callbackB = delivery(pageB.window.__darrencodeCallbackDocumentId, 8, 'B');
     assert.equal(vm.runInNewContext(callbackB, pageB.context), true, 'a written callback must report delivery');
     pageB.provider.checkCallbacks();
     assert.equal(pageB.delivered.length, 1, 'the replacement document must retain its genuine pending request');
@@ -262,8 +262,8 @@ function replacementPage() {
 }
 {
     const pageB = replacementPage();
-    pageB.window.__vscodroid = { authToken: 'session', pageGeneration: 7 };
-    const mutableOnly = callbackA.replace(/^\s*if \(window\.__vscodroidCallbackDocumentId !==.*\n/m, '');
+    pageB.window.__darrencode = { authToken: 'session', pageGeneration: 7 };
+    const mutableOnly = callbackA.replace(/^\s*if \(window\.__darrencodeCallbackDocumentId !==.*\n/m, '');
     assert.notEqual(mutableOnly, callbackA, 'the control must remove the immutable document guard');
     vm.runInNewContext(mutableOnly, pageB.context);
     pageB.provider.checkCallbacks();
@@ -274,7 +274,7 @@ function replacementPage() {
 {
     const pageB = fixture({ nativeGeneration: 8, accept: (_id, _nonce, _documentId, generation) => generation === 8 });
     assert.equal(vm.runInNewContext(bootstrap, pageB.context), null);
-    assert.equal(pageB.window.__vscodroid, undefined);
+    assert.equal(pageB.window.__darrencode, undefined);
     const callback = pageB.provider.create({ authority: 'example.test' });
     assert.equal(pageB.calls.length, 0, 'replacement issuance used stale metadata');
     const fresh = bootstrap.replaceAll('pageGeneration = 7', 'pageGeneration = 8')
@@ -284,7 +284,7 @@ function replacementPage() {
     assert.equal(pageB.calls.length, 1);
     assert.equal(pageB.calls[0][0], new URLSearchParams(callback.query).get('vscode-reqid'));
     assert.equal(pageB.calls[0][3], 8);
-    vm.runInNewContext(delivery(pageB.window.__vscodroidCallbackDocumentId, 8, 'fresh'), pageB.context);
+    vm.runInNewContext(delivery(pageB.window.__darrencodeCallbackDocumentId, 8, 'fresh'), pageB.context);
     pageB.provider.checkCallbacks();
     assert.equal(pageB.delivered.length, 1, 'early replacement issuance was not retained');
     assert.equal(pageB.delivered[0].query, 'code=fresh');
@@ -302,7 +302,7 @@ for (const options of [
     { path: '/literal%2Fsegment', query: 'state=space+plus%2B', fragment: 'space + %25' },
 ]) {
     const { provider } = fixture({ ready: true });
-    const callback = provider.create({ scheme: 'vscodroid', authority: 'example.test', ...options });
+    const callback = provider.create({ scheme: 'darrencode', authority: 'example.test', ...options });
     const storage = new Map();
     const initialHref = 'http://127.0.0.1:13337/callback?' + callback.query;
     const window = { location: { href: initialHref } };
@@ -336,15 +336,15 @@ for (const options of [
 }
 {
     // Golden pair shared with AuthCallbackSecretTest.kt: the exact payload built
-    // by callback.html for a callback URL carrying vscodroid-nonce, and the exact
-    // stored value callbackUriJson writes after stripping vscodroid-nonce.
+    // by callback.html for a callback URL carrying darrencode-nonce, and the exact
+    // stored value callbackUriJson writes after stripping darrencode-nonce.
     const goldenNonce = '9f2c' + 'a'.repeat(28);
-    const goldenPayload = '{"id":"1","uri":{"scheme":"vscodroid","authority":"example.test","path":"/auth","query":"code=golden-code&state=xyz&vscodroid-nonce=' + goldenNonce + '","fragment":"done"}}';
-    const goldenStoredValue = '{"scheme":"vscodroid","authority":"example.test","path":"/auth","query":"code=golden-code&state=xyz","fragment":"done"}';
+    const goldenPayload = '{"id":"1","uri":{"scheme":"darrencode","authority":"example.test","path":"/auth","query":"code=golden-code&state=xyz&darrencode-nonce=' + goldenNonce + '","fragment":"done"}}';
+    const goldenStoredValue = '{"scheme":"darrencode","authority":"example.test","path":"/auth","query":"code=golden-code&state=xyz","fragment":"done"}';
 
     const goldenWindow = {
         location: {
-            href: 'http://127.0.0.1:13337/callback?vscode-reqid=1&vscode-scheme=vscodroid&vscode-authority=example.test&vscode-path=%2Fauth&vscode-query=state%3Dxyz%26vscodroid-nonce%3D' + goldenNonce + '&vscode-fragment=done&code=golden-code',
+            href: 'http://127.0.0.1:13337/callback?vscode-reqid=1&vscode-scheme=darrencode&vscode-authority=example.test&vscode-path=%2Fauth&vscode-query=state%3Dxyz%26darrencode-nonce%3D' + goldenNonce + '&vscode-fragment=done&code=golden-code',
         },
     };
     goldenWindow.top = goldenWindow;
@@ -358,9 +358,9 @@ for (const options of [
     assert.equal(relayedPayload, goldenPayload, 'callback.html must build the exact golden payload expected by Kotlin');
 
     const page = fixture({ ready: true });
-    page.provider.create({ scheme: 'vscodroid', authority: 'example.test', path: '/auth', query: 'state=xyz', fragment: 'done' });
+    page.provider.create({ scheme: 'darrencode', authority: 'example.test', path: '/auth', query: 'state=xyz', fragment: 'done' });
     const goldenDelivery = callbackMatch[1]
-        .replaceAll('$quotedDocumentId', JSON.stringify(page.window.__vscodroidCallbackDocumentId))
+        .replaceAll('$quotedDocumentId', JSON.stringify(page.window.__darrencodeCallbackDocumentId))
         .replaceAll('$generation', '7')
         .replaceAll('$origin', JSON.stringify('http://127.0.0.1:13337'))
         .replaceAll('$key', JSON.stringify('vscode-web.url-callbacks[1]'))

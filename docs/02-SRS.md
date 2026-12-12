@@ -1,6 +1,6 @@
 # Software Requirements Specification (SRS)
 
-**Project**: VSCodroid
+**Project**: DarrenCode
 **Version**: 1.0-draft
 **Date**: 2026-02-10
 **Standard Reference**: IEEE 830 (adapted)
@@ -11,11 +11,11 @@
 
 ### 1.1 Purpose
 
-This document specifies the functional and non-functional requirements for VSCodroid, a port of Visual Studio Code to Android. It serves as the contract between product vision and implementation.
+This document specifies the functional and non-functional requirements for DarrenCode, a port of Visual Studio Code to Android. It serves as the contract between product vision and implementation.
 
 ### 1.2 Scope
 
-VSCodroid is a standalone Android application that runs VS Code locally on Android devices. It consists of a Kotlin native shell, a WebView-based VS Code frontend, and a Node.js-based VS Code server backend.
+DarrenCode is a standalone Android application that runs VS Code locally on Android devices. It consists of a Kotlin native shell, a WebView-based VS Code frontend, and a Node.js-based VS Code server backend.
 
 ### 1.3 Definitions
 
@@ -27,11 +27,11 @@ See [Glossary](./11-GLOSSARY.md).
 
 ### 2.1 Product Perspective
 
-VSCodroid is a standalone Android application that brings VS Code to mobile devices. It is built from [Code - OSS](https://github.com/microsoft/vscode) (the MIT-licensed VS Code source) directly: `scripts/build-vscode-oss.sh` clones that source at the commit pinned in `VSCODE_COMMIT` (the tag it belonged to is recorded in `VSCODE_VERSION`), applies the unified diffs in `patches/`, and builds the `vscode-reh-web-linux-arm64` target, which serves the workbench over HTTP and WebSocket. VSCodroid adds a native Android shell (Kotlin) that hosts the VS Code web client in a WebView and manages a bundled Node.js process that runs the VS Code server, all on localhost.
+DarrenCode is a standalone Android application that brings VS Code to mobile devices. It is built from [Code - OSS](https://github.com/microsoft/vscode) (the MIT-licensed VS Code source) directly: `scripts/build-vscode-oss.sh` clones that source at the commit pinned in `VSCODE_COMMIT` (the tag it belonged to is recorded in `VSCODE_VERSION`), applies the unified diffs in `patches/`, and builds the `vscode-reh-web-linux-arm64` target, which serves the workbench over HTTP and WebSocket. DarrenCode adds a native Android shell (Kotlin) that hosts the VS Code web client in a WebView and manages a bundled Node.js process that runs the VS Code server, all on localhost.
 
 Building from source rather than adapting a pre-built server is a licence constraint, not a preference: the server artifact on Microsoft's update CDN is published under terms that do not permit modifying and redistributing it, so `scripts/verify-server-tree.py` fails any tree whose `LICENSE.txt` is not the MIT one. [code-server](https://github.com/coder/code-server) was evaluated as a base and is not used; none of its patches are carried here.
 
-VSCodroid is NOT a cloud IDE, a Termux wrapper, or a custom editor. It is the actual VS Code codebase running locally on the device.
+DarrenCode is NOT a cloud IDE, a Termux wrapper, or a custom editor. It is the actual VS Code codebase running locally on the device.
 
 ### 2.2 Product Functions (High-Level)
 
@@ -95,7 +95,7 @@ VSCodroid is NOT a cloud IDE, a Termux wrapper, or a custom editor. It is the ac
 | FR-FS-02 | System SHALL support create, rename, delete, move operations on files and folders | P0 | M1 |
 | FR-FS-03 | System SHALL default the workspace to `filesDir/projects`, internal storage, on a new install, and SHALL keep `getExternalFilesDir(null)/projects` for an install that already has that directory or whose `~/projects` link points there (`Environment.getProjectsDir`), except on Android 10, where it never follows that directory because any app holding the storage permission can create it there. Shared storage cannot hold a symbolic link, which broke `npm install` there. Both are app-private in the sense that matters here, no storage permission reaches either; both are wiped by Clear Data, and the shared-storage one is reachable over MTP on some devices | P0 | M0 |
 | FR-FS-04 | System SHALL support opening folders as workspace root | P0 | M1 |
-| FR-FS-05 | System SHALL support multi-root workspaces. A `.code-workspace` opens, survives a relaunch and is written back when it sits in a device folder (`workbenchTarget`, `workbenchUrl`, `MainActivity`). Two limits are deliberate and neither is a defect to file: the Android picker cannot select one, because it is `ACTION_OPEN_DOCUMENT_TREE` and that returns a directory only; and roots spanning two device folders are not synchronised simultaneously, because exactly one folder is watched at a time (`watchedSafFolder`, `SafSyncEngine.startWatching`). A root outside any copied device folder does not resolve, and the workbench draws it in the warning colour with a `!`; a root inside a second previously copied device folder resolves in `saf-mirrors/`, so `MainActivity` shows `saf_workspace_multiple_folders` once per workspace generation when `publishWorkspaceRoots` spans two or more device-folder copies, telling the user that edits in the unwatched copies stay inside VSCodroid until those folders are opened directly. This row read as unqualified until 2026-08-30, when the shell could not name a workspace at all | P2 | M2 |
+| FR-FS-05 | System SHALL support multi-root workspaces. A `.code-workspace` opens, survives a relaunch and is written back when it sits in a device folder (`workbenchTarget`, `workbenchUrl`, `MainActivity`). Two limits are deliberate and neither is a defect to file: the Android picker cannot select one, because it is `ACTION_OPEN_DOCUMENT_TREE` and that returns a directory only; and roots spanning two device folders are not synchronised simultaneously, because exactly one folder is watched at a time (`watchedSafFolder`, `SafSyncEngine.startWatching`). A root outside any copied device folder does not resolve, and the workbench draws it in the warning colour with a `!`; a root inside a second previously copied device folder resolves in `saf-mirrors/`, so `MainActivity` shows `saf_workspace_multiple_folders` once per workspace generation when `publishWorkspaceRoots` spans two or more device-folder copies, telling the user that edits in the unwatched copies stay inside DarrenCode until those folders are opened directly. This row read as unqualified until 2026-08-30, when the shell could not name a workspace at all | P2 | M2 |
 | FR-FS-06 | System SHOULD support accessing files from external storage via SAF | P2 | M4 |
 | FR-FS-07 | System SHALL handle file watching for external changes | P1 | M1 |
 
@@ -161,10 +161,10 @@ VSCodroid is NOT a cloud IDE, a Termux wrapper, or a custom editor. It is the ac
 | FR-DEV-04 | System SHALL bundle bash in APK | P0 | M1 |
 | FR-DEV-04a | System SHALL bundle tmux in APK as a standalone tool. The editor's terminals are not wrapped in it: the default profile `FirstRunSetup` writes points at bash, and each terminal spawns bash directly through node-pty on a real PTY. The phantom-process saving comes from running the Extension Host and ptyHost as `worker_thread`s | P1 | M1 |
 | FR-DEV-05 | System SHALL deliver Ruby, Java 25, C/C++ and Codex toolchains as on-demand asset packs. Delivery is not Play-only: `ToolchainManager` reads the installing package name and, for any install that did not come from Play, downloads the same toolchains as ZIPs over HTTPS from this project's GitHub Releases, verified against a published sha256 manifest | P2 | M3 |
-| FR-DEV-06 | A package manager CLI (`vscodroid pkg`) is not built. No such command exists in the app or on the device; additional packages are the user's own business through the terminal. The design it would start from is `docs/04-TECHNICAL_SPEC.md` §8, and it sits on the post-release roadmap | P2 | Post-release |
-| FR-DEV-07 | Prompting for a toolchain by file type is out of scope: nothing watches which files are opened. Discovery is by the welcome walkthrough, which names Ruby, Java 25 and C/C++ and points at the picker, and by the title bar's Run button, which offers the toolchain a Ruby, Java, C or C++ file needs when it is missing, on a tap and not by watching files. The picker is also reachable from the app icon's **Manage toolchains** shortcut and from the **VSCodroid: Manage Toolchains** command | P3 | M3 |
+| FR-DEV-06 | A package manager CLI (`darrencode pkg`) is not built. No such command exists in the app or on the device; additional packages are the user's own business through the terminal. The design it would start from is `docs/04-TECHNICAL_SPEC.md` §8, and it sits on the post-release roadmap | P2 | Post-release |
+| FR-DEV-07 | Prompting for a toolchain by file type is out of scope: nothing watches which files are opened. Discovery is by the welcome walkthrough, which names Ruby, Java 25 and C/C++ and points at the picker, and by the title bar's Run button, which offers the toolchain a Ruby, Java, C or C++ file needs when it is missing, on a tap and not by watching files. The picker is also reachable from the app icon's **Manage toolchains** shortcut and from the **DarrenCode: Manage Toolchains** command | P3 | M3 |
 | FR-DEV-08 | System SHALL provide Language Picker UI during first-run for selecting toolchains to install | P1 | M3 |
-| FR-DEV-09 | System SHALL allow installing additional toolchains later from the app icon's **Manage toolchains** launcher shortcut (`SplashActivity.publishToolchainShortcut`), matching FR-DEV-07 above, or from the Command Palette entry **VSCodroid: Manage Toolchains**, which the bundled SAF bridge extension registers and which sends the `openToolchainSettings` bridge command. There is still no Settings entry, and `ToolchainActivity` is not exported | P2 | M3 |
+| FR-DEV-09 | System SHALL allow installing additional toolchains later from the app icon's **Manage toolchains** launcher shortcut (`SplashActivity.publishToolchainShortcut`), matching FR-DEV-07 above, or from the Command Palette entry **DarrenCode: Manage Toolchains**, which the bundled SAF bridge extension registers and which sends the `openToolchainSettings` bridge command. There is still no Settings entry, and `ToolchainActivity` is not exported | P2 | M3 |
 
 ### 3.8 Application Lifecycle (FR-LIFE)
 
@@ -208,7 +208,7 @@ VSCodroid is NOT a cloud IDE, a Termux wrapper, or a custom editor. It is the ac
 | NFR-RES-06 | Battery drain during active session | < 15% per hour | P2 |
 | NFR-RES-06a | Battery drain during idle session (foreground, no input) | < 5% per hour | P2 |
 | NFR-RES-07 | V8 heap limit (default) | An eighth of device RAM, held between 256 MB and 768 MB | P1 |
-| NFR-RES-07a | V8 heap limit (user override) | Optional, set as `vscodroid.server.heapCeilingMb`; clamped to `min(RAM / 4, 1536 MB)` and never below 256 MB | P2 |
+| NFR-RES-07a | V8 heap limit (user override) | Optional, set as `darrencode.server.heapCeilingMb`; clamped to `min(RAM / 4, 1536 MB)` and never below 256 MB | P2 |
 
 > NFR-RES-03, the second half of NFR-RES-04, NFR-RES-05 and NFR-RES-07 carry measured
 > figures, not targets. Verify them against `assets/process-monitor.js`, the AAB itself,
@@ -370,7 +370,7 @@ Detailed in [API Spec § Android Bridge API](./05-API_SPEC.md#2-a-android-bridge
 | Data | Location | Backup |
 |------|----------|--------|
 | User workspace files | App-private storage or SAF-accessed external | User responsibility |
-| VS Code settings | App-private storage / .vscodroid/ | Sync via Settings Sync extension |
+| VS Code settings | App-private storage / .darrencode/ | Sync via Settings Sync extension |
 | Installed extensions | App-private storage | Re-downloadable |
 | Git config & SSH keys | App-private storage ~/ | User responsibility |
 | On-demand toolchains | App-private storage | Re-downloadable |
@@ -379,7 +379,7 @@ Detailed in [API Spec § Android Bridge API](./05-API_SPEC.md#2-a-android-bridge
 
 | Data | Location | Clearable |
 |------|----------|-----------|
-| WebView cache | App cache directory, `webview_vscodroid` | Dropped by the app on the first launch after each update (`MainActivity.dropCacheLeftByEarlierBuild`); otherwise only through Android's own Clear cache or Clear storage, since `VSCodroid: Clear Caches` does not reach it |
+| WebView cache | App cache directory, `webview_darrencode` | Dropped by the app on the first launch after each update (`MainActivity.dropCacheLeftByEarlierBuild`); otherwise only through Android's own Clear cache or Clear storage, since `DarrenCode: Clear Caches` does not reach it |
 | Extension marketplace cache | App cache directory | Yes |
 | Node.js module cache | App-private node_modules | Yes |
 
@@ -410,7 +410,7 @@ Detailed in [API Spec § Android Bridge API](./05-API_SPEC.md#2-a-android-bridge
 
 - [ ] Extra Key Row visible above soft keyboard
 - [ ] Ctrl+S, Ctrl+P, Ctrl+Shift+P work via Extra Key Row
-- [ ] Copy/paste works between VSCodroid and other apps
+- [ ] Copy/paste works between DarrenCode and other apps
 - [ ] App works in portrait, landscape, split-screen
 - [ ] App recovers from WebView crash within 5 seconds
 - [ ] Android back button navigates correctly

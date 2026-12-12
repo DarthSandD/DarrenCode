@@ -78,4 +78,4 @@ Use the relevant skill for tool procedures. Keep local tool and environment note
 
 Add conventions, style, and rules as you learn what works for this workspace.
 
-- Video: `ffmpeg`, `ffprobe`, and `vframes` are bash functions from `~/.vscodroid/ffmpeg.sh` (installed 2026-11-25). Details in MEMORY.md.
+- Video: `ffmpeg`, `ffprobe`, and `vframes` are bash functions from `~/.darrencode/ffmpeg.sh` (installed 2026-11-25). Details in MEMORY.md.

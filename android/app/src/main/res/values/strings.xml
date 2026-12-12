@@ -46,9 +46,9 @@
     <string name="setup_step_done">Done!</string>
     <!-- Shown once on the splash screen when the launch repair replaced the person's .bashrc, which opened with
          this app's first line and ended where a cut-short copy of ours would. What the file held is kept as
-         ~/.vscodroid/bashrc.before-repair and the sentence names it. A .bashrc a person edited is not replaced,
+         ~/.darrencode/bashrc.before-repair and the sentence names it. A .bashrc a person edited is not replaced,
          so this is not said for one. The paths are written out as they are typed in the terminal. -->
-    <string name="setup_bashrc_replaced">Your ~/.bashrc was cut short, so DarrenCode wrote a new one. The old text is saved as ~/.vscodroid/bashrc.before-repair.</string>
+    <string name="setup_bashrc_replaced">Your ~/.bashrc was cut short, so DarrenCode wrote a new one. The old text is saved as ~/.darrencode/bashrc.before-repair.</string>
     <string name="error_server_start">Failed to start development server</string>
     <string name="error_server_timeout">Server took too long to start</string>
 
@@ -75,7 +75,7 @@
          settings.json inside the editor, which is the surface this message is
          about to become reachable again, and a user who is not told which
          setting to look for has nothing to search on. -->
-    <string name="heap_override_suspended">The custom memory limit in settings.json was turned off after repeated crashes. Change vscodroid.server.heapCeilingMb and restart the app to try a different value.</string>
+    <string name="heap_override_suspended">The custom memory limit in settings.json was turned off after repeated crashes. Change darrencode.server.heapCeilingMb and restart the app to try a different value.</string>
     <string name="notice_editor_away_from_home">Your settings and sign-ins did not load because another app is using port %1$d. They are safe: close that app, tap Stop Server (or stop DarrenCode from its notification) and open DarrenCode again.</string>
     <!-- The figure is passed in rather than written here, and it is the
          SHORTFALL the refusal measured, not the size of the unpack: this asks
@@ -166,7 +166,7 @@
     <!-- Shown on the page, with the reload control, once the editor's renderer
          has died several times in a minute and the app stops reopening it. -->
     <string name="error_renderer_crash_loop">The editor closed unexpectedly several times in a row, so DarrenCode stopped reopening it. Your files and the server are untouched. Closing some other apps first makes this less likely.</string>
-    <string name="legal_disclaimer">DarrenCode is a fork of VSCodroid, built from the MIT-licensed Code - OSS source code.\nNot affiliated with or endorsed by Microsoft Corporation.\n\"Visual Studio Code\" and \"VS Code\" are trademarks of Microsoft.\nUses Open VSX extension registry, not Microsoft Marketplace.</string>
+    <string name="legal_disclaimer">DarrenCode is a fork of DarrenCode, built from the MIT-licensed Code - OSS source code.\nNot affiliated with or endorsed by Microsoft Corporation.\n\"Visual Studio Code\" and \"VS Code\" are trademarks of Microsoft.\nUses Open VSX extension registry, not Microsoft Marketplace.</string>
 
     <!-- About dialog -->
     <string name="about_title">About DarrenCode</string>
@@ -214,11 +214,11 @@
          that got there first, and the only thing the user needs is to stop tapping. -->
     <string name="toolchain_already_installing">That toolchain is already being installed.</string>
     <string name="toolchain_failed_internal">Install failed. The app log has the details.</string>
-    <!-- Shown when an install or a Remove is refused because ~/.vscodroid/toolchains.json, the list of what is
+    <!-- Shown when an install or a Remove is refused because ~/.darrencode/toolchains.json, the list of what is
          installed, holds text that is not a list. It may be a person's edit or the cut half of the real list,
          so the app does not write over it, and the sentence says what to do instead of sending the person to
          the log. -->
-    <string name="toolchain_failed_record">The toolchain list in ~/.vscodroid/toolchains.json is damaged. Rename that file and try again.</string>
+    <string name="toolchain_failed_record">The toolchain list in ~/.darrencode/toolchains.json is damaged. Rename that file and try again.</string>
     <!-- Shown when Remove did not take a toolchain away: a file it names could not be deleted, or the
          removal stopped on an error. Its own sentence rather than "Install failed",
          and the card stays on Remove, because the record still names the toolchain. -->

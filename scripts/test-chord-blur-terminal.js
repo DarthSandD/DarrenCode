@@ -14,7 +14,7 @@
  * The terminal script (`MainActivity.injectTerminalTypedCharacters`) sends a pending
  * composition at a field's blur, because xterm empties the field in its own blur handler.
  * At this blur it must not: the field still holds the chord's letter, and the word would go
- * out with it. The interceptor marks the field in `window.__vscodroidChordBlur` for the
+ * out with it. The interceptor marks the field in `window.__darrencodeChordBlur` for the
  * length of the blur, and the terminal script leaves that blur to xterm's own timer, which
  * runs after the text is put back. This runs the real scripts, extracted from the Kotlin
  * sources, against a small page with a model of xterm's composition send.
@@ -26,7 +26,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const ROOT = path.join(__dirname, '..', 'android/app/src/main/kotlin/com/vscodroid');
+const ROOT = path.join(__dirname, '..', 'android/app/src/main/kotlin/com/darrencode');
 
 /** The raw string in `setupModifierInterceptor()`, with its two Kotlin interpolations filled. */
 function extractInterceptor() {
@@ -40,7 +40,7 @@ function extractInterceptor() {
         .split('$keyLookup').join('{}')
         .split('$RELEASE_MODIFIERS_JS').join('function releaseModifiers() {}');
     assert.ok(!js.includes('$'), 'the interceptor gained a Kotlin interpolation this check cannot fill');
-    assert.ok(js.includes('__vscodroidChordBlur'), 'the interceptor no longer marks the blur its chord makes');
+    assert.ok(js.includes('__darrencodeChordBlur'), 'the interceptor no longer marks the blur its chord makes');
     return js;
 }
 
@@ -50,7 +50,7 @@ function extractTerminalScript() {
     const method = source.split('internal fun MainActivity.injectTerminalTypedCharacters()')[1];
     assert.ok(method, 'injectTerminalTypedCharacters() is gone from MainActivityPageScripts.kt');
     const js = method.split('"""')[1];
-    assert.ok(js.includes('__vscodroidChordBlur'), 'the terminal script no longer reads the chord\'s mark');
+    assert.ok(js.includes('__darrencodeChordBlur'), 'the terminal script no longer reads the chord\'s mark');
     return js;
 }
 
@@ -233,10 +233,10 @@ function chordOverComposingWord(p) {
     p.compose('h');
     p.compose('he');
     p.advance(0);
-    p.window.__vscodroid.ctrl = true;
+    p.window.__darrencode.ctrl = true;
     p.compose('hel');
     let marked = 'never blurred';
-    p.ta.addEventListener('blur', () => { marked = p.window.__vscodroidChordBlur === p.ta; });
+    p.ta.addEventListener('blur', () => { marked = p.window.__darrencodeChordBlur === p.ta; });
     p.advance(0);
     p.advance(100);
     return { marked };
@@ -259,17 +259,17 @@ row('the word goes out as it was before the chord\'s letter, and the chord after
 row('the mark is gone once the blur is over', () => {
     const p = page();
     chordOverComposingWord(p);
-    assert.equal(p.window.__vscodroidChordBlur, null);
+    assert.equal(p.window.__darrencodeChordBlur, null);
 });
 
 row('negative control: a terminal script that ignores the mark sends the chord\'s letter with the word', () => {
-    const p = page({ terminal: TERMINAL.replace('if (e.target === window.__vscodroidChordBlur) return;', '') });
+    const p = page({ terminal: TERMINAL.replace('if (e.target === window.__darrencodeChordBlur) return;', '') });
     chordOverComposingWord(p);
     assert.deepEqual(p.sent, ['hel']);
 });
 
 row('negative control: an interceptor that does not mark its blur sends the chord\'s letter with the word', () => {
-    const marking = 'if (untouched) window.__vscodroidChordBlur = box;';
+    const marking = 'if (untouched) window.__darrencodeChordBlur = box;';
     assert.ok(INTERCEPTOR.includes(marking), 'the interceptor marks its blur some other way; point this control at it');
     const p = page({ interceptor: INTERCEPTOR.replace(marking, '') });
     chordOverComposingWord(p);

@@ -15,7 +15,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "VSCodroid"
+rootProject.name = "DarrenCode"
 include(":app")
 
 // On-demand toolchain asset packs (Play Asset Delivery)

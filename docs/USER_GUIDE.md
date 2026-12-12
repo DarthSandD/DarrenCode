@@ -1,6 +1,6 @@
-# VSCodroid User Guide
+# DarrenCode User Guide
 
-A practical guide to using VSCodroid, the full VS Code IDE running natively on your Android device.
+A practical guide to using DarrenCode, the full VS Code IDE running natively on your Android device.
 
 ---
 
@@ -24,8 +24,8 @@ A practical guide to using VSCodroid, the full VS Code IDE running natively on y
 
 ### What Happens on First Open
 
-1. **Install**. Download from the [Play Store](https://play.google.com/store/apps/details?id=com.vscodroid) or [GitHub Releases](https://github.com/rmyndharis/VSCodroid/releases). The core download is roughly 210 MB (the APK on GitHub Releases is 219 MB), and you need about 800 MB free for the extraction that follows.
-2. **Binary extraction**. On first launch, VSCodroid extracts bundled tools (Node.js, Python, Git, Bash, and others) to internal storage. About 603 MB of files are unpacked, one file at a time behind a progress bar, so allow minutes rather than seconds on a slower device. They occupy more than that on disk, because the filesystem allocates every file and directory in whole blocks, and setup counts that allocation and adds a small margin: the ~800 MB above is what it insists on having free before it will start. It happens on the first launch and again after every app update or reinstall, because extraction follows the installed package's version and update timestamp rather than only what is already unpacked. An update needs far less free space than a fresh install (the app credits what it already holds, so roughly 230 MB for a complete tree rather than 800 MB), but it does re-copy the files and it does take minutes. A first run that is interrupted and retried with the same installed package is the one case that does not start over: files already the right size are left alone.
+1. **Install**. Download from the [Play Store](https://play.google.com/store/apps/details?id=com.darrencode) or [GitHub Releases](https://github.com/DarthSandD/DarrenCode/releases). The core download is roughly 210 MB (the APK on GitHub Releases is 219 MB), and you need about 800 MB free for the extraction that follows.
+2. **Binary extraction**. On first launch, DarrenCode extracts bundled tools (Node.js, Python, Git, Bash, and others) to internal storage. About 603 MB of files are unpacked, one file at a time behind a progress bar, so allow minutes rather than seconds on a slower device. They occupy more than that on disk, because the filesystem allocates every file and directory in whole blocks, and setup counts that allocation and adds a small margin: the ~800 MB above is what it insists on having free before it will start. It happens on the first launch and again after every app update or reinstall, because extraction follows the installed package's version and update timestamp rather than only what is already unpacked. An update needs far less free space than a fresh install (the app credits what it already holds, so roughly 230 MB for a complete tree rather than 800 MB), but it does re-copy the files and it does take minutes. A first run that is interrupted and retried with the same installed package is the one case that does not start over: files already the right size are left alone.
 3. **Language Picker**. A prompt asks "What do you code in?" with options for Ruby, Java and C/C++. It comes back at each launch until you answer it with Continue or Skip (a Continue that chose something counts once its downloads have ended, so if the app ends before they finish, the picker comes back at the next launch), and your answer is not final: touch and hold the app icon and pick **Manage toolchains** to add or remove them later. Whatever you select downloads there on the setup screen, one at a time; a download that fails is skipped and the rest continue. Skip goes straight to the editor.
 4. **Ready**. The VS Code editor loads with terminal, file explorer, and all bundled tools available immediately.
 
@@ -34,8 +34,8 @@ A practical guide to using VSCodroid, the full VS Code IDE running natively on y
 | Item | Path |
 |------|------|
 | Projects folder | `~/projects/` |
-| Extensions and editor data | `~/.vscodroid/` |
-| Settings on the **Remote** tab of Settings | `~/.vscodroid/data/Machine/settings.json` |
+| Extensions and editor data | `~/.darrencode/` |
+| Settings on the **Remote** tab of Settings | `~/.darrencode/data/Machine/settings.json` |
 | Settings and keybindings on the **User** tab | Inside the WebView's storage, not a file |
 | SSH keys | `~/.ssh/` |
 
@@ -45,7 +45,7 @@ All files are stored in the app's private sandbox. No root access is required.
 
 ## Editor Basics
 
-VSCodroid is VS Code. If you have used VS Code on desktop, everything works the same way.
+DarrenCode is VS Code. If you have used VS Code on desktop, everything works the same way.
 
 ### Opening Files and Folders
 
@@ -53,7 +53,7 @@ VSCodroid is VS Code. If you have used VS Code on desktop, everything works the 
   whether the folder is **On the device** or **In the app's storage**. Choose the
   second for projects inside the app: it opens a dialog that takes a path.
   Typing a path such as `/storage/emulated/0/...` or `/sdcard/...` into that
-  dialog reaches Documents, Downloads or an SD card, but VSCodroid holds no
+  dialog reaches Documents, Downloads or an SD card, but DarrenCode holds no
   storage permission, so Android shows it the folders there and hides every file
   another app saved in them. Such a folder opens with its subfolders and none of
   those files; the editor then says so in a dialog, once per folder each time its
@@ -61,7 +61,7 @@ VSCodroid is VS Code. If you have used VS Code on desktop, everything works the 
   Android 10 is stricter and denies the listing outright, so there the dialog
   says the folder does not exist and offers to create it: use the route below.
 - For a folder anywhere else on the device, choose **On the device** in that
-  question, or run **VSCodroid: Open Folder from Device**: tap the remote
+  question, or run **DarrenCode: Open Folder from Device**: tap the remote
   indicator at the left end of the status bar, tap the button in the empty
   Explorer, or use the Command Palette. It opens Android's folder picker; pick
   the folder and allow access, and the files other apps saved in it show as
@@ -73,7 +73,7 @@ VSCodroid is VS Code. If you have used VS Code on desktop, everything works the 
   is the exception: its picker also offers the top of the storage and the
   Download folder. Pick a project folder there as well, because the folder you
   grant is copied into the app. A USB drive
-  can be granted whole. **VSCodroid: Open Recent Folder**, in the same menu,
+  can be granted whole. **DarrenCode: Open Recent Folder**, in the same menu,
   lists the folders you have granted, with **Browse device...** at the end to
   add another.
 - A device folder is edited as a copy inside the app. The copy is read from the
@@ -89,10 +89,10 @@ VSCodroid is VS Code. If you have used VS Code on desktop, everything works the 
   `<name>.device-<time>`, in the editor and in the device folder (the name is
   cut first when it is too long to take the suffix). The check goes
   beyond the time and size the device folder reports: before replacing an
-  existing device file, VSCodroid reads its bytes and compares them with the
+  existing device file, DarrenCode reads its bytes and compares them with the
   version it last read or delivered. This also protects edits that keep the
   same time and size, including folders that report no times. If that comparison
-  cannot finish, the save waits inside VSCodroid. It checks up to 64 MB per opening
+  cannot finish, the save waits inside DarrenCode. It checks up to 64 MB per opening
   of retained local copies and reads the corresponding provider bytes before
   recording them as synchronized. A folder that
   reports no times cannot say which copy is newer when yours and the device
@@ -101,22 +101,22 @@ VSCodroid is VS Code. If you have used VS Code on desktop, everything works the 
   next save of the file keeps the other app's beside it. If the device folder's
   version cannot be copied, as can happen in a network folder while it is
   offline even when no other app changed the file, or when the device folder
-  reports that version as over 50 MiB, your save stays inside VSCodroid and a
-  notice says so. While the folder is open VSCodroid tries the save again by
+  reports that version as over 50 MiB, your save stays inside DarrenCode and a
+  notice says so. While the folder is open DarrenCode tries the save again by
   itself, at least every five minutes, and it goes through, without a second
   notice, once that version can be read or copied. If the folder reports file
   times, opening it again tries the save too; if that version cannot be read or
-  copied then either, saves of the file wait inside VSCodroid until an open can.
+  copied then either, saves of the file wait inside DarrenCode until an open can.
   If it reports none, opening it again leaves both versions as they are, as
-  above: VSCodroid goes on trying the save, and after VSCodroid restarts, your
+  above: DarrenCode goes on trying the save, and after DarrenCode restarts, your
   next save of the file sends it. Renaming the folder that holds the file, in
-  the editor, takes the save along: VSCodroid tries it at once under the new
+  the editor, takes the save along: DarrenCode tries it at once under the new
   name and, while that version still cannot be read or copied, goes on trying
   it there. In either kind of folder, an open that finds that version reported
-  as over 50 MiB keeps saves of the file inside VSCodroid until an open finds it
+  as over 50 MiB keeps saves of the file inside DarrenCode until an open finds it
   smaller.
   A save or a new file that the device folder refuses, or that cannot be sent
-  because the device folder is offline, stays inside VSCodroid with a notice and
+  because the device folder is offline, stays inside DarrenCode with a notice and
   is tried again the same way, and goes through without a second notice once the
   device folder takes it. When several files fail together, one notice names the
   first and counts the others.
@@ -127,9 +127,9 @@ VSCodroid is VS Code. If you have used VS Code on desktop, everything works the 
   yours is kept beside it as `<name>.local-<time>` (the name is cut first when it
   is too long to take the suffix), in the editor and in the device folder, the
   next time you open the folder. Until then a notice says the
-  file exists only inside VSCodroid. A file in the editor that you have not changed
-  since VSCodroid copied it, where the device now holds a folder, is not kept: the
-  folder replaces it; one that VSCodroid cannot tell from such a copy is kept
+  file exists only inside DarrenCode. A file in the editor that you have not changed
+  since DarrenCode copied it, where the device now holds a folder, is not kept: the
+  folder replaces it; one that DarrenCode cannot tell from such a copy is kept
   beside the folder in the editor only, with a notice, until you save it again.
   If you open a folder again while a large
   save to it is still being written, the open does not wait for it: it says
@@ -144,18 +144,18 @@ VSCodroid is VS Code. If you have used VS Code on desktop, everything works the 
   finished, and delete a deleted file again after the next open of the folder,
   which brings it back.
 - A file of a device folder that you delete in the editor is deleted in the
-  device folder too, unless the device folder's version is one VSCodroid has not
+  device folder too, unless the device folder's version is one DarrenCode has not
   read: another app may have changed it since you opened the folder or last
   saved the file, or opening the folder could not read it. Deletion requires
-  the provider bytes to match the version VSCodroid last read or delivered,
+  the provider bytes to match the version DarrenCode last read or delivered,
   even when its size and timestamp are unchanged. An unavailable read keeps
   the provider file. Such a file is kept in the device folder, and so is a folder holding
   it, or holding a file another app added since you opened the folder, that you
   delete from the terminal; a notice says so, and the file comes
   back into the editor the next time you open the folder. A folder you delete in
   the Explorer is deleted in the device folder a moment later, under the same
-  conditions: VSCodroid waits that moment to see whether the folder is being
-  renamed. When VSCodroid falls behind a large burst of changes, as a branch
+  conditions: DarrenCode waits that moment to see whether the folder is being
+  renamed. When DarrenCode falls behind a large burst of changes, as a branch
   switch or deleting thousands of files can make it, it compares its copy with
   the device folder and sends what it missed, deletions included; where it
   cannot, a notice says some changes may reach the device folder only when you
@@ -164,34 +164,34 @@ VSCodroid is VS Code. If you have used VS Code on desktop, everything works the 
   folder.
 - If opening a folder cannot list it or one of its subdirectories, saves and
   deletes of existing device documents under that directory are held back.
-  Your edits stay inside VSCodroid until you reopen the folder successfully
+  Your edits stay inside DarrenCode until you reopen the folder successfully
   and save again; the unread device version is kept.
-- A file that only VSCodroid's copy of a device folder holds, such as one made in
+- A file that only DarrenCode's copy of a device folder holds, such as one made in
   the terminal while the folder was closed, is put in the device folder the next
-  time you open it. Where VSCodroid cannot tell such a file from one deleted in
-  the device folder, it keeps the file inside VSCodroid rather than put a deleted
+  time you open it. Where DarrenCode cannot tell such a file from one deleted in
+  the device folder, it keeps the file inside DarrenCode rather than put a deleted
   file back, and a notice names the file, or the first of them and how many.
   That happens when its record of the folder is missing (for a file in a
   subdirectory that opening cannot list, at the first opening that can), and while a folder
   that has been empty at every opening still is, for a file older than the last
   opening (as `unzip` or `cp -p` leave its time). It also happens once after
-  an update from VSCodroid 1.10.1 or earlier: when a folder is opened for the
+  an update from DarrenCode 1.10.1 or earlier: when a folder is opened for the
   first time since (or, if that opening cannot list the whole folder, the first
-  time it can), a file that exists only in VSCodroid's copy, that has not changed
-  since VSCodroid last opened the folder or last sent a save to it, and that the
-  device folder does not list is kept inside VSCodroid, not sent, because it may
+  time it can), a file that exists only in DarrenCode's copy, that has not changed
+  since DarrenCode last opened the folder or last sent a save to it, and that the
+  device folder does not list is kept inside DarrenCode, not sent, because it may
   be a document someone deleted on the device. A file whose save or creation in
   the editor did not finish is sent. Save a kept file again in the editor to
   send it. In a folder with more than about 2,000 subfolders (not counting
-  folders such as `.git` and `node_modules`, which stay inside VSCodroid), a
+  folders such as `.git` and `node_modules`, which stay inside DarrenCode), a
   save in the subfolders furthest down is sent at the next opening, not at once,
   and a notice says so.
-- Device-folder copies stay inside VSCodroid after their folder permission is
-  removed. Use **VSCodroid: Manage Device Folder Storage** to see and remove them.
+- Device-folder copies stay inside DarrenCode after their folder permission is
+  removed. Use **DarrenCode: Manage Device Folder Storage** to see and remove them.
   Copies may contain files that never reached the device folder. Save anything
   needed elsewhere and stop terminals or other work using the copy before removal.
   Removing a copy asks for confirmation in the editor and in Android. A copy used
-  in the current session remains protected until VSCodroid restarts.
+  in the current session remains protected until DarrenCode restarts.
 - The Explorer and the title bar show a device folder under its own name. A
   folder opened in an earlier version is shown under a twelve-character code
   such as `8e440ff38c8e`, the name of its copy, and offers to reopen under its
@@ -204,15 +204,15 @@ VSCodroid is VS Code. If you have used VS Code on desktop, everything works the 
   folder you granted, because nothing outside a granted folder is reachable. Only
   one device folder is synced back to the device at a time: the one that holds
   the workspace file or, for a workspace file kept elsewhere, the first one it
-  lists. If a workspace spans more than one copied device folder, VSCodroid shows
-  a notice and edits in the other folders stay inside VSCodroid until you open
+  lists. If a workspace spans more than one copied device folder, DarrenCode shows
+  a notice and edits in the other folders stay inside DarrenCode until you open
   those folders directly.
 - Create new files with **Ctrl+N** or by right-clicking in the Explorer.
 - The default workspace is `~/projects/`. Create subdirectories there for each project.
 
 ### Trusting a Folder
 
-The first time you open a folder that VSCodroid has not opened before, it asks. Opening a folder
+The first time you open a folder that DarrenCode has not opened before, it asks. Opening a folder
 runs code from the files inside it, such as the editor and linter configuration of a project, and
 the editor does it without a prompt of its own, so the question comes first and names the folder.
 **Trust and open** opens it and remembers your answer for that folder and everything inside it.
@@ -227,7 +227,7 @@ nothing about the folder, so it asks again the next time.
 - A device folder is asked about right after you pick it, before anything is copied, so Cancel
   leaves no copy of it and leaves the editor as it was.
 - A trusted folder still runs its own configuration: the question is whether to open the folder at
-  all. VSCodroid does not offer a way to take a trust back; clearing the app's data does.
+  all. DarrenCode does not offer a way to take a trust back; clearing the app's data does.
 - It does not ask when you add a folder to the open workspace, about the folders a
   `.code-workspace` file lists (the file is judged by where it is), or when you open a single file.
 
@@ -255,7 +255,7 @@ Open the Command Palette (**Ctrl+Shift+P**) and run `Preferences: Open Settings 
 Settings you change on the **User** tab, the one Settings opens on, are kept by
 the editor inside the WebView's storage, not in a file. The tab labelled **Remote
 [127.0.0.1:13337]** (the port can differ on your device) edits
-`~/.vscodroid/data/Machine/settings.json`, the file VSCodroid writes its own
+`~/.darrencode/data/Machine/settings.json`, the file DarrenCode writes its own
 settings into. Key defaults:
 
 - Word wrap is on, in the editor and in the diff editor.
@@ -267,7 +267,7 @@ To edit settings as JSON, use the Command Palette: `Preferences: Open User Setti
 
 ### Text Size
 
-**VSCodroid: UI Scale**, in the Command Palette, sets the size of the whole interface: the side bar, tabs, menus, status bar, panels and editor together. It offers 100%, 110%, 125% and 150%, but only the sizes that keep the page at least 320 CSS pixels wide, so most phones go up to 110% or 125% and tablets to 150%. The room is checked against the screen when you choose a size and when the page loads, not when the window is resized, so entering split-screen at a large size can leave the page narrower than that until you choose a smaller one. The side bar closing by itself on a small screen goes by the screen's size and does not follow this size; set `vscodroid.layout.autoHideSideBar` to `on` to have it close at any size. The size is kept when the window reloads and when the app restarts. A size that does not take effect on your device is put back to 100%, and the command says so when you pick it.
+**DarrenCode: UI Scale**, in the Command Palette, sets the size of the whole interface: the side bar, tabs, menus, status bar, panels and editor together. It offers 100%, 110%, 125% and 150%, but only the sizes that keep the page at least 320 CSS pixels wide, so most phones go up to 110% or 125% and tablets to 150%. The room is checked against the screen when you choose a size and when the page loads, not when the window is resized, so entering split-screen at a large size can leave the page narrower than that until you choose a smaller one. The side bar closing by itself on a small screen goes by the screen's size and does not follow this size; set `darrencode.layout.autoHideSideBar` to `on` to have it close at any size. The size is kept when the window reloads and when the app restarts. A size that does not take effect on your device is put back to 100%, and the command says so when you pick it.
 
 To change the text in one place only, use the `editor.fontSize` and `terminal.integrated.fontSize` settings, which are remembered. **Increase Editor Font Size** in the Command Palette also works, but it is not bound to a key and it resets when the window reloads.
 
@@ -290,7 +290,7 @@ or put the keyboard away, and they all return along with the row.
 
 To hide the row altogether, for example while typing on a hardware keyboard, tap
 the remote indicator at the left end of the status bar and choose
-**VSCodroid: Toggle Extra Key Row**, or run it from the Command Palette. The row
+**DarrenCode: Toggle Extra Key Row**, or run it from the Command Palette. The row
 stays hidden, across restarts, until you run the command again.
 
 The row also steps away by itself once you type a character on a hardware keyboard,
@@ -428,7 +428,7 @@ held"). It is spoken again each time you swipe to another page, which is the onl
 announcement that the keys under your finger have changed.
 
 The keys on each page are defined in
-`android/app/src/main/kotlin/com/vscodroid/keyboard/KeyPageConfig.kt`, and the
+`android/app/src/main/kotlin/com/darrencode/keyboard/KeyPageConfig.kt`, and the
 trackpad's gears in `TrackpadGesture.kt` beside it.
 
 ### Common Keyboard Shortcuts
@@ -454,7 +454,7 @@ trackpad's gears in `TrackpadGesture.kt` beside it.
 
 ## Terminal
 
-Open the terminal with **Ctrl+`** or from the menu bar. VSCodroid includes a full terminal with real PTY support, so full-screen and interactive programs work natively: tmux, bash line editing, and the Node and Python REPLs.
+Open the terminal with **Ctrl+`** or from the menu bar. DarrenCode includes a full terminal with real PTY support, so full-screen and interactive programs work natively: tmux, bash line editing, and the Node and Python REPLs.
 
 ### Bundled Tools
 
@@ -496,8 +496,8 @@ The Extra Key Row is especially useful in the terminal:
 
 A file open in the editor runs from the play button in the editor's title bar.
 Python files get it from the Python extension. JavaScript, TypeScript, Ruby,
-Java, C, C++ and `.sh` or `.bash` files get **VSCodroid: Run File**, which saves
-the file and runs it in a terminal named *VSCodroid Run*; the next run replaces
+Java, C, C++ and `.sh` or `.bash` files get **DarrenCode: Run File**, which saves
+the file and runs it in a terminal named *DarrenCode Run*; the next run replaces
 that terminal. Header files and the other shells' scripts do not get it. A
 TypeScript file runs as `node file.ts`, which only removes type annotations, so
 one with an `enum` or an import that leaves out the `.ts` extension stops with
@@ -537,7 +537,7 @@ work:
 
 That covers the app's own storage, and nothing else. An install from before
 1.2.0 whose projects folder is still on shared storage, under
-`Android/data/com.vscodroid/files/projects` (see [Storage](#storage)), keeps
+`Android/data/com.darrencode/files/projects` (see [Storage](#storage)), keeps
 that folder, and a program or a Git hook stored there still cannot run. A
 folder under `~` that is not `~/projects` is under the app's own storage on
 such an install, and this works there.
@@ -552,7 +552,7 @@ starts then reaches your files, so a `python3` task can run `./a.out` or a
 script by its path.
 
 What it does not reach is a program an extension starts on its own, without a
-terminal: an extension's own copy of Git, or a language server. VSCodroid covers
+terminal: an extension's own copy of Git, or a language server. DarrenCode covers
 one kind of such start itself: a program built for Android, started by its full
 path with `spawn`, `execFile`, `spawnSync` or `execFileSync`, is handed to the
 system loader and given the terminal's program loader for whatever it starts in
@@ -583,15 +583,15 @@ To switch it off, open Settings, choose the tab labelled **Remote
 [127.0.0.1:13337]** (the port can differ on your device) and, under
 `terminal.integrated.env.linux`, replace the value of `LD_PRELOAD` with
 `null`. That tab edits the settings file this app owns, which is where
-VSCodroid writes the entry; the next terminal you open runs without it, and
+DarrenCode writes the entry; the next terminal you open runs without it, and
 your choice survives relaunches. The same `null` in the **User** tab, which is
 the one Settings opens on, does not switch it off: the app's own file outranks
 it.
 
 A preload of your own belongs in that tab too, for the same reason: an
 `LD_PRELOAD` you set in the **User** tab is replaced by the app's entry. To
-keep both, put your library after the path VSCodroid wrote, separated by a
-colon. VSCodroid leaves a value like that as you wrote it, so if a backup
+keep both, put your library after the path DarrenCode wrote, separated by a
+colon. DarrenCode leaves a value like that as you wrote it, so if a backup
 brings it to another Android user, such as a work profile, terminals there
 fail to start until you correct the paths in it.
 
@@ -599,7 +599,7 @@ fail to start until you correct the paths in it.
 
 ## Extensions
 
-VSCodroid uses the [Open VSX](https://open-vsx.org) extension registry. This is a free, open alternative to the Microsoft Marketplace. Most popular extensions are available.
+DarrenCode uses the [Open VSX](https://open-vsx.org) extension registry. This is a free, open alternative to the Microsoft Marketplace. Most popular extensions are available.
 
 ### Searching and Installing
 
@@ -615,14 +615,14 @@ Run **Extensions: Install from VSIX...** from the Command Palette
 (**Ctrl+Shift+P**) to install an extension you already hold as a `.vsix` file.
 
 The picker it opens is the editor's own, not Android's. It starts in your home
-folder, lists only files ending in `.vsix`, and shows only what VSCodroid can
+folder, lists only files ending in `.vsix`, and shows only what DarrenCode can
 see. A path typed into it reaches Downloads, Documents or an SD card, but a
 file the browser or another app saved there is hidden from it, for the same
 reason a folder opened there with **File > Open Folder** and **In the app's
 storage** shows none of those files. So bring the file inside first:
 
 1. Download the `.vsix` with the phone's browser.
-2. Run **VSCodroid: Open Folder from Device** and grant the folder it landed in;
+2. Run **DarrenCode: Open Folder from Device** and grant the folder it landed in;
    the file appears in the Explorer. Android does not grant the Download folder
    itself, which is where a browser usually saves, so first move the file into
    a folder of its own, such as a new one inside Download, with the phone's
@@ -637,7 +637,7 @@ storage** shows none of those files. So bring the file inside first:
 Signature checking plays no part in this. `extensions.verifySignature` decides
 downloads from Open VSX and nothing else; a VSIX is never checked for a
 signature whatever that setting says. What you do give up is the platform choice
-the marketplace makes for you: VSCodroid asks Open VSX for the Alpine ARM 64
+the marketplace makes for you: DarrenCode asks Open VSX for the Alpine ARM 64
 build of an extension that publishes one per platform, and a file you pick
 yourself gets no such help, so take the `alpine-arm64` one where the extension
 offers it (see [Extensions That Bundle a Compiled
@@ -648,20 +648,20 @@ the version.
 
 ### Pre-installed Extensions
 
-These extensions come bundled with VSCodroid:
+These extensions come bundled with DarrenCode:
 
 - **ESLint**: JavaScript/TypeScript linting
 - **Prettier**: code formatting
 - **Tailwind CSS IntelliSense**: Tailwind autocomplete
 - **Python**: Python language support
 
-VSCodroid also ships five of its own, which do not appear in the marketplace:
+DarrenCode also ships five of its own, which do not appear in the marketplace:
 the Get Started walkthrough, the Android bridge (device folders, the device
 browser, SSH keys and storage), **Serve on Network**, the process monitor
 in the status bar, and the editor menu entries that add Select All beside Cut,
 Copy and Paste.
 
-VSCodroid opens on the editor's own dark theme, and it is not the only one installed. Nineteen
+DarrenCode opens on the editor's own dark theme, and it is not the only one installed. Nineteen
 colour themes ship with it: the Dark and Light defaults with their Modern and high-contrast
 variants, plus Abyss, Kimbie Dark, Monokai, Monokai Dimmed, Quiet Light, Red, Solarized Dark,
 Solarized Light and Tomorrow Night Blue. Switch with **Preferences: Color Theme** in the Command
@@ -697,7 +697,7 @@ configured formatter is not available instead of falling back to the editor's bu
 
 ### Extension Webviews
 
-Extensions that use webview panels (such as theme configurators, documentation viewers, and AI assistants) render correctly in VSCodroid.
+Extensions that use webview panels (such as theme configurators, documentation viewers, and AI assistants) render correctly in DarrenCode.
 
 Webviews cannot load files from the folder you have open while a file or folder that holds sign-in secrets, such as `~/.npmrc`, `~/.config/git` or `~/.ssh`, is a link into it, also a link to a file that does not exist yet, which the first sign-in creates, because serving the folder would serve the secret with it; a Markdown preview there then shows no images. That holds for a folder in your projects folder and for a device folder alike. Open a folder that does not hold the linked file, or keep that file outside the projects folder and the device folders.
 
@@ -705,27 +705,27 @@ A webview reads the folder you have open and what the extensions and the editor 
 
 ### Jupyter Notebooks
 
-The Jupyter extension (`ms-toolsai.jupyter`) installs from the Extensions view like any other. It reaches a notebook kernel through a messaging add-on it carries only in builds for desktop systems, so VSCodroid supplies an Android build of that add-on.
+The Jupyter extension (`ms-toolsai.jupyter`) installs from the Extensions view like any other. It reaches a notebook kernel through a messaging add-on it carries only in builds for desktop systems, so DarrenCode supplies an Android build of that add-on.
 
 Notebooks run in a Python virtual environment. Create one in the terminal with `python3 -m venv .venv`, open a `.ipynb` file, choose **Select Kernel**, then **Python Environments...**, and pick that environment. If it does not have `ipykernel` yet, the extension installs it when the first cell runs, which takes about half a minute and needs a network connection. `ipykernel` depends on `psutil`, which PyPI has no Android build of; pip takes it from the prebuilt packages described in [Python Packages Written in C](#python-packages-written-in-c).
 
 If the extension offers to install `jupyter` and `notebook`, decline: that is a Jupyter server, whose dependencies cannot be built here and whose commands Android will not run from the app's storage.
 
-The Android build of that add-on is pointed at by `ZEROMQ_PREBUILD`, which every process VSCodroid starts inherits. A Node project of your own pinned to `zeromq` 5.x or 6.0.x picks it up too, which is what lets it load at all here. To run such a project against its own copy instead, clear the variable for that command: `ZEROMQ_PREBUILD= node app.js`.
+The Android build of that add-on is pointed at by `ZEROMQ_PREBUILD`, which every process DarrenCode starts inherits. A Node project of your own pinned to `zeromq` 5.x or 6.0.x picks it up too, which is what lets it load at all here. To run such a project against its own copy instead, clear the variable for that command: `ZEROMQ_PREBUILD= node app.js`.
 
 ### Google Antigravity
 
 The Google Antigravity extension (`Google.google-antigravity` on Open VSX) installs from the Extensions view
 like any other. When it first starts it downloads its engine into `~/.gemini`. Once you have turned its
-engine on (below), VSCodroid starts that engine for the
+engine on (below), DarrenCode starts that engine for the
 extension and lets the extension's panel show the page the engine serves, so the panel opens on the
 Antigravity welcome screen with **Continue with Google**.
 
-**The engine is off until you turn it on.** With the extension installed, VSCodroid shows a notice that
+**The engine is off until you turn it on.** With the extension installed, DarrenCode shows a notice that
 says so and offers **Turn On and Reload**, or **Don't Show Again**, which keeps the notice away until the
 setting has been on once. The same switch is in Settings: search for `run engine` and
-tick **Vscodroid > Antigravity: Run Engine** (it is listed on the **Remote** tab), then run **Developer:
-Reload Window**. Until then VSCodroid holds back the extension's starts of what it keeps in `~/.gemini`,
+tick **Darrencode > Antigravity: Run Engine** (it is listed on the **Remote** tab), then run **Developer:
+Reload Window**. Until then DarrenCode holds back the extension's starts of what it keeps in `~/.gemini`,
 other than the engine's version check, including one written with the system loader in front of the
 program and a shell command that names both, and the extension's panel reads `Couldn't load this view`
 with a `spawn ... EACCES` error, which is the engine not being started. Only what a start spells out is
@@ -733,13 +733,13 @@ seen: a program that is told what to run (a shell given a command with `-c`, an 
 front of the loader, or `fork` given the loader as its `execPath`), a name a shell command builds from a variable or a pattern, or a path that goes through
 a link and then back up with `..`, gets past it. The switch
 holds back what an extension starts in the usual way; it is no barrier against an extension that sets out to
-run the engine. If the box is ticked and the panel still shows that error, VSCodroid reads the setting as
+run the engine. If the box is ticked and the panel still shows that error, DarrenCode reads the setting as
 off in its settings file, which happens when the file has an error that VS Code works around, such as a
 missing comma, is larger than 1 MiB, or nests more than 64 levels deep; a notice then names the file to
 correct. Untick the setting and reload the window
 to turn the engine off again: an engine that is running is stopped then. The setting belongs to the phone
-it was turned on on: restoring VSCodroid from a backup, or moving it to a new phone, turns it off again.
-With the engine on, VSCodroid starts it only with the arguments the extension itself gives it, so an
+it was turned on on: restoring DarrenCode from a backup, or moving it to a new phone, turns it off again.
+With the engine on, DarrenCode starts it only with the arguments the extension itself gives it, so an
 argument added through `antigravity.serverArgs`, which the settings of a folder you open can set, keeps
 the engine from starting, with the same error. A folder's settings can still add a directory the agent may
 use (`--add-dir`), as each folder of the workspace already does, so open only folders you trust. The reason
@@ -752,14 +752,14 @@ What to know before using it:
 - **How far it has been tried.** On an emulator the engine started, sign-in completed, and the agent answered a
   message, created a file and ran commands. `python3`, `git` and `node` ran from those commands. A program stored
   directly under the app's files directory, such as the engine itself, answered `Permission denied`: the engine
-  starts the agent's commands itself, and VSCodroid cannot route those through the system loader. The engine is
+  starts the agent's commands itself, and DarrenCode cannot route those through the system loader. The engine is
   started without the terminal's program loader, as is anything an extension starts that names, runs in or
   searches `~/.gemini`, so that loader does not start what such a start names there. Installed toolchains
   were not tried.
 - **Other apps on the phone.** While it runs, the engine listens on a port of `127.0.0.1`, and any app that can
   use the network can open that port. The page the engine serves there includes the key its calls require, so
   such an app can read the signed-in account's name, email address and plan, and should be assumed able to make
-  the engine's other calls too. VSCodroid has found no way to make the engine listen on a private socket, as the
+  the engine's other calls too. DarrenCode has found no way to make the engine listen on a private socket, as the
   editor does, which is why the engine stays off until you turn it on. Turn it on, and sign in, only on a
   phone whose installed apps you trust.
 - **Processes and memory.** The engine is one more process counted against Android's phantom process limit (see
@@ -839,7 +839,7 @@ that helper is not bundled, and the command completes without it.
 
 ### SSH Configuration
 
-VSCodroid creates a default SSH config at `~/.ssh/config` on first launch with sensible defaults:
+DarrenCode creates a default SSH config at `~/.ssh/config` on first launch with sensible defaults:
 
 - `StrictHostKeyChecking accept-new`: auto-accept new host keys on first connection
 - ed25519 identity file configured
@@ -1055,13 +1055,13 @@ See the [Known Limitations](#known-limitations) section for more details.
 
 ## Running and Debugging
 
-VSCodroid ships one debug adapter: **js-debug**, the same one desktop VS Code
+DarrenCode ships one debug adapter: **js-debug**, the same one desktop VS Code
 uses for JavaScript and TypeScript.
 
 ### The Configurations That Are Already There
 
 Three launch configurations are written when the app first sets itself up. They
-belong to VSCodroid rather than to a project, so they are offered for every
+belong to DarrenCode rather than to a project, so they are offered for every
 folder you open:
 
 | Configuration | What it is for |
@@ -1080,7 +1080,7 @@ Set a breakpoint by tapping the gutter to the left of a line number.
 To give a project configurations of its own, open **Debug: Select and Start
 Debugging** and choose **Add Configuration...** at the bottom of the list. That
 creates `.vscode/launch.json` in the folder, and what you put there appears in
-the same list beside VSCodroid's three.
+the same list beside DarrenCode's three.
 
 ### Attaching to a Server You Started
 
@@ -1099,7 +1099,7 @@ process.
 ### What Has No Debugger Here At All
 
 - **Python.** The bundled Python extension carries no debugger of its own; it
-  points at Microsoft's separate `ms-python.debugpy`, which VSCodroid does not
+  points at Microsoft's separate `ms-python.debugpy`, which DarrenCode does not
   bundle.
 - **Browsers.** js-debug drives Chrome or Edge through a companion that has to
   run on the machine you are sitting at, and that companion cannot run here.
@@ -1115,7 +1115,7 @@ process.
 
 ## On-demand Toolchains
 
-Beyond the bundled tools (Node.js, Python, Git, Bash), VSCodroid offers additional languages as on-demand downloads.
+Beyond the bundled tools (Node.js, Python, Git, Bash), DarrenCode offers additional languages as on-demand downloads.
 
 ### Available Toolchains
 
@@ -1147,7 +1147,7 @@ beyond that differs a great deal, and this is the whole of it, so you can pick w
 
 **Java here is for compiling and running programs, not an IDE.** The Language
 Support for Java extension from Open VSX installs, and whether it runs has not been measured: it
-starts its server by the JDK's full path, which VSCodroid now hands to the system loader when the
+starts its server by the JDK's full path, which DarrenCode now hands to the system loader when the
 extension uses `spawn`, `execFile` or their synchronous forms, but the server needs a great deal of
 memory on a phone, and the JDK cannot start its own helper programs outside a terminal (see
 [Toolchains Must Be Started by Name](#toolchains-must-be-started-by-name)). Do not count on error squiggles or
@@ -1172,16 +1172,16 @@ it; install it from the Toolchains screen, as described in the next section.
 Toolchains are never bundled inside the APK. Play Store installs fetch them as
 on-demand asset packs; sideloaded installs download them over HTTPS from this app
 version's GitHub Release when the asset is available, falling back to the
-[latest release](https://github.com/rmyndharis/VSCodroid/releases/latest).
+[latest release](https://github.com/DarthSandD/DarrenCode/releases/latest).
 Either way they land in the app's own storage and survive app updates.
 
 ### Installing After Setup
 
 The Language Picker stops appearing once you answer it with Skip, or with Continue once the
 downloads it started have ended, but the screen it offers stays reachable, by two routes.
-From the editor, run **VSCodroid: Manage Toolchains** from the Command Palette
+From the editor, run **DarrenCode: Manage Toolchains** from the Command Palette
 (**Ctrl+Shift+P**). From
-outside it, **touch and hold the VSCodroid icon** (on the home screen or in the app
+outside it, **touch and hold the DarrenCode icon** (on the home screen or in the app
 drawer) and choose **Manage toolchains**. Both open the same screen, and installing
 and removing work exactly as they do during setup, so a language you skipped is not
 lost.
@@ -1207,7 +1207,7 @@ java Main
 
 A command a gem installs (`rubocop`, `rails`) lands in a folder that is not on
 the terminal's `PATH`, so by its bare name it is reachable after you switch away
-from VSCodroid and back, or on the next launch, which is when the app lists the
+from DarrenCode and back, or on the next launch, which is when the app lists the
 commands installed so far; by its full path under `$GEM_HOME/bin` it runs in a
 terminal the moment `gem install` finishes (see
 [What Runs in the Terminal](#what-runs-in-the-terminal)). A program an extension
@@ -1343,7 +1343,7 @@ Note: tmux is a standalone tool, not integrated with VS Code's terminal tabs.
 
 ### Process Monitor
 
-The status bar shows a phantom process count. This tells you how many background processes VSCodroid is using.
+The status bar shows a phantom process count. This tells you how many background processes DarrenCode is using.
 
 - Click the process count to see a detailed process tree in the Output panel.
 - Before you open anything, the count is the app's own background processes. Each terminal tab and each running language server adds 1.
@@ -1368,7 +1368,7 @@ Use **View: Toggle Zen Mode** in the Command Palette to enter or leave Zen Mode,
 ### Saving Battery
 
 - Close terminals you are not using. Each open terminal is a separate bash process.
-- An idle language server is not killed, by a timer or by hand: its extension restarts it within a second. Disabling the extension that starts it is what frees the slot; **VSCodroid: Show Process Tree** marks the idle ones.
+- An idle language server is not killed, by a timer or by hand: its extension restarts it within a second. Disabling the extension that starts it is what frees the slot; **DarrenCode: Show Process Tree** marks the idle ones.
 - Avoid leaving dev servers running in the background when not in use.
 
 ### Touch Gestures
@@ -1429,7 +1429,7 @@ In the status bar:
 
 ### Full Screen
 
-For more room, hide Android's status and navigation bars: **View > Appearance > Full Screen**, or **View: Toggle Full Screen** in the Command Palette. A swipe from the edge of the screen shows the bars for a moment and they go away again. The same command leaves full screen, and VSCodroid keeps the choice for the next launch.
+For more room, hide Android's status and navigation bars: **View > Appearance > Full Screen**, or **View: Toggle Full Screen** in the Command Palette. A swipe from the edge of the screen shows the bars for a moment and they go away again. The same command leaves full screen, and DarrenCode keeps the choice for the next launch.
 
 A camera cutout keeps its band, at the top or at the side when the phone is turned, because the editor cannot go under it. The first time, Android shows its own "Viewing full screen" notice; tap **Got it**. Zen Mode switches full screen on as well and switches it off when it ends, unless you were already in full screen.
 
@@ -1439,7 +1439,7 @@ A camera cutout keeps its band, at the top or at the side when the phone is turn
 
 ### Native npm Packages
 
-Packages that require C/C++ compilation (node-gyp) fail on VSCodroid unless the [C/C++ toolchain](#c-and-c) is installed, because there is no C compiler on the device otherwise. This affects packages like `better-sqlite3`, `bcrypt`, `sharp`, `canvas`, and `node-sass`. With the toolchain installed the compiler is there, but node-gyp also fetches Node's headers over the network and none of these builds has been tried here, so the alternatives remain the reliable route. Pure JavaScript or WASM alternatives exist for most of them (see the [Web Development](#package-compatibility) section).
+Packages that require C/C++ compilation (node-gyp) fail on DarrenCode unless the [C/C++ toolchain](#c-and-c) is installed, because there is no C compiler on the device otherwise. This affects packages like `better-sqlite3`, `bcrypt`, `sharp`, `canvas`, and `node-sass`. With the toolchain installed the compiler is there, but node-gyp also fetches Node's headers over the network and none of these builds has been tried here, so the alternatives remain the reliable route. Pure JavaScript or WASM alternatives exist for most of them (see the [Web Development](#package-compatibility) section).
 
 ### Python Packages Written in C
 
@@ -1454,7 +1454,7 @@ too. With it installed, pip compiles the extension on the device. The error you 
 the missing build tool rather than either of these, which is why it reads as
 something you could install your way out of.
 
-VSCodroid points pip at prebuilt Android builds of a few of them, so these
+DarrenCode points pip at prebuilt Android builds of a few of them, so these
 install like any other package:
 
 - `numpy` 2.5.0
@@ -1467,10 +1467,10 @@ install like any other package:
 Each is available at that version only. `lxml`, `pygame`, `matplotlib`, `Pillow`
 and `scipy` still cannot be installed.
 
-The setting lives in `~/.pip/pip.conf`, which VSCodroid rewrites on every launch.
+The setting lives in `~/.pip/pip.conf`, which DarrenCode rewrites on every launch.
 Put your own pip settings in `~/.config/pip/pip.conf` instead: pip reads it
-afterwards, and any key there overrides the one VSCodroid wrote. Two effects of
-VSCodroid's setting are worth knowing:
+afterwards, and any key there overrides the one DarrenCode wrote. Two effects of
+DarrenCode's setting are worth knowing:
 
 - pip prefers the newest release of any package that has a ready-made build over
   a newer one it would have to build from source, for every package and not only
@@ -1521,7 +1521,7 @@ those functions, so write `python3 -m pip` in `tasks.json` and in any script.
 
 ### The Python Formatter Is Not in Search Results
 
-Open a Python file and VSCodroid offers to install **Black Formatter** by
+Open a Python file and DarrenCode offers to install **Black Formatter** by
 `ms-python`. Accept it and `Format Document` works straight away: the extension
 carries its own copy of black, so nothing needs installing with pip.
 
@@ -1591,7 +1591,7 @@ does not need that particular binary works. What needs it does not run.
 
 This is not every package with a native part. Rollup, Rolldown, Lightning CSS and
 oxlint publish Android builds that Node loads as libraries, and npm installs them,
-which is why VSCodroid reports the platform it actually is rather than pretending
+which is why DarrenCode reports the platform it actually is rather than pretending
 to be Linux. esbuild publishes one too, but as a program, and its install step
 runs it. Without the terminal's program loader (see
 [What Runs in the Terminal](#what-runs-in-the-terminal)) Android refuses to execute
@@ -1606,7 +1606,7 @@ installed toolchains live, so every start of one is handed to the system loader
 instead. In a terminal, and in a task the editor runs, the terminal does that for
 any program the shell or the task's command goes on to start (see
 [What Runs in the Terminal](#what-runs-in-the-terminal)).
-Everywhere else VSCodroid does it two ways: a bash function per command, and a
+Everywhere else DarrenCode does it two ways: a bash function per command, and a
 small program on `PATH` that every other kind of start finds.
 
 So a toolchain command works when it is started by its bare name, whoever starts
@@ -1618,7 +1618,7 @@ What still fails is a start that names a path instead of a command, when the
 start comes from an extension or is the command of a `"type": "process"` task
 itself:
 
-- an absolute path such as `$JAVA_HOME/bin/java`, which is not a `PATH` lookup at all, unless an extension starts it with `spawn`, `execFile`, `spawnSync` or `execFileSync`, which VSCodroid hands to the system loader (see [Extensions That Bundle a Compiled Program](#extensions-that-bundle-a-compiled-program))
+- an absolute path such as `$JAVA_HOME/bin/java`, which is not a `PATH` lookup at all, unless an extension starts it with `spawn`, `execFile`, `spawnSync` or `execFileSync`, which DarrenCode hands to the system loader (see [Extensions That Bundle a Compiled Program](#extensions-that-bundle-a-compiled-program))
 - a toolchain that forks its own helper by absolute path, which is what the JDK's `lib/jspawnhelper` does
 - `jshell` started anywhere but bash, because its default engine starts a second JVM that way; the terminal's `jshell` runs your snippets in its own JVM instead
 - a script under the app's storage run by its own path: Android refuses the script file itself, before its `#!` line is ever read. Run it as `ruby script.rb` instead
@@ -1642,7 +1642,7 @@ does get a program on `PATH`, which hands it the directory of clang's own header
 
 ### Android Phantom Process Limit
 
-Android 12 and later enforce a system-wide limit of 32 phantom processes (background processes spawned by apps). VSCodroid minimizes its footprint:
+Android 12 and later enforce a system-wide limit of 32 phantom processes (background processes spawned by apps). DarrenCode minimizes its footprint:
 
 | Component | Phantom Processes |
 |-----------|-------------------|
@@ -1658,15 +1658,15 @@ What the status bar shows on a cold start, before you do anything, is the app's
 own share. Nothing sheds a language server automatically: a killed one
 is restarted by its extension within a second. If you hit the limit (other apps
 compete for the same 32 slots), close unused terminals and disable the extensions
-whose language servers **VSCodroid: Show Process Tree** marks idle.
+whose language servers **DarrenCode: Show Process Tree** marks idle.
 
 ### Memory Usage
 
-How much memory VSCodroid uses depends mostly on what you open: each terminal and each language server is a process of its own. On devices with 4 GB or less, you may experience occasional restarts under memory pressure. Tips:
+How much memory DarrenCode uses depends mostly on what you open: each terminal and each language server is a process of its own. On devices with 4 GB or less, you may experience occasional restarts under memory pressure. Tips:
 
 - Close browser tabs and other apps to free RAM.
 - Limit concurrent terminals to 1-2.
-- Language servers are the biggest memory consumers. Nothing sheds them automatically, because their extensions restart them; disable the extensions you are not using. **VSCodroid: Show Process Tree** marks the idle ones.
+- Language servers are the biggest memory consumers. Nothing sheds them automatically, because their extensions restart them; disable the extensions you are not using. **DarrenCode: Show Process Tree** marks the idle ones.
 
 ### os.cpus() Returns Empty
 
@@ -1684,10 +1684,10 @@ kernel stops it there. The Claude Code extension carries its own program, whose
 runtime asks for `epoll_pwait2`, and that call is on the list only from Android
 15 onward.
 
-VSCodroid answers that one call itself, so sign-in and everyday use work on
+DarrenCode answers that one call itself, so sign-in and everyday use work on
 Android 13 and 14 as well. If the panel still reports
 `Claude Code process terminated by signal SIGSYS`, or `claude` in a terminal prints
-`Bad system call`, a newer release of the extension is asking for a call VSCodroid does not
+`Bad system call`, a newer release of the extension is asking for a call DarrenCode does not
 answer yet. Please report it with your Android version and the extension
 version; there is nothing to change on your side.
 
@@ -1698,13 +1698,13 @@ that carries a program compiled for desktop Linux may not, and when it does not,
 the way it fails is the real problem: it installs, it shows as enabled in the
 Extensions panel, and then its features are simply absent. No error, no
 notification, nothing on screen. That silence is the editor's own behaviour, not
-a fault in VSCodroid: a release build writes an extension's startup failure to a
+a fault in DarrenCode: a release build writes an extension's startup failure to a
 log and deliberately raises no notification for it.
 
 Two walls stand behind this, and they are not the same wall. The first is that
 Android's C library is not the one desktop Linux distributions build against, so
 a whole program compiled for them cannot start here at all. An add-on loaded
-into the editor is the softer case: VSCodroid ships a compatibility layer that
+into the editor is the softer case: DarrenCode ships a compatibility layer that
 lets add-ons built for desktop Linux load anyway, and the ones inside the app
 depend on it. That layer is generated from the add-ons the app itself carries,
 supplying the library names and the exact functions those ask for, so an add-on
@@ -1719,7 +1719,7 @@ correctly built program has to be handed to a loader by something else. In a
 terminal that is done for you (see [What Runs in the
 Terminal](#what-runs-in-the-terminal)), but an extension starts its program
 itself, outside any terminal, and that start is not covered.
-VSCodroid asks the marketplace for the musl build wherever an extension
+DarrenCode asks the marketplace for the musl build wherever an extension
 publishes one, which is what makes that route possible at all, but the extension
 itself then has to offer a setting that lets its command be prefixed. Almost
 none do. The Codex extension is handled by the app instead: see [Codex](#codex). So is a
@@ -1737,15 +1737,15 @@ Palette and read the extension host log; the reason is there and nowhere else.
 Activity Bar, but its panel stays empty. The log says `Activating extension
 kilocode.kilo-code failed` with `Unsupported platform: android`, raised by
 Playwright, a library the extension carries, and the engine program it ships
-needs `libstdc++`, which VSCodroid does not provide. Neither is something to
+needs `libstdc++`, which DarrenCode does not provide. Neither is something to
 change on your side. For an AI assistant that runs here, see [Codex](#codex);
 GitHub Copilot Chat is built in.
 
 **One variant is loud rather than silent.** An extension that publishes a
 separate build per platform, with no musl build and no platform-independent one,
 refuses to install at all, with a dialog reading
-`The 'publisher.name' extension is not available in VSCodroid for the Alpine ARM 64 platform.` Alpine is not what
-your phone is running; it is the build VSCodroid asks for, for the reason above.
+`The 'publisher.name' extension is not available in DarrenCode for the Alpine ARM 64 platform.` Alpine is not what
+your phone is running; it is the build DarrenCode asks for, for the reason above.
 Read that message as "this extension publishes nothing that can run here".
 
 **What to install instead.** Prefer language support written in JavaScript or
@@ -1759,7 +1759,7 @@ package, and the helper is the part that can fail.
 
 Menus, commands, settings descriptions and dialogs come up in the language the
 phone is set to. There is nothing to turn on and nothing to install: change the
-language in Android's Settings, then start VSCodroid.
+language in Android's Settings, then start DarrenCode.
 
 Thirteen languages ship inside the app: Chinese (Simplified and Traditional),
 Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese (Brazil),
@@ -1771,42 +1771,42 @@ The translations are the ones the desktop editor uses, built into the app from
 Microsoft's `vscode-loc` packs. A display-language pack from Open VSX is neither
 needed nor used, and installing one adds no language to the list above.
 
-VSCodroid's own screens follow the same list: the setup progress, the toolchain
+DarrenCode's own screens follow the same list: the setup progress, the toolchain
 picker, and the notifications and dialogs the app puts on screen are translated
 into those thirteen languages too. On Android 13 and later they can be set
-separately from the phone, under Settings, Apps, VSCodroid, Language, and the
+separately from the phone, under Settings, Apps, DarrenCode, Language, and the
 editor follows that choice as well. Android 10, 11 and 12 have no such setting, so
 there the app and the editor follow the phone's language.
 
-VSCodroid's own commands, settings and the Get Started walkthrough are
+DarrenCode's own commands, settings and the Get Started walkthrough are
 translated into the same thirteen languages. An extension you install from Open
 VSX carries its own translations if its author wrote any, and English if not.
 
 Two things stay English whatever the phone is set to. The occasional editor
 string the translation packs do not cover, roughly one in fifty. And the
-messages an extension shows while it is running, VSCodroid's own included: what
+messages an extension shows while it is running, DarrenCode's own included: what
 is translated for an extension is what its manifest declares, its commands and
 its settings, while the notices it puts on screen as it works are written into
-its code. The exceptions are VSCodroid's two notices about the Google Antigravity
+its code. The exceptions are DarrenCode's two notices about the Google Antigravity
 engine: the one that says what turning the engine on exposes, translated with its
 buttons, and the one that names a settings file whose error keeps the engine off.
 
-Changing the language while VSCodroid is running takes effect on the spot: the
+Changing the language while DarrenCode is running takes effect on the spot: the
 editor reloads in the new one. What does not change is anything already written,
 including the terminal's output and the app's own notifications from before the
 change.
 
 ### No Multi-window
 
-VS Code's web client runs as a single window. You cannot open multiple VS Code windows side by side. However, you can use Android's split-screen mode to pair VSCodroid with another app (like a browser for previewing).
+VS Code's web client runs as a single window. You cannot open multiple VS Code windows side by side. However, you can use Android's split-screen mode to pair DarrenCode with another app (like a browser for previewing).
 
 ### A Program Changes a Device Folder While It Opens
 
-While a device folder is opening, VSCodroid shows a progress dialog and records what a program that was already running, such as a terminal command, changes in the folder's copy, then sends it once the folder is open: a file or folder it deletes is deleted on the device too, also one it renamed first, through the same checks as a delete in the editor, a file it saves is sent, and a folder it renames is renamed on the device, with what was saved in it. The folder already open is recorded the same way while you open another one: if that other folder does not open, what a program changed in the folder already open in the meantime is sent once VSCodroid watches it again, and if it does open, those changes are ones made while the folder was closed, as described below. Some changes are not carried through then. A change inside a folder that appeared on the device since the folder was last opened is not seen: a file saved there reaches the device at its next save or the next open, and a file deleted there comes back at the next open. A file deleted during that time stays on the device, with a notice, when VSCodroid has never read the whole of that file: each open reads up to about 64 MB of the files it kept from before, so in a large folder this can take a few opens. A folder it moves out of the folder stays on the device and comes back at the next open. A folder renamed onto an existing empty folder ends up on the device under both names. If sending these changes fails partway, a notice says so, and for the folder already open it says they were made while another folder was opening: a file saved then reaches the device at its next save, a file deleted then comes back at the next open, and a folder renamed then keeps its old name on the device. Closing the folder, opening another, or closing VSCodroid itself (for example by swiping it away from the recent apps) before they are all sent, or before the folder has finished opening, leaves what was not sent as a change made while the folder was closed, without a notice: a file saved then reaches the device at the next open, and a file deleted then comes back at the next open. Nothing is lost. Start such commands after the dialog has closed.
+While a device folder is opening, DarrenCode shows a progress dialog and records what a program that was already running, such as a terminal command, changes in the folder's copy, then sends it once the folder is open: a file or folder it deletes is deleted on the device too, also one it renamed first, through the same checks as a delete in the editor, a file it saves is sent, and a folder it renames is renamed on the device, with what was saved in it. The folder already open is recorded the same way while you open another one: if that other folder does not open, what a program changed in the folder already open in the meantime is sent once DarrenCode watches it again, and if it does open, those changes are ones made while the folder was closed, as described below. Some changes are not carried through then. A change inside a folder that appeared on the device since the folder was last opened is not seen: a file saved there reaches the device at its next save or the next open, and a file deleted there comes back at the next open. A file deleted during that time stays on the device, with a notice, when DarrenCode has never read the whole of that file: each open reads up to about 64 MB of the files it kept from before, so in a large folder this can take a few opens. A folder it moves out of the folder stays on the device and comes back at the next open. A folder renamed onto an existing empty folder ends up on the device under both names. If sending these changes fails partway, a notice says so, and for the folder already open it says they were made while another folder was opening: a file saved then reaches the device at its next save, a file deleted then comes back at the next open, and a folder renamed then keeps its old name on the device. Closing the folder, opening another, or closing DarrenCode itself (for example by swiping it away from the recent apps) before they are all sent, or before the folder has finished opening, leaves what was not sent as a change made while the folder was closed, without a notice: a file saved then reaches the device at the next open, and a file deleted then comes back at the next open. Nothing is lost. Start such commands after the dialog has closed.
 
 ### A Program Writes a File While Its Folder Opens
 
-When opening a device folder brings in a newer copy of a file you already have and a program saves into that file in the same moment, the save is kept beside it as `<name>.local-<time>`, in the editor and in the device folder, and a notice says so. If the storage is full, as much of the save as could be copied is kept under that name and a notice says the save could not be kept whole. Three cases are not covered, each within a fraction of a second of the newer copy going in: a save into the old file made just after VSCodroid has looked at it for the last time, a save made by renaming a finished file over the name, and a file a program creates at the name of one the folder is bringing in for the first time. In those, what the program wrote goes. Let such programs finish before you open the folder.
+When opening a device folder brings in a newer copy of a file you already have and a program saves into that file in the same moment, the save is kept beside it as `<name>.local-<time>`, in the editor and in the device folder, and a notice says so. If the storage is full, as much of the save as could be copied is kept under that name and a notice says the save could not be kept whole. Three cases are not covered, each within a fraction of a second of the newer copy going in: a save into the old file made just after DarrenCode has looked at it for the last time, a save made by renaming a finished file over the name, and a file a program creates at the name of one the folder is bringing in for the first time. In those, what the program wrote goes. Let such programs finish before you open the folder.
 
 ### Saving a Download Over an Existing File
 
@@ -1834,7 +1834,7 @@ If the app shows a blank screen after opening:
 > On a new install `~/projects/` is inside the app's internal storage, which
 > Clear Data wipes along with everything else, and nothing is backed up. An
 > install from before 1.2.0 that already had a projects directory in the app's
-> area of shared storage (`Android/data/com.vscodroid/files/projects`) keeps
+> area of shared storage (`Android/data/com.darrencode/files/projects`) keeps
 > using it, and Clear Data wipes that too. New installs stopped using that
 > location because shared storage cannot hold a symbolic link, so `npm install`
 > failed there on the first package that ships an executable.
@@ -1846,13 +1846,13 @@ editor still works, and on a blank screen it does not:
 projects: internal storage is not exposed over USB or MTP, and `adb pull` cannot
 read it from a release build. What is left:
 
-- A debug build is readable with `adb shell run-as com.vscodroid.debug`, and its
+- A debug build is readable with `adb shell run-as com.darrencode.debug`, and its
   projects can be copied out from there. The release builds refuse `run-as`.
 - An install that still keeps its projects on shared storage can be read as
   before, with USB debugging on:
 
   ```
-  adb pull /storage/emulated/0/Android/data/com.vscodroid/files/projects
+  adb pull /storage/emulated/0/Android/data/com.darrencode/files/projects
   ```
 
   Some devices also expose that path over MTP when plugged in.
@@ -1865,7 +1865,7 @@ in-app routes exist:
 
 - Push to a remote, if the project is a git repository. This is the only route
   that preserves history.
-- Or run **VSCodroid: Open Folder from Device** from the Command Palette
+- Or run **DarrenCode: Open Folder from Device** from the Command Palette
   (**Ctrl+Shift+P**), choose a folder outside the app such as Documents, and copy
   your work there. A folder opened that way lives outside the app's storage, so
   Clear Data does not touch it. Device-folder sync skips directories named
@@ -1875,7 +1875,7 @@ in-app routes exist:
   contains. This rescues your files, but the excluded `.git` directory means it
   does not preserve repository history.
 
-Then clear app data from Settings > Apps > VSCodroid > Clear Data and relaunch.
+Then clear app data from Settings > Apps > DarrenCode > Clear Data and relaunch.
 
 ### Terminal Commands Not Found
 
@@ -1885,23 +1885,23 @@ If `node`, `python3`, `git`, or other tools show "command not found":
 2. Verify the tool exists: `ls -la $(which node)` (should point to the bundled binary).
 3. If the issue persists, close the app completely and reopen.
 
-When `~/.bashrc`, `~/.bash_profile`, `~/.tmux.conf` or `~/.ssh/config` is a link to a file that does not exist, in a folder that does, VSCodroid creates that file with its own setup at the next launch; make the file exist with your own text to keep it.
+When `~/.bashrc`, `~/.bash_profile`, `~/.tmux.conf` or `~/.ssh/config` is a link to a file that does not exist, in a folder that does, DarrenCode creates that file with its own setup at the next launch; make the file exist with your own text to keep it.
 
 ### Permission Denied on a File in Downloads
 
 `cp`, `cat` and other terminal commands answer `Permission denied` for a file
 the browser or another app saved in Downloads, Documents or elsewhere in shared
 storage. `cp` names the destination in that message, which makes the project
-folder look like the problem; it is the file being read. VSCodroid holds no
+folder look like the problem; it is the file being read. DarrenCode holds no
 storage permission, so in the terminal `ls /sdcard/Download` lists only the
-files VSCodroid saved there itself.
+files DarrenCode saved there itself.
 
 Bring the file inside instead:
 
 - In the Explorer, long-press a folder or the empty area below the files and
   choose **Upload...**, then pick the file. This reaches a file that sits
   directly in Downloads.
-- Or run **VSCodroid: Open Folder from Device** and allow the folder that holds
+- Or run **DarrenCode: Open Folder from Device** and allow the folder that holds
   the files, as [Opening Files and Folders](#opening-files-and-folders)
   describes. A terminal opened there copies in both directions:
   `cp name.txt ~/projects/` and `cp ~/projects/name.txt .`.
@@ -1913,7 +1913,7 @@ way; use `$TMPDIR`.
 
 1. Check your internet connection: extension search and download require connectivity.
 2. Search directly on [open-vsx.org](https://open-vsx.org) to verify the extension exists there.
-3. Some extensions require a newer editor than the one you have. Run **About** from the Command Palette (`Ctrl+Shift+P`) to see which version VSCodroid is built on and compare it with the extension's requirement on open-vsx.org. Marketplace installation selects a compatible release when one is available and refuses the install otherwise. A VSIX requiring a newer editor is also refused; choose an older compatible version.
+3. Some extensions require a newer editor than the one you have. Run **About** from the Command Palette (`Ctrl+Shift+P`) to see which version DarrenCode is built on and compare it with the extension's requirement on open-vsx.org. Marketplace installation selects a compatible release when one is available and refuses the install otherwise. A VSIX requiring a newer editor is also refused; choose an older compatible version.
 
 ### npm Install Fails
 
@@ -1952,10 +1952,10 @@ python3 -m pip cache purge
 
 # Check disk usage
 du -sh ~/projects/*
-du -sh ~/.vscodroid/extensions/*
+du -sh ~/.darrencode/extensions/*
 ```
 
-To remove an installed toolchain, run **VSCodroid: Manage Toolchains** from the
+To remove an installed toolchain, run **DarrenCode: Manage Toolchains** from the
 Command Palette, or touch and hold the app icon and choose **Manage toolchains**;
 see [Installing After Setup](#installing-after-setup).
 
@@ -1973,14 +1973,14 @@ This is usually caused by Android's memory management killing background process
 
 The editor's page lives at a local address, `127.0.0.1` and a port, and the
 editor keeps your settings, sign-ins and open files under that address. If
-another app is using the port when VSCodroid starts, the editor opens on another
+another app is using the port when DarrenCode starts, the editor opens on another
 port for that session and says so. Your settings, sign-ins and open files are
 then not shown, but they are not lost:
 
 1. Close the app that uses the port, if you know which one it is.
-2. Tap **Stop Server** on the notice that says so, or in VSCodroid's notification, then
-   open VSCodroid again. If the notice is gone and you turned notifications off for
-   VSCodroid, use **Force stop** for VSCodroid in the system's app settings instead. Every
+2. Tap **Stop Server** on the notice that says so, or in DarrenCode's notification, then
+   open DarrenCode again. If the notice is gone and you turned notifications off for
+   DarrenCode, use **Force stop** for DarrenCode in the system's app settings instead. Every
    start tries the usual port first.
 3. What you change in such a session stays with the other port, and comes back
    only if a later start has to use that port again. Save your files before you
@@ -1996,21 +1996,21 @@ If the preview tab or the device browser opens but the page does not load:
    `0.0.0.0` is an address to bind to, not one to browse to.
 3. To reach the server from **another device** on the same network, restart it
    bound to every interface (`--host 0.0.0.0` for Vite, `-H 0.0.0.0` for
-   Next.js, `--bind 0.0.0.0` for Python) and run **VSCodroid: Serve on Network**
+   Next.js, `--bind 0.0.0.0` for Python) and run **DarrenCode: Serve on Network**
    from the Command Palette for the address the other device should use.
 
 ### WebView Crash Recovery
 
-If the editor UI crashes but the app stays open, VSCodroid automatically recovers the WebView and reconnects to the running server. Your terminal sessions and unsaved work in the editor state are preserved.
+If the editor UI crashes but the app stays open, DarrenCode automatically recovers the WebView and reconnects to the running server. Your terminal sessions and unsaved work in the editor state are preserved.
 
 Recovery is bounded, because reloading a page that is itself the cause only repeats the crash. Three crashes inside a minute are recovered from as normal; a fourth stops the automatic reload and puts up a page saying so, with a **Try again** button that reloads the editor when you are ready. The server keeps running behind it either way, so nothing needs force-closing.
 
 ### Sending a Bug Report
 
-If the editor freezes, reloads by itself or the app closes, run **VSCodroid: Copy Bug Report** from the Command Palette once the editor is back. The report opens in a new editor tab: the device and app version, how Android recorded the app's recent exits (one it declared not responding shows as `ANR`, one closed to free memory as `LOW_MEMORY`), each time the process that draws the editor died, the newest crash logs and the last 200 lines of the server log. Nothing is sent anywhere.
+If the editor freezes, reloads by itself or the app closes, run **DarrenCode: Copy Bug Report** from the Command Palette once the editor is back. The report opens in a new editor tab: the device and app version, how Android recorded the app's recent exits (one it declared not responding shows as `ANR`, one closed to free memory as `LOW_MEMORY`), each time the process that draws the editor died, the newest crash logs and the last 200 lines of the server log. Nothing is sent anywhere.
 
-Read it before you share it. The server log can name your files and folders, and you can delete any line you want kept private. Then tap **Copy** in the notification that comes with it, or **Copy Bug Report** in the status bar, which stays there while the report is open, and paste the report into an issue at [github.com/rmyndharis/VSCodroid/issues](https://github.com/rmyndharis/VSCodroid/issues).
+Read it before you share it. The server log can name your files and folders, and you can delete any line you want kept private. Then tap **Copy** in the notification that comes with it, or **Copy Bug Report** in the status bar, which stays there while the report is open, and paste the report into an issue at [github.com/DarthSandD/DarrenCode/issues](https://github.com/DarthSandD/DarrenCode/issues).
 
 ---
 
-*VSCodroid is built from the MIT-licensed Code - OSS source code. Not affiliated with or endorsed by Microsoft Corporation. "Visual Studio Code" and "VS Code" are trademarks of Microsoft. Uses Open VSX extension registry, not Microsoft Marketplace.*
+*DarrenCode is built from the MIT-licensed Code - OSS source code. Not affiliated with or endorsed by Microsoft Corporation. "Visual Studio Code" and "VS Code" are trademarks of Microsoft. Uses Open VSX extension registry, not Microsoft Marketplace.*

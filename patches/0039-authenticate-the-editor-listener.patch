@@ -11,9 +11,9 @@ the private run key or connection token to an unverified port holder.
  import type { AddressInfo } from 'node:net';
 @@ -91,2 +92,8 @@
  	const server = http.createServer(async (req, res) => {
-+		const challenge = req.method === 'GET' && /^\/vscodroid-server-proof\/([a-f0-9]{32})$/.exec(req.url || '');
++		const challenge = req.method === 'GET' && /^\/darrencode-server-proof\/([a-f0-9]{32})$/.exec(req.url || '');
 +		if (challenge) {
-+			const runId = process.env['VSCODROID_SERVER_RUN_ID'];
++			const runId = process.env['DARRENCODE_SERVER_RUN_ID'];
 +			res.writeHead(runId ? 200 : 404, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' });
 +			return res.end(runId ? createHmac('sha256', runId).update(challenge[1]).digest('hex') : '');
 +		}

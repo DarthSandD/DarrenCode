@@ -22,7 +22,7 @@ const { execFileSync, spawnSync } = require('child_process');
 
 const FIX = path.resolve(__dirname, '../android/app/src/main/assets/platform-fix.js');
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vscodroid-platform-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'darrencode-platform-'));
 
 // Termux's Node reports "android"; nothing that runs this suite does.
 const FAKE_ANDROID = path.join(tmp, 'fake-android.js');
@@ -31,7 +31,7 @@ fs.writeFileSync(
     "Object.defineProperty(process, 'platform', { value: 'android', configurable: true });\n",
 );
 
-const PROBE = "console.log(JSON.stringify({ platform: process.platform, optIn: process.env.VSCODROID_PLATFORM_FIX || null }));\n";
+const PROBE = "console.log(JSON.stringify({ platform: process.platform, optIn: process.env.DARRENCODE_PLATFORM_FIX || null }));\n";
 
 /** Runs `script` under the preload and returns what it observed. */
 function run(scriptPath, args = [], env = {}) {
@@ -56,7 +56,7 @@ const cases = [
     ['node-gyp named only in an argument', `${tmp}/home/build.js`, ['--out', `${tmp}/home/node-gyp-notes/`], {}, 'android'],
     ['an ordinary user script', `${tmp}/home/serve.js`, [], {}, 'android'],
     // The opt-in npm and npx set.
-    ['the npm opt-in', `${tmp}/home/install.js`, [], { VSCODROID_PLATFORM_FIX: '1' }, 'linux'],
+    ['the npm opt-in', `${tmp}/home/install.js`, [], { DARRENCODE_PLATFORM_FIX: '1' }, 'linux'],
 ];
 
 let checked = 0;
@@ -65,7 +65,7 @@ for (const [label, script, args, env, want] of cases) {
     assert.strictEqual(got.platform, want, `${label}: platform came out ${got.platform}, wanted ${want}`);
     // Rollup and esbuild ship real android-arm64 builds and break under the
     // override, so the flag must not reach a child.
-    assert.strictEqual(got.optIn, null, `${label}: VSCODROID_PLATFORM_FIX survived into the process`);
+    assert.strictEqual(got.optIn, null, `${label}: DARRENCODE_PLATFORM_FIX survived into the process`);
     checked++;
 }
 
@@ -86,7 +86,7 @@ function osSeenBy(modulePath) {
         { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
     ));
 }
-const EXTENSIONS = path.join(tmp, 'home/.vscodroid/extensions');
+const EXTENSIONS = path.join(tmp, 'home/.darrencode/extensions');
 const osCases = [
     ['the Jupyter bundle', `${EXTENSIONS}/ms-toolsai.jupyter-2025.9.1/dist/extension.node.js`, 'linux'],
     // Its zeromq loader picks a native build by platform and must see android.
@@ -373,7 +373,7 @@ const ADDED_BY_SYSTEM = (() => {
 })();
 
 /** The environment a run's process sees as its own: what it was started with, marked by the shim with the real platform. */
-const seenEnv = (conditions = {}) => ({ ...childEnv(conditions), ...ADDED_BY_SYSTEM, VSCODROID_REAL_PLATFORM: 'android' });
+const seenEnv = (conditions = {}) => ({ ...childEnv(conditions), ...ADDED_BY_SYSTEM, DARRENCODE_REAL_PLATFORM: 'android' });
 
 /**
  * The environment a start through the linker hands its program, for a call that names none of its own: the
@@ -538,7 +538,7 @@ for (const [label, call, conditions] of [
     ['a directory', [path.join(REAL_DATA, 'files/home'), TOOL_ARGS, SPAWN_OPTIONS]],
     ['a FIFO, which a plain open waits on', [FIFO, TOOL_ARGS, SPAWN_OPTIONS]],
     ['an interpreter entry past 4096 bytes', [OVERSIZED, TOOL_ARGS, SPAWN_OPTIONS]],
-    ['a process that has the terminal interceptor', [ENGINE, TOOL_ARGS, SPAWN_OPTIONS], { preload: '/data/user/0/com.vscodroid/files/usr/lib/libtermux-exec.so' }],
+    ['a process that has the terminal interceptor', [ENGINE, TOOL_ARGS, SPAWN_OPTIONS], { preload: '/data/user/0/com.darrencode/files/usr/lib/libtermux-exec.so' }],
     ['no data directory in the environment, from a directory that holds the engine', [ENGINE, TOOL_ARGS, SPAWN_OPTIONS], { dataDir: null, cwd: REAL_DATA }],
     ['an empty data directory in the environment, from a directory that holds the engine', [ENGINE, TOOL_ARGS, SPAWN_OPTIONS], { dataDir: '', cwd: REAL_DATA }],
 ]) {
@@ -709,7 +709,7 @@ setTimeout(() => { console.error('the driver gave up waiting'); process.exit(1);
     const child = require('child_process').spawn(process.argv[2], ['--hub', '--hub-port=' + front, '--app_data_dir=antigravity']);
     const spawned = globalThis.__spawned;
     const back = Number(spawned[1].find((a) => a.startsWith('--hub-port=')).split('=')[1]);
-    const noteFile = process.env.HOME + '/.vscodroid/antigravity-hub.json';
+    const noteFile = process.env.HOME + '/.darrencode/antigravity-hub.json';
     const out = { front, back, spawned, noteAfterSpawn: JSON.parse(require('fs').readFileSync(noteFile, 'utf8')) };
     await new Promise((r) => setTimeout(r, 150));
     out.beforeEngine = (await get(front, '/healthz')).status;
@@ -1176,8 +1176,8 @@ setTimeout(() => { console.error('the driver gave up waiting'); process.exit(1);
 // `darrencode.antigravity.runEngine`.
 // Each home here lies inside the data directory, so the linker rule applies, and carries an engine of its
 // own at .gemini/bin/agy, a file and not a link: a link out of the home would take the engine out of the
-// setting's reach. The shim keeps its note of a started engine under the home's .vscodroid as well.
-const machineSettings = (home) => path.join(home, '.vscodroid/data/Machine/settings.json');
+// setting's reach. The shim keeps its note of a started engine under the home's .darrencode as well.
+const machineSettings = (home) => path.join(home, '.darrencode/data/Machine/settings.json');
 const engineIn = (home) => path.join(home, '.gemini/bin/agy');
 let homes = 0;
 const homeWith = (text) => {
@@ -1189,7 +1189,7 @@ const homeWith = (text) => {
 const SETTING_ON = '{\n    // what the app wrote\n    "git.path": "/x/libgit.so",\n    "darrencode.antigravity.runEngine": true,\n    "update.mode": "none"\n}\n';
 const HUB_HOME = homeWith(SETTING_ON);
 const HUB_ENGINE = engineIn(HUB_HOME);
-const HUB_NOTE = path.join(HUB_HOME, '.vscodroid/antigravity-hub.json');
+const HUB_NOTE = path.join(HUB_HOME, '.darrencode/antigravity-hub.json');
 const OFF_HOME = homeWith(null);
 const OFF_ENGINE = engineIn(OFF_HOME);
 const HUB_ARGS = ['--hub', '--hub-port=41000', '--app_data_dir=antigravity'];
@@ -1211,48 +1211,48 @@ const throughLinker = (call, home) => {
 for (const [label, text, on] of [
     ['no settings file', null, false],
     ['the setting absent', '{\n    "update.mode": "none"\n}\n', false],
-    ['the setting false', '{\n    "vscodroid.antigravity.runEngine": false\n}\n', false],
-    ['the setting in a line comment', '{\n    // "vscodroid.antigravity.runEngine": true,\n    "update.mode": "none"\n}\n', false],
-    ['the setting in a block comment', '{\n    /*\n    "vscodroid.antigravity.runEngine": true,\n    */\n    "update.mode": "none"\n}\n', false],
-    ['the setting quoted inside another value', '{\n    "note": "\\"vscodroid.antigravity.runEngine\\": true"\n}\n', false],
+    ['the setting false', '{\n    "darrencode.antigravity.runEngine": false\n}\n', false],
+    ['the setting in a line comment', '{\n    // "darrencode.antigravity.runEngine": true,\n    "update.mode": "none"\n}\n', false],
+    ['the setting in a block comment', '{\n    /*\n    "darrencode.antigravity.runEngine": true,\n    */\n    "update.mode": "none"\n}\n', false],
+    ['the setting quoted inside another value', '{\n    "note": "\\"darrencode.antigravity.runEngine\\": true"\n}\n', false],
     ['a file that is not text the reader understands', '\u0000\u0001', false],
-    ['the key alone on its line inside another object', '{\n    "some.object": {\n        "vscodroid.antigravity.runEngine": true\n    }\n}\n', false],
-    ['the key inside a language block', '{\n    "[python]": {\n        "vscodroid.antigravity.runEngine": true\n    }\n}\n', false],
-    ['the key twice, true then false', '{\n    "vscodroid.antigravity.runEngine": true,\n    "vscodroid.antigravity.runEngine": false\n}\n', false],
-    ['the key, then a scalar where its parent should be', '{\n    "vscodroid.antigravity.runEngine": true,\n    "vscodroid": 1\n}\n', false],
-    ['a scalar where the parent should be, then the key', '{\n    "vscodroid": 1,\n    "vscodroid.antigravity.runEngine": true\n}\n', false],
-    ['the key, then the same setting written false as an object', '{\n    "vscodroid.antigravity.runEngine": true,\n    "vscodroid.antigravity": { "runEngine": false }\n}\n', false],
-    ['the key, then its first segment replaced by an empty object', '{\n    "vscodroid.antigravity.runEngine": true,\n    "vscodroid": {}\n}\n', false],
-    ['a dot inside a nested key, which VS Code does not split', '{\n    "vscodroid": { "antigravity.runEngine": true }\n}\n', false],
-    ['brackets nested far past what a settings file holds', '{\n    "vscodroid.antigravity.runEngine": true,\n    "x": ' + '['.repeat(20000) + ']'.repeat(20000) + '\n}\n', false],
-    ['a string broken across lines', '{\n    "a": "x\ny",\n    "vscodroid.antigravity.runEngine": true\n}\n', false],
-    ['a file past a megabyte', '{\n    "vscodroid.antigravity.runEngine": true,\n    "x": "' + 'x'.repeat(1 << 20) + '"\n}\n', false],
-    ['a list, not an object', '[{ "vscodroid.antigravity.runEngine": true }]\n', false],
+    ['the key alone on its line inside another object', '{\n    "some.object": {\n        "darrencode.antigravity.runEngine": true\n    }\n}\n', false],
+    ['the key inside a language block', '{\n    "[python]": {\n        "darrencode.antigravity.runEngine": true\n    }\n}\n', false],
+    ['the key twice, true then false', '{\n    "darrencode.antigravity.runEngine": true,\n    "darrencode.antigravity.runEngine": false\n}\n', false],
+    ['the key, then a scalar where its parent should be', '{\n    "darrencode.antigravity.runEngine": true,\n    "darrencode": 1\n}\n', false],
+    ['a scalar where the parent should be, then the key', '{\n    "darrencode": 1,\n    "darrencode.antigravity.runEngine": true\n}\n', false],
+    ['the key, then the same setting written false as an object', '{\n    "darrencode.antigravity.runEngine": true,\n    "darrencode.antigravity": { "runEngine": false }\n}\n', false],
+    ['the key, then its first segment replaced by an empty object', '{\n    "darrencode.antigravity.runEngine": true,\n    "darrencode": {}\n}\n', false],
+    ['a dot inside a nested key, which VS Code does not split', '{\n    "darrencode": { "antigravity.runEngine": true }\n}\n', false],
+    ['brackets nested far past what a settings file holds', '{\n    "darrencode.antigravity.runEngine": true,\n    "x": ' + '['.repeat(20000) + ']'.repeat(20000) + '\n}\n', false],
+    ['a string broken across lines', '{\n    "a": "x\ny",\n    "darrencode.antigravity.runEngine": true\n}\n', false],
+    ['a file past a megabyte', '{\n    "darrencode.antigravity.runEngine": true,\n    "x": "' + 'x'.repeat(1 << 20) + '"\n}\n', false],
+    ['a list, not an object', '[{ "darrencode.antigravity.runEngine": true }]\n', false],
     ['null', 'null\n', false],
     ['true alone', 'true\n', false],
-    ['a block comment that never closes', '{\n    /*\n    "vscodroid.antigravity.runEngine": true\n}\n', false],
-    ['a value split by a comment', '{\n    "vscodroid.antigravity.runEngine": tr/**/ue\n}\n', false],
+    ['a block comment that never closes', '{\n    /*\n    "darrencode.antigravity.runEngine": true\n}\n', false],
+    ['a value split by a comment', '{\n    "darrencode.antigravity.runEngine": tr/**/ue\n}\n', false],
     ['the file the app writes, with the setting on', SETTING_ON, true],
     // The new key, in the same three spellings; the rows below still use the
-    // legacy vscodroid.* key and exercise its fallback.
+    // legacy darrencode.* key and exercise its fallback.
     ['the new key on', '{"darrencode.antigravity.runEngine": true}', true],
     ['the new key as an object under darrencode.antigravity', '{"darrencode.antigravity": { "runEngine": true }}', true],
     ['the new key fully nested', '{"darrencode": {"antigravity": {"runEngine": true}}}', true],
-    ['a single line', '{"vscodroid.antigravity.runEngine": true}', true],
-    ['a byte order mark and a single line', '﻿{"vscodroid.antigravity.runEngine": true}', true],
-    ['CRLF line ends', '{\r\n\t"update.mode": "none",\r\n\t"vscodroid.antigravity.runEngine": true\r\n}\r\n', true],
-    ['the key written with an escaped dot', '{\n    "vscodroid.antigravity\\u002erunEngine": true\n}\n', true],
-    ['// inside a string before the key', '{\n    "a": "http://example.test/",\n    "vscodroid.antigravity.runEngine": true\n}\n', true],
-    ['/* inside a string before the key', '{\n    "a": "/*",\n    "vscodroid.antigravity.runEngine": true,\n    "b": "*/"\n}\n', true],
-    ['comments around the key and the value', '{ /* x */\n    "vscodroid.antigravity.runEngine" /* y */ : /* z */ true // on\n}\n', true],
-    ['trailing commas', '{\n    "a": [1, 2,],\n    "vscodroid.antigravity.runEngine": true,\n}\n', true],
-    ['the key twice, false then true', '{\n    "vscodroid.antigravity.runEngine": false,\n    "vscodroid.antigravity.runEngine": true\n}\n', true],
-    ['the setting written as an object under vscodroid.antigravity', '{\n    "vscodroid.antigravity": { "runEngine": true }\n}\n', true],
-    ['the fully nested form', '{\n    "vscodroid": { "antigravity": { "runEngine": true } }\n}\n', true],
-    ['the dotted key beside another key under vscodroid', '{\n    "vscodroid": { "other": 1 },\n    "vscodroid.antigravity.runEngine": true\n}\n', true],
-    ['the key after a setting of the same object written false', '{\n    "vscodroid.antigravity": { "runEngine": false },\n    "vscodroid.antigravity.runEngine": true\n}\n', true],
-    ['a raw tab inside a string before the key', '{\n    "a": "x\ty",\n    "vscodroid.antigravity.runEngine": true\n}\n', true],
-    ['a line comment ended by a bare CR', '{\r    "a": 1, // a comment\r    "vscodroid.antigravity.runEngine": true\r}\r', true],
+    ['a single line', '{"darrencode.antigravity.runEngine": true}', true],
+    ['a byte order mark and a single line', '﻿{"darrencode.antigravity.runEngine": true}', true],
+    ['CRLF line ends', '{\r\n\t"update.mode": "none",\r\n\t"darrencode.antigravity.runEngine": true\r\n}\r\n', true],
+    ['the key written with an escaped dot', '{\n    "darrencode.antigravity\\u002erunEngine": true\n}\n', true],
+    ['// inside a string before the key', '{\n    "a": "http://example.test/",\n    "darrencode.antigravity.runEngine": true\n}\n', true],
+    ['/* inside a string before the key', '{\n    "a": "/*",\n    "darrencode.antigravity.runEngine": true,\n    "b": "*/"\n}\n', true],
+    ['comments around the key and the value', '{ /* x */\n    "darrencode.antigravity.runEngine" /* y */ : /* z */ true // on\n}\n', true],
+    ['trailing commas', '{\n    "a": [1, 2,],\n    "darrencode.antigravity.runEngine": true,\n}\n', true],
+    ['the key twice, false then true', '{\n    "darrencode.antigravity.runEngine": false,\n    "darrencode.antigravity.runEngine": true\n}\n', true],
+    ['the setting written as an object under darrencode.antigravity', '{\n    "darrencode.antigravity": { "runEngine": true }\n}\n', true],
+    ['the fully nested form', '{\n    "darrencode": { "antigravity": { "runEngine": true } }\n}\n', true],
+    ['the dotted key beside another key under darrencode', '{\n    "darrencode": { "other": 1 },\n    "darrencode.antigravity.runEngine": true\n}\n', true],
+    ['the key after a setting of the same object written false', '{\n    "darrencode.antigravity": { "runEngine": false },\n    "darrencode.antigravity.runEngine": true\n}\n', true],
+    ['a raw tab inside a string before the key', '{\n    "a": "x\ty",\n    "darrencode.antigravity.runEngine": true\n}\n', true],
+    ['a line comment ended by a bare CR', '{\r    "a": 1, // a comment\r    "darrencode.antigravity.runEngine": true\r}\r', true],
 ]) {
     const home = homeWith(text);
     const call = [engineIn(home), HUB_ARGS, SPAWN_OPTIONS];
@@ -1261,7 +1261,7 @@ for (const [label, text, on] of [
         assert.strictEqual(got[0], BIONIC_LINKER, `${label}: VS Code reads the setting as on and the engine's hub was not started`);
     } else {
         assert.deepStrictEqual(got, call, `${label}: VS Code reads the setting as off and the engine's hub was started`);
-        assert.strictEqual(fs.existsSync(path.join(home, '.vscodroid/antigravity-hub.json')), false, `${label}: a note was kept for an engine that was not started`);
+        assert.strictEqual(fs.existsSync(path.join(home, '.darrencode/antigravity-hub.json')), false, `${label}: a note was kept for an engine that was not started`);
     }
     checked++;
 }
@@ -1271,7 +1271,7 @@ for (const [label, text, on] of [
 // Only a regular file is read, opened without waiting: a settings file that is anything else turns nothing on, a
 // note that is anything else names no engine, and no note is written into one.
 {
-    const noteIn = (home) => path.join(home, '.vscodroid/antigravity-hub.json');
+    const noteIn = (home) => path.join(home, '.darrencode/antigravity-hub.json');
     const fifoAt = (file) => { fs.mkdirSync(path.dirname(file), { recursive: true }); execFileSync('mkfifo', [file]); return file; };
     /** What `main` printed last, run under the shim from `home`, or 'hung' when it had not ended within 5 s. */
     const within5s = (main, call, home, record = RECORD_SPAWN, fix = FIX) => {
@@ -1299,7 +1299,7 @@ for (const [label, text, on] of [
     }
     // The process monitor extension asks the gate itself when it activates.
     const GATE_MAIN = path.join(tmp, 'gate-main.js');
-    fs.writeFileSync(GATE_MAIN, "console.log(JSON.stringify(globalThis[Symbol.for('vscodroid.engineGate')].engineTurnedOn()));\n");
+    fs.writeFileSync(GATE_MAIN, "console.log(JSON.stringify(globalThis[Symbol.for('darrencode.engineGate')].engineTurnedOn()));\n");
     assert.strictEqual(within5s(GATE_MAIN, [], settingsFifo), false, 'a FIFO at the machine settings path: the gate the process monitor asks did not answer off');
     checked++;
     // A start the setting refuses ends the engine an earlier host started, which reads the note.
@@ -1848,9 +1848,9 @@ for (const [label, how, call, want] of [
 // comma) is off here.
 {
     const GATE_MAIN = path.join(tmp, 'gate-main.js');
-    fs.writeFileSync(GATE_MAIN, "const gate = globalThis[Symbol.for('vscodroid.engineGate')];\nconsole.log(JSON.stringify(gate ? { on: gate.engineTurnedOn(), file: gate.settingsFile } : null));\n");
+    fs.writeFileSync(GATE_MAIN, "const gate = globalThis[Symbol.for('darrencode.engineGate')];\nconsole.log(JSON.stringify(gate ? { on: gate.engineTurnedOn(), file: gate.settingsFile } : null));\n");
     const gateIn = (home) => spawnedUnder([], { main: GATE_MAIN, home });
-    const lenient = homeWith('{\n    "update.mode": "none"\n    "vscodroid.antigravity.runEngine": true\n}\n');
+    const lenient = homeWith('{\n    "update.mode": "none"\n    "darrencode.antigravity.runEngine": true\n}\n');
     assert.deepStrictEqual(gateIn(HUB_HOME), { on: true, file: machineSettings(HUB_HOME) }, 'the gate does not say it reads the setting as on');
     assert.deepStrictEqual(gateIn(OFF_HOME), { on: false, file: machineSettings(OFF_HOME) }, 'the gate does not say it reads the setting as off');
     assert.deepStrictEqual(gateIn(lenient), { on: false, file: machineSettings(lenient) }, 'a file with a missing comma read as on');
@@ -1864,7 +1864,7 @@ for (const [label, how, call, want] of [
 // The token is the extension's own as a flag only for an engine older than 1.5.2, and then the call's own
 // environment carries the same value (ANTIGRAVITY_SERVER_CSRF_TOKEN, which it always sets); a current engine
 // gets the environment alone.
-const FOLDERS = ['--add-dir=/data/user/0/com.vscodroid/files/projects/a', '--add-dir=/data/user/0/com.vscodroid/files/projects/b c'];
+const FOLDERS = ['--add-dir=/data/user/0/com.darrencode/files/projects/a', '--add-dir=/data/user/0/com.darrencode/files/projects/b c'];
 const EXTENSION_ARGS = ['--hub', '--hub-port=41000', '--app_data_dir=antigravity', '--csrf_token=0123abcd', ...FOLDERS];
 const CURRENT_ENGINE_ARGS = ['--hub', '--hub-port=41000', '--app_data_dir=antigravity', ...FOLDERS];
 const withToken = (value) => ({ ...SPAWN_OPTIONS, env: { PATH: '/usr/bin', ANTIGRAVITY_SERVER_CSRF_TOKEN: value } });
@@ -2243,7 +2243,7 @@ if (dummy) {
         const home = homeWith('{\n    "update.mode": "none"\n}\n');
         const got = JSON.parse(execFileSync(
             process.execPath,
-            ['--require', FAKE_ANDROID, '--require', FIX, REAP_DRIVER, engineIn(home), 'match', path.join(home, '.vscodroid/antigravity-hub.json')],
+            ['--require', FAKE_ANDROID, '--require', FIX, REAP_DRIVER, engineIn(home), 'match', path.join(home, '.darrencode/antigravity-hub.json')],
             { env: { ...process.env, ...standInEnv, HOME: home, TERMUX_APP__DATA_DIR: DATA_LINK, LD_PRELOAD: '' }, encoding: 'utf8', timeout: 30000 },
         ).trim().split('\n').pop());
         assert.strictEqual(got.result, 'ended by SIGTERM', `an engine left running when the setting is turned off: ${got.result}`);
@@ -2252,7 +2252,7 @@ if (dummy) {
         // engine all the same: the extension host that started it may have ended without a word.
         const versionRun = JSON.parse(execFileSync(
             process.execPath,
-            ['--require', FAKE_ANDROID, '--require', FIX, REAP_DRIVER, engineIn(home), 'match', path.join(home, '.vscodroid/antigravity-hub.json'), 'version'],
+            ['--require', FAKE_ANDROID, '--require', FIX, REAP_DRIVER, engineIn(home), 'match', path.join(home, '.darrencode/antigravity-hub.json'), 'version'],
             { env: { ...process.env, ...standInEnv, HOME: home, TERMUX_APP__DATA_DIR: DATA_LINK, LD_PRELOAD: '' }, encoding: 'utf8', timeout: 30000 },
         ).trim().split('\n').pop());
         assert.strictEqual(versionRun.result, 'ended by SIGTERM', `the version check left an engine running with the setting off: ${versionRun.result}`);
@@ -2260,7 +2260,7 @@ if (dummy) {
         // So does a shell command that names the linker and the engine, which is refused the same way.
         const shellRun = JSON.parse(execFileSync(
             process.execPath,
-            ['--require', FAKE_ANDROID, '--require', FIX, REAP_DRIVER, engineIn(home), 'match', path.join(home, '.vscodroid/antigravity-hub.json'), 'shell'],
+            ['--require', FAKE_ANDROID, '--require', FIX, REAP_DRIVER, engineIn(home), 'match', path.join(home, '.darrencode/antigravity-hub.json'), 'shell'],
             { env: { ...process.env, ...standInEnv, HOME: home, TERMUX_APP__DATA_DIR: DATA_LINK, LD_PRELOAD: '' }, encoding: 'utf8', timeout: 30000 },
         ).trim().split('\n').pop());
         assert.strictEqual(shellRun.result, 'ended by SIGTERM', `a refused shell command left an engine running with the setting off: ${shellRun.result}`);
@@ -2268,7 +2268,7 @@ if (dummy) {
         // A shell command that does not name the linker is not read, so it ends nothing: the starts above still do.
         const unreadRun = JSON.parse(execFileSync(
             process.execPath,
-            ['--require', FAKE_ANDROID, '--require', FIX, REAP_DRIVER, engineIn(home), 'match', path.join(home, '.vscodroid/antigravity-hub.json'), 'shell without the linker'],
+            ['--require', FAKE_ANDROID, '--require', FIX, REAP_DRIVER, engineIn(home), 'match', path.join(home, '.darrencode/antigravity-hub.json'), 'shell without the linker'],
             { env: { ...process.env, ...standInEnv, HOME: home, TERMUX_APP__DATA_DIR: DATA_LINK, LD_PRELOAD: '' }, encoding: 'utf8', timeout: 30000 },
         ).trim().split('\n').pop());
         assert.strictEqual(unreadRun.result, 'still running', `a shell command naming the engine without the linker ended an earlier engine: ${unreadRun.result}`);
@@ -2276,7 +2276,7 @@ if (dummy) {
         // Nor does a program named without a path, which is not one in ~/.gemini.
         const bareRun = JSON.parse(execFileSync(
             process.execPath,
-            ['--require', FAKE_ANDROID, '--require', FIX, REAP_DRIVER, engineIn(home), 'match', path.join(home, '.vscodroid/antigravity-hub.json'), 'bare name'],
+            ['--require', FAKE_ANDROID, '--require', FIX, REAP_DRIVER, engineIn(home), 'match', path.join(home, '.darrencode/antigravity-hub.json'), 'bare name'],
             { env: { ...process.env, ...standInEnv, HOME: home, TERMUX_APP__DATA_DIR: DATA_LINK, LD_PRELOAD: '' }, encoding: 'utf8', timeout: 30000 },
         ).trim().split('\n').pop());
         assert.strictEqual(bareRun.result, 'still running', `a program named without a path ended an earlier engine: ${bareRun.result}`);

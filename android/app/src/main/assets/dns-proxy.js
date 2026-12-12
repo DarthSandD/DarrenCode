@@ -50,7 +50,7 @@
  * per-app isolated -- any installed app can connect to another app's loopback
  * port -- so an unauthenticated forwarder here is reachable by every app on the
  * device, and would let any of them make arbitrary outbound connections that
- * appear to come from VSCodroid. The random port only raises the cost of
+ * appear to come from DarrenCode. The random port only raises the cost of
  * finding it. Hence Basic proxy auth with a token minted per boot: the
  * credentials ride in the proxy URL, which is how every standard proxy client
  * already learns them, so nothing downstream needs to know this exists.
@@ -193,7 +193,7 @@ function start(log) {
     const token = crypto.randomBytes(32).toString('hex');
     const expected = crypto
         .createHash('sha256')
-        .update(Buffer.from(`vscodroid:${token}`).toString('base64'))
+        .update(Buffer.from(`darrencode:${token}`).toString('base64'))
         .digest();
 
     /**
@@ -230,7 +230,7 @@ function start(log) {
         return crypto.timingSafeEqual(crypto.createHash('sha256').update(credentials[1]).digest(), expected);
     }
 
-    const CHALLENGE = 'Basic realm="vscodroid"';
+    const CHALLENGE = 'Basic realm="darrencode"';
 
     /**
      * Writes a final response on a CONNECT socket and then releases it.
@@ -961,7 +961,7 @@ function start(log) {
             // to logcat and to the workbench output channel, both readable well
             // outside the process that owns the token.
             log('info', `dns-proxy listening on http://127.0.0.1:${port}`);
-            const url = `http://vscodroid:${token}@127.0.0.1:${port}`;
+            const url = `http://darrencode:${token}@127.0.0.1:${port}`;
             done({
                 HTTP_PROXY: url,
                 HTTPS_PROXY: url,
@@ -1010,8 +1010,8 @@ module.exports = { start };
 // request made after the listener is up finds them. A bundle that instead
 // snapshotted process.env at import would silently have no proxy, which is why
 // this is written down rather than left to be rediscovered.
-if (process.env.VSCODROID_DNS_PROXY === '1') {
-    delete process.env.VSCODROID_DNS_PROXY;
+if (process.env.DARRENCODE_DNS_PROXY === '1') {
+    delete process.env.DARRENCODE_DNS_PROXY;
     // By trailing path segment rather than by comparing the whole path with
     // __filename: the module loader hands a module its resolved real path, and a
     // checkout behind a symlink (macOS puts its temporary directories behind one)

@@ -34,7 +34,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(dirname "$SCRIPT_DIR")"
-VERIFIER_SOURCE="$ROOT_DIR/android/app/src/main/kotlin/com/vscodroid/setup/ToolchainManifestVerifier.kt"
+VERIFIER_SOURCE="$ROOT_DIR/android/app/src/main/kotlin/com/darrencode/setup/ToolchainManifestVerifier.kt"
 GRADLE_FILE="$ROOT_DIR/android/app/build.gradle.kts"
 
 # Exact 27-byte ASN.1 DER SubjectPublicKeyInfo prefix for an uncompressed NIST P-256 public key
@@ -562,7 +562,7 @@ self_test_release() {
     local tmp="$1" key_a="$2" key_b="$3"
     local tree="$tmp/tree"
     local copy="$tree/scripts/sign-toolchain-manifest.sh"
-    local verifier="$tree/android/app/src/main/kotlin/com/vscodroid/setup/ToolchainManifestVerifier.kt"
+    local verifier="$tree/android/app/src/main/kotlin/com/darrencode/setup/ToolchainManifestVerifier.kt"
     local gradle="$tree/android/app/build.gradle.kts"
     local zips="$tree/zips"
     mkdir -p "$tree/scripts" "$(dirname "$verifier")" "$zips"

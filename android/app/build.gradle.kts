@@ -13,7 +13,11 @@ plugins {
 val signingProps = Properties()
 rootProject.file("signing.properties").takeIf { it.exists() }?.inputStream()?.use { signingProps.load(it) }
 fun signingProp(key: String, envVar: String, fallback: String = "") =
-    signingProps.getProperty(key) ?: providers.environmentVariable(envVar).orNull ?: fallback
+    signingProps.getProperty(key)
+        ?: providers.environmentVariable(envVar).orNull
+        // legacy-allowlist TODO(remove after one release, by 2027-02): pre-rename env names keep working for local signing setups
+        ?: providers.environmentVariable(envVar.replace("DARRENCODE_", "VSCODROID_")).orNull
+        ?: fallback
 
 val androidDir = rootProject.projectDir
 val appJniLibsDir = file("src/main/jniLibs/arm64-v8a")
@@ -116,7 +120,7 @@ abstract class BundleNoticesTask : DefaultTask() {
 
 // One list, read by the task registration and by NoticesTest, so the two cannot
 // name different documents. The names the app opens are kept beside it:
-// com.vscodroid.util.Notices lists the same six, and NoticesTest compares
+// com.darrencode.util.Notices lists the same six, and NoticesTest compares
 // the lists, so a rename here fails the build rather than emptying the
 // dialog on a device.
 val noticeDocuments = listOf(
@@ -129,7 +133,7 @@ val noticeDocuments = listOf(
 )
 
 android {
-    namespace = "com.vscodroid"
+    namespace = "com.darrencode"
     // Compile against the newest platform, which the androidx libraries this app
     // uses now require. Compile-time only: what the platform applies to a running
     // app is decided by targetSdk below, and that is deliberately not moved here.
@@ -141,17 +145,19 @@ android {
     // package every library unstripped and the symbols zip lose four of its five
     // libraries, with a green build. release.yml sets this to the NDK it installs;
     // every other build leaves it to the plugin, which needs no NDK to package.
-    providers.environmentVariable("VSCODROID_NDK_VERSION").orNull
+    (providers.environmentVariable("DARRENCODE_NDK_VERSION").orNull
+        // legacy-allowlist TODO(remove after one release, by 2027-02): pre-rename env name
+        ?: providers.environmentVariable("VSCODROID_NDK_VERSION").orNull)
         ?.takeIf { it.isNotBlank() }
         ?.let { ndkVersion = it }
 
     signingConfigs {
         create("release") {
-            storeFile = file(signingProp("storeFile", "VSCODROID_KEYSTORE_FILE",
-                "${providers.systemProperty("user.home").orNull ?: ""}/vscodroid-release.jks"))
-            storePassword = signingProp("storePassword", "VSCODROID_KEYSTORE_PASSWORD")
-            keyAlias = signingProp("keyAlias", "VSCODROID_KEY_ALIAS", "vscodroid")
-            keyPassword = signingProp("keyPassword", "VSCODROID_KEY_PASSWORD")
+            storeFile = file(signingProp("storeFile", "DARRENCODE_KEYSTORE_FILE",
+                "${providers.systemProperty("user.home").orNull ?: ""}/darrencode-release.jks"))
+            storePassword = signingProp("storePassword", "DARRENCODE_KEYSTORE_PASSWORD")
+            keyAlias = signingProp("keyAlias", "DARRENCODE_KEY_ALIAS", "darrencode")
+            keyPassword = signingProp("keyPassword", "DARRENCODE_KEY_PASSWORD")
         }
     }
 
@@ -218,7 +224,7 @@ android {
 
         // Translated interface bundles are the one part of the tree that is not
         // unpacked at all. The page is served them straight out of the APK by
-        // VSCodroidWebViewClient, and nothing else reads them: FirstRunSetup's
+        // DarrenCodeWebViewClient, and nothing else reads them: FirstRunSetup's
         // extraction targets are named one by one and none of them is `nls`.
         // Charging the tree for them would ask a first run for 16 MiB it never
         // writes, so they come off the total and nothing goes back.
@@ -321,13 +327,13 @@ android {
             // that alone. The suite CI gates on therefore stays uninstrumented and
             // the report is asked for deliberately:
             //
-            //   ./gradlew :app:createDebugUnitTestCoverageReport -PvscodroidCoverage
+            //   ./gradlew :app:createDebugUnitTestCoverageReport -PdarrencodeCoverage
             //
             // No threshold and no gate. A number that fails the build invites
             // tests written to move it, which is the opposite of what the suite
             // here is for; this exists so an untested file can be found, not so a
             // percentage can be defended.
-            enableUnitTestCoverage = providers.gradleProperty("vscodroidCoverage").isPresent
+            enableUnitTestCoverage = providers.gradleProperty("darrencodeCoverage").isPresent
         }
     }
 
@@ -631,7 +637,7 @@ tasks.withType<Test> {
     // One declaration is what makes every manifest-reading suite run, so
     // narrowing it to a single reader's question silences the others, and they
     // ask different questions. EditorEntryTest asks whether MainActivity still
-    // carries the `vscodroid://callback` filter and SplashActivity still has no
+    // carries the `darrencode://callback` filter and SplashActivity still has no
     // `android:noHistory`. ToolchainRemoveDialogTest asks whether
     // ToolchainActivity still declares no `android:configChanges`.
     // HardwareKeyboardTest, arriving with the hardware-keyboard guards, asks
@@ -938,7 +944,7 @@ val checkPatchFingerprints = tasks.register<Exec>("checkPatchFingerprints") {
             "  Locally, in Docker. See the header of scripts/build-vscode-oss.sh for\n" +
             "  the invocation, and remove the work volume first -- a reused one can\n" +
             "  satisfy a stage the script never ran:\n" +
-            "      docker volume rm vscodroid-codeoss\n" +
+            "      docker volume rm darrencode-codeoss\n" +
             "  Then point the fetcher at what it produced:\n" +
             "      VSCODE_OSS_URL=file:///path/to/the.tar.gz ./scripts/fetch-vscode-oss.sh\n" +
             "      ./scripts/package-assets.sh"
@@ -1131,8 +1137,8 @@ val verifyPackagedAlignment = tasks.register<Exec>("verifyPackagedAlignment") {
 // product.json and workbench.css.
 // Explicit opt-in for stub-asset CI invocations (such as r8.yml and the stub
 // androidTest compile in build.yml). Asset packaging gates fail loudly by
-// default unless -Pvscodroid.stubAssets=true is passed explicitly.
-val stubAssets = providers.gradleProperty("vscodroid.stubAssets")
+// default unless -Pdarrencode.stubAssets=true is passed explicitly.
+val stubAssets = providers.gradleProperty("darrencode.stubAssets")
     .map { it.equals("true", ignoreCase = true) }
     .orElse(false)
 
@@ -1556,7 +1562,7 @@ val checkBundleSize = tasks.register<Exec>("checkBundleSize") {
  * assembled from an older extraction shipping without it.
  *
  * Fails loudly when the extension tree is missing unless the caller explicitly
- * passes `-Pvscodroid.stubAssets=true`.
+ * passes `-Pdarrencode.stubAssets=true`.
  */
 val verifyPythonPlatform = tasks.register<Exec>("verifyPythonPlatform") {
     group = "verification"
@@ -1577,7 +1583,7 @@ val verifyPythonPlatform = tasks.register<Exec>("verifyPythonPlatform") {
                 "No bundled ms-python.python-* extension directory found under " +
                     "android/app/src/main/assets/extensions.\n\n" +
                     "Run scripts/download-extensions.sh before packaging, or pass " +
-                    "-Pvscodroid.stubAssets=true for a stub-asset build."
+                    "-Pdarrencode.stubAssets=true for a stub-asset build."
             )
         (this as Exec).commandLine(
             "python3", "scripts/patch-python-platform.py", "--check",
@@ -1610,7 +1616,7 @@ val verifyPythonPlatform = tasks.register<Exec>("verifyPythonPlatform") {
  * from an older extraction shipping without it.
  *
  * Fails loudly when the Python stdlib tree is missing unless the caller
- * explicitly passes `-Pvscodroid.stubAssets=true`.
+ * explicitly passes `-Pdarrencode.stubAssets=true`.
  */
 val verifyVenvHome = tasks.register<Exec>("verifyVenvHome") {
     group = "verification"
@@ -1633,7 +1639,7 @@ val verifyVenvHome = tasks.register<Exec>("verifyVenvHome") {
                 "Bundled Python venv module (android/app/src/main/assets/usr/lib/python3.*/venv/__init__.py) " +
                     "is missing.\n\n" +
                     "Run scripts/download-python.sh before packaging, or pass " +
-                    "-Pvscodroid.stubAssets=true for a stub-asset build."
+                    "-Pdarrencode.stubAssets=true for a stub-asset build."
             )
         }
         (this as Exec).commandLine(
@@ -1657,7 +1663,7 @@ val verifyVenvHome = tasks.register<Exec>("verifyVenvHome") {
  * Refuses a build whose translated NLS bundles are missing, stale, or out of
  * sync with the packaged server's `_VSCODE_NLS_MESSAGES` key count.
  *
- * Fails loudly unless the caller explicitly passes `-Pvscodroid.stubAssets=true`.
+ * Fails loudly unless the caller explicitly passes `-Pdarrencode.stubAssets=true`.
  */
 val verifyNlsParity = tasks.register<Exec>("verifyNlsParity") {
     group = "verification"
@@ -1676,7 +1682,7 @@ val verifyNlsParity = tasks.register<Exec>("verifyNlsParity") {
             "is missing, stale, or has a different message count than out/nls.keys.json.\n" +
             "\n" +
             "Re-run python3 scripts/build-nls-bundles.py after scripts/package-assets.sh,\n" +
-            "or pass -Pvscodroid.stubAssets=true for a stub-asset build."
+            "or pass -Pdarrencode.stubAssets=true for a stub-asset build."
     )
 }
 

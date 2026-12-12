@@ -51,7 +51,7 @@ function open(args, { socketPath } = {}) {
 
 /** A stand-in for the editor's CLI server, recording what it was sent. */
 function editor(statusCode = 200) {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vscodroid-opener-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'darrencode-opener-'));
     const socketPath = path.join(dir, 'cli.sock');
     const received = [];
     const server = http.createServer((req, res) => {
@@ -133,7 +133,7 @@ async function anEditorThatRefusesIsAFailure() {
  * a reset, which reaches the opener as a request error instead.
  */
 function cutShort(statusLine) {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vscodroid-opener-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'darrencode-opener-'));
     const socketPath = path.join(dir, 'cli.sock');
     const server = net.createServer((socket) => {
         let request = '';
@@ -197,7 +197,7 @@ async function whatCannotBeOpenedIsRefusedRatherThanSent() {
         // skip it the way it skips a `file:` URI: `URI.parse('http:evil').scheme`
         // is `http`, so it travels all the way to an opener that can do nothing
         // with it. `https:` and `http:/` fail the same way for the same reason.
-        for (const arg of ['file:///etc/passwd', '/home/user/index.html', 'vscodroid://callback',
+        for (const arg of ['file:///etc/passwd', '/home/user/index.html', 'darrencode://callback',
             'http:evil', 'https:evil', 'http:/single-slash', 'javascript:alert(1)']) {
             const run = await open([arg], { socketPath: cli.socketPath });
             assert.notStrictEqual(run.status, 0, `${arg} was not refused`);

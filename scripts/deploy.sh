@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(dirname "$SCRIPT_DIR")"
 APK_PATH="$ROOT_DIR/android/app/build/outputs/apk/debug/app-debug.apk"
 
-echo "=== VSCodroid Deploy ==="
+echo "=== DarrenCode Deploy ==="
 
 # Check ADB
 if ! command -v adb &> /dev/null; then
@@ -57,10 +57,10 @@ echo "  ✓ Installed"
 
 # Launch
 echo ""
-echo "Launching VSCodroid..."
+echo "Launching DarrenCode..."
 # The debug build type sets applicationIdSuffix = ".debug", so the package this
-# script just installed is com.vscodroid.debug. Launching com.vscodroid resolved
-# nothing ("Activity class {com.vscodroid/com.vscodroid.SplashActivity} does not
+# script just installed is com.darrencode.debug. Launching com.darrencode resolved
+# nothing ("Activity class {com.darrencode/com.darrencode.SplashActivity} does not
 # exist") unless a release build happened to be installed beside it, in which
 # case it started that one instead and the install above was wasted.
 #
@@ -69,12 +69,12 @@ echo "Launching VSCodroid..."
 # runs on every launch, so after the reinstall above the session would run on
 # dangling usr/bin symlinks and settings paths naming the old native library
 # directory.
-PKG="${PKG:-com.vscodroid.debug}"
-adb shell am start -n "$PKG/com.vscodroid.SplashActivity"
+PKG="${PKG:-com.darrencode.debug}"
+adb shell am start -n "$PKG/com.darrencode.SplashActivity"
 echo "  ✓ Launched $PKG"
 
 echo ""
 echo "=== Deploy complete ==="
-# Every tag is VSCodroid.<class>, so the bare tag matches nothing as a filterspec,
+# Every tag is DarrenCode.<class>, so the bare tag matches nothing as a filterspec,
 # and logcat filterspecs take no wildcard.
-echo "View logs: adb logcat | grep VSCodroid"
+echo "View logs: adb logcat | grep DarrenCode"

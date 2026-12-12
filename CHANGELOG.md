@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Bundled OpenSSH `scp` and `sftp` alongside `ssh` and `ssh-keygen`, configured to use `~/.ssh/config` and resolve the bundled `ssh` binary through `PATH`.
 - A notice says what opening a device folder left out of the editor: folders it could not read, files over 50 MiB and items with names the editor cannot use.
-- A notice says when a device folder has more subfolders than VSCodroid can watch, and when it could not make up changes it missed.
+- A notice says when a device folder has more subfolders than DarrenCode can watch, and when it could not make up changes it missed.
 - Ask before opening a folder the app has not trusted: Trust and open remembers it, and Cancel opens the empty window.
 - A device folder is asked about right after it is picked, before anything is copied.
 - Folders already in use are trusted on the first launch after the update, so nothing you had open asks.
@@ -40,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cross-port `127.0.0.1` subframe redirects to `localhost` now preserve URL fragments, and the Antigravity relay rewrites its own `Origin` and `Referer` headers, restoring Antigravity panel authentication.
 - Several saves that miss the device folder are told in one counted notice, and each is retried.
 - A folder deleted in the Explorer is deleted in the device folder too, under the checks files get.
-- After a burst of changes it could not follow, VSCodroid compares the whole copy with the device folder and sends what it missed.
+- After a burst of changes it could not follow, DarrenCode compares the whole copy with the device folder and sends what it missed.
 - A device folder listed by a workspace file kept elsewhere is watched and synced.
 - A cloud folder still loading when a device folder opens is asked again, so it opens whole and not empty or out of date.
 - A device document replaced by an older-dated file (restore, unzip, `rsync -t`) replaces the unedited editor copy instead of being overwritten by it.
@@ -60,21 +60,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- The process monitor warns, naming the file, when Settings shows **Vscodroid > Antigravity: Run Engine** on but the settings file keeps it off: an error VS Code works around, over 1 MiB, or nesting past 64 levels.
+- The process monitor warns, naming the file, when Settings shows **Darrencode > Antigravity: Run Engine** on but the settings file keeps it off: an error VS Code works around, over 1 MiB, or nesting past 64 levels.
 - A notice says when sending the changes a program made while a device folder, or another folder, opened fails partway.
 - Bundled first-party extensions (`saf-bridge`, `process-monitor`, `serve-network`) now ship full 13-locale translations enforced in CI.
 - Sideload toolchain digest manifests now enforce ECDSA P-256 signature verification (`toolchains.sha256.sig`) using the embedded release public key alongside release workflow signing and R8 keep verification.
 
 ### Changed
 
-- A dotfile or `~/.vscodroid/data/Machine/settings.json` that links into a missing folder is left alone, without the app's text, until a later launch or setup can write it.
+- A dotfile or `~/.darrencode/data/Machine/settings.json` that links into a missing folder is left alone, without the app's text, until a later launch or setup can write it.
 - A one-letter suggestion picked over a word that a keyboard reopened, such as `I` over `is`, is typed after the word on every pick, where from the seventh in a row it replaced the word, because a stale letter from the keyboard looks the same.
 - Rebased the Code-OSS server to `1.141.2` with hardened deferred-render IME EditContext synchronization.
 
 ### Fixed
 
 - A save made just before a device folder's subfolder is renamed reaches the device under its last name also when the rename reaches the disk first or another rename follows.
-- A file made or saved in a subfolder just after it is renamed, or a save held back there, is sent under the new name instead of staying inside VSCodroid.
+- A file made or saved in a subfolder just after it is renamed, or a save held back there, is sent under the new name instead of staying inside DarrenCode.
 - A file deleted in a device folder's subfolder just after the subfolder is renamed is deleted on the device too.
 - A folder renamed twice in quick succession, or inside a folder just renamed, ends up on the device under its last name only.
 - A folder renamed onto a name and deleted there before another folder is renamed onto that name is deleted on the device instead of coming back at the next open, or a notice says it stays.
@@ -88,21 +88,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When opening another device folder fails, what a program saved, deleted or renamed meanwhile in the folder already open reaches the device once its watcher is back.
 - A file a program saves while a device folder opens, after the open has read it, is sent once the folder is open.
 - A save that lands just as a device folder's open puts the device's newer copy in place is kept beside it as a `.local-` copy instead of being lost, or as far as it could be copied, with a notice, when the disk is full.
-- Opening a device folder no longer keeps a `.device-` copy of a save VSCodroid itself delivered and you edited since, also after its folder was renamed.
+- Opening a device folder no longer keeps a `.device-` copy of a save DarrenCode itself delivered and you edited since, also after its folder was renamed.
 - A save no longer writes over another app's edit when reading the device file ends before its reported size.
 - After a save the device folder refused before writing anything, a shorter device file is kept as a `.device-` copy instead of being written over.
 - A delete or new file waiting for another folder's write to the same storage no longer stalls a device folder's saves for up to ten seconds.
 - A delete that gives up waiting for another folder's write says so instead of blaming the device folder.
 - The first open of a device folder after an update from 1.10.1 or earlier keeps unchanged files only the app's copy holds inside the app, instead of putting back documents deleted on the device.
 - A file whose save or creation never reached a device folder is sent at the next open, even where an earlier open kept it inside the app.
-- A file only VSCodroid's copy of a device folder holds is sent when the folder opens even behind more than 2,000 files the app keeps inside it, instead of staying behind them without a notice.
+- A file only DarrenCode's copy of a device folder holds is sent when the folder opens even behind more than 2,000 files the app keeps inside it, instead of staying behind them without a notice.
 - An edit of a file the device held at over 50 MiB reaches the device folder after the device deletes the file, instead of staying inside the app.
 - An open that cannot read a device folder's record no longer rewrites it, which kept copies of documents deleted on the device inside the app for good.
 - When the device replaces a file with a folder, an app copy that cannot be proved new stays inside the app with a notice instead of being sent into the device folder.
 - An edit made to the copy a removal left when the app was killed is kept under a name of its own and sent to the device folder.
 - Files an open keeps inside the app because they may have been deleted on the device get a notice of their own that names one and says saving it again sends it.
 - An open that lists a device folder only in part and cannot read its record now tells of the files it keeps inside the app, and leaves those in folders it could not list for the first open that can.
-- A save still queued or arriving when a device folder closes, or inside a renamed folder the device stored under another name, shows the notice that the only copy is inside VSCodroid.
+- A save still queued or arriving when a device folder closes, or inside a renamed folder the device stored under another name, shows the notice that the only copy is inside DarrenCode.
 - Running a file while the offer to reopen a device folder by its name is up no longer makes Reopen and Don't Ask Again do nothing.
 - The warning about a folder on shared storage keeps a digest of the editor server's note in the editor's storage instead of the note, which holds the server's run key.
 - A change of navigation device, night mode or keyboard no longer ends a word being composed in the editor or brings back a keyboard put away just after it.
@@ -116,8 +116,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A program built for Android that an extension starts by its full path gets the terminal's exec interceptor and its own path, unless the start names, runs in or searches `~/.gemini`.
 - `spawnSync` and `execFileSync` from an extension start such a program through the system loader, as `spawn` and `execFile` do.
 - The editor server's start and an extension's start of a program no longer hang when the Antigravity engine's note or the machine settings file is a FIFO.
-- With **Vscodroid > Antigravity: Run Engine** off, a start of the engine with the system loader named in front of it, also in a shell command, fails with `EACCES` instead of running the engine.
-- A second launch during setup can no longer turn **Vscodroid > Antigravity: Run Engine** back on after setup turned it off for a phone restored from a backup.
+- With **Darrencode > Antigravity: Run Engine** off, a start of the engine with the system loader named in front of it, also in a shell command, fails with `EACCES` instead of running the engine.
+- A second launch during setup can no longer turn **Darrencode > Antigravity: Run Engine** back on after setup turned it off for a phone restored from a backup.
 - The process monitor no longer offers to turn the Antigravity engine on in a window where the engine is already running.
 - The process monitor lists programs started through the system loader, such as clangd, under their own names, and counts clangd as a language server.
 - A program an extension starts through the system loader appears under its own name in the process monitor when the extension sets `argv0`.
@@ -134,7 +134,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A toolchain install short of space first removes the temporary files a killed copy left and measures again.
 - At first run, the reason the last toolchain download failed is shown before the editor opens, instead of being dropped.
 - At first run, Play's mobile-data question is asked once the setup screen is back in front, instead of while it is in the background.
-- A `~/.bashrc`, `~/.bash_profile`, `~/.tmux.conf`, `~/.ssh/config`, `~/.pip/pip.conf` or `~/.vscodroid/data/Machine/settings.json` that links to a missing file stays a link, and the app's text is written where it points.
+- A `~/.bashrc`, `~/.bash_profile`, `~/.tmux.conf`, `~/.ssh/config`, `~/.pip/pip.conf` or `~/.darrencode/data/Machine/settings.json` that links to a missing file stays a link, and the app's text is written where it points.
 - Git over ssh works when `~/.ssh/config` is deleted or links to a missing file, using the default key and known hosts, instead of failing with `Can't open user config file`.
 - A `~/.bashrc`, machine `settings.json` or the app's git configuration left full of NUL bytes is written again at the next launch.
 - A machine `settings.json` that starts with a byte order mark gets the settings the app adds.
@@ -198,8 +198,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- The Google Antigravity extension starts its engine and shows its panel, once **Vscodroid > Antigravity: Run Engine** is turned on in Settings; the engine is off by default because other apps on the phone can reach it while it runs.
-- **Vscodroid > Antigravity: Run Engine** is turned off again on a phone that restores VSCodroid from a backup or a transfer.
+- The Google Antigravity extension starts its engine and shows its panel, once **Darrencode > Antigravity: Run Engine** is turned on in Settings; the engine is off by default because other apps on the phone can reach it while it runs.
+- **Darrencode > Antigravity: Run Engine** is turned off again on a phone that restores DarrenCode from a backup or a transfer.
 - The privacy policy states that the Antigravity engine's version check (`--version`) still runs the downloaded program while the engine is turned off.
 - A program built for Android that an extension downloaded into the app's storage starts through the system loader when the extension calls `spawn` or `execFile`, instead of failing with `EACCES`, except one in `~/.gemini` while that setting is off.
 - `pip install cryptography` succeeds: prebuilt Android builds of `cryptography` and of `cffi`, which it needs, are among the wheels pip is pointed at. This reaches 1.9.0 as well, which reads the same list.
@@ -230,11 +230,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - After the screen is turned, the first letter typed on a keyboard that underlines words, such as Gboard 10.8, is typed at the caret instead of being lost, replacing the last letter of the word when both are letters of the basic Latin alphabet, or going into an earlier word with the same text.
 - Suggestions appear while a word is typed on a keyboard that underlines it, such as Gboard; they used to wait until the keyboard was put away or the editor was tapped.
 - Suggestions open after the key of a Thai tone mark, a vowel sign or a combining accent on a keyboard that underlines words, as they do after a letter; they used to wait for the next letter.
-- Clear Caches no longer unlinks the sockets in the editor's temporary directory, so git sign-in prompts and the `vscodroid` command keep working until the next restart.
+- Clear Caches no longer unlinks the sockets in the editor's temporary directory, so git sign-in prompts and the `darrencode` command keep working until the next restart.
 - The first-run toolchain picker is marked answered when the downloads it started have ended, so a start that ends in the middle of them shows it again instead of dropping the packs not yet fetched, and a screen made again while they run does not ask a second time.
 - The Get Started walkthrough no longer says that every TypeScript file runs from the play button; the user guide lists the cases that fail.
 - A save after a write the provider cut short no longer keeps the app's own half-written bytes as a `.device-` copy and says another app edited the file, while the file still starts with those bytes.
-- The user guide says where settings are kept: the User tab's in the editor's storage, the Remote tab's in `~/.vscodroid/data/Machine/settings.json`.
+- The user guide says where settings are kept: the User tab's in the editor's storage, the Remote tab's in `~/.darrencode/data/Machine/settings.json`.
 - The user guide's troubleshooting section explains `Permission denied` from a terminal command on a file another app saved in shared storage, and how to bring the file in.
 - The user guide names two limits of device folders and downloads: a program that deletes or renames inside a device folder while it opens, and a download saved over an existing file that the storage fails to finish.
 - The privacy policy names both installer package names that mark an install as coming from the Play Store.
@@ -247,11 +247,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The notice that a sign-in was cut off by an editor restart no longer comes back after a font size or language change or an update.
 - Leaving the editor just as the folder picker or a download's save dialog was about to open no longer crashes the app.
 - The message for a device folder that failed to open names the error instead of ending in "null".
-- After an update, the git sign-in prompt and the `vscodroid` command no longer keep running the previous version's script when a toolchain is removed or repaired while setup unpacks.
+- After an update, the git sign-in prompt and the `darrencode` command no longer keep running the previous version's script when a toolchain is removed or repaired while setup unpacks.
 - A Stop Server pressed while the server was still starting, or while the app was reconnecting to an editor on a temporary port, no longer leaves the editor server running in the background.
-- Opening VSCodroid again just after Stop Server no longer leaves "Starting server..." on the screen with the server already running behind it.
+- Opening DarrenCode again just after Stop Server no longer leaves "Starting server..." on the screen with the server already running behind it.
 - Connecting or removing a game controller, a remote or a keyboard with a D-pad no longer reloads the editor.
-- A start of VSCodroid shows the splash while its file checks run, instead of holding the screen until they end.
+- A start of DarrenCode shows the splash while its file checks run, instead of holding the screen until they end.
 - A connection to the editor's port that sends nothing is closed after 10 seconds instead of two minutes, so silent connections from another app no longer hold all 32 slots for that long.
 - Another app that keeps connections open to the editor's port can no longer keep the editor from starting or loading: with every connection in use, a new one takes the place of the oldest that another app opened.
 - An editor connection that ends while its other half is still reading or writing no longer risks that read or write landing on another file or socket.
@@ -259,10 +259,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The server build completes the Copilot extension's `@github/copilot` package from its source, so a build no longer comes out with files missing: one published build had lost two, and the sixteen files of `sdk/queries` were in some builds and not in others.
 - A server tree whose `@github/copilot` package is not the expected set of files is refused when it is built and when it is fetched.
 - The Codex toolchain card quotes 375 MB, up from 360 MB, so the pack of a newer Codex build still fits its recorded size.
-- A .bashrc or machine settings.json that is a link, as when it is kept in a dotfiles repository, stays a link when VSCodroid adds or updates its own lines in it; the repository's file gets them. A linked .bashrc that opens with VSCodroid's header and holds text of your own after it is left as it is.
-- A .npmrc that is a link keeps only your own lines: the two npm settings this phone needs go into npm's global file, where your file still overrides them, and a copy of them that VSCodroid wrote into the file before it was linked is taken out.
+- A .bashrc or machine settings.json that is a link, as when it is kept in a dotfiles repository, stays a link when DarrenCode adds or updates its own lines in it; the repository's file gets them. A linked .bashrc that opens with DarrenCode's header and holds text of your own after it is left as it is.
+- A .npmrc that is a link keeps only your own lines: the two npm settings this phone needs go into npm's global file, where your file still overrides them, and a copy of them that DarrenCode wrote into the file before it was linked is taken out.
 - A toolchain removal that runs while a file is being written no longer deletes that file's temporary file, which made the write fail.
-- A .bashrc that starts with VSCodroid's header but has text of its own after it is kept as ~/.vscodroid/bashrc.before-repair before the repair replaces it, and a text an earlier repair kept there is not written over.
+- A .bashrc that starts with DarrenCode's header but has text of its own after it is kept as ~/.darrencode/bashrc.before-repair before the repair replaces it, and a text an earlier repair kept there is not written over.
 - A toolchain install whose links could not be made fails and asks for free space, instead of being recorded as installed with a tree that does not run.
 - After Stop Server, a webview of the earlier editor page is no longer sent the new connection token at the old port.
 - A workspace folder that holds the sign-in files of Claude Code, Codex or the cargo, Maven, Gradle, Azure, Google Cloud and git tools is no longer readable by webviews.
@@ -563,8 +563,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - App updates preserve older bundled extension versions still used by named profiles while updating the default profile.
 - App updates install a bundled extension's new version for the default profile even when a named profile has its own copy of it.
 - App updates move a named profile's entries for the app's own extensions to the new version and remove the old copy.
-- Device-folder cleanup retains unrecorded workspace files, including names ending in `.vscodroid-partial`.
-- Device-folder opens remove a `.vscodroid-partial` entry that only repeats the start of the file beside it.
+- Device-folder cleanup retains unrecorded workspace files, including names ending in `.darrencode-partial`.
+- Device-folder opens remove a `.darrencode-partial` entry that only repeats the start of the file beside it.
 - Device-folder imports preserve local edits made while the provider is being read.
 - Device-folder imports retain distinct local copies when sync history is missing or unreadable.
 - Device-folder cleanup verifies provider bytes before upgrading older sync records.
@@ -642,7 +642,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Webview resource requests refuse the app's private stores and the credential folders of common developer tools, and a workspace that is or contains one is not published to the webview.
 - A link in a rendered document that names the retry or copy-diagnostics control no longer replaces a running editor with the starting page.
 - A very long address no longer crashes the app when a Microsoft sign-in address is opened.
-- An app that starts VSCodroid with an extra the app cannot read no longer crashes the launch.
+- An app that starts DarrenCode with an extra the app cannot read no longer crashes the launch.
 - `window.open` accepts a URL object as well as a string.
 
 ## [1.5.0] - 2026-10-14
@@ -650,11 +650,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - The screen shown when the editor server could not be kept running now shows the last lines of the server log, including how each attempt that exited or failed to start ended, and offers Copy Report. The reason was written only to a file the editor could reach, and the editor was what had failed to open.
-- Opening a phone folder such as Documents with File > Open Folder or Add Folder to Workspace now warns, once per folder each time the editor server starts, that Android hides the files other apps saved there, and offers **VSCodroid: Open Folder from Device**, which shows them; Don't Show Again silences it for that folder.
-- **VSCodroid: Open Folder from Device** is offered in the remote indicator menu and the empty Explorer as well as the Command Palette.
-- **VSCodroid: Copy Bug Report** opens the bug report in an editor, to check before copying it into an issue.
+- Opening a phone folder such as Documents with File > Open Folder or Add Folder to Workspace now warns, once per folder each time the editor server starts, that Android hides the files other apps saved there, and offers **DarrenCode: Open Folder from Device**, which shows them; Don't Show Again silences it for that folder.
+- **DarrenCode: Open Folder from Device** is offered in the remote indicator menu and the empty Explorer as well as the Command Palette.
+- **DarrenCode: Copy Bug Report** opens the bug report in an editor, to check before copying it into an issue.
 - Bug reports list the app's recent exits as Android recorded them, such as an ANR or a low-memory kill, and each renderer death the app recovered from.
-- **VSCodroid: UI Scale** sets the size of the whole interface, up to 150% where the screen has room, and keeps it across restarts.
+- **DarrenCode: UI Scale** sets the size of the whole interface, up to 150% where the screen has room, and keeps it across restarts.
 - The terminal runs programs stored in the app's own storage, such as compiled programs, `#!` scripts, Git hooks, `git submodule`, npm's `.bin` commands and the commands pip installs into a virtual environment. Setting `LD_PRELOAD` to `null` under `terminal.integrated.env.linux` in the Settings editor's Remote tab turns this off.
 - The key row has a last page of quick actions: Command Palette, Quick Open, the terminal, the side bar, the bottom panel and Save, one tap each.
 - The app installs on Android 11 and newer; it needed Android 13.
@@ -666,7 +666,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The editor no longer carries Windows, macOS, x86 and desktop Linux helper programs that cannot run on Android, which saves about 20 MB of storage on new installs and updates alike.
 - Left and Right from the trackpad or a keyboard with arrow keys do not move the caret in a number box such as a number setting, which keeps them from moving focus out of the box at either end; Home, End and a tap still move it.
 - A tap on a read-only file, such as one set with File: Toggle Active Editor Read-only in Session or `files.readonlyInclude`, moves the cursor without raising the soft keyboard.
-- A save to a device folder whose version of the file changed since the editor last read or wrote it, and cannot be read or set aside, as on a network folder that is offline, is held inside VSCodroid with a notice. It is tried again after 30 seconds, then at waits that double up to 5 minutes while the folder is open, and where the folder reports file times opening the folder tries it again too. The hold is in memory only. A write that simply fails shows a notice and is not held.
+- A save to a device folder whose version of the file changed since the editor last read or wrote it, and cannot be read or set aside, as on a network folder that is offline, is held inside DarrenCode with a notice. It is tried again after 30 seconds, then at waits that double up to 5 minutes while the folder is open, and where the folder reports file times opening the folder tries it again too. The hold is in memory only. A write that simply fails shows a notice and is not held.
 - Holding a key row key that has no alternates, such as Tab or Esc, presses it when you lift your finger rather than after the long-press delay; Ctrl, Alt and Shift still switch at the delay.
 - A terminal focused from a tap outside it, such as its tab in the panel, opens with the soft keyboard down until it is tapped, as a file opened from the Explorer does; one opened with Enter after typing in the Command Palette keeps it up, and the keyboard is up once a file opened that way from Quick Open, or created with Enter in the Explorer's New File box, has loaded.
 - The extra key row steps away once you type a character on a hardware keyboard, so a soft keyboard kept up beside one no longer costs the editor the row's height, and comes back when a finger lifts after touching the app's own screen, such as a tap in the editor.
@@ -685,7 +685,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A commit from the soft keyboard of more than 64 characters, or with a line break before its end, such as text pasted from the strip above Gboard's keys, is inserted as one paste: code keeps its indentation, and about 4,700 characters no longer hold the editor for about a second.
 - Signing in with a Microsoft account returns to the editor instead of stopping at a `Missing scheme` error, and its sign-in page opens without a confirmation prompt first.
 - Git's credential prompt works for HTTPS remotes from Source Control, Git: Clone and the terminal, including the GitHub sign-in. Its prompt helper could not be started, so Source Control and Git: Clone failed on a remote that needed credentials and the terminal fell back to a plain text prompt.
-- The `vscodroid` command, which opens files in the editor from a terminal, starts instead of answering "Permission denied".
+- The `darrencode` command, which opens files in the editor from a terminal, starts instead of answering "Permission denied".
 - An app update no longer unpacks an unused second copy of a bundled extension, up to 29 MB for Python, beside any version of it installed from the Extensions view.
 - The next app update removes such a copy that earlier updates left behind, when nothing lists it and the version installed from the Extensions view is on the device.
 - After an update, the WebView's cache is cleared once, so a stylesheet or script the server changed without a VS Code version change is fetched again rather than served from an earlier build's copy.
@@ -746,7 +746,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - pip prefers a package's newest release with a ready-made build over a newer one it would have to compile, which this device cannot do.
 - A `pip install` that fails while building a package ends with a note that the device cannot compile C; asking for `tkinter`, `tk` or `turtle` says they are not included.
 - Opening a Python file offers to install the Black Formatter extension, which brings its own copy of black and needs nothing installed with pip. No search in the Extensions view returns it, so it could not be found by looking.
-- **VSCodroid: Toggle Extra Key Row**, in the Command Palette and the remote indicator menu, hides the extra key row until it is run again, for typing on a hardware keyboard.
+- **DarrenCode: Toggle Extra Key Row**, in the Command Palette and the remote indicator menu, hides the extra key row until it is run again, for typing on a hardware keyboard.
 - Long-pressing in the editor offers Select All beside Cut, Copy and Paste.
 - Building the app from source now needs CMake. `./scripts/setup.sh` reports it missing before the downloads, and `REQUIRE_NDK=0` skips that check as it does the NDK one.
 
@@ -765,7 +765,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A word typed on the on-screen keyboard stays as typed when you then tap a toolbar or the side bar. It was written in again, reversed, so `xyz` became `xyzzyxzyxzyx`.
 - Naming a file in the Explorer, or editing a list in Settings, no longer makes the keyboard rise and fall without end when the row sits low on the screen. The box you type in is now scrolled into view, and out from under a sticky folder heading that used to cancel the edit.
 - The editor keeps a usable height in landscape with the keyboard up. The extra key row took the last of the space the keyboard left, so the file being renamed and the line being typed were both off screen.
-- On a phone, showing a terminal closes the side bar, so the terminal's tabs and panel buttons fit on screen instead of running off its right edge. This follows the same `vscodroid.layout.autoHideSideBar` setting as opening a file, and a terminal nothing puts on screen leaves the side bar alone.
+- On a phone, showing a terminal closes the side bar, so the terminal's tabs and panel buttons fit on screen instead of running off its right edge. This follows the same `darrencode.layout.autoHideSideBar` setting as opening a file, and a terminal nothing puts on screen leaves the side bar alone.
 - A confirmation dialog fits a narrow screen. It was drawn wider than the screen and centred, so the button that proceeds hung off the right edge with a letter of it showing.
 - Paste works again, in the editor, the terminal, the Command Palette and anything an extension pastes into. Copying put text on the device clipboard and pasting it back raised "Unable to read from the browser's clipboard", asking for a permission a WebView has no way to grant.
 - An extension that opens a preview in your browser now opens one. Live Server and everything like it reported "Could not open the default browser" and left the address to be copied by hand.
@@ -781,7 +781,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Claude Code keeps working on Android 13 and 14 when it asks the system for something the sandbox refuses. The refusal reached it as a value it never asked for, and the next call it depends on ended the process.
 - Extension sign-ins, such as GitHub for Copilot, and API keys that extensions store are kept when the app is closed or reloaded. They were held only in memory and had to be entered again every time.
 - A sign-in finishing in the browser is accepted only for the request it answers. Another app on the device could read what marked a callback as genuine and answer one of its own.
-- A browser sign-in returns only to VSCodroid. Another installed app declaring the same callback link could be offered the result in a chooser.
+- A browser sign-in returns only to DarrenCode. Another installed app declaring the same callback link could be offered the result in a chooser.
 - A malformed sign-in callback is ignored instead of closing the app.
 - A link to a file served on the editor's own address no longer replaces the editor with that file. A page opened that way from a workspace could read the editor's stored sign-ins and the app bridge, and the app stayed on it until force-stopped.
 - Updating the app no longer follows a link out of the editor's extensions folder when it clears out an extension it no longer ships. A folder linked in from a project, by `npm link` or by hand, was emptied before the link itself was removed.
@@ -795,10 +795,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - A device folder holding one `.code-workspace` now opens as that workspace. Android's picker can only hand back a folder, so a workspace on device storage was reachable only by finding the file in the explorer and opening it from there.
-- **VSCodroid: Open Recent Folder** is now on the remote indicator in the status bar. Typing its name into the Command Palette was the only way to reach the device folder picker, which is why people could not find it.
+- **DarrenCode: Open Recent Folder** is now on the remote indicator in the status bar. Typing its name into the Command Palette was the only way to reach the device folder picker, which is why people could not find it.
 - The editor's interface now follows your phone's language: Chinese (Simplified and Traditional), Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish and Turkish. Nothing to install, and a language nobody has translated the editor into stays English.
 - The app's own screens are translated into those same languages, and Android's per-app language picker now lists them.
-- VSCodroid's own commands, settings and the Get Started walkthrough are translated into the same thirteen languages as the editor.
+- DarrenCode's own commands, settings and the Get Started walkthrough are translated into the same thirteen languages as the editor.
 - The user guide covers installing an extension from a VSIX file, and what running and debugging does and does not do on the device.
 - The user guide explains why a Python package carrying compiled code cannot be installed, `pygame` among them, why `turtle` and `tkinter` are absent, and how to put a drawing on screen without either.
 - The user guide covers the two Python surprises that read as broken installs: a command installed by `pip` that will not start, and a named time zone that raises.
@@ -813,7 +813,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A toolchain the Play Store refuses to send now says so and moves on. The refusal was never reported, so the row sat on its last message for the rest of the session and every toolchain queued behind it was never even asked for.
 - Stop really stops the server when it is pressed while the app is taking over one that was already running. The server was left running with nothing tracking it, and nothing afterwards could reach it.
 - An editor that cannot start because the system refused the app its foreground service now offers the Retry page, instead of a loading screen that never changes and a launcher icon that does nothing.
-- VSCodroid's own extensions come back if an older version let you uninstall one. The device folder picker, the toolchain screen and the editor defaults the app contributes all travel with those extensions, and once one was removed nothing put it back.
+- DarrenCode's own extensions come back if an older version let you uninstall one. The device folder picker, the toolchain screen and the editor defaults the app contributes all travel with those extensions, and once one was removed nothing put it back.
 - **Serve on Network** finds a dev server bound to the phone's own address. A server started as `vite --host 192.168.1.50` was reported as not running at all, in the list and when the port was typed in, although it was already answering other devices.
 - Python reaches HTTPS sites. The bundled interpreter loaded no certificates at all, so anything relying on OpenSSL's default trust failed to verify every site it tried: `ssl`, `urllib` and the scripts you write yourself. `pip` and `requests` were unaffected, each verifying against a certificate bundle vendored inside it. A certificate authority you installed on the device also reaches `pip` now, so a private package index behind one works.
 - Holding Ctrl or Alt on the key row and typing a capital letter sends the chord you asked for. The capital lost its Shift on the way, so Ctrl+Shift+P opened Quick Open instead of the Command Palette, and every other Ctrl+Shift shortcut reached the wrong command.
@@ -824,7 +824,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A file downloaded through the app's proxy is no longer reported as complete when the site it came from died halfway. The transfer either finished or hung with no error at all, depending on how the site framed it.
 - A device folder you waited for is no longer lost when the server dies while it is being copied. The page the app puts up to carry the new folder could be stopped by the editor's own "changes you made may not be saved" prompt, because the app had not said the navigation was its own doing; cancelling it left the old folder open and the new one forgotten after minutes of copying.
 - A folder opened after the editor's page has crashed several times comes back with its Android features working. The editor could be loaded over a rebuilt page whose bridge had not been restored, so Open Folder from Device, the toolchain screen, Open in Browser and every download quietly did nothing, with nothing on screen to say why.
-- The editor no longer offers to uninstall VSCodroid's own extensions. Removing one took the device folder picker, the toolchain screen and the storage tools with it, nothing in the editor could put it back, and the only way out was clearing app data.
+- The editor no longer offers to uninstall DarrenCode's own extensions. Removing one took the device folder picker, the toolchain screen and the storage tools with it, nothing in the editor could put it back, and the only way out was clearing app data.
 - `pip` and `pip3` are commands in the terminal. Get Started said "Python + pip: ready" and typing `pip` answered `command not found`, because pip ships as a library rather than as a program.
 - A server the device cannot keep running now stops and offers the Retry page. Its five restart attempts were refilled every time it came up, so one that was killed seconds later could never use them up: the workspace reloaded every twenty seconds or so for as long as the app was open, with nothing on screen to say why.
 - A file you delete from a device folder no longer comes back silently. When the folder refused the deletion the answer was thrown away, so the file left the editor, stayed on the device, and reappeared the next time the folder was opened.
@@ -876,7 +876,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - First-run setup writes its unpack to the medium before recording the run as finished. Losing power in that window left the app marked set up with the tail of the unpack missing, and nothing looked again.
 - Leaving the editor while a device folder is opening no longer leaves a file watcher running on the folder you closed. It kept writing the mirror back to the device for the rest of the session, and nothing could stop it.
 - The soft keyboard stays down until you tap into text. Opening a file, or the Explorer, used to raise it over half the screen.
-- The activity bar is narrower, and on a phone the file tree closes when you open a file. Opening a file from the tree left the editor 193dp of a 411dp screen and now leaves 375dp. `vscodroid.layout.autoHideSideBar` turns the closing off; it is on for phones and off for tablets.
+- The activity bar is narrower, and on a phone the file tree closes when you open a file. Opening a file from the tree left the editor 193dp of a 411dp screen and now leaves 375dp. `darrencode.layout.autoHideSideBar` turns the closing off; it is on for phones and off for tablets.
 
 ### Changed
 
@@ -895,11 +895,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Long pressing a key through a screen reader now opens its alternate characters. The layer needed a finger held on the key, so `'` and `\` were unreachable.
 - Ctrl+Enter and Alt+Enter now work from the extra key row. The soft keyboard reports Enter as an edit rather than a key, so a latched modifier was spent on a plain newline.
 - A closing parenthesis is reachable by long pressing the `()` key. Nothing else on the row could type one.
-- The Toolchains screen has a Command Palette entry, **VSCodroid: Manage Toolchains**. The launcher icon's shortcut was the only route to it.
-- **VSCodroid: About**, which carries the licence notices and the written offer of source, is now on the remote indicator in the status bar as well as in the Command Palette.
+- The Toolchains screen has a Command Palette entry, **DarrenCode: Manage Toolchains**. The launcher icon's shortcut was the only route to it.
+- **DarrenCode: About**, which carries the licence notices and the written offer of source, is now on the remote indicator in the status bar as well as in the Command Palette.
 - Files served to extension webviews answer byte-range requests, which is what seeking in a media preview needs.
 - The release build can be exercised without publishing one. It cannot publish: the job that writes is gated on the trigger, so a dispatched run reports green having released nothing.
-- A unit-test coverage report, on request: `./gradlew :app:createDebugUnitTestCoverageReport -PvscodroidCoverage`. Nothing gates on the figure and the suite CI runs stays uninstrumented.
+- A unit-test coverage report, on request: `./gradlew :app:createDebugUnitTestCoverageReport -PdarrencodeCoverage`. Nothing gates on the figure and the suite CI runs stays uninstrumented.
 - The storage screen has a Projects row for the workspace; an install that keeps it on shared storage now counts it in the total.
 - Toolchain environment variables reach tasks, `make` recipes and extensions for a toolchain installed while the editor is open; they used to reach only bash until the server restarted.
 
@@ -916,8 +916,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Audio and video in the editor start only on a tap, so nothing can begin playback in a frame you have not touched. `mediaPreview.video.autoPlay` no longer has any effect.
 - Idle language servers are also shed as the app nears Android's process limit, not only when the system reports memory pressure.
 - A toolchain download that drops now resumes, so a lost connection costs the bytes it did not get rather than the ones it did.
-- The onboarding screen, the extension reload prompts and the profile-switch dialog name VSCodroid instead of Visual Studio Code.
-- The sign-in callback page is branded as VSCodroid and no longer carries the VS Code logo.
+- The onboarding screen, the extension reload prompts and the profile-switch dialog name DarrenCode instead of Visual Studio Code.
+- The sign-in callback page is branded as DarrenCode and no longer carries the VS Code logo.
 - About 4.8 MB comes off the download: the base module shipped a second copy of the workbench bundle that nothing loaded.
 - Toolchain installs record Java 17 at its measured unpacked size, so the storage checks and the card no longer understate it by about 9 MB.
 - Idle toolchain file work threads are released, so repeated launches no longer leave one parked per launch for the life of the process.
@@ -983,7 +983,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The testing document gives the command that measures the suite instead of a figure that goes stale the next time a test is added.
 - Packaging refuses a release whose bundled extension tree failed to build, which previously deleted the extension and reported success.
 - Kill Idle Servers is removed, along with the automatic kill under memory pressure and at 24 processes: a killed language server is restarted by its extension within a second, so no slot was ever freed.
-- Claude Code works on Android 13 and 14 again. Its runtime calls `epoll_pwait2`, which an app may only use from Android 15, and the kernel stops the process there; VSCodroid now answers that call with `epoll_pwait` so sign-in and everyday use work on the older releases too.
+- Claude Code works on Android 13 and 14 again. Its runtime calls `epoll_pwait2`, which an app may only use from Android 15, and the kernel stops the process there; DarrenCode now answers that call with `epoll_pwait` so sign-in and everyday use work on the older releases too.
 - Material Icon Theme is no longer bundled. It was 5.9 MB that nothing enabled: no default setting selected it, so it shipped inactive unless the user picked it. Install it from the Extensions view to keep using it.
 - The process tree marks language servers idle after five minutes without CPU and says that disabling the owning extension is what frees a slot.
 - The toolchain picker's Skip is a 48dp button, so a screen reader announces it as a control.
@@ -999,7 +999,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Deleting a folder from the terminal or a script no longer removes files on the device that were never copied into the editor. Such a folder is kept on the device and a notice says so.
-- A page can no longer navigate the editor to the app's own `vscodroid://callback` and have it accepted as a finished sign-in. The link route now refuses that address, as the browser route already did.
+- A page can no longer navigate the editor to the app's own `darrencode://callback` and have it accepted as a finished sign-in. The link route now refuses that address, as the browser route already did.
 - The primary side bar can be resized on a phone in portrait. Its minimum and its reachable maximum were the same number, so the divider had nowhere to travel and dragging it did nothing.
 - Dragging inside an open submenu scrolls it instead of closing it. The gesture reached the menu behind it as well, and a menu that scrolls dismisses the submenu anchored to it.
 - Menu dividers are drawn as lines again, not as blank bands. The touch-target floor applied to them too, which added about 400px to the File menu and is most of why it ran off the screen.
@@ -1018,7 +1018,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The execute-bit repair reaches the binaries a toolchain keeps outside its own directory, which for Ruby is the interpreter itself.
 - Removing a toolchain no longer deletes a shared library another installed toolchain also ships.
 - A toolchain download whose server declares no length fills its progress bar instead of stopping near a third of the way.
-- A file created in a device folder while the write-back could not run reaches the device the next time that folder is opened, instead of staying inside VSCodroid until the app is uninstalled.
+- A file created in a device folder while the write-back could not run reaches the device the next time that folder is opened, instead of staying inside DarrenCode until the app is uninstalled.
 - An edit that never reached the device folder is kept beside the device's newer copy under a `.local-<time>` name, instead of being overwritten without notice.
 - A device document is no longer copied through a symbolic link out of the folder you granted.
 - A device folder granted without write access is refused when it is opened, rather than opening and then refusing every save.
@@ -1063,7 +1063,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A WebView provider that is missing or being updated by Play no longer crashes the app at launch, before first-run setup and toolchain repairs can run.
 - Stopping the server while it is still starting now ends the process that start spawned, instead of leaving an untracked Node holding the editor port.
 - Fix sign-in callbacks whose authorisation code or state contained escaped characters: the relay decoded the payload a second time, rewriting the provider's own values before the extension saw them.
-- Opening a vscodroid:// link on an install that had never finished setting up started the editor with no server tree behind it; it now runs setup first and keeps the link.
+- Opening a darrencode:// link on an install that had never finished setting up started the editor with no server tree behind it; it now runs setup first and keeps the link.
 - The setup screen is no longer dismissed when the display times out, which used to skip the toolchain picker permanently and could cost a full re-extraction on the next launch.
 - A download still transferring when the editor window is rebuilt no longer leaves a part-written file in the chosen folder under the name the user picked.
 - A download whose page script cannot start now reports a failure instead of stalling silently and blocking every download queued behind it.
@@ -1244,7 +1244,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Get Started screen no longer states bundled tool versions, which had been wrong for two releases, and no longer says Java and Ruby are coming; both install today.
 - The Get Started terminal step shows command and output in the step text. The illustration carrying them is hidden on any phone under 950 CSS pixels wide.
 - The Get Started screen names **Manage toolchains**, the label the launcher actually shows, instead of **Toolchains**.
-- VSCodroid no longer offers itself in Android's "Open with" list for source files. It advertised twenty file types and opened none of them.
+- DarrenCode no longer offers itself in Android's "Open with" list for source files. It advertised twenty file types and opened none of them.
 - Removed an origin check on the Android bridge that nothing called and nothing could satisfy. The session token gates that surface, and every bridge method now validates it.
 - Asking the terminal host or extension host to stop immediately no longer gets the graceful path instead. Nothing escalates today, which is why this was invisible.
 - Berkeley DB (AGPL-3.0-only) is no longer bundled. Nothing linked it. Four libraries that are used were added to the source offer, and `NOTICE.md` now lists all 39 components.
@@ -1296,7 +1296,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The logging table says where Extension Host output lands: the server's log service writes it to `remoteagent.log` and echoes it on the server console.
 - The deploy script's closing hint prints a Logcat filter that matches. It named the bare tag, which nothing logs under, so the command returned nothing.
 - The requirements table's heap limit is no longer a flat 512 MB; the ceiling has been derived from device RAM since a fixed limit left 3-4 GB phones nothing to work with.
-- `CONTRIBUTING.md` no longer describes a URL allow-list the app does not have. VSCodroid is a development environment and reaches LAN hosts on purpose; the session token is what is checked.
+- `CONTRIBUTING.md` no longer describes a URL allow-list the app does not have. DarrenCode is a development environment and reaches LAN hosts on purpose; the session token is what is checked.
 - `CONTRIBUTING.md` describes both toolchain delivery paths. It named only Play Asset Delivery, while every non-Play install takes the HTTP path that developers themselves run on.
 - The contributing guide's repository map matches the shipped binaries: Python never lived in `jniLibs`, while git's HTTPS helper and the musl loader do.
 - The contributing guide records that findings not fixed in the same pull request get an issue, and rejected ones a stated reason.
@@ -1320,7 +1320,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Explorer's **Download** now asks where to save each file and writes it there. It did nothing at all, and a failure says so instead of leaving a partial file.
 - **Open Source Licenses**, on the About dialog: the notices now ship inside the app and read offline, so the GPL written offer of source reaches every device holding those binaries.
 - **License Texts**, one tap from that screen: GPL-2.0, GPL-3.0 and LGPL-2.1 now ship verbatim in the app. A gnu.org link is not the copy those licenses require.
-- VSCodroid warns when the installed Android System WebView is older than Chrome 105, the version it is tested against. It warns and continues rather than refusing to start, and a version it cannot read is not treated as an old one.
+- DarrenCode warns when the installed Android System WebView is older than Chrome 105, the version it is tested against. It warns and continues rather than refusing to start, and a version it cannot read is not treated as an old one.
 - **Serve on Network**: lists the ports your dev servers are listening on, shows the address other devices can reach them at, and copies it. Loopback-only servers are called out.
 - You can preview your own dev server at the device's network address from inside the editor, not only at `localhost`.
 - `Simple Browser: Show` opens any loopback address in a tab beside your code. It shipped all along and was documented nowhere.
@@ -1330,7 +1330,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A glibc compatibility shim so prebuilt glibc-only addons load against Bionic, supplying the `__isoc99_` scanf family, the ctype tables and `copy_file_range`, and translating differently-numbered constants.
 - Toolchain downloads, the server tarball, npm, extensions and every bundled tool are verified against a digest pinned in this repository rather than one the serving host supplies alongside the file; a missing digest fails the build.
 - Every release carries a manifest of what it was built from: editor version and commit, plus the version and checksum of each bundled tool.
-- The privacy policy describes Android backup, which copies `~/.vscodroid/data/Machine` to your Google account. SSH keys, tokens, projects and toolchains are excluded by an allowlist.
+- The privacy policy describes Android backup, which copies `~/.darrencode/data/Machine` to your Google account. SSH keys, tokens, projects and toolchains are excluded by an allowlist.
 - Two checks hold the bridge API documentation to the code: one reads the compiled class for method existence, the other reads source for parameter names, order, nullability and return types.
 - Two more key row pages carry F1 to F12, Home, End, PgUp and PgDn. None were reachable by touch, so a shortcut bound to one needed a hardware keyboard.
 - Rebuilding the Termux-sourced binaries no longer needs a network: `TERMUX_OFFLINE=1` checks the cached index against a stored signature, re-judged in full rather than trusted for having passed once.
@@ -1349,7 +1349,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Signing in to an extension only completes if this app started the sign-in, and only in the minutes after it sent you to a browser. An unsolicited callback could previously be answered on your behalf.
 - Callbacks are matched to the sign-in request they name, not to any recent browser launch, so opening a link no longer widens the window an unsolicited one is accepted in.
 - Content rendered inside the editor can only read files from directories the app publishes to it, rather than anywhere in app storage. Opening the home directory as a workspace now costs preview images rather than exposing the SSH key.
-- The loopback DNS proxy requires a per-boot token. Any installed app could previously use it as an open forwarder attributed to VSCodroid, and a rejected tunnel no longer leaves a connection pinned open.
+- The loopback DNS proxy requires a per-boot token. Any installed app could previously use it as an open forwarder attributed to DarrenCode, and a rejected tunnel no longer leaves a connection pinned open.
 - The musl loader is anchored to Alpine's signing key and the signed chain followed to the payload. An Alpine index checksum covers only metadata, so the old check would have accepted a modified loader.
 - Bundled binaries are traced to a signature from the project that built them, not a checksum served by the same host. A signed index older than a month is refused to stop replay.
 - That index must also name the repository this build takes packages from. One key signs all of Termux's repositories, so a sibling repository's index verified clean.
@@ -1458,7 +1458,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tapping Shift on the key row and then typing on the soft keyboard inserts the character. The interceptor now takes over for Ctrl and Alt chords only.
 - Ctrl+comma opens Settings and Ctrl+space asks for suggestions; both were previously unreachable by touch.
 - The backslash key works. It is reached by holding `/` on the second page of the key row, and the script built for it was not valid.
-- Terminal profile picker was empty, leaving no way to switch terminals ([#3](https://github.com/rmyndharis/VSCodroid/issues/3)).
+- Terminal profile picker was empty, leaving no way to switch terminals ([#3](https://github.com/DarthSandD/DarrenCode/issues/3)).
 - Chat panels were unusable: the extra key row covered the bottom of the page, exactly where VS Code anchors the chat toolbar.
 - Tap targets stay finger-sized whichever way you hold the device, and are reconsidered on every rotation and resize rather than fixed at page load. Sizing now follows the pointer rather than screen width.
 - In landscape the editor no longer extends under the punch-hole camera, which is a separate inset from the system bars.
@@ -1467,7 +1467,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Status bar icons were invisible in light mode. The app is always dark, but the bars followed the device theme; they are now pinned to light-on-dark.
 - A crash in the page renderer during startup no longer takes the whole app with it, and the recovered window keeps its spacing below the status bar.
 - A WebView rebuilt after a renderer crash no longer comes back without its Android bridge.
-- Cold start no longer crashes while the WebView still shows its placeholder URL. Thanks [@4in4in](https://github.com/4in4in) ([#6](https://github.com/rmyndharis/VSCodroid/pull/6)).
+- Cold start no longer crashes while the WebView still shows its placeholder URL. Thanks [@4in4in](https://github.com/4in4in) ([#6](https://github.com/DarthSandD/DarrenCode/pull/6)).
 - The editor starts without waiting on the launcher shortcut being published. Cold-start handoff fell from 50 ms to 15 ms, and from 129 ms to 24 ms at worst.
 
 **Toolchains**
@@ -1499,7 +1499,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Open in Browser, Generate SSH Key, Copy SSH Public Key and About now exist.** All four were registered through a loader API the editor does not ship, so every attempt failed silently.
 - **Open in Browser** told you it had worked when it had not. The bridge method returned nothing, so the relay answered success unconditionally.
 - A link opened from inside the editor no longer disappears when the bridge declines it; the click falls through to the WebView's own handling.
-- A browser launch that failed left the sign-in callback window open for ten minutes, during which any `vscodroid://callback` on the device was accepted.
+- A browser launch that failed left the sign-in callback window open for ten minutes, during which any `darrencode://callback` on the device was accepted.
 - A sign-in page on plain http now completes. Only the Custom Tabs hand-off was recording itself, so a self-hosted provider reached through the system browser had its return refused.
 - A sign-in opened by a link navigation rather than by the editor's own route now completes. That hand-off recorded nothing, so its return was refused with nothing said.
 - Signing in when Android has closed the app mid-browser now tells you what happened instead of silently doing nothing.
@@ -1509,7 +1509,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Serve on Network** can find your dev server again. It read a system file Android does not let an app open, and the failure was indistinguishable from finding nothing.
 - Extensions maintained by this project update when the app updates. What to unpack was decided from the version in the folder name, so a code change without a version change reached only new installs.
 - Bundled extensions updated by an app upgrade are visible again after the manifest is reconciled, and uninstalling one sticks across upgrades.
-- The web walkthrough greets users with VSCodroid branding again, and the hamburger menu returned to touch-friendly sizing.
+- The web walkthrough greets users with DarrenCode branding again, and the hamburger menu returned to touch-friendly sizing.
 - **Every folder opened in Restricted Mode**, and the setting meant to turn that off has never worked on this platform. The server's own switch is now used.
 - **None of the app's own settings ever took effect**; they were written to a file the editor does not read.
 - Python discovery no longer runs through a native locator that is missing from the extension build available here, which found no interpreters and warned on every Python command.
@@ -1541,7 +1541,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The cache clear no longer deletes files outside the cache. A shortcut left in the temporary directory was followed out of it, and the project it pointed at was deleted and counted as reclaimed.
 - The storage breakdown stops counting the same files repeatedly through links; it was reporting several hundred megabytes that are not in your storage.
-- The low-storage warning names something you can do. It pointed at a Settings screen that does not exist; **VSCodroid: Show Storage Usage** and **VSCodroid: Clear Caches** are now reachable.
+- The low-storage warning names something you can do. It pointed at a Settings screen that does not exist; **DarrenCode: Show Storage Usage** and **DarrenCode: Clear Caches** are now reachable.
 - Crash logs are written again on Android 13, 14 and 15. The report asked the thread for an identifier that only exists on Android 16, inside a catch that swallowed the failure.
 - Crash reports from a release build can be read again. The mapping file was produced during the build and discarded; it is now kept with the release.
 
@@ -1589,12 +1589,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🎉 First Production Release on Google Play Store!
 
-VSCodroid is now publicly available on Google Play. This release represents the cumulative work across milestones M0 to M6, bringing a full VS Code IDE experience to Android.
+DarrenCode is now publicly available on Google Play. This release represents the cumulative work across milestones M0 to M6, bringing a full VS Code IDE experience to Android.
 
 ### Added
 - CI/CD pipeline: test job in CI, tag-triggered release workflow, GitHub Pages deployment
 - Privacy policy hosted on GitHub Pages
-- "VSCodroid: About" command in command palette with version info and legal links
+- "DarrenCode: About" command in command palette with version info and legal links
 - Third-party attribution file (NOTICE.md)
 - User guide documentation
 - Full changelog with milestone history
@@ -1667,7 +1667,7 @@ between 0.2.5 and 0.2.8.
 
 ## [0.1.0-m0] - 2026-02-10
 
-This release represents the cumulative work across milestones M0 through M5, bringing VSCodroid from initial project structure to a fully functional IDE on Android.
+This release represents the cumulative work across milestones M0 through M5, bringing DarrenCode from initial project structure to a fully functional IDE on Android.
 
 ### M5: Quick Wins & Developer Experience
 - SSH key management: generate ed25519 keys and copy public key from command palette
@@ -1726,33 +1726,33 @@ This release represents the cumulative work across milestones M0 through M5, bri
 - Browser extension stubs for 17 built-in extensions
 - Workspace Trust bypass for local remote connections
 - process.platform "android" → "linux" patching (5 pattern types in minified code)
-- product.json branding (VSCodroid, Open VSX marketplace)
+- product.json branding (DarrenCode, Open VSX marketplace)
 - Foreground Service with specialUse for server persistence
 - Bundled tools: Bash 5.3.9, Git 2.53.0, tmux 3.6a, Make 4.4.1, OpenSSH, ripgrep
 - Open VSX extension marketplace integration
 - SSL certificate configuration for HTTPS in Node.js
 - Git path configuration for VS Code Git extension
 - Health check polling for server readiness
-- Android intent handling for "Open with VSCodroid"
+- Android intent handling for "Open with DarrenCode"
 
-[Unreleased]: https://github.com/rmyndharis/VSCodroid/compare/v1.11.0...HEAD
-[1.11.0]: https://github.com/rmyndharis/VSCodroid/compare/v1.10.1...v1.11.0
-[1.10.1]: https://github.com/rmyndharis/VSCodroid/compare/v1.10.0...v1.10.1
-[1.10.0]: https://github.com/rmyndharis/VSCodroid/compare/v1.9.0...v1.10.0
-[1.9.0]: https://github.com/rmyndharis/VSCodroid/compare/v1.8.0...v1.9.0
-[1.8.0]: https://github.com/rmyndharis/VSCodroid/compare/v1.7.0...v1.8.0
-[1.7.0]: https://github.com/rmyndharis/VSCodroid/compare/v1.6.0...v1.7.0
-[1.6.0]: https://github.com/rmyndharis/VSCodroid/compare/v1.5.0...v1.6.0
-[1.5.0]: https://github.com/rmyndharis/VSCodroid/compare/v1.4.0...v1.5.0
-[1.4.0]: https://github.com/rmyndharis/VSCodroid/compare/v1.3.0...v1.4.0
-[1.3.0]: https://github.com/rmyndharis/VSCodroid/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/rmyndharis/VSCodroid/compare/v1.1.0...v1.2.0
-[1.1.0]: https://github.com/rmyndharis/VSCodroid/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/rmyndharis/VSCodroid/compare/v0.2.9...v1.0.0
-[0.2.9]: https://github.com/rmyndharis/VSCodroid/compare/v0.2.8...v0.2.9
-[0.2.8]: https://github.com/rmyndharis/VSCodroid/compare/v0.2.5...v0.2.8
-[0.2.5]: https://github.com/rmyndharis/VSCodroid/compare/v0.2.4...v0.2.5
-[0.2.4]: https://github.com/rmyndharis/VSCodroid/compare/v0.2.3...v0.2.4
-[0.2.3]: https://github.com/rmyndharis/VSCodroid/compare/v0.2.2-m6...v0.2.3
-[0.2.2-m6]: https://github.com/rmyndharis/VSCodroid/compare/v0.1.0-alpha...v0.2.2-m6
-[0.1.0-m0]: https://github.com/rmyndharis/VSCodroid/releases/tag/v0.1.0-alpha
+[Unreleased]: https://github.com/DarthSandD/DarrenCode/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/DarthSandD/DarrenCode/compare/v1.10.1...v1.11.0
+[1.10.1]: https://github.com/DarthSandD/DarrenCode/compare/v1.10.0...v1.10.1
+[1.10.0]: https://github.com/DarthSandD/DarrenCode/compare/v1.9.0...v1.10.0
+[1.9.0]: https://github.com/DarthSandD/DarrenCode/compare/v1.8.0...v1.9.0
+[1.8.0]: https://github.com/DarthSandD/DarrenCode/compare/v1.7.0...v1.8.0
+[1.7.0]: https://github.com/DarthSandD/DarrenCode/compare/v1.6.0...v1.7.0
+[1.6.0]: https://github.com/DarthSandD/DarrenCode/compare/v1.5.0...v1.6.0
+[1.5.0]: https://github.com/DarthSandD/DarrenCode/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/DarthSandD/DarrenCode/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/DarthSandD/DarrenCode/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/DarthSandD/DarrenCode/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/DarthSandD/DarrenCode/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/DarthSandD/DarrenCode/compare/v0.2.9...v1.0.0
+[0.2.9]: https://github.com/DarthSandD/DarrenCode/compare/v0.2.8...v0.2.9
+[0.2.8]: https://github.com/DarthSandD/DarrenCode/compare/v0.2.5...v0.2.8
+[0.2.5]: https://github.com/DarthSandD/DarrenCode/compare/v0.2.4...v0.2.5
+[0.2.4]: https://github.com/DarthSandD/DarrenCode/compare/v0.2.3...v0.2.4
+[0.2.3]: https://github.com/DarthSandD/DarrenCode/compare/v0.2.2-m6...v0.2.3
+[0.2.2-m6]: https://github.com/DarthSandD/DarrenCode/compare/v0.1.0-alpha...v0.2.2-m6
+[0.1.0-m0]: https://github.com/DarthSandD/DarrenCode/releases/tag/v0.1.0-alpha

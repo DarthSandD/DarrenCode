@@ -31,14 +31,14 @@ module.exports = (async () => {
         async function request(key, suffix, method = 'GET') {
             let handler;
             const context = { http: { createServer(fn) { handler = fn; } }, createHmac,
-                process: { env: key === undefined ? {} : { VSCODROID_SERVER_RUN_ID: key } } };
+                process: { env: key === undefined ? {} : { DARRENCODE_SERVER_RUN_ID: key } } };
             vm.runInNewContext(stripTypeScriptTypes(source) + '\nglobalThis.install = installServerRequest;', context);
             context.install(async () => ({ handleRequest(_req, res) { res.writeHead(418); res.end('delegated'); } }), { mark() {} });
             installedHandler = handler;
             const response = { status: 0, headers: {}, body: '',
                 writeHead(status, headers = {}) { this.status = status; this.headers = headers; return this; },
                 end(body = '') { this.body = body; return this; } };
-            await handler({ method, url: '/vscodroid-server-proof/' + suffix }, response);
+            await handler({ method, url: '/darrencode-server-proof/' + suffix }, response);
             return response;
         }
         const first = await request('fixture-run-id', 'a'.repeat(32));
@@ -68,7 +68,7 @@ module.exports = (async () => {
                 const chunks = [];
                 socket.setTimeout(2000, () => socket.destroy(new Error('proof response timed out')));
                 socket.on('error', reject);
-                socket.on('connect', () => socket.write('GET /vscodroid-server-proof/' +
+                socket.on('connect', () => socket.write('GET /darrencode-server-proof/' +
                     'a'.repeat(32) + ' HTTP/1.0\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n'));
                 socket.on('data', chunk => chunks.push(chunk));
                 socket.on('end', () => resolve(Buffer.concat(chunks).toString('ascii')));

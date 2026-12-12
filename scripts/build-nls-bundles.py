@@ -11,7 +11,7 @@ replaced, position for position.
 
 Nothing here rebuilds the server. It reads the tree `package-assets.sh` has
 already produced and writes one JSON array per language into
-`android/app/src/main/assets/nls/`, which `VSCodroidWebViewClient` serves the
+`android/app/src/main/assets/nls/`, which `DarrenCodeWebViewClient` serves the
 page from. Nothing else reads them: the server process cannot be translated from
 this side, and `assets/server.js` records why.
 

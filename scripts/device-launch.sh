@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Launches VSCodroid on a connected device and clears whatever stands in the way
+# Launches DarrenCode on a connected device and clears whatever stands in the way
 # until the workbench is actually up.
 #
 #   ./scripts/device-launch.sh              # launch and settle
@@ -19,7 +19,7 @@ set -euo pipefail
 # coordinates, nothing that breaks when the layout moves.
 
 ADB="${ADB:-$HOME/Library/Android/sdk/platform-tools/adb}"
-PKG="${PKG:-com.vscodroid.debug}"
+PKG="${PKG:-com.darrencode.debug}"
 APK="${APK:-android/app/build/outputs/apk/debug/app-debug.apk}"
 
 # Buttons to press when they appear, in the order they are looked for.
@@ -56,7 +56,7 @@ fi
 
 echo "=== Launching ==="
 "$ADB" shell am force-stop "$PKG" || true
-"$ADB" shell am start -n "$PKG/com.vscodroid.SplashActivity" >/dev/null
+"$ADB" shell am start -n "$PKG/com.darrencode.SplashActivity" >/dev/null
 
 # Poll rather than sleep for a fixed time: a first run unpacks the asset tree,
 # several hundred MB, and takes far longer than an upgrade, and a fixed wait is

@@ -37,7 +37,7 @@ const MANIFEST = JSON.parse(
 // because the stub, the cases and the manifest check all have to spell them the
 // same way, and a typo in any one of them reads as a feature that is off.
 const AUTO_HIDE = 'darrencode.layout.autoHideSideBar';
-const COMPACT = 'vscodroid.layout.compactScreen';
+const COMPACT = 'darrencode.layout.compactScreen';
 
 // The extension waits this long before opening the walkthrough, so nothing can
 // be asserted until it has elapsed. Read from the file rather than written out
@@ -46,7 +46,7 @@ const COMPACT = 'vscodroid.layout.compactScreen';
 const DELAY_MS = Number(/\}, (\d+)\);/.exec(fs.readFileSync(EXTENSION, 'utf8'))[1]);
 assert.ok(DELAY_MS > 0, 'the walkthrough delay was not found in the extension');
 
-const MARKER = '.vscodroid_welcome_shown';
+const MARKER = '.darrencode_welcome_shown';
 
 // The extension requires 'vscode', which exists only inside the workbench.
 // Resolved to a stub instead, the way scripts/test-process-monitor-extension.js
@@ -164,7 +164,7 @@ async function activate(home, commandFor, {
     return {
         home,
         marker: fs.existsSync(path.join(home, MARKER)),
-        aligned: workspaceState.get('vscodroid.secondarySideBar.aligned') === true,
+        aligned: workspaceState.get('darrencode.secondarySideBar.aligned') === true,
         ran: ran.slice(),
         listened,
         onOpen: afterOpen,
@@ -193,7 +193,7 @@ const rejects = () => Promise.reject(new Error('no such command'));
 const resolves = () => Promise.resolve();
 
 async function main() {
-    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'vscodroid-welcome-'));
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'darrencode-welcome-'));
     try {
         const broken = await activate(fs.mkdtempSync(path.join(base, 'broken-')), rejects);
         assert.ok(
@@ -497,11 +497,11 @@ async function main() {
         // Opening Claude Code on the first launch that has it. Its marker is
         // separate from the walkthrough's, so each case below starts from an
         // empty HOME and states which extension record is present.
-        const CLAUDE_MARKER = '.vscodroid_claude_opened';
+        const CLAUDE_MARKER = '.darrencode_claude_opened';
         const claudeHome = (label, listed) => {
             const home = fs.mkdtempSync(path.join(base, label));
             if (listed) {
-                const exts = path.join(home, '.vscodroid', 'extensions');
+                const exts = path.join(home, '.darrencode', 'extensions');
                 fs.mkdirSync(exts, { recursive: true });
                 fs.writeFileSync(
                     path.join(exts, 'extensions.json'),

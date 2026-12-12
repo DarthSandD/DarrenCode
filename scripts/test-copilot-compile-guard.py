@@ -107,7 +107,7 @@ def snapshot(sdk):
 
 class CopilotCompileStageTest(unittest.TestCase):
     def run_stage(self, scenario, source_tree="complete"):
-        with tempfile.TemporaryDirectory(prefix="vscodroid-copilot-stage-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="darrencode-copilot-stage-") as temporary:
             source = Path(temporary)
             (source / "npm-calls").touch()
             result = subprocess.run(

@@ -132,7 +132,7 @@ case "$*" in
         else
             printf 'Success\n'
         fi ;;
-    'shell pm clear com.vscodroid.debug') printf 'Success\n' ;;
+    'shell pm clear com.darrencode.debug') printf 'Success\n' ;;
     *) printf 'Unexpected stub call: %s\n' "$*" >&2; exit 97 ;;
 esac
 '''
@@ -161,7 +161,7 @@ def device_setup(source, root):
 set -uo pipefail
 ROOT_DIR="$PWD"
 APK_PATH="$PWD/app.apk"
-PKG=com.vscodroid.debug
+PKG=com.darrencode.debug
 DEVICE=""
 [ "$SCENARIO" = selected-device ] && DEVICE=fixture-device
 PASS=0 FAIL=0 SKIP=0 FAILURES=""
@@ -203,11 +203,11 @@ if [ "$SCENARIO" = skip-install ]; then SKIP_BUILD=false; SKIP_INSTALL=true; fi
 LAUNCH_ADB = '''#!/bin/bash
 printf '%s\n' "$*" >> "$CALL_LOG"
 case "$*" in
-    'shell am force-stop com.vscodroid.debug'|'shell am start -n com.vscodroid.debug/com.vscodroid.SplashActivity') exit 0 ;;
+    'shell am force-stop com.darrencode.debug'|'shell am start -n com.darrencode.debug/com.darrencode.SplashActivity') exit 0 ;;
     'shell uiautomator dump /sdcard/ui.xml') exit 0 ;;
     'shell cat /sdcard/ui.xml') printf '<hierarchy rotation="0"></hierarchy>\n' ;;
-    'shell run-as com.vscodroid.debug id -u') printf '10123\n' ;;
-    'shell cmd package list packages -U com.vscodroid.debug'|'shell pm list packages -U com.vscodroid.debug') printf 'package:com.vscodroid.debug uid:10123\n' ;;
+    'shell run-as com.darrencode.debug id -u') printf '10123\n' ;;
+    'shell cmd package list packages -U com.darrencode.debug'|'shell pm list packages -U com.darrencode.debug') printf 'package:com.darrencode.debug uid:10123\n' ;;
     'shell ps -A'|'shell ps -A -o UID,ARGS')
         if [ "$*" = 'shell ps -A' ]; then
             printf 'USER PID PPID VSZ RSS WCHAN ADDR S NAME\n'
@@ -244,7 +244,7 @@ def device_launch(source, root):
         case.mkdir()
         observed = run(["/bin/bash", str(source)], case,
                        {"PATH": str(bin_dir) + ":/usr/bin:/bin", "ADB": str(bin_dir / "adb"),
-                        "PKG": "com.vscodroid.debug", "SCENARIO": label,
+                        "PKG": "com.darrencode.debug", "SCENARIO": label,
                         "CALL_LOG": str(case / "calls.txt")})
         observed["calls"] = (case / "calls.txt").read_text().splitlines()
         cases[label] = observed
@@ -328,16 +328,16 @@ def wheelhouse(source, root):
                 page_text = actual_out.read_text()
                 expected_page = (
                     '<!DOCTYPE html>\n<html><head><meta charset="utf-8">\n'
-                    '<title>VSCodroid wheelhouse</title></head>\n<body>\n'
-                    '<h1>VSCodroid wheelhouse</h1>\n'
-                    '<p>Prebuilt Android wheels mirrored for the Python VSCodroid bundles.\n'
+                    '<title>DarrenCode wheelhouse</title></head>\n<body>\n'
+                    '<h1>DarrenCode wheelhouse</h1>\n'
+                    '<p>Prebuilt Android wheels mirrored for the Python DarrenCode bundles.\n'
                     'Not compiled here, cffi excepted; the manifest records where each one came from.</p>\n'
-                    f'    <a href="https://github.com/rmyndharis/VSCodroid/releases/download/fixture-wheels-3.14-1/{filename}#sha256={digest}">{filename}</a><br>'
+                    f'    <a href="https://github.com/DarthSandD/DarrenCode/releases/download/fixture-wheels-3.14-1/{filename}#sha256={digest}">{filename}</a><br>'
                     '\n</body></html>\n'
                 )
                 observation["page_exact"] = page_text == expected_page
                 observation["page_has_exact_release_link"] = (
-                    f'https://github.com/rmyndharis/VSCodroid/releases/download/fixture-wheels-3.14-1/{filename}#sha256={digest}'
+                    f'https://github.com/DarthSandD/DarrenCode/releases/download/fixture-wheels-3.14-1/{filename}#sha256={digest}'
                     in page_text)
         finally:
             os.chdir(before)
@@ -376,12 +376,12 @@ class MaintenanceScriptsTest(unittest.TestCase):
         results.mkdir()
         report = results / "TEST-fixture.xml"
         packs = [
-            ("com.vscodroid.setup.ToolchainCppPackTest", name) for name in (
+            ("com.darrencode.setup.ToolchainCppPackTest", name) for name in (
                 "the manifest the script writes asks for what the manager honours()",
                 "installing it makes every command name resolve to a program and starts nothing by hand()",
                 "uninstalling it leaves no file of its own behind()",
             )
-        ] + [("com.vscodroid.setup.ToolchainRegistryTest$CatalogTest",
+        ] + [("com.darrencode.setup.ToolchainRegistryTest$CatalogTest",
               "no recorded size is under the tree its pack ships()")]
 
         def check(cases, allowed=False, skipped=None):
@@ -1467,11 +1467,11 @@ fail() { printf 'FAIL %s: %s\\n' "$1" "$2"; exit 1; }
                 case.mkdir()
                 write(case / "adb", '''#!/bin/bash
 case "$*" in
-    'shell run-as com.vscodroid.debug grep -c '*)
+    'shell run-as com.darrencode.debug grep -c '*)
         case "$SCENARIO" in nonempty) printf '1\n' ;; missing|unreadable) exit 1 ;; *) printf '0\n'; exit 1 ;; esac ;;
-    'shell run-as com.vscodroid.debug wc -c '*)
+    'shell run-as com.darrencode.debug wc -c '*)
         case "$SCENARIO" in missing|unreadable) exit 1 ;; corrupt-recorded-empty) printf '4 cert.pem\n' ;; *) printf '0 cert.pem\n' ;; esac ;;
-    'shell run-as com.vscodroid.debug cat '*)
+    'shell run-as com.darrencode.debug cat '*)
         case "$SCENARIO" in recorded-empty|corrupt-recorded-empty) printf '%s\n' "$RECORDED_CA_FINGERPRINT" ;; *) exit 1 ;; esac ;;
     'shell ls '*) printf 'root-one\nroot-two\n' ;;
     *) printf 'Unexpected stub call: %s\n' "$*" >&2; exit 97 ;;
@@ -1480,7 +1480,7 @@ esac
                 preamble = '''#!/bin/bash
 set -uo pipefail
 ADB="$PWD/adb"
-PKG=com.vscodroid.debug
+PKG=com.darrencode.debug
 PASS=0 FAIL=0 SKIP=0 FAILURES=""
 RED="" GREEN="" YELLOW="" RESET=""
 '''
@@ -1677,7 +1677,7 @@ esac
                 script = root / "scripts" / "package-toolchains.sh"
                 script.parent.mkdir()
                 shutil.copy(SOURCE / "scripts" / "package-toolchains.sh", script)
-                write(root / "android/app/src/main/kotlin/com/vscodroid/setup/ToolchainRegistry.kt",
+                write(root / "android/app/src/main/kotlin/com/darrencode/setup/ToolchainRegistry.kt",
                       registry % (estimated, download))
                 assets = root / "android" / "toolchain_ruby" / "src" / "main" / "assets"
                 write(assets / "toolchain_ruby.json", '{"version": "1"}')
@@ -1821,7 +1821,7 @@ esac
                 script = root / "scripts" / "check-size-claims.py"
                 script.parent.mkdir()
                 shutil.copy(SOURCE / "scripts" / "check-size-claims.py", script)
-                kotlin = root / "android/app/src/main/kotlin/com/vscodroid/setup"
+                kotlin = root / "android/app/src/main/kotlin/com/darrencode/setup"
                 write(kotlin / "ToolchainRegistry.kt", registry_text if registry_text is not None else registry())
                 write(kotlin / "ToolchainManager.kt", manager)
                 write(kotlin / "FirstRunSetup.kt", setup)
@@ -1959,10 +1959,10 @@ termux_download_packages fixture
                       f"import sys\nprint('rg refused' if {elf_status} else 'rg ok')\nsys.exit({elf_status})\n")
                 write(case / "VSCODE_VERSION", "1.139.1\n")
                 write(case / "VSCODE_COMMIT", "pinned-commit\n")
-                write(case / "branding/product.json", json.dumps({"set": {"nameShort": "VSCodroid"}, "remove": []}))
+                write(case / "branding/product.json", json.dumps({"set": {"nameShort": "DarrenCode"}, "remove": []}))
                 write(case / "server/vscode-reh/left-by-an-earlier-fetch", "an older tree\n")
                 tree = self.root / (case.name + "-tree")
-                write(tree / "product.json", json.dumps({"commit": commit, "version": "1.139.1", "nameShort": "VSCodroid"}))
+                write(tree / "product.json", json.dumps({"commit": commit, "version": "1.139.1", "nameShort": "DarrenCode"}))
                 write(tree / rg, "rg\n", executable=True)
                 tarball = self.root / (case.name + ".tar.gz")
                 subprocess.run(["tar", "-czf", str(tarball), "-C", str(tree), "."], check=True,
@@ -2004,7 +2004,7 @@ termux_download_packages fixture
         version, name = "1.139.1", "vscode-reh-web-linux-arm64-1.139.1.tar.gz"
         tree = self.root / "pinned-tree"
         write(tree / "product.json", json.dumps({"commit": "pinned-commit", "version": version,
-                                                 "nameShort": "VSCodroid"}))
+                                                 "nameShort": "DarrenCode"}))
         write(tree / rg, "rg\n", executable=True)
         tarball = self.root / name
         subprocess.run(["tar", "-czf", str(tarball), "-C", str(tree), "."], check=True,
@@ -2020,7 +2020,7 @@ termux_download_packages fixture
                 write(case / "scripts" / stub, "import sys\nsys.exit(0)\n")
             write(case / "VSCODE_VERSION", version + "\n")
             write(case / "VSCODE_COMMIT", "pinned-commit\n")
-            write(case / "branding/product.json", json.dumps({"set": {"nameShort": "VSCodroid"}, "remove": []}))
+            write(case / "branding/product.json", json.dumps({"set": {"nameShort": "DarrenCode"}, "remove": []}))
             if pin is not None:
                 write(case / "SERVER_SHA256", pin)
             if cached:
@@ -2471,7 +2471,7 @@ class BuildAndDeviceScriptsTest(unittest.TestCase):
         cases = {
             # A longer name beside the shell is not the shell.
             "longer-name": (b"pre\0/data/data/com.termux/files/usr/bin/sha256sum\0post", 0),
-            "user-zero": (b"/data/user/0/com.vscodroid/files/usr/bin/sh\0", 1),
+            "user-zero": (b"/data/user/0/com.darrencode/files/usr/bin/sh\0", 1),
             "user-ten": (b"exec('/data/user/10/com.example/files/usr/bin/sh')", 1),
             "control": (termux + b"\0", 1),
         }
@@ -2508,7 +2508,7 @@ class BuildAndDeviceScriptsTest(unittest.TestCase):
                 0,
             ),
             "termux-ssh": (b"pre\0" + termux_ssh + b"\0post", 1),
-            "user-zero": (b"pre\0/data/user/0/com.vscodroid/files/usr/bin/ssh\0post", 1),
+            "user-zero": (b"pre\0/data/user/0/com.darrencode/files/usr/bin/ssh\0post", 1),
             "user-de": (b"pre\0/data/user_de/0/com.example/files/usr/bin/ssh\0post", 1),
         }
         for label, (body, status) in cases.items():
@@ -2546,7 +2546,7 @@ class BuildAndDeviceScriptsTest(unittest.TestCase):
         self.assertEqual(1, dup_res["status"], dup_res)
 
         mixed = self.root / "libmixed.so"
-        mixed.write_bytes(expected_new + b"mid\0/data/user/0/com.vscodroid/files/usr/bin/ssh\0post")
+        mixed.write_bytes(expected_new + b"mid\0/data/user/0/com.darrencode/files/usr/bin/ssh\0post")
         mixed_res = run([sys.executable, "-I", str(script), str(mixed)], self.root)
         self.assertEqual(1, mixed_res["status"], mixed_res)
 
@@ -2569,7 +2569,7 @@ class BuildAndDeviceScriptsTest(unittest.TestCase):
     # -- write-build-manifest.py -----------------------------------------
 
     def test_build_manifest_records_the_commit_of_a_checkout_whose_path_has_a_space(self):
-        repo = self.root / "a checkout" / "VSCodroid"
+        repo = self.root / "a checkout" / "DarrenCode"
         script = repo / "scripts/write-build-manifest.py"
         script.parent.mkdir(parents=True)
         shutil.copyfile(SOURCE / "scripts/write-build-manifest.py", script)
@@ -2698,8 +2698,8 @@ case "$*" in
         if [ -f "$STATE/answered" ]; then printf '<hierarchy/>\n'
         else printf '<hierarchy><node text="Skip" bounds="[10,20][30,40]"/></hierarchy>\n'; fi ;;
     'shell input tap 20 30') : > "$STATE/answered" ;;
-    'logcat -d -s VSCodroid.NodeService:I VSCodroid.ProcessManager:I')
-        [ -f "$STATE/answered" ] && printf 'I VSCodroid.NodeService: Server is ready on port 41234\n' ;;
+    'logcat -d -s DarrenCode.NodeService:I DarrenCode.ProcessManager:I')
+        [ -f "$STATE/answered" ] && printf 'I DarrenCode.NodeService: Server is ready on port 41234\n' ;;
     *) printf 'Unexpected stub call: %s\n' "$*" >&2; exit 97 ;;
 esac
 exit 0
@@ -2708,7 +2708,7 @@ exit 0
 set -uo pipefail
 ROOT_DIR={json.dumps(str(SOURCE))}
 ADB="$PWD/adb"
-PKG=com.vscodroid.debug
+PKG=com.darrencode.debug
 VERBOSE=false
 SERVER_PORT=""
 PASS=0 FAIL=0 SKIP=0 FAILURES=""
@@ -2729,9 +2729,9 @@ RED="" GREEN="" YELLOW="" RESET=""
         header = "USER PID PPID VSZ RSS WCHAN ADDR S NAME"
         app = "u0_a123 {} 1 1000 100 0 0 S {}"
         others = [app.format(9, "/system/bin/surfaceflinger")]
-        ours = [app.format(10, "com.vscodroid.debug")] + [
-            app.format(11 + n, "/data/app/~~x==/com.vscodroid.debug-y==/lib/arm64/libnode.so") for n in range(3)]
-        many = ours + [app.format(20 + n, "/data/user/0/com.vscodroid.debug/files/usr/bin/bash") for n in range(8)]
+        ours = [app.format(10, "com.darrencode.debug")] + [
+            app.format(11 + n, "/data/app/~~x==/com.darrencode.debug-y==/lib/arm64/libnode.so") for n in range(3)]
+        many = ours + [app.format(20 + n, "/data/user/0/com.darrencode.debug/files/usr/bin/bash") for n in range(8)]
         for label, listing, verdict in (("ours", [header] + others + ours, "PASS"),
                                         ("none", [header] + others, "FAIL"),
                                         ("silent", [], "SKIP"),
@@ -2741,7 +2741,7 @@ RED="" GREEN="" YELLOW="" RESET=""
                 case.mkdir()
                 write(case / "listing", "".join(line + "\n" for line in listing))
                 write(case / "adb", '#!/bin/bash\n[ "$*" = "shell ps -A" ] || exit 97\ncat "$LISTING"\n', True)
-                script = ('#!/bin/bash\nset -uo pipefail\nADB="$PWD/adb"\nPKG=com.vscodroid.debug\n'
+                script = ('#!/bin/bash\nset -uo pipefail\nADB="$PWD/adb"\nPKG=com.darrencode.debug\n'
                           'VERBOSE=false\nPASS=0 FAIL=0 SKIP=0 FAILURES=""\nRED="" GREEN="" YELLOW="" RESET=""\n'
                           + functions + "\n" + phase)
                 write(case / "count.sh", script)
@@ -2763,13 +2763,13 @@ RED="" GREEN="" YELLOW="" RESET=""
         """device-test.sh with the files its self-check reads, at their paths."""
         root = self.root / label
         for rel in ("scripts/device-test.sh", "scripts/build-native-addons.sh", "scripts/download-npm.sh",
-                    "android/app/src/main/kotlin/com/vscodroid/setup/ToolchainRegistry.kt",
-                    "android/app/src/main/kotlin/com/vscodroid/setup/ToolchainManager.kt",
-                    "android/app/src/main/kotlin/com/vscodroid/setup/FirstRunSetup.kt",
-                    "android/app/src/main/kotlin/com/vscodroid/util/Environment.kt",
-                    "android/app/src/main/kotlin/com/vscodroid/SplashActivity.kt",
-                    "android/app/src/main/kotlin/com/vscodroid/service/ProcessManager.kt",
-                    "android/app/src/main/kotlin/com/vscodroid/service/NodeService.kt"):
+                    "android/app/src/main/kotlin/com/darrencode/setup/ToolchainRegistry.kt",
+                    "android/app/src/main/kotlin/com/darrencode/setup/ToolchainManager.kt",
+                    "android/app/src/main/kotlin/com/darrencode/setup/FirstRunSetup.kt",
+                    "android/app/src/main/kotlin/com/darrencode/util/Environment.kt",
+                    "android/app/src/main/kotlin/com/darrencode/SplashActivity.kt",
+                    "android/app/src/main/kotlin/com/darrencode/service/ProcessManager.kt",
+                    "android/app/src/main/kotlin/com/darrencode/service/NodeService.kt"):
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             body = (SOURCE / rel).read_text(encoding="utf-8")
             if rewrite and rel.endswith(rewrite[0]):
@@ -2860,7 +2860,7 @@ esac
         (main / "jniLibs/arm64-v8a").mkdir(parents=True)
         (main / "jniLibs/arm64-v8a/libnode.so").write_bytes(b"\0" * 2000)
         (main / "assets/usr").mkdir(parents=True)
-        for member, text in (("out/server-main.js", ""), ("product.json", "{}\n"), ("vscodroid-patches.json", "{}\n")):
+        for member, text in (("out/server-main.js", ""), ("product.json", "{}\n"), ("darrencode-patches.json", "{}\n")):
             write(main / "assets/vscode-reh" / member, text)
             if "/" not in member:
                 write(root / "server/vscode-reh" / member, text)

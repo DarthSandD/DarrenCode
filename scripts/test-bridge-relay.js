@@ -33,22 +33,22 @@ require('./test-auth-callback-provider');
 
 const ROOT = path.join(__dirname, '..');
 const MAIN_ACTIVITY = path.join(
-    ROOT, 'android/app/src/main/kotlin/com/vscodroid/MainActivityPageScripts.kt',
+    ROOT, 'android/app/src/main/kotlin/com/darrencode/MainActivityPageScripts.kt',
 );
 const ANDROID_BRIDGE = path.join(
-    ROOT, 'android/app/src/main/kotlin/com/vscodroid/bridge/AndroidBridge.kt',
+    ROOT, 'android/app/src/main/kotlin/com/darrencode/bridge/AndroidBridge.kt',
 );
 const STRINGS_XML = path.join(
     ROOT, 'android/app/src/main/res/values/strings.xml',
 );
 const ENVIRONMENT_KT = path.join(
-    ROOT, 'android/app/src/main/kotlin/com/vscodroid/util/Environment.kt',
+    ROOT, 'android/app/src/main/kotlin/com/darrencode/util/Environment.kt',
 );
 const PROCESS_MANAGER = path.join(
-    ROOT, 'android/app/src/main/kotlin/com/vscodroid/service/ProcessManager.kt',
+    ROOT, 'android/app/src/main/kotlin/com/darrencode/service/ProcessManager.kt',
 );
 const SAF_STORAGE_MANAGER = path.join(
-    ROOT, 'android/app/src/main/kotlin/com/vscodroid/storage/SafStorageManager.kt',
+    ROOT, 'android/app/src/main/kotlin/com/darrencode/storage/SafStorageManager.kt',
 );
 
 /**
@@ -487,7 +487,7 @@ async function main() {
     // ON this object. That hook is the road a late answer takes back into the
     // page, so a test that cannot reach it cannot drive any command that answers
     // by id, which is four of the seventeen.
-    const relayWindow = { __vscodroid: { authToken: 'test-token' } };
+    const relayWindow = { __darrencode: { authToken: 'test-token' } };
     vm.runInNewContext(relay, {
         AndroidBridge,
         BroadcastChannel,
@@ -495,7 +495,7 @@ async function main() {
         console,
     });
     assert.strictEqual(
-        typeof relayWindow.__vscodroidBridgeReply, 'function',
+        typeof relayWindow.__darrencodeBridgeReply, 'function',
         'the relay installed no reply hook, so nothing can answer the four commands that ' +
         'hand back before their work is done. Every one of them would then sit until the ' +
         'extension\'s two-minute deadline and report that the app may not be on Android.',
@@ -522,7 +522,7 @@ async function main() {
     // here from the sources that decide each part. Moving either directory then
     // fails here, where it would otherwise bring the warning back on every page
     // load with nothing to show for it.
-    const FILES = '/data/user/0/com.vscodroid/files';
+    const FILES = '/data/user/0/com.darrencode/files';
     const environment = fs.readFileSync(ENVIRONMENT_KT, 'utf8');
     const filesSubdir = (fn) => {
         const found = new RegExp(
@@ -573,12 +573,12 @@ async function main() {
     const notes = folder('/storage/emulated/0/Documents/notes');
     const openedFolders = [
         notes,
-        folder('/storage/emulated/0/Android/data/com.vscodroid/files/projects/app'),
-        folder('/storage/1A2B-3C4D/Android/data/com.vscodroid/files/card'),
-        folder('/storage/self/primary/Android/data/com.vscodroid/files/self'),
-        folder('/storage/emulated/0/android/data/com.vscodroid/files/lower'),
-        folder('/data/user/0/com.vscodroid/files/saf-mirrors/8e440ff38c8e'),
-        folder('/data/user/0/com.vscodroid/files/home/projects/site'),
+        folder('/storage/emulated/0/Android/data/com.darrencode/files/projects/app'),
+        folder('/storage/1A2B-3C4D/Android/data/com.darrencode/files/card'),
+        folder('/storage/self/primary/Android/data/com.darrencode/files/self'),
+        folder('/storage/emulated/0/android/data/com.darrencode/files/lower'),
+        folder('/data/user/0/com.darrencode/files/saf-mirrors/8e440ff38c8e'),
+        folder('/data/user/0/com.darrencode/files/home/projects/site'),
         folder('/storagebox/drafts'),
         // Not volumes: the parents of the primary storage's own spellings.
         folder('/storage/emulated'),
@@ -593,7 +593,7 @@ async function main() {
     serverNote = JSON.stringify({ pid: 4242, port: 13337, runId: RUN_KEY, socketPath: `${FILES}/e-1c6a.sock` });
 
     // A page with no folder on shared storage, the usual case, reads nothing.
-    await pageLoad([folder('/data/user/0/com.vscodroid/files/home/projects/site')]);
+    await pageLoad([folder('/data/user/0/com.darrencode/files/home/projects/site')]);
     assert.deepStrictEqual(
         [fileReads, warnings], [[], []],
         'a page load with no shared-storage folder read a file or warned: ' +
@@ -896,7 +896,7 @@ async function main() {
     function windowOpen(answer, url, origin = ORIGIN) {
         const seen = { bridge: 0, orig: 0, navigated: null, url: null };
         const win = {
-            __vscodroid: { authToken: 'test-token' },
+            __darrencode: { authToken: 'test-token' },
             open() { seen.orig++; return 'fell through to the WebView'; },
             location: {
                 origin,
@@ -1077,7 +1077,7 @@ async function main() {
 
     // The answer arrives by id and the flow carries on. showQuickPick is dismissed,
     // so what is asserted is that nothing went wrong on the way there.
-    relayWindow.__vscodroidBridgeReply(
+    relayWindow.__darrencodeBridgeReply(
         listCalls[0].replyId, true,
         JSON.stringify([{ hash: 'abc123', name: 'Notes', bytes: 12, reclaimable: true }]),
     );
@@ -1092,7 +1092,7 @@ async function main() {
     const POSTED_ONLY_HERE = 'a refusal that exists only inside this check';
     const rejected = start();
     await settle();
-    relayWindow.__vscodroidBridgeReply(listCalls[0].replyId, false, POSTED_ONLY_HERE);
+    relayWindow.__darrencodeBridgeReply(listCalls[0].replyId, false, POSTED_ONLY_HERE);
     await rejected.running;
     assert.ok(
         shown.error.length === 1 && shown.error[0].includes(POSTED_ONLY_HERE),
@@ -1121,7 +1121,7 @@ async function main() {
         warningChoice = 'Remove';
         const removal = start();
         await settle();
-        relayWindow.__vscodroidBridgeReply(
+        relayWindow.__darrencodeBridgeReply(
             listCalls[0].replyId, true,
             JSON.stringify([{ hash: 'abc123', name: 'Notes', bytes: 12, reclaimable, granted: false }]),
         );
@@ -1156,7 +1156,7 @@ async function main() {
         );
 
         const IN_USE = 'That folder is open in the editor.';
-        relayWindow.__vscodroidBridgeReply(reclaimCalls[0].replyId, false, IN_USE);
+        relayWindow.__darrencodeBridgeReply(reclaimCalls[0].replyId, false, IN_USE);
         await removal.running;
         assert.ok(
             shown.error.length === 1 && shown.error[0].includes(IN_USE),
@@ -1170,7 +1170,7 @@ async function main() {
     quickPickChoice = (items) => items[0];
     const cancelledRemoval = start();
     await settle();
-    relayWindow.__vscodroidBridgeReply(listCalls[0].replyId, true,
+    relayWindow.__darrencodeBridgeReply(listCalls[0].replyId, true,
         JSON.stringify([{ hash: 'abc123', name: 'Notes', bytes: 12, reclaimable: true, granted: true }]));
     await cancelledRemoval.running;
     assert.strictEqual(warnings.length, 1, 'the selected legacy row was never confirmed');
@@ -1204,7 +1204,7 @@ async function main() {
         warningChoice = 'Remove';
         const unknownRemoval = start();
         await settle();
-        relayWindow.__vscodroidBridgeReply(listCalls[0].replyId, true,
+        relayWindow.__darrencodeBridgeReply(listCalls[0].replyId, true,
             JSON.stringify([{ hash: 'abc123', name: 'Notes', bytes: 12, reclaimable: true, granted: true }]));
         await settle();
         assert.strictEqual(reclaimCalls.length, 1, 'the removal never reached its actual relay branch');
@@ -1219,7 +1219,7 @@ async function main() {
             'an expired result wait claimed that removal failed or completed: ' + JSON.stringify({ shown, warnings }),
         );
         const commandCount = executed.length;
-        relayWindow.__vscodroidBridgeReply(reclaimCalls[0].replyId, true, '');
+        relayWindow.__darrencodeBridgeReply(reclaimCalls[0].replyId, true, '');
         await settle();
         assert.strictEqual(executed.length, commandCount, 'a late result reopened the command after its outcome warning');
         assert.strictEqual(shown.error.length, 0, 'a late result produced a second outcome');
@@ -1270,7 +1270,7 @@ async function main() {
     const usage = showStorageUsage();
     await settle();
     assert.strictEqual(breakdownCalls.length, 1, 'the relay never reached getStorageBreakdown');
-    relayWindow.__vscodroidBridgeReply(
+    relayWindow.__darrencodeBridgeReply(
         breakdownCalls[0].replyId, true, JSON.stringify(breakdown),
     );
     await usage;
@@ -1350,7 +1350,7 @@ async function main() {
                 !run.done && shown.info.length === 0 && shown.error.length === 0,
                 'clearing settled, or said something, before Android posted what it freed: ' + JSON.stringify(shown),
             );
-            relayWindow.__vscodroidBridgeReply(clearCalls[0].replyId, ...post);
+            relayWindow.__darrencodeBridgeReply(clearCalls[0].replyId, ...post);
         }
         await run.running;
         return { info: [...shown.info], error: [...shown.error] };
@@ -1433,7 +1433,7 @@ async function main() {
         'a failed key generation did not say why',
     );
 
-    publicKeyAnswer = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample vscodroid\n';
+    publicKeyAnswer = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample darrencode\n';
     clipboard.length = 0;
     const copiedKey = await runInline('darrencode.copySshPublicKey');
     assert.ok(
@@ -1472,7 +1472,7 @@ async function main() {
     }
 
     const PRIVATE = '/storage/emulated/0/Documents/client-project\n';
-    const REPORT = '=== VSCodroid Bug Report ===\n' + PRIVATE + '--- Server Log (last 200 lines) ---\n';
+    const REPORT = '=== DarrenCode Bug Report ===\n' + PRIVATE + '--- Server Log (last 200 lines) ---\n';
     let onScreenWhenAsked = 0;
     const copied = await bugReport(REPORT, (items) => {
         onScreenWhenAsked = shownDocs.length;
@@ -1626,7 +1626,7 @@ async function main() {
     const app = tab(`${COPY}/src/app.js`);
     await namedPageLoad({
         folders: onCopy,
-        tabs: [app, readme, tab('/data/user/0/com.vscodroid/files/home/projects/x.js'), { input: {}, isDirty: false }],
+        tabs: [app, readme, tab('/data/user/0/com.darrencode/files/home/projects/x.js'), { input: {}, isDirty: false }],
         active: app,
         docs: [{ isDirty: false }],
     });

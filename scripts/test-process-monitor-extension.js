@@ -116,9 +116,9 @@ const BASE_TMP = os.tmpdir();
  * which would make the comparison below pass by saying nothing twice.
  */
 function notificationFor(snapshot) {
-    const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'vscodroid-ext-'));
+    const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'darrencode-ext-'));
     process.env.TMPDIR = tmp;
-    fs.writeFileSync(path.join(tmp, 'vscodroid-processes.json'), JSON.stringify(snapshot));
+    fs.writeFileSync(path.join(tmp, 'darrencode-processes.json'), JSON.stringify(snapshot));
 
     shown.length = 0;
     delete require.cache[require.resolve(EXTENSION)];
@@ -256,12 +256,12 @@ function snapshot(total, terminals, langservers, budget = { idle: 5, soft: 8, er
 // of them. Driven on ONE copy instead, across several polls, which is how the
 // extension really runs.
 {
-    const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'vscodroid-latch-'));
+    const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'darrencode-latch-'));
     process.env.TMPDIR = tmp;
     delete require.cache[require.resolve(EXTENSION)];
     const extension = require(EXTENSION);
     const poll = (snap) => {
-        fs.writeFileSync(path.join(tmp, 'vscodroid-processes.json'), JSON.stringify(snap));
+        fs.writeFileSync(path.join(tmp, 'darrencode-processes.json'), JSON.stringify(snap));
         shown.length = 0;
         extension.activate({ subscriptions: [] });
         extension.deactivate();
@@ -324,12 +324,12 @@ function snapshot(total, terminals, langservers, budget = { idle: 5, soft: 8, er
 // of updateStatusBar() and the third poll raises the warning again, which is
 // what the first assertion below refuses.
 {
-    const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'vscodroid-tier-'));
+    const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'darrencode-tier-'));
     process.env.TMPDIR = tmp;
     delete require.cache[require.resolve(EXTENSION)];
     const extension = require(EXTENSION);
     const poll = (snap) => {
-        fs.writeFileSync(path.join(tmp, 'vscodroid-processes.json'), JSON.stringify(snap));
+        fs.writeFileSync(path.join(tmp, 'darrencode-processes.json'), JSON.stringify(snap));
         shown.length = 0;
         extension.activate({ subscriptions: [] });
         extension.deactivate();
@@ -387,12 +387,12 @@ function snapshot(total, terminals, langservers, budget = { idle: 5, soft: 8, er
 // inside it. The last assertion goes red -- 7 is not below 5, so the error tier
 // never returns.
 {
-    const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'vscodroid-rearm-'));
+    const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'darrencode-rearm-'));
     process.env.TMPDIR = tmp;
     delete require.cache[require.resolve(EXTENSION)];
     const extension = require(EXTENSION);
     const poll = (snap) => {
-        fs.writeFileSync(path.join(tmp, 'vscodroid-processes.json'), JSON.stringify(snap));
+        fs.writeFileSync(path.join(tmp, 'darrencode-processes.json'), JSON.stringify(snap));
         shown.length = 0;
         extension.activate({ subscriptions: [] });
         extension.deactivate();
@@ -435,7 +435,7 @@ function snapshot(total, terminals, langservers, budget = { idle: 5, soft: 8, er
 // deliberately implausible, so a signal that did get sent would name nothing
 // that exists.
 //
-// NEGATIVE CONTROL: register `vscodroid.killIdleServers` again and the first
+// NEGATIVE CONTROL: register `darrencode.killIdleServers` again and the first
 // assertion goes red before anything is signalled.
 {
     const tree = [
@@ -540,8 +540,8 @@ function snapshot(total, terminals, langservers, budget = { idle: 5, soft: 8, er
 
 // A backward clock change cannot turn a stopped writer's old file live again.
 {
-    const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'vscodroid-clock-'));
-    const file = path.join(tmp, 'vscodroid-processes.json');
+    const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'darrencode-clock-'));
+    const file = path.join(tmp, 'darrencode-processes.json');
     const writtenAt = 1800000000000;
     const content = JSON.stringify({ ...snapshot(20, 9, 6), timestamp: writtenAt });
     fs.writeFileSync(file, content);
@@ -610,7 +610,7 @@ function snapshot(total, terminals, langservers, budget = { idle: 5, soft: 8, er
 // NEGATIVE CONTROL: put the condition in poll() back to `lastSnapshot && isStale(lastSnapshot)`
 // and the second observation goes red.
 {
-    const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'vscodroid-empty-'));
+    const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'darrencode-empty-'));
     const originalNow = Date.now;
     const originalInterval = global.setInterval;
     const originalItem = vscodeStub.window.createStatusBarItem;
@@ -808,7 +808,7 @@ assert.ok(
 // Zero-block filesystems (or virtual filesystems reporting totalMB === 0) must not
 // produce NaN% in the storage tooltip.
 {
-    const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'vscodroid-statfs-'));
+    const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'darrencode-statfs-'));
     const originalStatfs = fs.statfsSync;
     const originalItem = vscodeStub.window.createStatusBarItem;
     const originalTmp = process.env.TMPDIR;
@@ -819,7 +819,7 @@ assert.ok(
         vscodeStub.window.createStatusBarItem = (...args) => (item = originalItem(...args));
         process.env.TMPDIR = tmp;
         process.env.HOME = tmp;
-        fs.writeFileSync(path.join(tmp, 'vscodroid-processes.json'), JSON.stringify(snapshot(3, 1, 0)));
+        fs.writeFileSync(path.join(tmp, 'darrencode-processes.json'), JSON.stringify(snapshot(3, 1, 0)));
         delete require.cache[require.resolve(EXTENSION)];
         const extension = require(EXTENSION);
         extension.activate({ subscriptions: [] });
@@ -869,8 +869,8 @@ const recordUnhandled = (e) => { unhandled.push(String(e && e.message)); };
 process.on('unhandledRejection', recordUnhandled);
 // What platform-fix.js leaves on the extension host's global: its own reading of the setting and the file it
 // reads it from. Absent where the shim is not loaded, as in every activation before these cases.
-const ENGINE_GATE = Symbol.for('vscodroid.engineGate');
-const SETTINGS_FILE = '/data/user/0/com.vscodroid/files/home/.vscodroid/data/Machine/settings.json';
+const ENGINE_GATE = Symbol.for('darrencode.engineGate');
+const SETTINGS_FILE = '/data/user/0/com.darrencode/files/home/.darrencode/data/Machine/settings.json';
 async function antigravityOffer({ installed, runEngine, answer, installLater = false, state = new Map(), refuseWrite = null, locale = 'en', gateReads = undefined, turnedOffLater = false }) {
     if (gateReads === undefined) delete globalThis[ENGINE_GATE];
     else globalThis[ENGINE_GATE] = { engineTurnedOn: () => gateReads, settingsFile: SETTINGS_FILE };
@@ -882,7 +882,7 @@ async function antigravityOffer({ installed, runEngine, answer, installLater = f
     world.updates = [];
     world.executed = [];
     world.onExtensionsChange = null;
-    const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'vscodroid-ext-'));
+    const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'darrencode-ext-'));
     process.env.TMPDIR = tmp;
     shown.length = 0;
     delete require.cache[require.resolve(EXTENSION)];
@@ -990,7 +990,7 @@ async function antigravityOffer({ installed, runEngine, answer, installLater = f
     // tiered notification + localized Show Details button, and process tree output.
     {
         const jaBundle = JSON.parse(fs.readFileSync(path.join(path.dirname(EXTENSION), 'l10n/bundle.l10n.ja.json'), 'utf8'));
-        const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'vscodroid-ja-'));
+        const tmp = fs.mkdtempSync(path.join(BASE_TMP, 'darrencode-ja-'));
         const originalItem = vscodeStub.window.createStatusBarItem;
         const originalTmp = process.env.TMPDIR;
         const originalHome = process.env.HOME;
@@ -1006,7 +1006,7 @@ async function antigravityOffer({ installed, runEngine, answer, installLater = f
             process.env.HOME = tmp;
             const snap = snapshot(10, 3, 2);
             snap.tree[3].idle = true;
-            fs.writeFileSync(path.join(tmp, 'vscodroid-processes.json'), JSON.stringify(snap));
+            fs.writeFileSync(path.join(tmp, 'darrencode-processes.json'), JSON.stringify(snap));
             shown.length = 0;
             printed.length = 0;
             delete require.cache[require.resolve(EXTENSION)];

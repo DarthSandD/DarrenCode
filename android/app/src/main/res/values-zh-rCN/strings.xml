@@ -46,9 +46,9 @@
     <string name="setup_step_done">完成！</string>
     <!-- Shown once on the splash screen when the launch repair replaced the person's .bashrc, which opened with
          this app's first line and ended where a cut-short copy of ours would. What the file held is kept as
-         ~/.vscodroid/bashrc.before-repair and the sentence names it. A .bashrc a person edited is not replaced,
+         ~/.darrencode/bashrc.before-repair and the sentence names it. A .bashrc a person edited is not replaced,
          so this is not said for one. The paths are written out as they are typed in the terminal. -->
-    <string name="setup_bashrc_replaced">~/.bashrc 文件被截断了，因此 DarrenCode 写入了一个新文件。旧内容已保存为 ~/.vscodroid/bashrc.before-repair。</string>
+    <string name="setup_bashrc_replaced">~/.bashrc 文件被截断了，因此 DarrenCode 写入了一个新文件。旧内容已保存为 ~/.darrencode/bashrc.before-repair。</string>
     <string name="error_server_start">无法启动开发服务器</string>
     <string name="error_server_timeout">服务器启动耗时过长</string>
 
@@ -75,7 +75,7 @@
          settings.json inside the editor, which is the surface this message is
          about to become reachable again, and a user who is not told which
          setting to look for has nothing to search on. -->
-    <string name="heap_override_suspended">由于反复崩溃，settings.json 中的自定义内存上限已被关闭。请修改 vscodroid.server.heapCeilingMb 并重新启动应用，以尝试其他数值。</string>
+    <string name="heap_override_suspended">由于反复崩溃，settings.json 中的自定义内存上限已被关闭。请修改 darrencode.server.heapCeilingMb 并重新启动应用，以尝试其他数值。</string>
     <string name="notice_editor_away_from_home">另一个应用正在使用端口 %1$d，因此您的设置和登录信息未能加载。它们没有丢失：请关闭该应用，点按“停止服务器”（或从通知中停止 DarrenCode），然后重新打开 DarrenCode。</string>
     <!-- The figure is passed in rather than written here, and it is the
          SHORTFALL the refusal measured, not the size of the unpack: this asks
@@ -214,11 +214,11 @@
          that got there first, and the only thing the user needs is to stop tapping. -->
     <string name="toolchain_already_installing">该工具链正在安装中。</string>
     <string name="toolchain_failed_internal">安装失败。详细信息见应用日志。</string>
-    <!-- Shown when an install or a Remove is refused because ~/.vscodroid/toolchains.json, the list of what is
+    <!-- Shown when an install or a Remove is refused because ~/.darrencode/toolchains.json, the list of what is
          installed, holds text that is not a list. It may be a person's edit or the cut half of the real list,
          so the app does not write over it, and the sentence says what to do instead of sending the person to
          the log. -->
-    <string name="toolchain_failed_record">~/.vscodroid/toolchains.json 中的工具链列表已损坏。请重命名该文件后重试。</string>
+    <string name="toolchain_failed_record">~/.darrencode/toolchains.json 中的工具链列表已损坏。请重命名该文件后重试。</string>
     <!-- Shown when Remove did not take a toolchain away: a file it names could not be deleted, or the
          removal stopped on an error. Its own sentence rather than "Install failed",
          and the card stays on Remove, because the record still names the toolchain. -->

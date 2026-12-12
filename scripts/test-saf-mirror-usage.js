@@ -86,7 +86,7 @@ function browserFixture(nativeAnswer = true) {
     const timers = new Map();
     let nextTimer = 0;
     const browser = {
-        __vscodroid: { authToken: 'session', pageGeneration: 7 },
+        __darrencode: { authToken: 'session', pageGeneration: 7 },
         AndroidBridge: { claimWorkspacePaths(token, json) {
             assert.equal(token, 'session');
             events.push({ type: 'claim', paths: JSON.parse(json) });
@@ -97,7 +97,7 @@ function browserFixture(nativeAnswer = true) {
             publications.push(JSON.parse(json));
             return true;
         } },
-        addEventListener(name, callback) { assert.equal(name, 'vscodroid-bridge-ready'); listeners.add(callback); },
+        addEventListener(name, callback) { assert.equal(name, 'darrencode-bridge-ready'); listeners.add(callback); },
         removeEventListener(name, callback) { listeners.delete(callback); },
     };
     const module = { exports: {} };
@@ -117,7 +117,7 @@ function browserFixture(nativeAnswer = true) {
     };
     return { browser, events, publications, helper: module.exports, channel, listeners, timers, lifecycle,
         expire() { [...timers.values()].forEach(callback => callback()); },
-        ready() { browser.__vscodroid = { authToken: 'session', pageGeneration: 7 }; [...listeners].forEach(callback => callback()); } };
+        ready() { browser.__darrencode = { authToken: 'session', pageGeneration: 7 }; [...listeners].forEach(callback => callback()); } };
 }
 function serviceFixture(helper, workspace, publish, warnings = []) {
     class Workspace {
@@ -161,7 +161,7 @@ function diskFixture(fixture) {
     });
     return { client, errors };
 }
-const filesRoot = '/data/user/0/com.vscodroid/files';
+const filesRoot = '/data/user/0/com.darrencode/files';
 const memberB = `${filesRoot}/saf-mirrors/bbbbbbbbbbbb`;
 const remote = uriPath => new Uri('vscode-remote', 'localhost', uriPath);
 const settle = () => new Promise(resolve => setImmediate(resolve));
@@ -173,7 +173,7 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
         assert.equal(folders.length, 1);
         assert.equal(folders[0].uri.path, memberB);
         const fixture = browserFixture();
-        delete fixture.browser.__vscodroid.authToken;
+        delete fixture.browser.__darrencode.authToken;
         const service = serviceFixture(fixture.helper, { folders, configuration: remote(configPath) },
             type => fixture.events.push({ type }));
         const initializing = service.initialize({});
@@ -218,7 +218,7 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
     }
     {
         const fixture = browserFixture();
-        delete fixture.browser.__vscodroid.authToken;
+        delete fixture.browser.__darrencode.authToken;
         const guarded = fixture.helper.protectSafMirrorChannel(fixture.channel);
         const subscription = guarded.listen('readFileStream', [remote(`${memberB}/note.txt`)])(() => {});
         await settle();
@@ -249,7 +249,7 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
     }
     {
         const fixture = browserFixture();
-        delete fixture.browser.__vscodroid.authToken;
+        delete fixture.browser.__darrencode.authToken;
         const subscription = fixture.helper.protectSafMirrorChannel(fixture.channel).listen('fileChange', ['session'])(() => {});
         assert.equal(fixture.events[0].type, 'listen');
         subscription.dispose();
@@ -314,7 +314,7 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
     }
     {
         const fixture = browserFixture();
-        delete fixture.browser.__vscodroid.authToken;
+        delete fixture.browser.__darrencode.authToken;
         const { client, errors } = diskFixture(fixture);
         const subscription = client.watch(remote(memberB), {});
         subscription.dispose();
@@ -355,7 +355,7 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
     }
     {
         const fixture = browserFixture();
-        delete fixture.browser.__vscodroid.authToken;
+        delete fixture.browser.__darrencode.authToken;
         const folders = toWorkspaceFolders([{ path: memberB }], remote(filesRoot + '/projects/team.code-workspace'), extUri);
         const service = serviceFixture(fixture.helper, {}, type => fixture.events.push({ type }));
         const previous = service.workspace.folders;
@@ -391,7 +391,7 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
     }
     {
         const fixture = browserFixture();
-        delete fixture.browser.__vscodroid.authToken;
+        delete fixture.browser.__darrencode.authToken;
         const failure = new Error('canceled');
         const token = { isCancellationRequested: false };
         fixture.channel.call = async (_command, _args, receivedToken) => {
@@ -407,7 +407,7 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
     }
     {
         const fixture = browserFixture();
-        delete fixture.browser.__vscodroid.authToken;
+        delete fixture.browser.__darrencode.authToken;
         const pending = fixture.helper.protectSafMirrorChannel(fixture.channel).call('stat', [remote(memberB)]);
         const rejection = assert.rejects(pending, /local copy/i);
         assert.equal(fixture.listeners.size, 1);
@@ -444,7 +444,7 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
     }
     {
         const fixture = browserFixture();
-        fixture.browser.__vscodroid = {};
+        fixture.browser.__darrencode = {};
         const pending = fixture.helper.claimSafMirrorPaths([remote('/a')], true);
         assert.deepEqual(fixture.publications, []);
         fixture.ready();

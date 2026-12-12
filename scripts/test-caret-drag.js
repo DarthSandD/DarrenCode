@@ -31,7 +31,7 @@ const path = require('path');
 const vm = require('vm');
 
 const MAIN_ACTIVITY = path.join(
-    __dirname, '..', 'android/app/src/main/kotlin/com/vscodroid/MainActivityPageScripts.kt',
+    __dirname, '..', 'android/app/src/main/kotlin/com/darrencode/MainActivityPageScripts.kt',
 );
 
 /** The text the WebView is given: the raw string with `trimIndent()` applied. */
@@ -234,7 +234,7 @@ check('installs the listeners once, in the capture phase, and the move one cance
     assert.strictEqual(by('touchmove')[0].opts.passive, false,
         'a passive touchmove cannot be cancelled, so the editor would scroll under the drag');
     assert.strictEqual(page.appended.length, 1, 'expected the caret style to be added once');
-    assert.strictEqual(page.window.__vscodroidCaretDragged, false);
+    assert.strictEqual(page.window.__darrencodeCaretDragged, false);
 });
 
 check('does nothing when the editor has no focus', () => {
@@ -252,7 +252,7 @@ check('a sideways drag from the caret takes the touch from the editor and moves 
     const move = page.move(230, 110);
     assert.ok(move.defaultPrevented, 'the move was not cancelled, so the page would scroll');
     assert.ok(move.stopped, 'the move reached the editor, whose gesture would scroll it');
-    assert.ok(page.classes.has('vscodroid-caret-drag'));
+    assert.ok(page.classes.has('darrencode-caret-drag'));
     page.flush();
     assert.strictEqual(page.taps.length, 1);
     const tap = page.taps[0];
@@ -420,8 +420,8 @@ check('a second finger landing during a drag is kept from the editor and the dra
         { identifier: 1, clientX: 300, clientY: 300 },
     ]);
     assert.ok(second.stopped, 'the editor was told of the second finger, and would read its lift as a tap');
-    assert.ok(page.classes.has('vscodroid-caret-drag'), 'the second finger ended the drag');
-    assert.strictEqual(page.window.__vscodroidCaretDragged, true, 'the second finger cleared the mark the guard reads');
+    assert.ok(page.classes.has('darrencode-caret-drag'), 'the second finger ended the drag');
+    assert.strictEqual(page.window.__darrencodeCaretDragged, true, 'the second finger cleared the mark the guard reads');
     // The first finger goes on: its moves are still taken, with the second finger in the list.
     const both = page.fire('touchmove', [
         { identifier: 0, clientX: 250, clientY: 110 },
@@ -486,7 +486,7 @@ check('a lone new touch ends a drag whose lift never came', () => {
     const page = newPage();
     page.start(200, 110);
     page.move(230, 110);
-    assert.ok(page.classes.has('vscodroid-caret-drag'));
+    assert.ok(page.classes.has('darrencode-caret-drag'));
     page.start(300, 300, { id: 5, pointerId: 8 });
     assert.strictEqual(page.classes.size, 0);
     assert.strictEqual(page.frames.size, 0);
@@ -743,23 +743,23 @@ check('a finger carried outside the editor aims at its nearest edge', () => {
 check('the guard is told at once that a drag was taken, and until the next touch', () => {
     const page = newPage();
     page.start(200, 110);
-    assert.strictEqual(page.window.__vscodroidCaretDragged, false, 'marked before anything was taken');
+    assert.strictEqual(page.window.__darrencodeCaretDragged, false, 'marked before anything was taken');
     page.move(203, 110);
-    assert.strictEqual(page.window.__vscodroidCaretDragged, false, 'marked by a move under the travel');
+    assert.strictEqual(page.window.__darrencodeCaretDragged, false, 'marked by a move under the travel');
     page.move(212, 110);
-    assert.strictEqual(page.window.__vscodroidCaretDragged, true, 'not marked once the drag was taken');
+    assert.strictEqual(page.window.__darrencodeCaretDragged, true, 'not marked once the drag was taken');
     page.pointer('pointerup', 212, 110);
-    assert.strictEqual(page.window.__vscodroidCaretDragged, true,
+    assert.strictEqual(page.window.__darrencodeCaretDragged, true,
         'cleared before the guard saw the pointer go up');
     page.pointer('pointerdown', 300, 300, 8);
-    assert.strictEqual(page.window.__vscodroidCaretDragged, false, 'still marked for the next touch');
+    assert.strictEqual(page.window.__darrencodeCaretDragged, false, 'still marked for the next touch');
 });
 
 check('a drag that is only a scroll does not mark the guard', () => {
     const page = newPage();
     page.start(200, 110);
     page.move(205, 200);
-    assert.strictEqual(page.window.__vscodroidCaretDragged, false);
+    assert.strictEqual(page.window.__darrencodeCaretDragged, false);
 });
 
 check('when the touch events stop mid-drag the pointer events carry it, and end it', () => {
@@ -792,7 +792,7 @@ check('a pointer that is not the one that went down changes nothing', () => {
     page.pointer('pointerup', 350, 300, 9);
     page.flush();
     assert.strictEqual(page.taps.length, before);
-    assert.ok(page.classes.has('vscodroid-caret-drag'), 'another finger ended the drag');
+    assert.ok(page.classes.has('darrencode-caret-drag'), 'another finger ended the drag');
 });
 
 check('a cancelled pointer ends the drag where it was and does not move the caret again', () => {

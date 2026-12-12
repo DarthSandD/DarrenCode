@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug to help us improve VSCodroid
+description: Report a bug to help us improve DarrenCode
 title: '[Bug] '
 labels: [bug]
 body:
@@ -21,8 +21,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: VSCodroid Version
-      description: '"VSCodroid: About" in the Command Palette shows it, and so does Android Settings > Apps > VSCodroid.'
+      label: DarrenCode Version
+      description: '"DarrenCode: About" in the Command Palette shows it, and so does Android Settings > Apps > DarrenCode.'
       placeholder: 1.11.0
     validations:
       required: true
@@ -37,5 +37,5 @@ body:
     id: logs
     attributes:
       label: Logs
-      description: 'Run "VSCodroid: Copy Bug Report" from the Command Palette and paste the result. Read it first: the server log can name your files and folders.'
+      description: 'Run "DarrenCode: Copy Bug Report" from the Command Palette and paste the result. Read it first: the server log can name your files and folders.'
       render: text

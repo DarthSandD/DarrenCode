@@ -52,7 +52,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = Path(__file__).resolve().parent
 RECORD = "DEVICE_RUN_RECORD"
-HEADER = "# VSCodroid device run record. Written by scripts/device-test.sh --instrumented. Do not edit."
+HEADER = "# DarrenCode device run record. Written by scripts/device-test.sh --instrumented. Do not edit."
 # The trees the record certifies: what the debug APK is built from, and what is run against it.
 TREES = (("main-tree", "android/app/src/main"), ("androidtest-tree", "android/app/src/androidTest"))
 NUMBERS = ("tests", "failures", "errors", "skipped", "api")
@@ -62,8 +62,8 @@ FIELDS = ("main-tree", "androidtest-tree", "server-name", "server-sha256", "test
 # satisfies (a visual checkpoint token, an isolated filesystem). Nothing else in androidTest
 # assumes anything. A third skip is a test that did not run, and is refused until it is named here.
 EXPECTED_SKIPS = (
-    ("com.vscodroid.keyboard.WebViewVisualArrowInstrumentedTest", "nativeHorizontalArrowsKeepTheirVisualMovement"),
-    ("com.vscodroid.setup.ExtractionOnDeviceTest", "aFetchedExtensionWhoseUnpackRanOutOfSpaceIsRetriedNotSkipped"),
+    ("com.darrencode.keyboard.WebViewVisualArrowInstrumentedTest", "nativeHorizontalArrowsKeepTheirVisualMovement"),
+    ("com.darrencode.setup.ExtractionOnDeviceTest", "aFetchedExtensionWhoseUnpackRanOutOfSpaceIsRetriedNotSkipped"),
 )
 RERUN = (f"Run scripts/device-test.sh --instrumented --device <serial> on a throwaway arm64 AVD, with the server "
          f"fetched and packaged (scripts/fetch-vscode-oss.sh, then scripts/package-assets.sh), and commit the "
@@ -280,7 +280,7 @@ def write(root, results, api, abi, device, now=None):
         if pinned and digest != pinned:
             problems.append(f"server/{name} is {digest[:12]}, and {published.PIN} pins {pinned[:12]}: fetch the "
                             f"pinned server (scripts/fetch-vscode-oss.sh) and package it again")
-    for member in ("product.json", "vscodroid-patches.json"):
+    for member in ("product.json", "darrencode-patches.json"):
         fetched = root / "server/vscode-reh" / member
         packaged = root / "android/app/src/main/assets/vscode-reh" / member
         if not fetched.is_file() or not packaged.is_file() or fetched.read_bytes() != packaged.read_bytes():
@@ -314,7 +314,7 @@ def self_test() -> int:
     published = load("check-server-published")
     tarball = published.tarball_name(version)
     skip_class, skip_method = EXPECTED_SKIPS[0]
-    scratch = tempfile.TemporaryDirectory(prefix="vscodroid-device-record-")
+    scratch = tempfile.TemporaryDirectory(prefix="darrencode-device-record-")
     counter = [0]
 
     def sh(root, *args):
@@ -352,7 +352,7 @@ def self_test() -> int:
         put(root, "android/app/src/androidTest/kotlin/ATest.kt", ATEST)
         commit(root, "fixture", ".")
         put(root, f"server/{tarball}", tarball_bytes)
-        for member, text in (("product.json", '{"version": "1.2.3"}\n'), ("vscodroid-patches.json", "{}\n")):
+        for member, text in (("product.json", '{"version": "1.2.3"}\n'), ("darrencode-patches.json", "{}\n")):
             put(root, f"server/vscode-reh/{member}", text)
             put(root, f"android/app/src/main/assets/vscode-reh/{member}", text)
         results(root)
@@ -524,7 +524,7 @@ def self_test() -> int:
         ("another server than the pinned one", "pins",
          lambda r: put(r, f"server/{tarball}", b"another tarball\n"), {}, 2),
         ("assets packaged from another server", "is not the one in server/vscode-reh",
-         lambda r: put(r, "android/app/src/main/assets/vscode-reh/vscodroid-patches.json", '{"0001": "x"}\n'), {}, 2),
+         lambda r: put(r, "android/app/src/main/assets/vscode-reh/darrencode-patches.json", '{"0001": "x"}\n'), {}, 2),
         ("a server nobody pinned", "cannot be read", lambda r: (r / "SERVER_SHA256").unlink(), {}, 2),
     )
     for label, wanted, setup, settings, expected in refusals:

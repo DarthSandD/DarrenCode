@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 class ExtensionExtractionTest(unittest.TestCase):
     def test_extraction_and_cache_recovery_preserve_runtime_files(self):
-        with tempfile.TemporaryDirectory(prefix="vscodroid-extensions-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="darrencode-extensions-") as temporary:
             root = Path(temporary)
             scripts = root / "scripts"
             scripts.mkdir()
@@ -136,7 +136,7 @@ shutil.copytree(source, destination, dirs_exist_ok=True)
                 assert_runtime_tree(assets / f"{identifier}-{version}")
 
     def test_nested_dotfiles_rename_children_before_parents(self):
-        with tempfile.TemporaryDirectory(prefix="vscodroid-ext-dotfiles-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="darrencode-ext-dotfiles-") as temporary:
             root = Path(temporary)
             scripts = root / "scripts"
             scripts.mkdir()

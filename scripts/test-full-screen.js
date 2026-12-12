@@ -46,7 +46,7 @@ const path = require('path');
 const vm = require('vm');
 
 const MAIN_ACTIVITY = path.join(
-    __dirname, '..', 'android/app/src/main/kotlin/com/vscodroid/MainActivityPageScripts.kt',
+    __dirname, '..', 'android/app/src/main/kotlin/com/darrencode/MainActivityPageScripts.kt',
 );
 const INTERPOLATION = '${if (on) "true" else "false"}';
 
@@ -111,7 +111,7 @@ function page({ on = false, token = 'session', bridge = true, times = 1, contain
     class Element {}
     class Document {}
     const context = vm.createContext({
-        window: { __vscodroid: token === null ? {} : { authToken: token } },
+        window: { __darrencode: token === null ? {} : { authToken: token } },
         document,
         Element,
         Document,

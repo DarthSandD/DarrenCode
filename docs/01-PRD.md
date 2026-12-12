@@ -1,6 +1,6 @@
 # Product Requirements Document (PRD)
 
-**Project**: VSCodroid
+**Project**: DarrenCode
 **Version**: 1.0-draft
 **Date**: 2026-02-10
 
@@ -13,7 +13,7 @@
 > licence terms that do not permit modifying and redistributing it, so
 > `scripts/verify-server-tree.py` fails any tree whose `LICENSE.txt` is not the MIT one. And the
 > on-demand toolchains are **Ruby, Java 25, C/C++ and Codex, those four**
-> (`android/app/src/main/kotlin/com/vscodroid/setup/ToolchainRegistry.kt`,
+> (`android/app/src/main/kotlin/com/darrencode/setup/ToolchainRegistry.kt`,
 > `android/settings.gradle.kts`): Rust has no Gradle module, no asset pack and no registry
 > entry. Where this document and the code disagree, the code wins. `CONTRIBUTING.md` is
 > the prose kept current alongside it.
@@ -22,7 +22,7 @@
 
 ## 1. Executive Summary
 
-VSCodroid is Visual Studio Code ported to Android. It provides a full-featured IDE experience on mobile devices by running the actual VS Code codebase (Code - OSS, built from the MIT source) with a native Android shell. Unlike simplified mobile code editors, VSCodroid runs real VS Code with real extension support, a real terminal, and real Node.js, delivering desktop-grade development power in your pocket.
+DarrenCode is Visual Studio Code ported to Android. It provides a full-featured IDE experience on mobile devices by running the actual VS Code codebase (Code - OSS, built from the MIT source) with a native Android shell. Unlike simplified mobile code editors, DarrenCode runs real VS Code with real extension support, a real terminal, and real Node.js, delivering desktop-grade development power in your pocket.
 
 ## 2. Problem Statement
 
@@ -121,13 +121,13 @@ Developers increasingly work across multiple devices, yet Android (the world's m
 | Feature | Description | Milestone |
 |---------|-------------|-----------|
 | Extra Key Row | Tab, Esc, Ctrl, Alt, F1-F12, symbols and a cursor trackpad above soft keyboard | M2 |
-| Clipboard Bridge | Copy/paste between VSCodroid and other Android apps | M2 |
+| Clipboard Bridge | Copy/paste between DarrenCode and other Android apps | M2 |
 | Keyboard Handling | Proper viewport resize, cursor scroll-into-view | M2 |
 | Touch Optimization | Long-press, context menu, scroll behavior | M2 |
 | Android Back Button | Minimizes the app (`moveTaskToBack`); the page is not asked first, and Esc on the Extra Key Row is what closes a palette | M2 |
 | Screen Orientation | Portrait, landscape, split-screen support | M2 |
 | Crash Recovery | WebView crash recovery, Node.js auto-restart | M2 |
-| ~~"Open with VSCodroid"~~ | **Out of scope.** A `content://` URI has no POSIX path and the server only ever sees POSIX paths, so an opened file would have to be materialised locally and every save would write to a copy. Folders open through the SAF picker instead, which has the sync engine that makes write-back work. See `AndroidManifest.xml`, where the reasoning sits in place of the filters | withdrawn |
+| ~~"Open with DarrenCode"~~ | **Out of scope.** A `content://` URI has no POSIX path and the server only ever sees POSIX paths, so an opened file would have to be materialised locally and every save would write to a copy. Folders open through the SAF picker instead, which has the sync engine that makes write-back work. See `AndroidManifest.xml`, where the reasoning sits in place of the filters | withdrawn |
 | Bundled Python | Python 3 + pip, ready to use | M3 |
 | Terminal Sessions | Each terminal spawns bash directly on its own PTY through node-pty; tmux ships as a standalone tool | M1 |
 
@@ -137,7 +137,7 @@ Developers increasingly work across multiple devices, yet Android (the world's m
 |---------|-------------|-----------|
 | On-demand Toolchains | Ruby, Java 25 and C/C++, chosen in the Language Picker, and Codex, added from the Toolchains screen: Play Asset Delivery on Play installs, ZIPs from GitHub Releases otherwise | M3 |
 | Language Picker | First-run UI for selecting which toolchains to install | M3 |
-| Package Manager | `vscodroid pkg install <package>`, not built; on the post-release roadmap | Post-release |
+| Package Manager | `darrencode pkg install <package>`, not built; on the post-release roadmap | Post-release |
 | Pre-bundled Extensions | Themes, icon packs, language basics offline | M3 |
 | First-Run Experience | Welcome screen, quick actions | M3 |
 | GitHub OAuth | Push/pull to GitHub from SCM panel | M4 |
@@ -157,7 +157,7 @@ Developers increasingly work across multiple devices, yet Android (the world's m
 ```mermaid
 flowchart TD
   A["Install from Play Store"] --> B["Open App"]
-  B --> C["Splash Screen: Setting up VSCodroid<br/>Extract binaries<br/>Initialize workspace directory"]
+  B --> C["Splash Screen: Setting up DarrenCode<br/>Extract binaries<br/>Initialize workspace directory"]
   C --> D["Language Picker<br/>What do you code in? [Ruby] [Java 25] [C/C++] [Skip]<br/>Selected toolchains download on demand"]
   D --> E["Welcome Tab<br/>Quick actions: Open Folder, Clone Repo, New File<br/>Tools ready: node, python, git + selected toolchains"]
   E --> F["Start Coding"]
@@ -176,14 +176,14 @@ flowchart TD
 
 ### Flow 3: Open a Folder from Device Storage
 
-VSCodroid does not appear in Android's "Open with" sheet, and that is deliberate rather than
+DarrenCode does not appear in Android's "Open with" sheet, and that is deliberate rather than
 missing: a single `content://` file has no POSIX path, so saving it would write to a copy. Folders
 are the unit that works, because a picked folder gets a local mirror that `SafSyncEngine`
 reconciles back to the real documents.
 
 ```mermaid
 flowchart TD
-  A["VSCodroid"] --> B["Command Palette:<br/>VSCodroid: Open Folder from Device"] --> C["Android SAF picker"]
+  A["DarrenCode"] --> B["Command Palette:<br/>DarrenCode: Open Folder from Device"] --> C["Android SAF picker"]
   C --> D["Folder mirrored into a hash-named<br/>directory under filesDir/saf-mirrors,<br/>opened through a link named after the folder"]
   D --> E["Folder opens in editor<br/>Terminal has python3 ready"]
   E --> F["Saves reconciled back to the device folder<br/>by SafSyncEngine"]
@@ -191,7 +191,7 @@ flowchart TD
 
 ## 8. Competitive Analysis
 
-| Feature | VSCodroid | Termux + code-server | Acode | Spck Editor |
+| Feature | DarrenCode | Termux + code-server | Acode | Spck Editor |
 |---------|-----------|---------------------|-------|-------------|
 | VS Code UI | Yes | Yes (manual setup) | No | No |
 | Extensions | Yes (Open VSX) | Yes (manual) | Plugins only | No |
@@ -204,7 +204,7 @@ flowchart TD
 | Git | Full (SCM + CLI) | CLI only | Basic | Basic |
 | Play Store | Yes | Yes | Yes | Yes |
 
-**Key differentiator**: VSCodroid = VS Code power + zero-setup + mobile UX. The only option that combines all three.
+**Key differentiator**: DarrenCode = VS Code power + zero-setup + mobile UX. The only option that combines all three.
 
 ## 9. Success Metrics
 
@@ -217,7 +217,7 @@ flowchart TD
 | Cold start time | < 5 seconds | Mid-range device | Manual testing / CI benchmark |
 | Session duration (median) | > 10 minutes | Ongoing | Beta feedback surveys |
 
-> **Note**: VSCodroid has a strict no-telemetry policy. Metrics sourced from Play Console are provided by Google, not by app telemetry. On-device metrics are stored locally for debugging only and never transmitted. User behavior metrics (session duration) are estimated via beta feedback and Play Console engagement data.
+> **Note**: DarrenCode has a strict no-telemetry policy. Metrics sourced from Play Console are provided by Google, not by app telemetry. On-device metrics are stored locally for debugging only and never transmitted. User behavior metrics (session duration) are estimated via beta feedback and Play Console engagement data.
 
 ## 10. Constraints
 

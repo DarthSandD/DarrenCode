@@ -67,15 +67,15 @@ extracts:
 
 ```sh
 cp -a extensions/superhive \
-  android/app/src/main/assets/extensions/darrencode.darrencode-superhive-1.0.0
+  android/app/src/main/assets/extensions/darrencode.darrencode-superhive-1.0.1
 ```
 
 `FirstRunSetup` enumerates `assets/extensions` and extracts every entry,
 so no installer change is needed. `ClaudeExtensionInstaller` is not the
 right place: it downloads a proprietary extension from Open VSX at
 first run, while this one is the app's own code, shipped in the APK
-like the other `vscodroid.*` extensions. `check-bundled-extensions.py`
-is scoped to the Open VSX list and excludes `vscodroid.*`, so no list
+like the other `darrencode.*` extensions. `check-bundled-extensions.py`
+is scoped to the Open VSX list and excludes `darrencode.*`, so no list
 change is needed there either.
 
 ## Verification

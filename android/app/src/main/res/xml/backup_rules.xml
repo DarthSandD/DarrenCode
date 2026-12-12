@@ -20,5 +20,5 @@
   arrangement can quietly go wrong, and `BackupRulesParityTest` compares them.
 -->
 <full-backup-content>
-    <include domain="file" path="home/.vscodroid/data/Machine" />
+    <include domain="file" path="home/.darrencode/data/Machine" />
 </full-backup-content>

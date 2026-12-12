@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VSCodroid Device Test Suite
+# DarrenCode Device Test Suite
 # Automated tests run against a connected Android device via adb.
 # macOS bash 3.2 compatible (no associative arrays, no `timeout` command).
 #
@@ -83,7 +83,7 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(dirname "$SCRIPT_DIR")"
 APK_PATH="$ROOT_DIR/android/app/build/outputs/apk/debug/app-debug.apk"
-PKG="com.vscodroid.debug"
+PKG="com.darrencode.debug"
 
 # ── Derived expectations ───────────────────────────────────────────
 # Every version this suite asserts is read from the tree rather than written
@@ -124,7 +124,7 @@ derive_toolchain_release_urls() {
     # other expectation above: these URLs are the only copy that matters, and a
     # second one in this file would be free to drift from it.
     sed -n 's/.*downloadUrl = "\(https:[^"]*\)".*/\1/p' \
-        "$ROOT_DIR/android/app/src/main/kotlin/com/vscodroid/setup/ToolchainRegistry.kt"
+        "$ROOT_DIR/android/app/src/main/kotlin/com/darrencode/setup/ToolchainRegistry.kt"
 }
 
 derive_app_path() {
@@ -136,7 +136,7 @@ derive_app_path() {
     # returns the real HEAD. The app puts them in usr/lib/git-core and that is
     # the only copy of the answer worth reading.
     sed -n "s|^ *\"$1\" to \"\\\$filesDir/\([^\"]*\)\",\$|\1|p" \
-        "$ROOT_DIR/android/app/src/main/kotlin/com/vscodroid/util/Environment.kt" | head -1
+        "$ROOT_DIR/android/app/src/main/kotlin/com/darrencode/util/Environment.kt" | head -1
 }
 
 # The log lines first_run_setup waits for, each beside the file that writes it.
@@ -145,28 +145,28 @@ derive_app_path() {
 # suite kept waiting for the old words, so every run against an installed app
 # (--skip-install) spent its whole timeout and then failed a healthy device.
 SETUP_DONE_FIRST_RUN="First-run setup completed"
-SETUP_DONE_FIRST_RUN_SRC="android/app/src/main/kotlin/com/vscodroid/setup/FirstRunSetup.kt"
+SETUP_DONE_FIRST_RUN_SRC="android/app/src/main/kotlin/com/darrencode/setup/FirstRunSetup.kt"
 SETUP_DONE_LATER_RUN="Not first run, setup is already behind this launch"
-SETUP_DONE_LATER_RUN_SRC="android/app/src/main/kotlin/com/vscodroid/SplashActivity.kt"
+SETUP_DONE_LATER_RUN_SRC="android/app/src/main/kotlin/com/darrencode/SplashActivity.kt"
 
 # The log lines server_ready reads, for the same reason and with the same check.
 # The first two end the wait with a port, the third is where the port comes from
 # when only the second was seen, and the last ends it with the app's own verdict.
 SERVER_READY_ON_PORT="Server is ready on port"
-SERVER_READY_ON_PORT_SRC="android/app/src/main/kotlin/com/vscodroid/service/NodeService.kt"
+SERVER_READY_ON_PORT_SRC="android/app/src/main/kotlin/com/darrencode/service/NodeService.kt"
 SERVER_READY_AFTER="Server ready after"
-SERVER_READY_AFTER_SRC="android/app/src/main/kotlin/com/vscodroid/service/ProcessManager.kt"
+SERVER_READY_AFTER_SRC="android/app/src/main/kotlin/com/darrencode/service/ProcessManager.kt"
 SERVER_STARTING_ON_PORT="Starting server on port"
-SERVER_STARTING_ON_PORT_SRC="android/app/src/main/kotlin/com/vscodroid/service/ProcessManager.kt"
+SERVER_STARTING_ON_PORT_SRC="android/app/src/main/kotlin/com/darrencode/service/ProcessManager.kt"
 SERVER_GAVE_UP="Max restarts exceeded"
-SERVER_GAVE_UP_SRC="android/app/src/main/kotlin/com/vscodroid/service/NodeService.kt"
+SERVER_GAVE_UP_SRC="android/app/src/main/kotlin/com/darrencode/service/NodeService.kt"
 
 derive_shortcut_target() {
     # The activity the launcher shortcut opens, read from the call that publishes
     # it. Bounded to that function because SplashActivity starts MainActivity the
     # same way a few lines up, and the first match in the file is that one.
     awk '/private fun publishToolchainShortcut/, /^    }$/' \
-        "$ROOT_DIR/android/app/src/main/kotlin/com/vscodroid/SplashActivity.kt" \
+        "$ROOT_DIR/android/app/src/main/kotlin/com/darrencode/SplashActivity.kt" \
         | sed -n 's/.*Intent(this, \([A-Za-z0-9_]*\)::class\.java).*/\1/p' | head -1
 }
 
@@ -180,8 +180,8 @@ derive_ready_budget_seconds() {
     #
     # The backoff is summed the way NodeService computes it, doubling with the
     # shift held at MAX_BACKOFF_SHIFT, rather than assumed flat.
-    local pm="$ROOT_DIR/android/app/src/main/kotlin/com/vscodroid/service/ProcessManager.kt"
-    local ns="$ROOT_DIR/android/app/src/main/kotlin/com/vscodroid/service/NodeService.kt"
+    local pm="$ROOT_DIR/android/app/src/main/kotlin/com/darrencode/service/ProcessManager.kt"
+    local ns="$ROOT_DIR/android/app/src/main/kotlin/com/darrencode/service/NodeService.kt"
     local poll restarts delay cap total n shift_by
     poll=$(sed -n 's/^internal const val READY_POLL_TIMEOUT_MS = \([0-9_]*\)L.*/\1/p' "$pm" | head -1 | tr -d _)
     restarts=$(sed -n 's/^internal const val MAX_RESTARTS = \([0-9_]*\).*/\1/p' "$ns" | head -1 | tr -d _)
@@ -311,7 +311,7 @@ derive_wrapper_line_samples() {
     gsub(/@@DOLLAR@@/, "$", line)
     print line
 }
-' "$ROOT_DIR/android/app/src/main/kotlin/com/vscodroid/setup/ToolchainManager.kt"
+' "$ROOT_DIR/android/app/src/main/kotlin/com/darrencode/setup/ToolchainManager.kt"
 }
 
 # Auto-detect adb if not in PATH
@@ -424,7 +424,7 @@ NATIVE_LIB_DIR=""
 DATA_DIR=""  # resolved after device check via run-as pwd
 
 # ── Header ─────────────────────────────────────────────────────────
-printf "\n${BOLD}${CYAN}=== VSCodroid Device Test Suite ===${RESET}\n\n"
+printf "\n${BOLD}${CYAN}=== DarrenCode Device Test Suite ===${RESET}\n\n"
 
 # ═══════════════════════════════════════════════════════════════════
 # --self-check: can this suite still read what it asserts?
@@ -881,7 +881,7 @@ sleep 2
 # Clear logcat before launch so we only see fresh output
 $ADB logcat -c 2>/dev/null
 
-LAUNCH_OUT=$($ADB shell am start -n "$PKG/com.vscodroid.SplashActivity" 2>&1)
+LAUNCH_OUT=$($ADB shell am start -n "$PKG/com.darrencode.SplashActivity" 2>&1)
 if echo "$LAUNCH_OUT" | grep -q "Error\|Exception"; then
     fail "launch_app" "am start failed"
     vlog "$LAUNCH_OUT"
@@ -899,7 +899,7 @@ ELAPSED=0
 SETUP_OK=false
 
 while [ $ELAPSED -lt $SETUP_TIMEOUT ]; do
-    LOGCAT=$($ADB logcat -d -s VSCodroid.SplashActivity:I VSCodroid.FirstRunSetup:I 2>/dev/null)
+    LOGCAT=$($ADB logcat -d -s DarrenCode.SplashActivity:I DarrenCode.FirstRunSetup:I 2>/dev/null)
     if echo "$LOGCAT" | grep -qF -e "$SETUP_DONE_FIRST_RUN" -e "$SETUP_DONE_LATER_RUN"; then
         SETUP_OK=true
         break
@@ -952,7 +952,7 @@ READY_OK=false
 GAVE_UP=false
 
 while [ -n "$READY_TIMEOUT" ] && [ $ELAPSED -lt "$READY_TIMEOUT" ]; do
-    LOGCAT=$($ADB logcat -d -s VSCodroid.NodeService:I VSCodroid.ProcessManager:I 2>/dev/null)
+    LOGCAT=$($ADB logcat -d -s DarrenCode.NodeService:I DarrenCode.ProcessManager:I 2>/dev/null)
     # Extract port from "Server is ready on port NNNN"
     PORT_LINE=$(echo "$LOGCAT" | grep -o "$SERVER_READY_ON_PORT [0-9]*" | tail -1)
     if [ -n "$PORT_LINE" ]; then
@@ -1331,7 +1331,7 @@ fi
 vlog "$(echo "$PROC_LIST" | head -5)"
 
 # Test 21: extensions_manifest
-EXT_JSON=$($ADB shell run-as "$PKG" cat "files/home/.vscodroid/extensions/extensions.json" 2>/dev/null || true)
+EXT_JSON=$($ADB shell run-as "$PKG" cat "files/home/.darrencode/extensions/extensions.json" 2>/dev/null || true)
 if echo "$EXT_JSON" | grep -q '"identifier"'; then
     # grep -c counts matching *lines*, and VS Code rewrites this file as a single
     # line, so it reported 1 no matter how many extensions were installed, which
@@ -1347,7 +1347,7 @@ fi
 # because the workbench never reads a server-side User/ file, and
 # migrateSettingsToMachinePath() deletes any legacy User/ copy on every launch,
 # so probing User/ fails on exactly the healthy devices.
-SETTINGS_CHECK=$($ADB shell "run-as $PKG sh -c 'test -f files/home/.vscodroid/data/Machine/settings.json && echo EXISTS'" 2>/dev/null)
+SETTINGS_CHECK=$($ADB shell "run-as $PKG sh -c 'test -f files/home/.darrencode/data/Machine/settings.json && echo EXISTS'" 2>/dev/null)
 if echo "$SETTINGS_CHECK" | grep -q "EXISTS"; then
     pass "settings_json"
 else
@@ -1355,7 +1355,7 @@ else
 fi
 
 # Test 23: file_creation (uses home dir, not projects/ which may be an external symlink)
-TEST_FILE="files/home/.vscodroid-test-$$"
+TEST_FILE="files/home/.darrencode-test-$$"
 FILE_CHECK=$($ADB shell "run-as $PKG sh -c 'touch $TEST_FILE && test -f $TEST_FILE && echo EXISTS'" 2>/dev/null)
 if echo "$FILE_CHECK" | grep -q "EXISTS"; then
     pass "file_creation"
@@ -1493,7 +1493,7 @@ else
 fi
 
 # Tests 26-29: what an install left on this device.
-TC_STATE=$($ADB shell run-as "$PKG" cat files/home/.vscodroid/toolchains.json 2>/dev/null | tr -d '\r')
+TC_STATE=$($ADB shell run-as "$PKG" cat files/home/.darrencode/toolchains.json 2>/dev/null | tr -d '\r')
 TC_NAMES=""
 TC_STATE_OK=false
 if [ -n "$TC_STATE" ]; then
@@ -1535,7 +1535,7 @@ else
 
     # The record without the environment is an install nothing can use: the
     # commands simply are not names any terminal knows.
-    TC_ENV=$($ADB shell run-as "$PKG" cat files/home/.vscodroid/toolchain-env.sh 2>/dev/null | tr -d '\r')
+    TC_ENV=$($ADB shell run-as "$PKG" cat files/home/.darrencode/toolchain-env.sh 2>/dev/null | tr -d '\r')
     if [ -n "$TC_ENV" ]; then
         pass "toolchain_env_file (toolchain-env.sh regenerated)"
     else
@@ -1602,7 +1602,7 @@ printf "\n${BOLD}Phase 7: Terminal Through The App${RESET}\n"
 # the checklist need a person, because the output only exists inside the WebView.
 
 TERM_PROFILE_PATH=""
-SETTINGS_JSON=$($ADB shell run-as "$PKG" cat files/home/.vscodroid/data/Machine/settings.json 2>/dev/null | tr -d '\r')
+SETTINGS_JSON=$($ADB shell run-as "$PKG" cat files/home/.darrencode/data/Machine/settings.json 2>/dev/null | tr -d '\r')
 if [ -n "$SETTINGS_JSON" ]; then
     TERM_PROFILE_PATH=$(printf '%s' "$SETTINGS_JSON" | read_terminal_profile_path 2>/dev/null)
 fi
@@ -1660,7 +1660,7 @@ fi
 # use as a function is a parse error that takes out every terminal.
 PARSE_FAILURES=""
 PARSE_CHECKED=0
-for rc_file in files/home/.bashrc files/home/.vscodroid/toolchain-env.sh; do
+for rc_file in files/home/.bashrc files/home/.darrencode/toolchain-env.sh; do
     RC_PRESENT=$($ADB shell "run-as $PKG sh -c 'test -f $rc_file && echo EXISTS'" 2>/dev/null | tr -d '\r')
     echo "$RC_PRESENT" | grep -q "EXISTS" || continue
     PARSE_CHECKED=$((PARSE_CHECKED + 1))
