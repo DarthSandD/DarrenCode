@@ -299,20 +299,17 @@
   function stackHtml() {
     var parts = state.parts || [];
     var live = parts.filter(function (p) { return p.tone === 'ok'; }).length;
-    var out = '<div class="card hero"><h2>One stack. Every agent surface.</h2>' +
-      '<p>Router routes the models, Room holds the agents, Harness does the coding, Skills teach them. ' +
-      live + ' of ' + parts.length + ' parts answering right now.</p></div>';
-    out += '<div style="height:12px"></div>';
+    var out = '<div class="section"><h3>Parts · ' + live + ' of ' + parts.length + ' answering</h3>';
     out += parts.map(function (p) {
       return '<button class="stackcard" data-act="launch" data-target="' + esc(p.id) + '">' +
-        '<div class="mark">' + (ICONS[p.id] || ICONS.stack) + '</div>' +
+        '<div class="avatar">' + (ICONS[p.id] || ICONS.stack) + '</div>' +
         '<div class="grow"><div class="name">' + esc(p.name) + '</div><div class="desc">' + esc(p.desc) + '</div></div>' +
-        '<span class="pill"><span class="dot ' + (p.tone === 'ok' ? 'ok' : p.tone === 'down' ? 'down' : 'busy') + '"></span>' + esc(p.label) + '</span>' +
+        '<span class="chip ' + (p.tone === 'ok' ? 'green' : p.tone === 'down' ? 'red' : 'violet') + '">' + esc(p.label) + '</span>' +
         '<span class="chev">›</span></button>';
     }).join('');
-    out += '<div class="section" style="margin-top:16px"><h3>For agents</h3><div class="card">' +
-      '<p style="color:var(--muted);margin:0">StyxStack ships a SKILL.md, so Claude Code and the harness can invoke the whole stack as one skill: check health, route a model, open the room, load a skill.</p>' +
-      '<div class="btnrow"><button class="btn primary" data-act="open-skill">Open the StyxStack skill</button>' +
+    out += '</div><div class="section"><h3>Skill</h3><div class="card">' +
+      '<p style="color:var(--muted);margin:0">One SKILL.md for the whole stack. Agents use it to check health, route a model, open the room, load a skill.</p>' +
+      '<div class="btnrow"><button class="btn" data-act="open-skill">Open SKILL.md</button>' +
       '<button class="btn ghost" data-act="refresh">Recheck all</button></div></div></div>';
     return out;
   }
