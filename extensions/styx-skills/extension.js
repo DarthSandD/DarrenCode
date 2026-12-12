@@ -1,83 +1,170 @@
 'use strict';
-
 const vscode = require('vscode');
+/* Shared dashboard host: every Styx panel renders the same shell from
+   media/dashboard.css and media/dashboard.js, loaded as real webview
+   resources with a strict CSP. State is retained while hidden so chat
+   and scroll survive tab switches, the way Claude Code keeps its panel. */
 const crypto = require('crypto');
+function dashboardHtml(context, webview, boot) {
+    const media = vscode.Uri.joinPath(context.extensionUri, 'media');
+    const css = webview.asWebviewUri(vscode.Uri.joinPath(media, 'dashboard.css'));
+    const js = webview.asWebviewUri(vscode.Uri.joinPath(media, 'dashboard.js'));
+    const nonce = crypto.randomBytes(16).toString('base64');
+    const bootJson = JSON.stringify(boot).replace(/</g, '\\u003c');
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; ' +
+        'style-src ' + webview.cspSource + '; font-src ' + webview.cspSource + '; script-src \'nonce-' + nonce + '\'; img-src ' + webview.cspSource + ' data:;">' +
+        '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">' +
+        '<link rel="stylesheet" href="' + css + '"></head><body><div id="root"></div>' +
+        '<script nonce="' + nonce + '">window.__STYX_BOOT__ = ' + bootJson + ';</script>' +
+        '<script nonce="' + nonce + '" src="' + js + '"></script></body></html>';
+}
+function dashboardOptions(context) {
+    return {
+        enableScripts: true,
+        retainContextWhenHidden: true,
+        localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')]
+    };
+}
+
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-
-// Styx Skills: a small picker-info panel. It lists SKILL.md folders the
-// agents on this phone can load, from the personal skills directory and
-// from the open workspace. It reads directory names only; skill bodies
-// load in the agent, on invocation, not here.
-const VIEW_TYPE = 'styxSkills.picker';
-const COMMAND_OPEN = 'darrencode.styxSkills.openPicker';
-const COMMAND_REFRESH = 'darrencode.styxSkills.refresh';
-
-function skillsIn(dir, label) {
-    let entries;
-    try {
-        entries = fs.readdirSync(dir, { withFileTypes: true });
-    } catch (e) {
-        return [];
+function readLen(p) { try { return fs.readFileSync(p, 'utf8').length; } catch (e) { return 0; } }
+function learningState() {
+    const home = os.homedir();
+    const memDir = path.join(home, '.styx', 'memory');
+    const inbox = [];
+    for (const base of [path.join(home, '.styx'), path.join(home, 'data')]) {
+        try {
+            const lines = fs.readFileSync(path.join(base, 'memory_inbox.jsonl'), 'utf8').split('\n').filter(Boolean);
+            for (const line of lines.slice(-20)) {
+                try {
+                    const item = JSON.parse(line);
+                    if (item.status && item.status !== 'pending') { continue; }
+                    inbox.push({ kind: item.kind || 'memory', source: item.source || 'session',
+                                 heading: item.title || item.text || 'Proposed learning',
+                                 body: item.body || item.reason || '' });
+                } catch (e) { /* one bad line never hides the rest */ }
+            }
+        } catch (e) { /* no inbox yet is a state, not an error */ }
     }
-    return entries
-        .filter((entry) => entry.isDirectory())
-        .filter((entry) => fs.existsSync(path.join(dir, entry.name, 'SKILL.md')))
-        .map((entry) => entry.name + ' (' + label + ')')
-        .sort();
+    return {
+        memoryUsed: readLen(path.join(memDir, 'MEMORY.md')), memoryCap: 2200,
+        userUsed: readLen(path.join(memDir, 'USER.md')), userCap: 1375,
+        inbox, journey: []
+    };
+}
+function probeHttp(host, port, paths) {
+    const http = require('http');
+    const attempt = (p) => new Promise((resolve) => {
+        let settled = false;
+        const done = (v) => { if (!settled) { settled = true; resolve(v); } };
+        const req = http.get({ host, port, path: p, timeout: 3500 }, (res) => {
+            let body = '';
+            res.on('data', (c) => { if (body.length < 262144) { body += c; } });
+            res.on('end', () => done({ answered: true, statusCode: res.statusCode, body }));
+            res.on('error', () => done({ answered: true, statusCode: res.statusCode, body }));
+        });
+        req.once('timeout', () => { req.destroy(); done({ answered: false }); });
+        req.once('error', () => done({ answered: false }));
+    });
+    return (async () => {
+        for (const p of paths) {
+            const r = await attempt(p);
+            if (r.answered) { return r; }
+        }
+        return { answered: false };
+    })();
 }
 
+const VIEW_TYPE = 'styxSkills.library';
+function parseSkill(dir, name, scope) {
+    const file = path.join(dir, name, 'SKILL.md');
+    let text = '';
+    try { text = fs.readFileSync(file, 'utf8'); } catch (e) { return null; }
+    const fm = text.match(/^---\n([\s\S]*?)\n---/);
+    const field = (key) => {
+        if (!fm) { return ''; }
+        const m = fm[1].match(new RegExp('^' + key + ':\\s*(.+)$', 'm'));
+        return m ? m[1].trim().replace(/^["']|["']$/g, '') : '';
+    };
+    let mtime = 0;
+    try { mtime = fs.statSync(file).mtimeMs; } catch (e) { /* state stays active */ }
+    const ageDays = (Date.now() - mtime) / 86400000;
+    return {
+        name: field('name') || name,
+        description: field('description'),
+        category: field('category'),
+        scope, path: file,
+        state: ageDays > 30 ? 'archived' : (ageDays > 14 ? 'stale' : 'active'),
+        lastUsed: mtime ? new Date(mtime).toISOString().slice(0, 10) : '',
+        preview: text.slice(0, 900)
+    };
+}
 function installedSkills() {
-    const found = skillsIn(path.join(os.homedir(), '.claude', 'skills'), 'personal');
-    const folders = vscode.workspace.workspaceFolders || [];
-    for (const folder of folders) {
-        found.push(...skillsIn(path.join(folder.uri.fsPath, '.claude', 'skills'), 'workspace'));
+    const out = [];
+    const roots = [[path.join(os.homedir(), '.claude', 'skills'), 'personal'],
+                   [path.join(os.homedir(), '.styx', 'skills'), 'styx']];
+    for (const folder of vscode.workspace.workspaceFolders || []) {
+        roots.push([path.join(folder.uri.fsPath, '.claude', 'skills'), 'workspace']);
     }
-    return found;
+    for (const [dir, scope] of roots) {
+        let entries = [];
+        try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { continue; }
+        for (const entry of entries) {
+            if (!entry.isDirectory()) { continue; }
+            const skill = parseSkill(dir, entry.name, scope);
+            if (skill) { out.push(skill); }
+        }
+    }
+    return out.sort((a, b) => a.name.localeCompare(b.name));
 }
-
+function state() {
+    const skills = installedSkills();
+    return {
+        status: { label: skills.length + ' installed', tone: skills.length ? 'ok' : 'busy' },
+        skills, selectedSkill: null, learning: learningState()
+    };
+}
 class SkillsViewProvider {
-    constructor() { this.view = undefined; }
-
+    constructor(context) { this.context = context; this.view = undefined; }
     resolveWebviewView(view) {
         this.view = view;
-        view.webview.options = { enableScripts: true };
-        const nonce = crypto.randomBytes(16).toString('base64');
-        view.webview.html = VIEW_HTML.split('NONCE').join(nonce);
-        view.webview.onDidReceiveMessage((message) => {
-            if (message.command === 'refresh') { this.refresh(); }
-            if (message.command === 'terminal') {
-                const terminal = vscode.window.createTerminal({ name: 'Styx Skills' });
-                terminal.show();
-                terminal.sendText('ls -1 ~/.claude/skills 2>/dev/null || echo "No ~/.claude/skills directory yet."');
+        view.webview.options = dashboardOptions(this.context);
+        view.webview.html = dashboardHtml(this.context, view.webview, {
+            app: 'skills', heading: 'Styx Skills',
+            subtitle: 'Skill library with curator state',
+            tabs: [{ id: 'library', label: 'Library' }, { id: 'learning', label: 'Learning' }],
+            state: state()
+        });
+        view.webview.onDidReceiveMessage((m) => {
+            if (m.command === 'ready' || m.command === 'refresh') { this.push(); }
+            else if (m.command === 'terminal') {
+                const t = vscode.window.createTerminal({ name: 'Styx Skills' });
+                t.show(); t.sendText('ls -1 ~/.claude/skills 2>/dev/null || echo "No ~/.claude/skills directory yet."');
+            } else if (m.command === 'skill-open-file') {
+                const skill = installedSkills()[Number(m.index || 0)];
+                if (skill) {
+                    vscode.workspace.openTextDocument(skill.path).then((doc) =>
+                        vscode.window.showTextDocument(doc));
+                }
             }
         });
-        view.onDidChangeVisibility(() => { if (view.visible) { this.refresh(); } });
+        view.onDidChangeVisibility(() => { if (view.visible) { this.push(); } });
         view.onDidDispose(() => { this.view = undefined; });
-        this.refresh();
     }
-
-    refresh() {
-        if (!this.view) { return; }
-        this.view.webview.postMessage({ command: 'skills', skills: installedSkills() });
-    }
+    push() { if (this.view) { this.view.webview.postMessage({ command: 'state', state: state() }); } }
 }
-
-const VIEW_HTML = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-NONCE';\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<style>\nbody { font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); color: var(--vscode-foreground); background: #0B1226; padding: 14px; margin: 0; }\n.card { border: 1px solid #22304f; border-left: 3px solid #5EE7FF; border-radius: 8px; padding: 12px; background: rgba(94,231,255,0.04); }\nh2 { font-size: 14px; margin: 0 0 4px 0; color: #5EE7FF; }\nh3 { font-size: 12px; margin: 14px 0 6px 0; color: #A78BFA; text-transform: uppercase; letter-spacing: 0.06em; }\np, li { line-height: 1.55; }\np { margin: 0 0 10px 0; }\nul { margin: 0 0 10px 0; padding-left: 18px; }\nbutton { background: #123a4d; color: #5EE7FF; border: 1px solid #5EE7FF; border-radius: 6px; padding: 6px 12px; margin: 0 8px 8px 0; cursor: pointer; font: inherit; }\nbutton:hover { background: #174a61; }\nbutton.secondary { background: transparent; color: #A78BFA; border-color: #A78BFA; }\nbutton:disabled { opacity: 0.45; cursor: default; }\n.muted { color: var(--vscode-descriptionForeground); }\n.ok { color: #5EE7FF; font-weight: 600; }\n.down { color: #A78BFA; font-weight: 600; }\ncode { color: #5EE7FF; }\n</style>\n</head>\n<body>\n<div class=\"card\">\n<h2>Styx Skills</h2>\n<p class=\"muted\">Skills are SKILL.md playbooks your agents load on demand. This panel lists what is installed on this phone.</p>\n<p><span id=\"status\">Looking for installed skills...</span></p>\n<ul id=\"list\"></ul>\n<p>\n<button id=\"refresh\" class=\"secondary\">Recheck</button>\n<button id=\"terminal\" class=\"secondary\">Open Terminal</button>\n</p>\n<p class=\"muted\">Personal skills live in <code>~/.claude/skills</code>. Project skills live in <code>.claude/skills</code> inside the workspace. A skill body loads only when the agent invokes it, so a long list costs almost no context.</p>\n</div>\n<script nonce=\"NONCE\">\n(function () {\n    var vscode = acquireVsCodeApi();\n    var statusEl = document.getElementById('status');\n    var listEl = document.getElementById('list');\n    document.getElementById('refresh').addEventListener('click', function () {\n        statusEl.textContent = 'Looking for installed skills...';\n        vscode.postMessage({ command: 'refresh' });\n    });\n    document.getElementById('terminal').addEventListener('click', function () { vscode.postMessage({ command: 'terminal' }); });\n    window.addEventListener('message', function (event) {\n        var m = event.data;\n        if (m.command !== 'skills') { return; }\n        listEl.innerHTML = '';\n        if (!m.skills || m.skills.length === 0) {\n            statusEl.textContent = 'No skills found yet.';\n            var li = document.createElement('li');\n            li.textContent = 'Add a folder with a SKILL.md under ~/.claude/skills, then press Recheck.';\n            listEl.appendChild(li);\n            return;\n        }\n        statusEl.textContent = m.skills.length + (m.skills.length === 1 ? ' skill installed' : ' skills installed');\n        m.skills.forEach(function (name) {\n            var li = document.createElement('li');\n            li.textContent = name;\n            listEl.appendChild(li);\n        });\n    });\n})();\n</script>\n</body>\n</html>";
-
 function activate(context) {
-    const provider = new SkillsViewProvider();
+    const provider = new SkillsViewProvider(context);
     context.subscriptions.push(
-        vscode.window.registerWebviewViewProvider(VIEW_TYPE, provider),
-        vscode.commands.registerCommand(COMMAND_OPEN, async () => {
-            await vscode.commands.executeCommand('workbench.view.extension.styx-skills');
-            provider.refresh();
-        }),
-        vscode.commands.registerCommand(COMMAND_REFRESH, () => provider.refresh())
+        vscode.window.registerWebviewViewProvider(VIEW_TYPE, provider,
+            { webviewOptions: { retainContextWhenHidden: true } }),
+        vscode.commands.registerCommand('darrencode.styxSkills.openLibrary', () =>
+            vscode.commands.executeCommand('styxSkills.library.focus')),
+        vscode.commands.registerCommand('darrencode.styxSkills.refresh', () => provider.push())
     );
 }
-
 function deactivate() {}
-
 module.exports = { activate, deactivate };

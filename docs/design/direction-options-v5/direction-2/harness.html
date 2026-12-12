@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=412, initial-scale=1">
+<title>Harness - Styx Signal preview</title><style>
+:root{
+ --bg:#101012; --panel:#171719; --raised:#1D1D1F; --inset:#0C0C0E;
+ --line:#2A2A2C; --line-soft:#222224;
+ --text:#ECE9E2; --secondary:#B8B3A8; --muted:#9A968C; --faint:#8A877F;
+ --amber:#FFB224; --amber-ink:#1A1405; --sage:#A8C3A0; --sage-deep:#8FAE8B;
+ --red:#FF7A6B; --add:#A8C3A0; --del:#FF9A8A;
+ --radius:4px;
+ --font-display:"Space Grotesk","Barlow",sans-serif;
+ --font-body:"Barlow",sans-serif;
+ --font-mono:"DejaVu Sans Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#080809}
+body{font-family:var(--font-body);color:var(--text);-webkit-font-smoothing:antialiased}
+.phone{width:412px;height:915px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;overflow-x:clip;position:relative}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;transition:background-color 100ms linear,color 100ms linear,border-color 100ms linear}
+button:active{transform:translateY(1px)}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}button:active{transform:none}}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+
+/* top bar */
+.topbar{height:54px;flex:0 0 54px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line)}
+.mark{width:26px;height:26px;flex:0 0 26px;border:1.5px solid var(--text);border-radius:3px;display:grid;place-items:center;font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--amber)}
+.wordmark{font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.wordmark span{color:var(--muted);font-weight:500}
+.top-right{margin-left:auto;text-align:right;line-height:1.25}
+.sess{font-family:var(--font-mono);font-size:11px;color:var(--secondary)}
+.preview-tag{font-family:var(--font-mono);font-size:10px;color:var(--faint)}
+.preview-tag b{color:var(--amber);font-weight:400}
+
+/* signature command strip */
+.cmdstrip{flex:0 0 40px;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--inset);border-bottom:1px solid var(--line);font-family:var(--font-mono);font-size:12px;white-space:nowrap;overflow:hidden}
+.cmdstrip .prompt{color:var(--amber);font-weight:700}
+.cmdstrip .cmd{color:var(--text)}
+.cmdstrip .arg{color:var(--sage)}
+.cursor{display:inline-block;width:8px;height:15px;background:var(--amber);vertical-align:-2px;margin-left:2px}
+.cmdstrip .keys{margin-left:auto;color:var(--faint);font-size:10.5px}
+kbd{font-family:var(--font-mono);font-size:10px;color:var(--secondary);border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:1px 4px;background:var(--panel)}
+
+/* tabs */
+.tabs{flex:0 0 46px;display:flex;padding:0 6px;border-bottom:1px solid var(--line)}
+.tab{padding:0 11px;font-size:14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:6px}
+.tab svg{flex:0 0 auto}
+.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--amber)}
+.tab:hover{color:var(--text)}
+
+/* content */
+.content{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.content>*{flex-shrink:0}
+.section-head{display:flex;align-items:baseline;gap:8px;padding:10px 14px 5px}
+.section-head h2{font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:-.01em}
+.section-head .meta{margin-left:auto;font-family:var(--font-mono);font-size:10.5px;color:var(--faint)}
+.state{font-family:var(--font-mono);font-size:11px}
+.state.live{color:var(--amber)} .state.sage{color:var(--sage)} .state.idle{color:var(--muted)} .state.bad{color:var(--red)}
+
+/* plan */
+.plan{margin:10px 12px 0;border:1px solid var(--line);border-left:3px solid var(--sage);border-radius:var(--radius);background:var(--panel);padding:9px 12px 7px}
+.plan-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.plan-head strong{font-size:13.5px}
+.plan-head .state{margin-left:auto}
+.step{display:flex;gap:9px;align-items:flex-start;padding:2.5px 0;font-size:13px;color:var(--secondary);line-height:1.35}
+.step .box{flex:0 0 15px;width:15px;height:15px;margin-top:1px;border:1.5px solid var(--faint);border-radius:2px;display:grid;place-items:center;color:var(--sage-deep);font-size:10px;font-family:var(--font-mono)}
+.step.done{color:var(--muted)} .step.done .box{border-color:var(--sage-deep);background:rgba(168,195,160,.12)}
+.step.now{color:var(--text)} .step.now .box{border-color:var(--amber);color:var(--amber)}
+.step .n{font-family:var(--font-mono);font-size:11px;color:var(--faint);padding-top:1px}
+
+/* chat rows */
+.msg{display:flex;gap:10px;padding:8px 14px 1px}
+.who{flex:0 0 34px;font-family:var(--font-mono);font-size:10.5px;padding-top:3px;color:var(--faint);text-align:right}
+.who.you{color:var(--secondary)} .who.agent{color:var(--amber)}
+.msg-body{flex:1;min-width:0;font-size:14px;line-height:1.45;color:var(--text)}
+.msg-body p+p{margin-top:5px}
+.msg-body .dim{color:var(--secondary)}
+.pin-line{display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:10.5px;color:var(--sage);margin-bottom:4px}
+code.inline{font-family:var(--font-mono);font-size:12px;background:var(--raised);border:1px solid var(--line-soft);border-radius:3px;padding:0 4px;color:var(--text)}
+
+/* diff */
+.diff{margin:8px 12px 0 58px;border:1px solid var(--line);border-radius:var(--radius);background:var(--inset);overflow:hidden}
+.diff-head{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line-soft);font-family:var(--font-mono);font-size:11px;color:var(--secondary);white-space:nowrap;overflow:hidden}
+.diff-head .counts{margin-left:auto}
+.plus{color:var(--sage)} .minus{color:var(--del)}
+.diff pre{font-family:var(--font-mono);font-size:11px;line-height:1.5;padding:7px 0;overflow:hidden}
+.diff .ln{display:block;padding:0 10px;white-space:pre;color:var(--secondary)}
+.diff .ln.add{background:rgba(168,195,160,.09);color:#CFE3C8}
+.diff .ln.del{background:rgba(255,122,107,.08);color:#FFC4BA}
+.diff .ln .sign{display:inline-block;width:14px;color:var(--faint)}
+.diff .ln.add .sign{color:var(--sage)} .diff .ln.del .sign{color:var(--red)}
+
+/* approval */
+.approval{margin:10px 12px 0;border:1px solid var(--amber);border-radius:var(--radius);background:var(--panel);overflow:hidden}
+.approval-head{display:flex;align-items:center;gap:8px;padding:8px 12px 0}
+.approval-head strong{font-size:13.5px}
+.approval-head .state{margin-left:auto}
+.approval .exact{margin:7px 12px 0;background:var(--inset);border:1px solid var(--line-soft);border-radius:3px;padding:8px 10px;font-family:var(--font-mono);font-size:12px;line-height:1.6;color:var(--text);word-break:break-all}
+.approval .exact .prompt{color:var(--amber)}
+.approval .note{padding:6px 12px 0;font-size:12.5px;color:var(--muted);line-height:1.4}
+.approval-actions{display:flex;gap:8px;padding:9px 12px 11px}
+.btn{flex:1;border-radius:var(--radius);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line)}
+.btn.primary{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+.btn.primary:hover{background:#FFC04D}
+.btn.ghost{color:var(--text);background:var(--raised)}
+.btn.ghost:hover{border-color:var(--faint)}
+.btn.danger{color:var(--red);background:transparent;border-color:rgba(255,122,107,.45)}
+.btn.small{flex:0 0 auto;padding:0 16px;font-size:13px}
+
+/* status bar */
+.statusbar{flex:0 0 34px;display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--inset);border-top:1px solid var(--line);font-family:var(--font-mono);font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.statusbar .model{color:var(--secondary)}
+.ctx{display:flex;align-items:center;gap:6px}
+.ctx-bar{display:flex;gap:2px}
+.ctx-bar i{width:9px;height:8px;background:var(--line);border-radius:1px}
+.ctx-bar i.on{background:var(--sage-deep)}
+.ctx-bar i.hot{background:var(--amber)}
+.statusbar .right{margin-left:auto;display:flex;gap:12px}
+.statusbar .mode{color:var(--sage)}
+
+/* composer */
+.composer{flex:0 0 auto;padding:9px 12px 12px;border-top:1px solid var(--line);background:var(--bg)}
+.composer-box{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:0 4px 0 12px;min-height:52px}
+.composer-box:focus-within{border-color:var(--faint)}
+.composer .gt{font-family:var(--font-mono);color:var(--amber);font-weight:700;font-size:15px}
+.composer input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:14.5px;min-height:44px}
+.composer input::placeholder{color:var(--faint)}
+.send{flex:0 0 44px;width:44px;height:44px;min-height:44px;background:var(--amber);color:var(--amber-ink);border-radius:3px;display:grid;place-items:center}
+.send:hover{background:#FFC04D}
+.composer-hints{display:flex;gap:14px;padding:7px 2px 0;font-family:var(--font-mono);font-size:10.5px;color:var(--faint)}
+.composer-hints b{color:var(--secondary);font-weight:400}
+
+/* ruled rows */
+.rows{border-top:1px solid var(--line-soft)}
+.row{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:50px;border-bottom:1px solid var(--line-soft)}
+.row:hover{background:var(--panel)}
+.row .grow{flex:1;min-width:0}
+.row .title{font-size:14px;font-weight:600;line-height:1.3}
+.row .sub{font-size:12px;color:var(--muted);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .val{font-family:var(--font-mono);font-size:11.5px;color:var(--secondary);text-align:right;line-height:1.45}
+.row .val .dim{color:var(--faint)}
+.chev{color:var(--faint);flex:0 0 auto}
+
+/* meters */
+.meter-block{padding:2px 14px 6px}
+.meter{padding:6px 0 2px}
+.meter-head{display:flex;align-items:baseline;gap:8px;font-size:13.5px}
+.meter-head strong{font-weight:600}
+.meter-head .cap{margin-left:auto;font-family:var(--font-mono);font-size:11.5px;color:var(--secondary)}
+.meter-head .cap b{color:var(--text);font-weight:400}
+.segbar{display:flex;gap:2px;margin-top:7px}
+.segbar i{flex:1;height:9px;background:var(--raised);border:1px solid var(--line-soft);border-radius:1px}
+.segbar i.on{background:var(--sage-deep);border-color:var(--sage-deep)}
+.segbar i.on.amber{background:var(--amber);border-color:var(--amber)}
+.meter-note{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4}
+
+/* inbox */
+.inbox-item{margin:0 12px 7px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:9px 12px 10px}
+.inbox-item .claim{font-size:14px;line-height:1.45}
+.prov{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;font-family:var(--font-mono);font-size:10.5px;color:var(--faint)}
+.prov .src{color:var(--sage)}
+.inbox-actions{display:flex;gap:8px;margin-top:8px}
+.inbox-actions .btn{min-height:44px}
+
+/* journey */
+.journey{padding:2px 14px 0 20px;position:relative}
+.journey:before{content:"";position:absolute;left:25px;top:14px;bottom:14px;width:1px;background:var(--line)}
+.j-step{display:flex;gap:12px;padding:5px 0;position:relative;min-height:44px;align-items:flex-start}
+.j-dot{flex:0 0 11px;width:11px;height:11px;margin-top:4px;border-radius:2px;border:1.5px solid var(--faint);background:var(--bg);z-index:1}
+.j-step.done .j-dot{background:var(--sage-deep);border-color:var(--sage-deep)}
+.j-step.now .j-dot{background:var(--amber);border-color:var(--amber)}
+.j-step .grow{flex:1}
+.j-step .title{font-size:13.5px;font-weight:600;line-height:1.3}
+.j-step .sub{font-size:12px;color:var(--muted);line-height:1.4}
+.j-step .when{font-family:var(--font-mono);font-size:10.5px;color:var(--faint);padding-top:3px}
+
+/* stack */
+.health-strip{display:flex;margin:10px 12px 0;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden}
+.health-cell{flex:1;padding:9px 12px;border-right:1px solid var(--line-soft)}
+.health-cell:last-child{border-right:0}
+.health-cell .big{font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1.1}
+.health-cell .big.amber{color:var(--amber)} .health-cell .big.sage{color:var(--sage)}
+.health-cell .lab{font-size:11.5px;color:var(--muted);margin-top:2px}
+.svc-icon{flex:0 0 34px;width:34px;height:34px;border:1px solid var(--line);border-radius:3px;display:grid;place-items:center;color:var(--secondary);background:var(--panel)}
+.endpoint{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.note-block{margin:10px 12px 0;border:1px solid var(--line);border-left:3px solid var(--sage);border-radius:var(--radius);background:var(--panel);padding:10px 12px}
+.note-block strong{font-size:13.5px}
+.note-block p{font-size:13px;color:var(--secondary);line-height:1.5;margin-top:4px}
+.foot-note{padding:10px 14px 0;font-family:var(--font-mono);font-size:10.5px;color:var(--faint);line-height:1.6}
+</style></head>
+<body><main class="phone" aria-label="Harness preview">
+<header class="topbar">
+ <div class="mark" aria-hidden="true">&gt;_</div>
+ <div class="wordmark">Styx <span>harness</span></div>
+ <div class="top-right"><div class="sess">sess 4f2a91</div><div class="preview-tag"><b>[preview]</b> sample data</div></div>
+</header>
+<div class="cmdstrip" aria-label="Command strip"><span class="prompt">$</span><span class="cmd">styx run <span class="arg">--plan</span></span><span class="cursor" aria-hidden="true"></span><span class="keys"><kbd>Ctrl</kbd> <kbd>K</kbd> commands</span></div>
+<nav class="tabs" role="tablist" aria-label="Styx panels"><button class="tab" role="tab" aria-selected="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 5l6 6-6 6"/><path d="M12 19h8"/></svg>Harness</button><button class="tab" role="tab" aria-selected="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M5 4h13v16H5z"/><path d="M5 8h13"/></svg>Learning</button><button class="tab" role="tab" aria-selected="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Stack</button><button class="tab" role="tab" aria-selected="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M14 6a4 4 0 0 1 5-3l-3 3 2 2 3-1a4 4 0 0 1-5 4L7 20l-3-3 9-9a4 4 0 0 1 1-2z"/></svg>Skills</button></nav>
+<section class="content">
+<div class="plan" aria-label="Plan">
+ <div class="plan-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><strong>Plan before acting</strong><span class="state sage">[plan mode]</span></div>
+ <div class="step done"><span class="box">x</span><span class="n">01</span><span>Read the failing install log and the signing config</span></div>
+ <div class="step done"><span class="box">x</span><span class="n">02</span><span>Pin one debug keystore for every run</span></div>
+ <div class="step now"><span class="box">&gt;</span><span class="n">03</span><span>Push the branch and wait for the build check</span></div>
+ <div class="step"><span class="box"></span><span class="n">04</span><span>Install on the phone and confirm the update path</span></div>
+</div>
+
+<div class="msg">
+ <div class="who you">you</div>
+ <div class="msg-body"><p>Why did the new APK refuse to install over the old one?</p></div>
+</div>
+
+<div class="msg">
+ <div class="who agent">styx</div>
+ <div class="msg-body">
+  <div class="pin-line"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg> pinned to this session</div>
+  <p>Each CI run made a fresh debug key, so the signature changed and Android blocked the update. One pinned keystore in repo secrets fixes it: same key every run, installs over v25.</p>
+ </div>
+</div>
+
+<div class="diff" aria-label="Edit diff">
+ <div class="diff-head"><span>.github/workflows/build.yml</span><span class="counts"><span class="plus">+2</span> <span class="minus">-1</span></span></div>
+ <pre><span class="ln"><span class="sign"> </span>  - name: Restore signing key</span><span class="ln del"><span class="sign">-</span>    run: keytool -genkeypair -alias dbg</span><span class="ln add"><span class="sign">+</span>    KEYSTORE_B64: ${{ secrets.KEYSTORE }}</span><span class="ln add"><span class="sign">+</span>    run: base64 -d key.b64 &gt; key.jks</span></pre>
+</div>
+
+<div class="approval" aria-label="Approval needed">
+ <div class="approval-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><strong>Approval needed</strong><span class="state live">[waiting]</span></div>
+ <div class="exact"><span class="prompt">$</span> git push origin fix/pinned-signing</div>
+ <p class="note">Exact command, nothing added. Push starts the build check only. No merge, no release.</p>
+ <div class="approval-actions">
+  <button class="btn primary"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg> Approve push</button>
+  <button class="btn danger"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> Reject</button>
+ </div>
+</div>
+
+<div class="rows" style="margin-top:10px">
+ <div class="row" style="min-height:46px"><span class="mono" style="font-size:11px;color:var(--faint)">18:49</span><div class="grow"><div class="sub" style="font-size:12.5px;color:var(--secondary)">1 file changed, tests pending the push</div></div><span class="state idle">[pending]</span></div>
+</div>
+</section>
+<footer class="statusbar" aria-label="Status bar">
+ <span class="model">qwen3-27b</span>
+ <span class="ctx">ctx <span class="ctx-bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="hot"></i><i></i><i></i><i></i></span> 62%</span>
+ <span class="right"><span>$0.00 local</span><span class="mode">[plan]</span></span>
+</footer>
+<div class="composer">
+ <div class="composer-box"><span class="gt" aria-hidden="true">&gt;</span><input type="text" placeholder="Ask, or type / for commands" aria-label="Message composer"><button class="send" aria-label="Send message"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg></button></div>
+ <div class="composer-hints"><span><b>/</b> commands</span><span><b>@</b> files</span><span><b>Shift+Tab</b> mode</span><span><b>Esc</b> stop</span></div>
+</div>
+</main></body></html>

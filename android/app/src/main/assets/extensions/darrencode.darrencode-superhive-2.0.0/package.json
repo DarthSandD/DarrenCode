@@ -1,0 +1,120 @@
+{
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "darrencode.superhive.open",
+        "title": "StyxRoom: Open Room"
+      },
+      {
+        "command": "darrencode.superhive.refresh",
+        "title": "StyxRoom: Recheck Server Status"
+      },
+      {
+        "command": "darrencode.superhive.driveSignin",
+        "title": "StyxRoom: Sign in to Google Drive"
+      },
+      {
+        "command": "darrencode.superhive.driveBackup",
+        "title": "StyxRoom: Back up to Google Drive"
+      },
+      {
+        "command": "darrencode.superhive.driveRestore",
+        "title": "StyxRoom: Restore from Google Drive"
+      },
+      {
+        "command": "darrencode.superhive.driveRefresh",
+        "title": "StyxRoom: Recheck Drive Sync Status"
+      }
+    ],
+    "configuration": {
+      "properties": {
+        "superhive.host": {
+          "default": "127.0.0.1",
+          "description": "Address of the Hive Server this phone hosts. Loopback only: any other value falls back to 127.0.0.1.",
+          "type": "string"
+        },
+        "superhive.port": {
+          "default": 8787,
+          "description": "Port of the Hive Server this phone hosts. 8787 is the port the bundled server starts on.",
+          "maximum": 65535,
+          "minimum": 1,
+          "type": "number"
+        }
+      },
+      "title": "StyxRoom"
+    },
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "darrencode.superhive.open"
+        },
+        {
+          "command": "darrencode.superhive.refresh"
+        },
+        {
+          "command": "darrencode.superhive.driveSignin"
+        },
+        {
+          "command": "darrencode.superhive.driveBackup"
+        },
+        {
+          "command": "darrencode.superhive.driveRestore"
+        },
+        {
+          "command": "darrencode.superhive.driveRefresh"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "darrencode.superhive.refresh",
+          "group": "navigation",
+          "when": "view == superhive.room"
+        },
+        {
+          "command": "darrencode.superhive.open",
+          "group": "navigation",
+          "when": "view == superhive.room"
+        },
+        {
+          "command": "darrencode.superhive.driveRefresh",
+          "group": "navigation",
+          "when": "view == superhive.room"
+        }
+      ]
+    },
+    "views": {
+      "superhive": [
+        {
+          "id": "superhive.room",
+          "name": "%view.name%",
+          "type": "webview"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "icon": "media/superhive.svg",
+          "id": "superhive",
+          "title": "%activitybar.title%"
+        }
+      ]
+    }
+  },
+  "description": "%description%",
+  "displayName": "%displayName%",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "l10n": "./l10n",
+  "main": "./extension.js",
+  "name": "darrencode-superhive",
+  "publisher": "darrencode",
+  "version": "2.0.0"
+}

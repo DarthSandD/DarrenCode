@@ -1,0 +1,22 @@
+/* B · Ember split-complementary. Split-complementary. Cool slate dominant near 220, ember accent near 24, teal support near 172. Warm accent is sparing, so it means act. */
+:root{
+  --ink:#10141A;
+  --ink-deep:#090C10;
+  --surface:#171C24;
+  --surface-2:#20262F;
+  --line:#303947;
+  --line-soft:#252D39;
+  --text:#EEF1F5;
+  --muted:#AFB9C6;
+  --faint:#8792A3;
+  --cyan:#FF9A5C;
+  --cyan-deep:#F07F3A;
+  --on-cyan:#2B1402;
+  --violet:#4FB8AC;
+  --on-violet:#03211D;
+  --green:#5BD68F;
+  --red:#FF7D7D;
+  --amber:#F2D06B;
+  --diff-add:#B2EBC6;
+  --diff-del:#FFC4C4;
+}

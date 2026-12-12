@@ -147,6 +147,7 @@ internal val CORE_BUNDLED_EXTENSION_IDS = setOf(
     "darrencode.darrencode-styx-router",
     "darrencode.darrencode-styx-skills",
     "darrencode.darrencode-superhive",
+    "darrencode.darrencode-styx-stack",
 )
 
 

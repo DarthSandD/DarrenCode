@@ -1,0 +1,69 @@
+{
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "darrencode.styxStack.openHub",
+        "title": "StyxStack: Open Stack Hub"
+      },
+      {
+        "command": "darrencode.styxStack.refresh",
+        "title": "StyxStack: Recheck Stack Health"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "darrencode.styxStack.openHub"
+        },
+        {
+          "command": "darrencode.styxStack.refresh"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "darrencode.styxStack.openHub",
+          "group": "navigation",
+          "when": "view == styxStack.hub"
+        },
+        {
+          "command": "darrencode.styxStack.refresh",
+          "group": "navigation",
+          "when": "view == styxStack.hub"
+        }
+      ]
+    },
+    "views": {
+      "styx-stack": [
+        {
+          "id": "styxStack.hub",
+          "name": "StyxStack",
+          "type": "webview"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "icon": "media/styx-stack.svg",
+          "id": "styx-stack",
+          "title": "StyxStack"
+        }
+      ]
+    }
+  },
+  "description": "Hub for the whole Styx stack: Router, Room, Harness, Skills, with live health and one-tap launch.",
+  "displayName": "StyxStack",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./extension.js",
+  "name": "darrencode-styx-stack",
+  "publisher": "darrencode",
+  "version": "1.0.0"
+}

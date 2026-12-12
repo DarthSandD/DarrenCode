@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!-- Preview data: all names, figures and states on this page are sample content for design review, not live product data. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=412, initial-scale=1">
+<title>Styx Stack, Ferryman direction</title><style>
+:root{
+--paper:#F4EFE6;--sheet:#FBF8F1;--sheet2:#EFE7D8;--ink:#1C1917;--ink2:#44403C;--muted:#6B6259;
+--rust:#9A451F;--rust-bright:#B4552D;--olive:#5A6B3A;--ochre:#8A5A12;--brick:#9E2B25;
+--rule:#D8CDBB;--rule-dark:#B9AB93;--add:#E4E8D2;--del:#F0DCD2;
+--serif:Georgia,'Times New Roman',serif;--sans:Barlow,'DejaVu Sans',sans-serif;--mono:ui-monospace,'DejaVu Sans Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:412px;height:915px;overflow:hidden;overflow-x:clip;background:var(--paper);color:var(--ink);font-family:var(--sans)}
+button{font-family:var(--sans);cursor:pointer;background:none;border:none;color:inherit;min-height:44px;min-width:44px}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+button:active{transform:scale(.98)}
+.page{height:915px;display:flex;flex-direction:column;padding:16px 24px 0}
+.mast{display:flex;justify-content:space-between;align-items:baseline}
+.wordmark{font-family:var(--serif);font-size:23px;font-weight:700}
+.wordmark span{color:var(--rust)}
+.mast-date{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.mast-sub{display:flex;justify-content:space-between;align-items:center;margin-top:3px;font-size:13px;color:var(--muted)}
+.tally{font-family:var(--mono);font-size:13px;color:var(--rust);letter-spacing:2px}
+.double-rule{border-top:2.5px solid var(--ink);margin-top:12px;position:relative}
+.double-rule:after{content:"";display:block;border-top:1px solid var(--ink);margin-top:2.5px}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--rule)}
+.tab{font-size:15.5px;color:var(--muted);padding:0 2px;position:relative}
+.tab.active{color:var(--ink);font-weight:600}
+.tab.active:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2.5px;background:var(--rust)}
+.title-row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px}
+h1{font-family:var(--serif);font-size:35px;line-height:1.02;font-weight:700}
+.lede{font-family:var(--serif);font-size:15.5px;line-height:1.38;color:var(--ink2);margin-top:6px;max-width:340px}
+.preview{font-size:11.5px;color:var(--muted);margin-top:8px}
+.preview b{color:var(--ochre);font-weight:600}
+main{flex:1;min-height:0}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid var(--ink);padding-bottom:5px;margin-top:15px}
+.sec-head h2{font-family:var(--serif);font-size:19px}
+.sec-head span{font-size:13px;color:var(--muted)}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+/* 160ms ease-out fade is the product motion spec; preview stays static so captures are not mid-fade */
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}button:active{transform:none}}
+
+main{display:flex;flex-direction:column}
+.manifest-head{display:grid;grid-template-columns:1fr 92px 64px;gap:12px;font-size:12.5px;color:var(--muted);border-bottom:1.5px solid var(--ink);padding:14px 0 6px}
+.row{display:grid;grid-template-columns:1fr 92px 64px;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--rule)}
+.row h3{font-family:var(--serif);font-size:19px}
+.row .addr{font-family:var(--mono);font-size:12px;color:var(--ink2);margin-top:3px}
+.row .detail{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.35}
+.state{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.state i{width:9px;height:9px;flex:none}
+.state.live{color:var(--olive)}.state.live i{background:var(--olive)}
+.state.wait{color:var(--ochre)}.state.wait i{background:var(--sheet);border:2px solid var(--ochre)}
+.state.stop{color:var(--brick)}.state.stop i{background:var(--brick)}
+.open{font-size:14.5px;font-weight:600;color:var(--rust);display:flex;align-items:center;gap:4px;justify-content:flex-end;padding:0}
+.open .icon{width:16px;height:16px}
+.tally-row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;background:var(--sheet);border:1px solid var(--rule);border-radius:5px;padding:11px 15px}
+.tally-row b{font-family:var(--serif);font-size:16.5px}
+.tally-row p{font-size:13px;color:var(--muted);margin-top:2px}
+.tally-marks{font-family:var(--mono);font-size:17px;color:var(--rust);letter-spacing:3px}
+.note{margin-top:18px;border-left:3px solid var(--ink);padding-left:14px}
+.note h2{font-family:var(--serif);font-size:18px}
+.note p{font-size:14.5px;line-height:1.5;color:var(--ink2);margin-top:6px}
+.note p b{color:var(--ink)}
+.refresh{display:flex;justify-content:space-between;align-items:center;margin-top:auto;border-top:1px solid var(--rule);padding:6px 0 16px}
+.refresh span{font-size:13px;color:var(--muted)}
+.refresh button{font-size:14.5px;font-weight:600;color:var(--rust);display:flex;align-items:center;gap:7px;padding:0 4px}
+</style></head>
+<body><div class="page">
+<header>
+<div class="mast"><div class="wordmark">Styx<span>.</span></div><div class="mast-date">Sat 12 Dec 2026</div></div>
+<div class="mast-sub"><span>DarrenCode, the crossing ledger</span><span class="tally" aria-hidden="true">||||</span></div>
+<div class="double-rule"></div>
+<nav class="tabs" aria-label="Styx panels"><button class="tab" aria-current="false">Harness</button><button class="tab" aria-current="false">Learning</button><button class="tab active" aria-current="page">Stack</button></nav>
+</header>
+
+<main>
+<div class="title-row"><h1>Stack</h1></div>
+<p class="lede">The manifest for this phone. Every service, its state, and where it answers.</p>
+<div class="manifest-head"><span>Service</span><span>State</span><span style="text-align:right">Action</span></div>
+<div class="row"><div><h3>Router</h3><div class="addr">127.0.0.1:20128</div><div class="detail">Routes model calls. Last call 2 min ago.</div></div><div class="state live"><i></i>Live</div><button class="open">Open<svg class="icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div class="row"><div><h3>Room</h3><div class="addr">127.0.0.1:8787</div><div class="detail">Shared room for agents here.</div></div><div class="state live"><i></i>Live</div><button class="open">Open<svg class="icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div class="row"><div><h3>Harness</h3><div class="addr">styx CLI, not bundled yet</div><div class="detail">Chat ready. On-phone run waits on your call.</div></div><div class="state wait"><i></i>Waiting</div><button class="open">Review<svg class="icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div class="row"><div><h3>Skills</h3><div class="addr">4 installed</div><div class="detail">One skill changed since review.</div></div><div class="state wait"><i></i>Held</div><button class="open">Review<svg class="icon" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div class="tally-row"><div><b>Two of four live</b><p>The ferryman counts before he pushes off.</p></div><div class="tally-marks" aria-hidden="true">||<span style="opacity:.35">||</span></div></div>
+<div class="note"><h2>A note on skills</h2>
+<p>A skill is instructions Styx will follow, so it is treated like code. <b>New and changed skills stay held</b> until you read and approve them. Nothing runs on trust alone.</p></div>
+<div class="refresh"><span>Last checked 18:42 WIB. Preview data.</span>
+<button><svg class="icon" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/></svg>Check again</button></div>
+</main>
+
+</div></body></html>

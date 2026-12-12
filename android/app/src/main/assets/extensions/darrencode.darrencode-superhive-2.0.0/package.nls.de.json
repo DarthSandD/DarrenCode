@@ -1,0 +1,6 @@
+{
+  "displayName": "StyxRoom",
+  "description": "Room dashboard: server health, agents, Drive backup for the StyxRoom this phone hosts.",
+  "view.name": "StyxRoom",
+  "activitybar.title": "StyxRoom"
+}
