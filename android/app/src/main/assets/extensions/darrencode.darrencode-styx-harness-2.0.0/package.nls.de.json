@@ -1,0 +1,9 @@
+{
+  "displayName": "Styx Harness",
+  "description": "Agent panel for the Styx coding harness: chat, tool cards, diff approvals, plan mode, learning.",
+  "command.styxHarness.openPanel": "Styx Harness: Open Agent Panel",
+  "command.styxHarness.newSession": "Styx Harness: New Session",
+  "command.styxHarness.openTerminal": "Styx Harness: Open Terminal",
+  "view.name": "Styx Harness",
+  "activitybar.title": "Styx Harness"
+}

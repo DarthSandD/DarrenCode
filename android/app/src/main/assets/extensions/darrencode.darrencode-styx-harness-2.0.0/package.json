@@ -1,0 +1,82 @@
+{
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "darrencode.styxHarness.openPanel",
+        "title": "%command.styxHarness.openPanel%"
+      },
+      {
+        "command": "darrencode.styxHarness.newSession",
+        "title": "%command.styxHarness.newSession%"
+      },
+      {
+        "command": "darrencode.styxHarness.openTerminal",
+        "title": "%command.styxHarness.openTerminal%"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "darrencode.styxHarness.openPanel"
+        },
+        {
+          "command": "darrencode.styxHarness.newSession"
+        },
+        {
+          "command": "darrencode.styxHarness.openTerminal"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "darrencode.styxHarness.openPanel",
+          "group": "navigation",
+          "when": "view == styxHarness.panel"
+        },
+        {
+          "command": "darrencode.styxHarness.newSession",
+          "group": "navigation",
+          "when": "view == styxHarness.panel"
+        },
+        {
+          "command": "darrencode.styxHarness.openTerminal",
+          "group": "navigation",
+          "when": "view == styxHarness.panel"
+        }
+      ]
+    },
+    "views": {
+      "styx-harness": [
+        {
+          "id": "styxHarness.panel",
+          "name": "%view.name%",
+          "type": "webview"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "icon": "media/styx-harness.svg",
+          "id": "styx-harness",
+          "title": "%activitybar.title%"
+        }
+      ]
+    }
+  },
+  "description": "%description%",
+  "displayName": "%displayName%",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "l10n": "./l10n",
+  "main": "./extension.js",
+  "name": "darrencode-styx-harness",
+  "publisher": "darrencode",
+  "version": "2.0.0"
+}

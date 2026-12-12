@@ -1,0 +1,69 @@
+{
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "darrencode.styxSkills.openLibrary",
+        "title": "%command.styxSkills.openLibrary%"
+      },
+      {
+        "command": "darrencode.styxSkills.refresh",
+        "title": "%command.styxSkills.refresh%"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "darrencode.styxSkills.openLibrary"
+        },
+        {
+          "command": "darrencode.styxSkills.refresh"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "darrencode.styxSkills.openLibrary",
+          "group": "navigation",
+          "when": "view == styxSkills.library"
+        },
+        {
+          "command": "darrencode.styxSkills.refresh",
+          "group": "navigation",
+          "when": "view == styxSkills.library"
+        }
+      ]
+    },
+    "views": {
+      "styx-skills": [
+        {
+          "id": "styxSkills.library",
+          "name": "%view.name%",
+          "type": "webview"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "icon": "media/styx-skills.svg",
+          "id": "styx-skills",
+          "title": "%activitybar.title%"
+        }
+      ]
+    }
+  },
+  "description": "%description%",
+  "displayName": "%displayName%",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./extension.js",
+  "name": "darrencode-styx-skills",
+  "publisher": "darrencode",
+  "version": "2.0.0"
+}

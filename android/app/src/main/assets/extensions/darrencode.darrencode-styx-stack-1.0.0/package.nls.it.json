@@ -1,0 +1,8 @@
+{
+  "displayName": "StyxStack",
+  "description": "Hub for the whole Styx stack: Router, Room, Harness, Skills, with live health and one-tap launch.",
+  "command.styxStack.openHub": "StyxStack: Open Stack Hub",
+  "command.styxStack.refresh": "StyxStack: Recheck Stack Health",
+  "view.name": "StyxStack",
+  "activitybar.title": "StyxStack"
+}
