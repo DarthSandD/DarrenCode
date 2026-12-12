@@ -285,6 +285,7 @@ class TextContrastTest {
             .filterIsInstance<Element>()
             .firstNotNullOfOrNull {
                 it.attr(ANDROID_NS, "background") ?: it.attr(APP_NS, "cardBackgroundColor")
+                    ?: it.attr(ANDROID_NS, "backgroundTint")
             }
             // The window is the ground when no view paints one, and reading it
             // off the theme is not the guess this used to refuse: a screen whose

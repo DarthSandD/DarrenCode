@@ -888,7 +888,11 @@ class SplashActivity : AppCompatActivity() {
         } catch (e: Exception) {
             Logger.w(tag, "Could not show the restore offer: ${e.javaClass.simpleName}")
             restoreOfferShowing = false
-            if (shouldShowPicker()) showToolchainPicker() else launchMain()
+            // Answered, so the fall-through below does not offer it again in a
+            // loop; continueAfterSetup is the one place that decides what
+            // shows next, picker included.
+            BackupSettings(this).restoreOfferAnswered = true
+            continueAfterSetup()
         }
     }
 
