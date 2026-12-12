@@ -129,7 +129,7 @@ function activate(context) {
     outputChannel = vscode.window.createOutputChannel(vscode.l10n.t('DarrenCode Processes'));
 
     // Register commands
-    const showCmd = vscode.commands.registerCommand('vscodroid.showProcesses' // legacy-allowlist TODO(remove after one release, by 2027-02), () => {
+    const showCmd = vscode.commands.registerCommand('darrencode.showProcesses', () => {
         showProcessTree();
     });
 

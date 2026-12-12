@@ -242,7 +242,7 @@ function activate(context) {
     // the sort of small friction that makes a command not worth running.
     const remembered = new Set();
 
-    const command = vscode.commands.registerCommand('vscodroid.serveOnNetwork' // legacy-allowlist TODO(remove after one release, by 2027-02), async () => {
+    const command = vscode.commands.registerCommand('darrencode.serveOnNetwork', async () => {
         const addresses = networkAddresses();
         if (addresses.length === 0) {
             vscode.window.showWarningMessage(

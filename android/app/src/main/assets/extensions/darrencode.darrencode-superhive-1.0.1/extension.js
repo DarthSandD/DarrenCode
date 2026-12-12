@@ -972,12 +972,6 @@ function activate(context) {
         ['superhive.driveBackup', COMMAND_DRIVE_BACKUP],
         ['superhive.driveRestore', COMMAND_DRIVE_RESTORE],
         ['superhive.driveRefresh', COMMAND_DRIVE_REFRESH],
-        ['darrencode.superhive.open', COMMAND_OPEN],
-        ['darrencode.superhive.refresh', COMMAND_REFRESH],
-        ['darrencode.superhive.driveSignin', COMMAND_DRIVE_SIGNIN],
-        ['darrencode.superhive.driveBackup', COMMAND_DRIVE_BACKUP],
-        ['darrencode.superhive.driveRestore', COMMAND_DRIVE_RESTORE],
-        ['darrencode.superhive.driveRefresh', COMMAND_DRIVE_REFRESH],
     ]) {
         context.subscriptions.push(
             vscode.commands.registerCommand(legacy, () => vscode.commands.executeCommand(current))

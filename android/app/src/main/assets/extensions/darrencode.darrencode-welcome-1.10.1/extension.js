@@ -258,7 +258,7 @@ function activate(context) {
 
     // Command to open the walkthrough manually (from Command Palette)
     context.subscriptions.push(
-        vscode.commands.registerCommand('vscodroid.welcome.open' // legacy-allowlist TODO(remove after one release, by 2027-02), () => {
+        vscode.commands.registerCommand('darrencode.welcome.open', () => {
             // Returned rather than dropped. The other three executeCommand calls
             // in this file are fire-and-forget and each carries its own rejection
             // handler, because nobody asked for them; this one is a palette entry
@@ -276,7 +276,7 @@ function activate(context) {
 
     // No-op command used as completion event for the tools step
     context.subscriptions.push(
-        vscode.commands.registerCommand('vscodroid.welcome.toolsDismissed' // legacy-allowlist TODO(remove after one release, by 2027-02), () => {
+        vscode.commands.registerCommand('darrencode.welcome.toolsDismissed', () => {
             // Completion event fires automatically when command runs
         })
     );

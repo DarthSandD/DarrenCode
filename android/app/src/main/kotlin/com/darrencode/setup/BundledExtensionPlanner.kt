@@ -116,7 +116,7 @@ internal fun retiredIdsToSweep(
  * on the legacy prefix alone silently unmarks every current extension, which
  * is how `isBuiltin` was lost in the rename.
  */
-internal const val OWN_EXTENSION_PREFIX = "darrencode."
+internal const val OWN_EXTENSION_PREFIX = "vscodroid." // legacy-allowlist TODO(remove after one release, by 2027-02)
 internal const val OWN_EXTENSION_PREFIX_DARRENCODE = "darrencode."
 
 /** Whether [name] carries either own-extension publisher prefix, old or new. */
