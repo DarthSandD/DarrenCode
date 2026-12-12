@@ -3,6 +3,7 @@ package com.vscodroid.bridge
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import com.vscodroid.R
 import com.vscodroid.util.Logger
 
 class ClipboardBridge(private val context: Context) {
@@ -13,7 +14,7 @@ class ClipboardBridge(private val context: Context) {
 
     fun copyToClipboard(text: String): Boolean {
         return try {
-            val clip = ClipData.newPlainText("VSCodroid", text)
+            val clip = ClipData.newPlainText(context.getString(R.string.app_name), text)
             clipboardManager.setPrimaryClip(clip)
             true
         } catch (e: Exception) {

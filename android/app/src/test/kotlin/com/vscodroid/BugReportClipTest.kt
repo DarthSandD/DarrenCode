@@ -56,8 +56,13 @@ class BugReportClipTest {
             builtOn = Thread.currentThread()
             "the report"
         }
+        // The label comes from the app's own name, so it is the object's answer here
+        // rather than a string this test can spell: the point of the test is the
+        // flag and its order, and a name asserted here would pin the rename, not
+        // the behaviour.
+        every { CrashReporter.bugReportTitle(any()) } returns "DarrenCode Bug Report"
         mockkStatic(ClipData::class)
-        every { ClipData.newPlainText("VSCodroid Bug Report", "the report") } returns clip
+        every { ClipData.newPlainText("DarrenCode Bug Report", "the report") } returns clip
         every { clip.description } returns description
         every { description.setExtras(any()) } answers { events += "extras" }
         mockkConstructor(PersistableBundle::class)

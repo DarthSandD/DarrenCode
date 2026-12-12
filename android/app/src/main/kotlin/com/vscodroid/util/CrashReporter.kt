@@ -6,6 +6,7 @@ import android.content.Context
 import android.os.Build
 import android.webkit.RenderProcessGoneDetail
 import androidx.annotation.RequiresApi
+import com.vscodroid.R
 import com.vscodroid.webview.redactToken
 import java.io.File
 import java.io.PrintWriter
@@ -33,11 +34,32 @@ object CrashReporter {
     /** The file [recordRendererDeath] writes, beside `server.log`. */
     private const val RENDERER_LOG = "renderer.log"
 
+    /** What [appName] answers when the context cannot resolve `app_name`. */
+    private const val REPORT_APP_NAME = "DarrenCode"
+
     /** How many renderer deaths a report quotes. */
     private const val RENDERER_DEATHS = 20
 
     private lateinit var crashDir: File
     private var defaultHandler: Thread.UncaughtExceptionHandler? = null
+
+    /**
+     * The report's name, from the same resource as everything else that names the
+     * app, and used for both the header of the text and the clipboard label that
+     * carries it. It was the literal "VSCodroid Bug Report" in two places, which no
+     * rename could reach.
+     */
+    fun bugReportTitle(context: Context): String = "${appName(context)} Bug Report"
+
+    /**
+     * The app's own name, and the one place it is read from the resource table.
+     *
+     * A context that cannot resolve it, which is a mock in the suite rather than
+     * anything a running app has, falls back to the English name: the header of a
+     * report is not worth an exception in the path that writes one.
+     */
+    private fun appName(context: Context): String =
+        runCatching { context.getString(R.string.app_name) }.getOrDefault(REPORT_APP_NAME)
 
     fun init(context: Context) {
         crashDir = File(context.cacheDir, CRASH_DIR)
@@ -183,7 +205,7 @@ object CrashReporter {
         val sb = StringBuilder()
         val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US)
 
-        sb.appendLine("=== VSCodroid Bug Report ===")
+        sb.appendLine("=== ${appName(context)} Bug Report ===")
         sb.appendLine("Generated: ${dateFormat.format(Date())}")
         sb.appendLine()
 
