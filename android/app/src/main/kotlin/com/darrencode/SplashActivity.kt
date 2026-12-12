@@ -31,6 +31,7 @@ import com.darrencode.setup.ToolchainCardMode
 import com.darrencode.setup.ToolchainPickerAdapter
 import com.darrencode.setup.ToolchainRegistry
 import com.darrencode.backup.BackupManager
+import com.darrencode.backup.BackupScheduler
 import com.darrencode.backup.BackupSettings
 import com.darrencode.storage.SafStorageManager
 import com.darrencode.util.drawBehindSystemBars
@@ -817,9 +818,13 @@ class SplashActivity : AppCompatActivity() {
         // left, and an unguarded throw here would cost the delivered-pack
         // reconcile above on every launch of exactly that phone.
         repair("the Claude Code extension") { ClaudeExtensionInstaller.startBackgroundInstall(applicationContext) }
-        // The backup schedule is check-on-launch, and this is the launch.
-        // It returns at once; any due backup runs on its own thread.
-        repair("the scheduled backup check") { BackupManager.maybeBackupOnLaunch(applicationContext) }
+        // Background backups run through WorkManager; sync keeps the
+        // enqueued work matching the settings, and the check-on-launch
+        // fallback covers a system that deferred the background job.
+        repair("the scheduled backup check") {
+            BackupScheduler.sync(applicationContext)
+            BackupManager.maybeBackupOnLaunch(applicationContext)
+        }
         if (shouldOfferRestore()) {
             Logger.i(tag, "First run with no restore answer yet; offering a restore")
             showRestoreOffer()

@@ -3,8 +3,11 @@ package com.darrencode
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.text.InputType
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,6 +17,9 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.darrencode.backup.BackupArchive
 import com.darrencode.backup.BackupDestination
 import com.darrencode.backup.BackupManager
+import com.darrencode.backup.BackupScheduler
+import com.darrencode.backup.DriveAuth
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.darrencode.backup.BackupSchedule
 import com.darrencode.backup.BackupSettings
 import com.darrencode.util.Logger
@@ -80,6 +86,7 @@ class BackupActivity : AppCompatActivity() {
                 R.id.destinationBoth -> BackupDestination.BOTH
                 else -> BackupDestination.LOCAL
             }
+            BackupScheduler.sync(this)
         }
 
         val scheduleGroup = findViewById<RadioGroup>(R.id.scheduleGroup)
@@ -96,6 +103,7 @@ class BackupActivity : AppCompatActivity() {
                 R.id.scheduleDaily -> BackupSchedule.DAILY
                 else -> BackupSchedule.MANUAL
             }
+            BackupScheduler.sync(this)
         }
 
         findViewById<Button>(R.id.keepLessButton).setOnClickListener {
@@ -120,6 +128,24 @@ class BackupActivity : AppCompatActivity() {
             }
         }
         findViewById<Button>(R.id.restoreDriveButton).setOnClickListener { restoreFromDrive() }
+        findViewById<Button>(R.id.driveSignInButton).setOnClickListener { signInToDrive() }
+        findViewById<Button>(R.id.driveSignOutButton).setOnClickListener { signOutOfDrive() }
+        val encryptionSwitch = findViewById<MaterialSwitch>(R.id.encryptionSwitch)
+        encryptionSwitch.isChecked = settings.encryptionEnabled
+        encryptionSwitch.setOnCheckedChangeListener { _, checked ->
+            if (checked && !settings.encryptionEnabled) {
+                // Confirm the passphrase once here so a typo does not
+                // become the passphrase every backup silently uses.
+                showSetPassphraseDialog(
+                    onConfirmed = { settings.encryptionEnabled = true; refresh() },
+                    onCancelled = { encryptionSwitch.isChecked = false },
+                )
+            } else if (!checked) {
+                settings.encryptionEnabled = false
+            }
+        }
+        // Keep background work matching the settings as they stand.
+        BackupScheduler.sync(this)
 
         refresh()
 
@@ -164,13 +190,40 @@ class BackupActivity : AppCompatActivity() {
         findViewById<Button>(R.id.chooseFolderButton).text = getString(
             if (folderName == null) R.string.backup_choose_folder else R.string.backup_change_folder
         )
+        val problem = settings.lastBackupProblem
+        val problemText = findViewById<TextView>(R.id.lastProblemText)
+        problemText.visibility = if (problem == null) View.GONE else View.VISIBLE
+        if (problem != null) {
+            problemText.text = getString(R.string.backup_problem_last, problem)
+        }
+        val driveStatus = BackupManager.driveStatus(this)
         findViewById<TextView>(R.id.driveText).text = getString(
-            when (BackupManager.driveStatus(this)) {
+            when (driveStatus) {
                 BackupManager.DriveStatus.READY -> R.string.backup_drive_ready
                 BackupManager.DriveStatus.NOT_SIGNED_IN -> R.string.backup_drive_not_signed_in
                 BackupManager.DriveStatus.UNAVAILABLE -> R.string.backup_drive_unavailable
             }
         )
+        findViewById<Button>(R.id.driveSignInButton).visibility =
+            if (driveStatus == BackupManager.DriveStatus.NOT_SIGNED_IN) View.VISIBLE else View.GONE
+        findViewById<Button>(R.id.driveSignOutButton).visibility =
+            if (driveStatus == BackupManager.DriveStatus.READY) View.VISIBLE else View.GONE
+        if (driveStatus == BackupManager.DriveStatus.READY) {
+            // Masked account label, fetched off the main thread; the
+            // plain "Signed in" text above stands until it answers.
+            val appContext = applicationContext
+            Thread {
+                val masked = try { DriveAuth.signedInAccount(appContext) } catch (e: Exception) { null }
+                if (masked != null) {
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            findViewById<TextView>(R.id.driveText).text =
+                                getString(R.string.backup_drive_signed_in_as, masked)
+                        }
+                    }
+                }
+            }.apply { isDaemon = true; name = "darrencode-drive-account" }.start()
+        }
     }
 
     private fun rememberFolder(uri: Uri) {
@@ -200,10 +253,23 @@ class BackupActivity : AppCompatActivity() {
             folderPicker.launch(null)
             return
         }
+        if (settings.encryptionEnabled) {
+            showPassphraseDialog(
+                titleRes = R.string.backup_passphrase_backup_title,
+                descRes = R.string.backup_passphrase_backup_desc,
+                onEntered = { passphrase -> runBackup(passphrase) },
+            )
+            return
+        }
+        runBackup(null)
+    }
+
+    private fun runBackup(passphrase: CharArray?) {
         setBusy(true, getString(R.string.backup_working))
         val appContext = applicationContext
         Thread {
-            val outcome = BackupManager.backupNow(appContext)
+            val outcome = BackupManager.backupNow(appContext, passphrase)
+            passphrase?.fill('\u0000')
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 val message = when {
@@ -234,8 +300,8 @@ class BackupActivity : AppCompatActivity() {
         setBusy(true, getString(R.string.backup_working))
         val appContext = applicationContext
         Thread {
-            val inspection = try {
-                BackupManager.inspectNewestLocalBackup(appContext)
+            val bytes = try {
+                BackupManager.newestLocalBackupBytes(appContext)
             } catch (e: Exception) {
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed) {
@@ -247,13 +313,54 @@ class BackupActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 setBusy(false)
-                if (inspection == null) {
+                if (bytes == null) {
                     setBusy(false, getString(R.string.backup_restore_none))
                 } else {
-                    showRestoreSummary(inspection)
+                    inspectForRestore(bytes)
                 }
             }
         }.apply { isDaemon = true; name = "darrencode-restore-inspect" }.start()
+    }
+
+    /** Encrypted archives ask for the passphrase before anything is read. */
+    private fun inspectForRestore(bytes: ByteArray) {
+        if (!BackupArchive.isEncrypted(bytes)) {
+            inspectBytesForRestore(bytes, null)
+            return
+        }
+        showPassphraseDialog(
+            titleRes = R.string.backup_passphrase_restore_title,
+            descRes = R.string.backup_passphrase_restore_desc,
+            onEntered = { passphrase -> inspectBytesForRestore(bytes, passphrase) },
+        )
+    }
+
+    private fun inspectBytesForRestore(bytes: ByteArray, passphrase: CharArray?) {
+        setBusy(true, getString(R.string.backup_working))
+        Thread {
+            try {
+                val inspection = BackupArchive.inspectBytes(bytes, passphrase)
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    setBusy(false)
+                    showRestoreSummary(inspection)
+                }
+            } catch (e: BackupArchive.WrongPassphraseException) {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        setBusy(false, getString(R.string.backup_passphrase_wrong))
+                    }
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        setBusy(false, getString(R.string.backup_restore_failed, e.message ?: ""))
+                    }
+                }
+            } finally {
+                passphrase?.fill('\u0000')
+            }
+        }.apply { isDaemon = true; name = "darrencode-restore-open" }.start()
     }
 
     private fun restoreFromDrive() {
@@ -263,11 +370,10 @@ class BackupActivity : AppCompatActivity() {
         Thread {
             try {
                 val bytes = BackupManager.downloadNewestFromDrive(appContext)
-                val inspection = BackupArchive.inspectBytes(bytes)
                 runOnUiThread {
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     setBusy(false)
-                    showRestoreSummary(inspection)
+                    inspectForRestore(bytes)
                 }
             } catch (e: Exception) {
                 runOnUiThread {
@@ -352,6 +458,117 @@ class BackupActivity : AppCompatActivity() {
                 }
             }
         }.apply { isDaemon = true; name = "darrencode-restore-apply" }.start()
+    }
+
+    private fun passphraseField(hintRes: Int): EditText = EditText(this).apply {
+        hint = getString(hintRes)
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        setSingleLine(true)
+    }
+
+    private fun showPassphraseDialog(titleRes: Int, descRes: Int, onEntered: (CharArray) -> Unit) {
+        val field = passphraseField(R.string.backup_passphrase_hint)
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 16, 48, 0)
+            addView(field)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(titleRes)
+            .setMessage(descRes)
+            .setView(container)
+            .setNegativeButton(R.string.backup_restore_cancel, null)
+            .setPositiveButton(R.string.backup_restore_confirm) { _, _ ->
+                onEntered(field.text.toString().toCharArray())
+            }
+            .show()
+    }
+
+    private fun showSetPassphraseDialog(onConfirmed: () -> Unit, onCancelled: () -> Unit) {
+        val first = passphraseField(R.string.backup_passphrase_hint)
+        val second = passphraseField(R.string.backup_passphrase_confirm_hint)
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 16, 48, 0)
+            addView(first)
+            addView(second)
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.backup_encryption_set_title)
+            .setMessage(R.string.backup_encryption_set_desc)
+            .setView(container)
+            .setNegativeButton(R.string.backup_restore_cancel) { _, _ -> onCancelled() }
+            .setOnCancelListener { onCancelled() }
+            .setPositiveButton(R.string.backup_restore_confirm, null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val a = first.text.toString()
+                val b = second.text.toString()
+                when {
+                    a.length < 8 -> first.error = getString(R.string.backup_passphrase_too_short)
+                    a != b -> second.error = getString(R.string.backup_passphrase_mismatch)
+                    else -> {
+                        dialog.dismiss()
+                        onConfirmed()
+                    }
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun signInToDrive() {
+        if (busy) return
+        val begun = DriveAuth.beginSignIn(this)
+        val intent = begun.getOrNull()
+        if (intent == null) {
+            setBusy(false, getString(
+                R.string.backup_drive_sign_in_failed,
+                begun.exceptionOrNull()?.message ?: "",
+            ))
+            return
+        }
+        setBusy(true, getString(R.string.backup_drive_signing_in))
+        try {
+            startActivity(intent)
+        } catch (e: Exception) {
+            DriveAuth.cancelSignIn()
+            setBusy(false, getString(R.string.backup_drive_sign_in_failed, e.message ?: ""))
+            return
+        }
+        val appContext = applicationContext
+        Thread {
+            val result = DriveAuth.awaitSignIn(appContext)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (result.isSuccess) {
+                    setBusy(false)
+                    refresh()
+                } else {
+                    setBusy(false, getString(
+                        R.string.backup_drive_sign_in_failed,
+                        result.exceptionOrNull()?.message ?: "",
+                    ))
+                }
+            }
+        }.apply { isDaemon = true; name = "darrencode-drive-signin" }.start()
+    }
+
+    private fun signOutOfDrive() {
+        if (busy) return
+        setBusy(true, getString(R.string.backup_working))
+        val appContext = applicationContext
+        Thread {
+            try { DriveAuth.signOut(appContext) } catch (e: Exception) {
+                Logger.w(tag, "Drive sign-out failed: ${e.javaClass.simpleName}")
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                setBusy(false, getString(R.string.backup_drive_signed_out))
+                refresh()
+            }
+        }.apply { isDaemon = true; name = "darrencode-drive-signout" }.start()
     }
 
     private fun categoryName(category: String): String = getString(

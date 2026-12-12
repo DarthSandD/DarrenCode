@@ -542,6 +542,11 @@ dependencies {
     // Play Asset Delivery (on-demand toolchain packs)
     implementation(libs.play.asset.delivery.ktx)
 
+    // Scheduled backups (BackupWorker). Merges WAKE_LOCK and
+    // ACCESS_NETWORK_STATE into the manifest; both are recorded in
+    // scripts/check-permission-claims.py and docs/PRIVACY_POLICY.md.
+    implementation(libs.androidx.work.runtime.ktx)
+
     // Unit Testing (JUnit 5, JVM only)
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.junit.jupiter.api)

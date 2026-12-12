@@ -9,7 +9,11 @@ tests are the oracle the native side is checked against. See
 docs/BACKUP_RESTORE.md for the proposal.
 
 One backup is one .tar.gz holding allowlisted files at their home-relative
-paths plus a manifest.json at the archive root. The manifest records
+paths plus a manifest.json at the archive root. With a passphrase, that
+.tar.gz is wrapped whole in the DCBKENC1 envelope (AES-256-GCM keyed by
+PBKDF2-HMAC-SHA256) and the file name gains a .enc suffix; the manifest
+inside then records encryption as enabled. Plain archives from before
+encryption existed still inspect and restore. The manifest records
 schemaVersion, appVersion, createdAt (UTC, no hostname), and per file the
 path, sha256, size, and category. It also records the installed extension
 names (names only, never binaries), files that were skipped with reasons,
@@ -37,8 +41,18 @@ and exits nonzero with {"ok": false, "error": ...} on failure.
 
 Usage:
   python3 darrencode_backup.py create --home DIR --out FILE_OR_DIR
+      [--passphrase-env VAR]
   python3 darrencode_backup.py inspect --archive FILE [--app-schema N]
+      [--passphrase-env VAR]
   python3 darrencode_backup.py restore --archive FILE --home DIR [--dry-run]
+      [--passphrase-env VAR]
+
+With --passphrase-env VAR the archive is wrapped in the DCBKENC1
+passphrase envelope (AES-256-GCM, PBKDF2-HMAC-SHA256) and the file name
+gains a .enc suffix. The passphrase itself is read from the named
+environment variable, never from argv, so it stays out of process lists
+and shell history. Inspect and restore of an encrypted archive need the
+same option; without it they fail with {"ok": false, "encrypted": true}.
   python3 darrencode_backup.py list --dir DIR
   python3 darrencode_backup.py prune --dir DIR --keep N
 
@@ -46,8 +60,11 @@ Standard library only. No network, no credentials, no third-party packages.
 """
 
 import argparse
+import base64
 import fnmatch
 import hashlib
+import hmac
+import io
 import json
 import os
 import re
@@ -61,7 +78,41 @@ from datetime import datetime, timezone
 
 SCHEMA_VERSION = 1
 MANIFEST_NAME = "manifest.json"
+ARCHIVE_PREFIX = "darrencode-backup-"
+ARCHIVE_SUFFIX = ".tar.gz"
+ENCRYPTED_SUFFIX = ".tar.gz.enc"
 ARCHIVE_GLOB = "darrencode-backup-*.tar.gz"
+
+# Passphrase envelope, version 1. The envelope wraps the whole .tar.gz:
+# a magic line, one JSON header line, then AES-256-GCM ciphertext with
+# the 16 byte tag appended. The magic and header line exactly as written
+# are the GCM additional authenticated data, so editing any header field
+# (salt, nonce, iterations) fails authentication just like editing the
+# ciphertext. The manifest schema stays 1: the envelope is an outer
+# layer, older builds see a .enc name they cannot read, and new builds
+# still read plain archives.
+#
+# The KDF is PBKDF2-HMAC-SHA256 at the OWASP recommended 600,000
+# iterations. Argon2id would be the first choice on a desktop, but it
+# has no platform API on Android and no Python standard library
+# implementation, while PBKDF2-HMAC-SHA256 exists identically in the
+# Android JCE and in hashlib. That keeps the Kotlin and Python formats
+# byte compatible, which matters more here than the KDF ranking.
+ENVELOPE_MAGIC = b"DCBKENC1\n"
+ENVELOPE_VERSION = 1
+KDF_NAME = "PBKDF2-HMAC-SHA256"
+CIPHER_NAME = "AES-256-GCM"
+KDF_ITERATIONS = 600000
+# Bounds accepted on read. The floor stops a header edited down to a
+# trivial work factor (the AAD would catch it anyway); the ceiling
+# stops a crafted header from making inspect burn minutes of CPU
+# before authentication can fail.
+KDF_MIN_ITERATIONS = 100000
+KDF_MAX_ITERATIONS = 2000000
+SALT_BYTES = 16
+NONCE_BYTES = 12
+KEY_BYTES = 32
+TAG_BYTES = 16
 
 DB_SUFFIXES = (".db", ".sqlite", ".sqlite3")
 WAL_SUFFIXES = ("-wal", "-shm", "-journal")
@@ -112,6 +163,367 @@ SECRET_KEY_RE = re.compile(
 
 class BackupError(Exception):
     """A failure the caller should see as {"ok": false, "error": ...}."""
+
+    encrypted = False
+
+
+class PassphraseRequiredError(BackupError):
+    """The archive is encrypted and no passphrase was supplied."""
+
+    encrypted = True
+
+    def __init__(self):
+        super().__init__(
+            "this backup is encrypted; pass --passphrase-env VAR naming "
+            "the environment variable that holds its passphrase"
+        )
+
+
+class WrongPassphraseError(BackupError):
+    """Authentication failed: wrong passphrase, or damaged bytes."""
+
+    encrypted = True
+
+    def __init__(self):
+        super().__init__("Wrong passphrase, or the backup is damaged")
+
+
+def is_archive_name(name):
+    """True for plain and encrypted backup names; both sort by stamp."""
+    return name.startswith(ARCHIVE_PREFIX) and name.endswith(
+        (ARCHIVE_SUFFIX, ENCRYPTED_SUFFIX)
+    )
+
+
+def is_encrypted_bytes(data):
+    return data.startswith(ENVELOPE_MAGIC)
+
+
+
+# -- AES-256-GCM, pure Python -------------------------------------------------
+#
+# The standard library has no AES, and this script is standard library
+# only, so the cipher lives here. Only the encrypt direction of the AES
+# block function is needed: GCM is counter mode plus GHASH, and decrypt
+# runs the same keystream. Correctness is pinned by NIST GCM test
+# vectors in test_darrencode_backup.py and by cross-checking archives
+# against the Kotlin/JCE implementation. T-tables keep it usable on
+# megabyte archives; it is still far slower than a native cipher, which
+# is acceptable for a reference script and a backup-sized payload.
+
+
+def _gf256_mul(a, b):
+    result = 0
+    for _ in range(8):
+        if b & 1:
+            result ^= a
+        a = ((a << 1) ^ 0x1B) & 0xFF if a & 0x80 else a << 1
+        b >>= 1
+    return result
+
+
+def _build_aes_tables():
+    # S-box from the GF(2^8) inverse plus the AES affine transform, so
+    # no 256-entry table is transcribed by hand.
+    sbox = []
+    for value in range(256):
+        inverse = 0
+        if value:
+            inverse = 1
+            base = value
+            exponent = 254
+            while exponent:
+                if exponent & 1:
+                    inverse = _gf256_mul(inverse, base)
+                base = _gf256_mul(base, base)
+                exponent >>= 1
+        s = inverse
+        for shift in (1, 2, 3, 4):
+            s ^= ((inverse << shift) | (inverse >> (8 - shift))) & 0xFF
+        sbox.append((s ^ 0x63) & 0xFF)
+
+    def word(b0, b1, b2, b3):
+        return (b0 << 24) | (b1 << 16) | (b2 << 8) | b3
+
+    # One table per input row: the MixColumns coefficients that row
+    # contributes to an output column, applied to the S-box output.
+    tables = ([], [], [], [])
+    for value in range(256):
+        s = sbox[value]
+        s2 = _gf256_mul(s, 2)
+        s3 = s2 ^ s
+        tables[0].append(word(s2, s, s, s3))
+        tables[1].append(word(s3, s2, s, s))
+        tables[2].append(word(s, s3, s2, s))
+        tables[3].append(word(s, s, s3, s2))
+    return sbox, tables
+
+
+_AES_SBOX, _AES_TABLES = _build_aes_tables()
+_AES_RCON = (0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40)
+
+
+def _aes256_round_keys(key):
+    """Expand a 32 byte key into 15 rounds of 4 column words."""
+    words = [
+        int.from_bytes(key[i:i + 4], "big") for i in range(0, 32, 4)
+    ]
+    sbox = _AES_SBOX
+    for i in range(8, 60):
+        temp = words[i - 1]
+        if i % 8 == 0:
+            # RotWord, SubWord, then the round constant in the top byte.
+            temp = (
+                (sbox[(temp >> 16) & 0xFF] << 24)
+                | (sbox[(temp >> 8) & 0xFF] << 16)
+                | (sbox[temp & 0xFF] << 8)
+                | sbox[(temp >> 24) & 0xFF]
+            ) ^ (_AES_RCON[i // 8 - 1] << 24)
+        elif i % 8 == 4:
+            temp = (
+                (sbox[(temp >> 24) & 0xFF] << 24)
+                | (sbox[(temp >> 16) & 0xFF] << 16)
+                | (sbox[(temp >> 8) & 0xFF] << 8)
+                | sbox[temp & 0xFF]
+            )
+        words.append(words[i - 8] ^ temp)
+    return [words[i:i + 4] for i in range(0, 60, 4)]
+
+
+def _aes256_encrypt_block(round_keys, block):
+    t0, t1, t2, t3 = _AES_TABLES
+    state = [
+        int.from_bytes(block[i:i + 4], "big") ^ round_keys[0][i // 4]
+        for i in range(0, 16, 4)
+    ]
+    for round_index in range(1, 14):
+        keys = round_keys[round_index]
+        state = [
+            t0[(state[c] >> 24) & 0xFF]
+            ^ t1[(state[(c + 1) % 4] >> 16) & 0xFF]
+            ^ t2[(state[(c + 2) % 4] >> 8) & 0xFF]
+            ^ t3[state[(c + 3) % 4] & 0xFF]
+            ^ keys[c]
+            for c in range(4)
+        ]
+    sbox = _AES_SBOX
+    keys = round_keys[14]
+    out = bytearray()
+    for c in range(4):
+        word = (
+            (sbox[(state[c] >> 24) & 0xFF] << 24)
+            | (sbox[(state[(c + 1) % 4] >> 16) & 0xFF] << 16)
+            | (sbox[(state[(c + 2) % 4] >> 8) & 0xFF] << 8)
+            | sbox[state[(c + 3) % 4] & 0xFF]
+        ) ^ keys[c]
+        out += word.to_bytes(4, "big")
+    return bytes(out)
+
+
+_GHASH_R = 0xE1000000000000000000000000000000
+
+
+def _gf128_mul(x, y):
+    """Multiply in GHASH's field, bit-reflected, the slow clear way."""
+    result = 0
+    v = y
+    for i in range(128):
+        if (x >> (127 - i)) & 1:
+            result ^= v
+        v = (v >> 1) ^ _GHASH_R if v & 1 else v >> 1
+    return result
+
+
+class _GHash:
+    """GHASH with a byte table over the hash subkey, built per key."""
+
+    def __init__(self, subkey):
+        h = int.from_bytes(subkey, "big")
+        # tables[pos][byte] is the field product of that byte, sitting
+        # at that position in a block, with h. Multiplication is
+        # linear over GF(2), so a block product is the xor of its
+        # sixteen byte products.
+        self.tables = []
+        for pos in range(16):
+            basis = [
+                _gf128_mul(1 << (127 - (pos * 8 + bit)), h)
+                for bit in range(8)
+            ]
+            table = [0] * 256
+            for value in range(1, 256):
+                low = value & -value
+                bit = 7 - (low.bit_length() - 1)
+                table[value] = table[value ^ low] ^ basis[bit]
+            self.tables.append(table)
+
+    def _mul(self, x):
+        result = 0
+        for pos in range(16):
+            result ^= self.tables[pos][(x >> (120 - 8 * pos)) & 0xFF]
+        return result
+
+    def digest(self, aad, ciphertext):
+        y = 0
+        for data in (aad, ciphertext):
+            for offset in range(0, len(data), 16):
+                block = data[offset:offset + 16]
+                block = block + b"\x00" * (16 - len(block))
+                y = self._mul(y ^ int.from_bytes(block, "big"))
+        lengths = (len(aad) * 8).to_bytes(8, "big") + (
+            len(ciphertext) * 8
+        ).to_bytes(8, "big")
+        y = self._mul(y ^ int.from_bytes(lengths, "big"))
+        return y.to_bytes(16, "big")
+
+
+def _gcm_crypt(round_keys, nonce, data):
+    """Counter-mode keystream xor; encrypt and decrypt are the same."""
+    if not data:
+        return b""
+    prefix = nonce
+    counter = 2  # J0 is nonce || 1; the first data block uses inc32(J0).
+    keystream = bytearray()
+    while len(keystream) < len(data):
+        keystream += _aes256_encrypt_block(
+            round_keys, prefix + counter.to_bytes(4, "big")
+        )
+        counter = (counter + 1) & 0xFFFFFFFF
+    mixed = int.from_bytes(data, "big") ^ int.from_bytes(
+        keystream[:len(data)], "big"
+    )
+    return mixed.to_bytes(len(data), "big")
+
+
+def aes256_gcm_encrypt(key, nonce, plaintext, aad):
+    """Returns ciphertext with the 16 byte tag appended, as JCE does."""
+    round_keys = _aes256_round_keys(key)
+    ciphertext = _gcm_crypt(round_keys, nonce, plaintext)
+    subkey = _aes256_encrypt_block(round_keys, b"\x00" * 16)
+    s = _GHash(subkey).digest(aad, ciphertext)
+    tag_mask = _aes256_encrypt_block(round_keys, nonce + b"\x00\x00\x00\x01")
+    tag = bytes(a ^ b for a, b in zip(s, tag_mask))
+    return ciphertext + tag
+
+
+def aes256_gcm_decrypt(key, nonce, ciphertext_and_tag, aad):
+    """Verifies the tag before returning any plaintext."""
+    if len(ciphertext_and_tag) < TAG_BYTES:
+        raise WrongPassphraseError()
+    ciphertext = ciphertext_and_tag[:-TAG_BYTES]
+    tag = ciphertext_and_tag[-TAG_BYTES:]
+    round_keys = _aes256_round_keys(key)
+    subkey = _aes256_encrypt_block(round_keys, b"\x00" * 16)
+    s = _GHash(subkey).digest(aad, ciphertext)
+    tag_mask = _aes256_encrypt_block(round_keys, nonce + b"\x00\x00\x00\x01")
+    expected = bytes(a ^ b for a, b in zip(s, tag_mask))
+    if not hmac.compare_digest(expected, tag):
+        raise WrongPassphraseError()
+    return _gcm_crypt(round_keys, nonce, ciphertext)
+
+
+# -- Passphrase envelope ------------------------------------------------------
+
+
+def _derive_key(passphrase, salt, iterations):
+    """PBKDF2-HMAC-SHA256 over the UTF-8 passphrase, 32 byte key.
+
+    Returns a bytearray so the caller can wipe it after use. The
+    passphrase string itself is immutable in Python and cannot be
+    wiped; it is never logged or written anywhere.
+    """
+    return bytearray(
+        hashlib.pbkdf2_hmac(
+            "sha256", passphrase.encode("utf-8"), salt, iterations, KEY_BYTES
+        )
+    )
+
+
+def _wipe(buffer):
+    for i in range(len(buffer)):
+        buffer[i] = 0
+
+
+def encrypt_archive_bytes(plain, passphrase):
+    """Wrap .tar.gz bytes in the DCBKENC1 envelope."""
+    if not passphrase:
+        raise BackupError("a passphrase is required to encrypt a backup")
+    salt = os.urandom(SALT_BYTES)
+    nonce = os.urandom(NONCE_BYTES)
+    header = {
+        "version": ENVELOPE_VERSION,
+        "kdf": KDF_NAME,
+        "iterations": KDF_ITERATIONS,
+        "salt": base64.b64encode(salt).decode("ascii"),
+        "nonce": base64.b64encode(nonce).decode("ascii"),
+        "cipher": CIPHER_NAME,
+    }
+    aad = ENVELOPE_MAGIC + json.dumps(
+        header, separators=(",", ":")
+    ).encode("utf-8") + b"\n"
+    key = _derive_key(passphrase, salt, KDF_ITERATIONS)
+    try:
+        ciphertext = aes256_gcm_encrypt(bytes(key), nonce, plain, aad)
+    finally:
+        _wipe(key)
+    return aad + ciphertext
+
+
+def decrypt_archive_bytes(data, passphrase):
+    """Unwrap a DCBKENC1 envelope back to .tar.gz bytes."""
+    if not is_encrypted_bytes(data):
+        raise BackupError("this file is not an encrypted DarrenCode backup")
+    if not passphrase:
+        raise PassphraseRequiredError()
+    header_end = data.find(b"\n", len(ENVELOPE_MAGIC))
+    if header_end < 0:
+        raise WrongPassphraseError()
+    aad = data[:header_end + 1]
+    try:
+        header = json.loads(
+            data[len(ENVELOPE_MAGIC):header_end].decode("utf-8")
+        )
+        salt = base64.b64decode(header["salt"], validate=True)
+        nonce = base64.b64decode(header["nonce"], validate=True)
+        iterations = header["iterations"]
+        valid = (
+            header["version"] == ENVELOPE_VERSION
+            and header["kdf"] == KDF_NAME
+            and header["cipher"] == CIPHER_NAME
+            and isinstance(iterations, int)
+            and KDF_MIN_ITERATIONS <= iterations <= KDF_MAX_ITERATIONS
+            and len(salt) == SALT_BYTES
+            and len(nonce) == NONCE_BYTES
+        )
+    except (ValueError, KeyError, TypeError):
+        raise WrongPassphraseError()
+    if not valid:
+        raise WrongPassphraseError()
+    key = _derive_key(passphrase, salt, iterations)
+    try:
+        return aes256_gcm_decrypt(
+            bytes(key), nonce, data[header_end + 1:], aad
+        )
+    finally:
+        _wipe(key)
+
+
+def passphrase_from_env(args):
+    """The passphrase named by --passphrase-env, or None.
+
+    The value comes from the environment, never argv. Naming a
+    variable that is unset or empty is an error, not a silent plain
+    archive or a silent skip of decryption.
+    """
+    name = getattr(args, "passphrase_env", None)
+    if not name:
+        return None
+    value = os.environ.get(name)
+    if not value:
+        raise BackupError(
+            "environment variable %s is unset or empty; it must hold "
+            "the backup passphrase" % name
+        )
+    return value
 
 
 def utc_now():
@@ -387,11 +799,17 @@ def cmd_create(args):
     home = os.path.abspath(args.home)
     if not os.path.isdir(home):
         raise BackupError("home directory not found: %s" % args.home)
+    passphrase = passphrase_from_env(args)
     created = utc_now()
     out = args.out
     if os.path.isdir(out) or out.endswith(os.sep):
         stamp = created.strftime("%Y%m%d-%H%M%S")
-        out = os.path.join(out, "darrencode-backup-%s.tar.gz" % stamp)
+        suffix = ENCRYPTED_SUFFIX if passphrase else ARCHIVE_SUFFIX
+        out = os.path.join(out, "%s%s%s" % (ARCHIVE_PREFIX, stamp, suffix))
+    elif passphrase and not out.endswith(".enc"):
+        # The name must say the archive is encrypted, even when the
+        # caller picked the file name.
+        out = out + ".enc"
     out = os.path.abspath(out)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 
@@ -415,9 +833,13 @@ def cmd_create(args):
             "extensions": extensions,
             "scrubbedSecretKeys": sum(item["count"] for item in scrubbed),
             "scrubbed": scrubbed,
-            # Reserved for the optional passphrase encryption follow-up.
-            # Archives are plain .tar.gz today; see docs/BACKUP_RESTORE.md.
-            "encryption": {"enabled": False, "reserved": "passphrase"},
+            # Inside the envelope when encrypted, so it is only
+            # readable with the passphrase, like everything else.
+            "encryption": (
+                {"enabled": True, "cipher": CIPHER_NAME, "kdf": KDF_NAME}
+                if passphrase
+                else {"enabled": False}
+            ),
         }
         with open(os.path.join(staged, MANIFEST_NAME), "w", encoding="utf-8") as handle:
             json.dump(manifest, handle, indent=2, sort_keys=True)
@@ -436,6 +858,11 @@ def cmd_create(args):
                     archive.add(
                         os.path.join(staged, record["path"]), arcname=record["path"]
                     )
+            if passphrase:
+                with open(tmp_out, "rb") as handle:
+                    plain = handle.read()
+                with open(tmp_out, "wb") as handle:
+                    handle.write(encrypt_archive_bytes(plain, passphrase))
             os.replace(tmp_out, out)
         except BaseException:
             if os.path.exists(tmp_out):
@@ -444,6 +871,7 @@ def cmd_create(args):
     return {
         "ok": True,
         "archive": out,
+        "encrypted": bool(passphrase),
         "bytes": os.path.getsize(out),
         "files": len(records),
         "createdAt": manifest["createdAt"],
@@ -481,7 +909,7 @@ def safe_members(archive):
     return members
 
 
-def read_and_verify(archive_path, staged):
+def read_and_verify(archive_path, staged, passphrase=None):
     """Extract into staged, then verify manifest and checksums there.
 
     Returns the manifest. Raises BackupError on any corruption. A schema
@@ -490,8 +918,20 @@ def read_and_verify(archive_path, staged):
     """
     if not os.path.isfile(archive_path):
         raise BackupError("archive not found: %s" % archive_path)
+    with open(archive_path, "rb") as handle:
+        head = handle.read(len(ENVELOPE_MAGIC))
+    encrypted = is_encrypted_bytes(head)
+    if encrypted and not passphrase:
+        raise PassphraseRequiredError()
     try:
-        with tarfile.open(archive_path, "r:gz") as archive:
+        if encrypted:
+            with open(archive_path, "rb") as handle:
+                plain = decrypt_archive_bytes(handle.read(), passphrase)
+            source = io.BytesIO(plain)
+            archive = tarfile.open(fileobj=source, mode="r:gz")
+        else:
+            archive = tarfile.open(archive_path, "r:gz")
+        with archive:
             members = safe_members(archive)
             archive.extractall(staged, members=members, filter="data")
     except BackupError:
@@ -571,13 +1011,17 @@ def inspect_summary(archive_path, manifest, app_schema):
         "extensionNames": extensions,
         "scrubbedSecretKeys": manifest.get("scrubbedSecretKeys", 0),
         "encryption": manifest.get("encryption", {"enabled": False}),
+        "encrypted": bool(
+            (manifest.get("encryption") or {}).get("enabled")
+        ),
         "newerSchema": manifest["schemaVersion"] > app_schema,
     }
 
 
 def cmd_inspect(args):
+    passphrase = passphrase_from_env(args)
     with tempfile.TemporaryDirectory(prefix="darrencode-inspect-") as staged:
-        manifest = read_and_verify(args.archive, staged)
+        manifest = read_and_verify(args.archive, staged, passphrase)
     return inspect_summary(args.archive, manifest, args.app_schema)
 
 
@@ -587,9 +1031,10 @@ def cmd_restore(args):
     os.makedirs(parent, exist_ok=True)
     # Stage beside the home so applying is a same-filesystem rename and a
     # failure before the apply leaves the home untouched.
+    passphrase = passphrase_from_env(args)
     staged = tempfile.mkdtemp(prefix=".darrencode-restore-", dir=parent)
     try:
-        manifest = read_and_verify(args.archive, staged)
+        manifest = read_and_verify(args.archive, staged, passphrase)
         schema = manifest["schemaVersion"]
         if schema > SCHEMA_VERSION and not args.force_schema:
             raise BackupError(
@@ -736,7 +1181,7 @@ def backup_files(directory):
     found = []
     for name in os.listdir(directory):
         path = os.path.join(directory, name)
-        if fnmatch.fnmatchcase(name, ARCHIVE_GLOB) and os.path.isfile(path):
+        if is_archive_name(name) and os.path.isfile(path):
             found.append(path)
     found.sort(key=lambda p: (os.path.getmtime(p), os.path.basename(p)), reverse=True)
     return found
@@ -751,7 +1196,12 @@ def cmd_list(args):
             results.append(inspect_summary(path, manifest, SCHEMA_VERSION))
         except BackupError as exc:
             results.append(
-                {"ok": False, "archive": os.path.abspath(path), "error": str(exc)}
+                {
+                    "ok": False,
+                    "archive": os.path.abspath(path),
+                    "encrypted": bool(getattr(exc, "encrypted", False)),
+                    "error": str(exc),
+                }
             )
     return results
 
@@ -792,11 +1242,19 @@ def build_parser():
     p_create.add_argument("--home", required=True)
     p_create.add_argument("--out", required=True, help="archive file, or a directory")
     p_create.add_argument("--app-version", default="unknown")
+    p_create.add_argument(
+        "--passphrase-env", metavar="VAR",
+        help="encrypt with the passphrase held in environment variable VAR",
+    )
     p_create.set_defaults(func=cmd_create)
 
     p_inspect = sub.add_parser("inspect", help="verify an archive and summarise it")
     p_inspect.add_argument("--archive", required=True)
     p_inspect.add_argument("--app-schema", type=int, default=SCHEMA_VERSION)
+    p_inspect.add_argument(
+        "--passphrase-env", metavar="VAR",
+        help="passphrase for an encrypted archive, from environment variable VAR",
+    )
     p_inspect.set_defaults(func=cmd_inspect)
 
     p_restore = sub.add_parser("restore", help="restore an archive into a home")
@@ -808,6 +1266,10 @@ def build_parser():
                            help="allow a backup schema newer than supported")
     p_restore.add_argument("--dry-run", action="store_true",
                            help="print the plan and write nothing")
+    p_restore.add_argument(
+        "--passphrase-env", metavar="VAR",
+        help="passphrase for an encrypted archive, from environment variable VAR",
+    )
     p_restore.set_defaults(func=cmd_restore)
 
     p_list = sub.add_parser("list", help="list backups in a directory, newest first")
@@ -827,7 +1289,10 @@ def main(argv=None):
     try:
         result = args.func(args)
     except BackupError as exc:
-        print(json.dumps({"ok": False, "error": str(exc)}))
+        payload = {"ok": False, "error": str(exc)}
+        if getattr(exc, "encrypted", False):
+            payload["encrypted"] = True
+        print(json.dumps(payload))
         return 1
     except OSError as exc:
         print(json.dumps({"ok": False, "error": str(exc)}))

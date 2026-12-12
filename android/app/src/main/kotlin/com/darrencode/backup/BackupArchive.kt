@@ -8,8 +8,16 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.nio.ByteBuffer
+import java.nio.CharBuffer
 import java.nio.file.Files
 import java.security.MessageDigest
+import java.security.SecureRandom
+import java.util.Base64
+import javax.crypto.Cipher
+import javax.crypto.Mac
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -39,6 +47,18 @@ import java.util.zip.GZIPOutputStream
  * not justify a new dependency for a 512 byte header format. The reader
  * also understands GNU long names (`L`) and pax path records (`x`), so an
  * archive written by a desktop tar can be inspected here.
+ *
+ * With a passphrase, the whole `.tar.gz` is wrapped in the DCBKENC1
+ * envelope and the file name gains a `.enc` suffix: a magic line, one
+ * JSON header line, then AES-256-GCM ciphertext with the tag appended.
+ * The magic and header line exactly as written are the GCM additional
+ * authenticated data, so editing any header field fails authentication
+ * just like editing the ciphertext. The manifest schema stays 1; the
+ * envelope is an outer layer with its own version, older builds see a
+ * `.enc` name they cannot read, and this build still reads plain
+ * archives. The Python reference in
+ * `extensions/styx-stack/scripts/darrencode_backup.py` implements the
+ * identical envelope, and archives cross between the two.
  */
 object BackupArchive {
 
@@ -50,6 +70,31 @@ object BackupArchive {
     /** Archive file name prefix; the timestamp after it sorts chronologically. */
     const val ARCHIVE_PREFIX = "darrencode-backup-"
     const val ARCHIVE_SUFFIX = ".tar.gz"
+    const val ENCRYPTED_SUFFIX = ".tar.gz.enc"
+
+    // The passphrase envelope, version 1. The KDF is PBKDF2-HMAC-SHA256
+    // at the OWASP recommended 600,000 iterations. Argon2id would be
+    // the first choice on a desktop, but it has no platform API on
+    // Android and no Python standard library implementation, while
+    // PBKDF2-HMAC-SHA256 exists identically in the JCE and in hashlib.
+    // That keeps the Kotlin and Python formats byte compatible, which
+    // matters more here than the KDF ranking.
+    const val ENVELOPE_VERSION = 1
+    const val KDF_NAME = "PBKDF2-HMAC-SHA256"
+    const val CIPHER_NAME = "AES-256-GCM"
+    const val KDF_ITERATIONS = 600_000
+
+    // Bounds accepted on read. The floor stops a header edited down to
+    // a trivial work factor (the AAD would catch it anyway); the
+    // ceiling stops a crafted header from making inspect burn minutes
+    // of CPU before authentication can fail.
+    private const val KDF_MIN_ITERATIONS = 100_000
+    private const val KDF_MAX_ITERATIONS = 2_000_000
+    private const val SALT_BYTES = 16
+    private const val NONCE_BYTES = 12
+    private const val KEY_BYTES = 32
+    private const val TAG_BITS = 128
+    private val ENVELOPE_MAGIC = "DCBKENC1\n".toByteArray(Charsets.UTF_8)
 
     /** One file larger than this is skipped and named in the manifest. */
     const val MAX_FILE_BYTES = 64L * 1024 * 1024
@@ -57,7 +102,23 @@ object BackupArchive {
     /** The whole archive is held in memory; this bounds that. */
     const val MAX_TOTAL_BYTES = 128L * 1024 * 1024
 
-    class BackupException(message: String) : IOException(message)
+    open class BackupException(message: String) : IOException(message)
+
+    /**
+     * The archive is encrypted and no passphrase was supplied. Distinct
+     * so the UI can ask for one instead of reporting damage.
+     */
+    class PassphraseRequiredException : BackupException(
+        "This backup is encrypted. Enter its passphrase to continue."
+    )
+
+    /**
+     * Authentication failed. Wrong passphrase and damaged bytes are the
+     * same event to AES-GCM, so they share one plain message.
+     */
+    class WrongPassphraseException : BackupException(
+        "Wrong passphrase, or the backup is damaged"
+    )
 
     /** One file inside the archive, as the manifest records it. */
     data class ManifestFile(
@@ -79,6 +140,8 @@ object BackupArchive {
         val extensions: List<String>,
         val skipped: List<Skipped>,
         val scrubbedKeys: Int,
+        /** True when the archive travelled inside the passphrase envelope. */
+        val encrypted: Boolean = false,
     )
 
     /**
@@ -196,7 +259,13 @@ object BackupArchive {
      * [createdAtMillis] is a parameter rather than a clock read so tests
      * (and the archive file name) can pin it.
      */
-    fun create(home: File, appVersion: String, createdAtMillis: Long, out: OutputStream): Manifest {
+    fun create(
+        home: File,
+        appVersion: String,
+        createdAtMillis: Long,
+        out: OutputStream,
+        passphrase: CharArray? = null,
+    ): Manifest {
         val collected = collect(home)
         val files = collected.bytes.keys.sorted().map { path ->
             val bytes = collected.bytes.getValue(path)
@@ -216,8 +285,12 @@ object BackupArchive {
             extensions = collected.extensions,
             skipped = collected.skipped,
             scrubbedKeys = collected.scrubbedKeys,
+            encrypted = passphrase != null,
         )
-        GZIPOutputStream(out).use { gzip ->
+        // Encryption wraps the finished .tar.gz whole, so that path
+        // buffers it; the plain path still streams to the caller.
+        val sink: OutputStream = if (passphrase != null) ByteArrayOutputStream() else out
+        GZIPOutputStream(sink).use { gzip ->
             writeTarEntry(gzip, MANIFEST_NAME, manifestToJson(manifest).toByteArray(Charsets.UTF_8), createdAtMillis)
             for (file in files) {
                 writeTarEntry(gzip, file.path, collected.bytes.getValue(file.path), file.mtimeMillis)
@@ -225,13 +298,30 @@ object BackupArchive {
             // Two zero blocks end a tar.
             gzip.write(ByteArray(1024))
         }
+        if (passphrase != null) {
+            out.write(encryptEnvelope((sink as ByteArrayOutputStream).toByteArray(), passphrase))
+        }
         return manifest
     }
 
-    /** [create] into memory, for callers that then hand bytes to SAF or Drive. */
-    fun createBytes(home: File, appVersion: String, createdAtMillis: Long): Pair<Manifest, ByteArray> {
+    /**
+     * [create] into memory, for callers that then hand bytes to SAF or
+     * Drive. A non-null [passphrase] wraps the archive in the
+     * passphrase envelope; the caller names the file with
+     * [ENCRYPTED_SUFFIX]. The passphrase is used and dropped, never
+     * logged or stored, and the caller's array is left untouched.
+     */
+    fun createBytes(
+        home: File,
+        appVersion: String,
+        createdAtMillis: Long,
+        passphrase: CharArray? = null,
+    ): Pair<Manifest, ByteArray> {
+        if (passphrase != null && passphrase.isEmpty()) {
+            throw BackupException("Enter a passphrase, or turn encryption off")
+        }
         val buffer = ByteArrayOutputStream()
-        val manifest = create(home, appVersion, createdAtMillis, buffer)
+        val manifest = create(home, appVersion, createdAtMillis, buffer, passphrase)
         return manifest to buffer.toByteArray()
     }
 
@@ -393,8 +483,13 @@ object BackupArchive {
      * problem in plain words. A file that is not a gzipped tar with a
      * manifest at all throws [BackupException].
      */
-    fun inspect(input: InputStream): Inspection {
-        val raw = readTar(input)
+    fun inspect(input: InputStream, passphrase: CharArray? = null): Inspection {
+        val bytes = input.readBytes()
+        val plain = when {
+            isEncrypted(bytes) -> decryptEnvelope(bytes, passphrase)
+            else -> bytes
+        }
+        val raw = readTar(ByteArrayInputStream(plain))
         val manifestBytes = raw[MANIFEST_NAME]
             ?: throw BackupException("This file has no backup manifest in it")
         val manifest = manifestFromJson(manifestBytes.toString(Charsets.UTF_8))
@@ -437,7 +532,19 @@ object BackupArchive {
         return Inspection(manifest, entries, problems)
     }
 
-    fun inspectBytes(bytes: ByteArray): Inspection = inspect(ByteArrayInputStream(bytes))
+    /**
+     * [inspect] over bytes already in memory. An encrypted archive
+     * without a passphrase throws [PassphraseRequiredException]; a
+     * wrong passphrase or damaged envelope throws
+     * [WrongPassphraseException]. A plain archive ignores [passphrase].
+     */
+    fun inspectBytes(bytes: ByteArray, passphrase: CharArray? = null): Inspection =
+        inspect(ByteArrayInputStream(bytes), passphrase)
+
+    /** True when [bytes] carry the passphrase envelope magic. */
+    fun isEncrypted(bytes: ByteArray): Boolean =
+        bytes.size >= ENVELOPE_MAGIC.size &&
+            ENVELOPE_MAGIC.indices.all { bytes[it] == ENVELOPE_MAGIC[it] }
 
     // -- Restore ------------------------------------------------------------------
 
@@ -560,14 +667,19 @@ object BackupArchive {
 
     // -- Naming and pruning -------------------------------------------------------
 
-    /** `darrencode-backup-20261213-093015.tar.gz`, local time, sortable. */
-    fun archiveName(createdAtMillis: Long): String {
+    /**
+     * `darrencode-backup-20261213-093015.tar.gz`, local time, sortable.
+     * Encrypted archives append `.enc`; the timestamp still leads, so
+     * plain and encrypted names sort together chronologically.
+     */
+    fun archiveName(createdAtMillis: Long, encrypted: Boolean = false): String {
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date(createdAtMillis))
-        return "$ARCHIVE_PREFIX$stamp$ARCHIVE_SUFFIX"
+        return "$ARCHIVE_PREFIX$stamp${if (encrypted) ENCRYPTED_SUFFIX else ARCHIVE_SUFFIX}"
     }
 
     fun isArchiveName(name: String): Boolean =
-        name.startsWith(ARCHIVE_PREFIX) && name.endsWith(ARCHIVE_SUFFIX)
+        name.startsWith(ARCHIVE_PREFIX) &&
+            (name.endsWith(ENCRYPTED_SUFFIX) || name.endsWith(ARCHIVE_SUFFIX))
 
     /**
      * Which of [names] to delete so the newest [keep] backups remain.
@@ -655,11 +767,14 @@ object BackupArchive {
             skipped.put(item)
         }
         root.put("skipped", skipped)
-        // Reserved for the optional passphrase encryption follow-up, as in
-        // the reference format. Archives are plain .tar.gz today.
+        // Inside the envelope when encrypted, so it is only readable
+        // with the passphrase, like everything else.
         val encryption = JSONObject()
-        encryption.put("enabled", false)
-        encryption.put("reserved", "passphrase")
+        encryption.put("enabled", manifest.encrypted)
+        if (manifest.encrypted) {
+            encryption.put("cipher", CIPHER_NAME)
+            encryption.put("kdf", KDF_NAME)
+        }
         root.put("encryption", encryption)
         return root.toString(2)
     }
@@ -702,7 +817,133 @@ object BackupArchive {
             extensions = stringList("extensions"),
             skipped = skipped,
             scrubbedKeys = root.optInt("scrubbedSecretKeys", root.optInt("scrubbedKeys", 0)),
+            encrypted = root.optJSONObject("encryption")?.optBoolean("enabled", false) ?: false,
         )
+    }
+
+    // -- Passphrase envelope ----------------------------------------------------
+
+    private fun encryptEnvelope(plain: ByteArray, passphrase: CharArray): ByteArray {
+        val random = SecureRandom()
+        val salt = ByteArray(SALT_BYTES).also { random.nextBytes(it) }
+        val nonce = ByteArray(NONCE_BYTES).also { random.nextBytes(it) }
+        // Built by hand so the header bytes are exact and identical in
+        // shape to the Python reference; they are authenticated as AAD.
+        val header = "{\"version\":$ENVELOPE_VERSION,\"kdf\":\"$KDF_NAME\"," +
+            "\"iterations\":$KDF_ITERATIONS," +
+            "\"salt\":\"${Base64.getEncoder().encodeToString(salt)}\"," +
+            "\"nonce\":\"${Base64.getEncoder().encodeToString(nonce)}\"," +
+            "\"cipher\":\"$CIPHER_NAME\"}"
+        val aad = ENVELOPE_MAGIC + header.toByteArray(Charsets.UTF_8) + '\n'.code.toByte()
+        val key = deriveKey(passphrase, salt, KDF_ITERATIONS)
+        try {
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(
+                Cipher.ENCRYPT_MODE,
+                SecretKeySpec(key, "AES"),
+                GCMParameterSpec(TAG_BITS, nonce),
+            )
+            cipher.updateAAD(aad)
+            // JCE appends the GCM tag to the ciphertext, as the format says.
+            return aad + cipher.doFinal(plain)
+        } finally {
+            key.fill(0)
+        }
+    }
+
+    private fun decryptEnvelope(bytes: ByteArray, passphrase: CharArray?): ByteArray {
+        if (passphrase == null || passphrase.isEmpty()) {
+            throw PassphraseRequiredException()
+        }
+        var headerEnd = -1
+        for (i in ENVELOPE_MAGIC.size until bytes.size) {
+            if (bytes[i] == '\n'.code.toByte()) {
+                headerEnd = i
+                break
+            }
+        }
+        if (headerEnd < 0) throw WrongPassphraseException()
+        val aad = bytes.copyOfRange(0, headerEnd + 1)
+        val header = try {
+            JSONObject(
+                bytes.copyOfRange(ENVELOPE_MAGIC.size, headerEnd).toString(Charsets.UTF_8)
+            )
+        } catch (e: Exception) {
+            throw WrongPassphraseException()
+        }
+        val salt: ByteArray
+        val nonce: ByteArray
+        val iterations: Int
+        try {
+            salt = Base64.getDecoder().decode(header.getString("salt"))
+            nonce = Base64.getDecoder().decode(header.getString("nonce"))
+            iterations = header.getInt("iterations")
+        } catch (e: Exception) {
+            throw WrongPassphraseException()
+        }
+        val valid = header.optInt("version", -1) == ENVELOPE_VERSION &&
+            header.optString("kdf") == KDF_NAME &&
+            header.optString("cipher") == CIPHER_NAME &&
+            iterations in KDF_MIN_ITERATIONS..KDF_MAX_ITERATIONS &&
+            salt.size == SALT_BYTES &&
+            nonce.size == NONCE_BYTES
+        if (!valid) throw WrongPassphraseException()
+        val key = deriveKey(passphrase, salt, iterations)
+        try {
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(
+                Cipher.DECRYPT_MODE,
+                SecretKeySpec(key, "AES"),
+                GCMParameterSpec(TAG_BITS, nonce),
+            )
+            cipher.updateAAD(aad)
+            return cipher.doFinal(bytes, headerEnd + 1, bytes.size - headerEnd - 1)
+        } catch (e: Exception) {
+            // AEADBadTagException for a wrong passphrase or any tamper,
+            // header included, because the header is the AAD.
+            throw WrongPassphraseException()
+        } finally {
+            key.fill(0)
+        }
+    }
+
+    /**
+     * PBKDF2-HMAC-SHA256 over the UTF-8 passphrase, one 32 byte block.
+     *
+     * Written out over [Mac] instead of SecretKeyFactory with
+     * PBEKeySpec on purpose: how PBEKeySpec turns chars into bytes is
+     * provider defined, and the envelope must derive the identical key
+     * on Android, on the JVM, and in Python hashlib. UTF-8 here is the
+     * contract. The caller wipes the returned key bytes after use.
+     */
+    internal fun deriveKey(passphrase: CharArray, salt: ByteArray, iterations: Int): ByteArray {
+        val passwordBytes = utf8Bytes(passphrase)
+        try {
+            val mac = Mac.getInstance("HmacSHA256")
+            mac.init(SecretKeySpec(passwordBytes, "HmacSHA256"))
+            // U1 = PRF(password, salt || INT32_BE(1)); the key is one
+            // block because 32 bytes is the SHA-256 output size.
+            mac.update(salt)
+            var u = mac.doFinal(byteArrayOf(0, 0, 0, 1))
+            val key = u.copyOf()
+            repeat(iterations - 1) {
+                u = mac.doFinal(u)
+                for (i in key.indices) key[i] = (key[i].toInt() xor u[i].toInt()).toByte()
+            }
+            u.fill(0)
+            return key
+        } finally {
+            passwordBytes.fill(0)
+        }
+    }
+
+    /** UTF-8 encoding of [chars] without an intermediate String. */
+    private fun utf8Bytes(chars: CharArray): ByteArray {
+        val buffer: ByteBuffer = Charsets.UTF_8.newEncoder().encode(CharBuffer.wrap(chars))
+        val bytes = ByteArray(buffer.remaining())
+        buffer.get(bytes)
+        if (buffer.hasArray()) buffer.array().fill(0)
+        return bytes
     }
 
     // -- ustar tar --------------------------------------------------------------------

@@ -20,15 +20,14 @@ import java.util.concurrent.TimeUnit
  * folder to Open Recent, and a backup folder is not a workspace. The
  * persistable grant itself is taken the same way.
  *
- * Cloud: the existing Python Drive scripts from the bundled StyxRoom
- * extension (`drive_sync.py`, signed in by `drive_auth.py`). There is no
- * native Drive auth in this app and this class does not invent one. It
- * runs the script with the bundled interpreter (`libpython.so` in the
- * native library directory, the one directory this app may exec from),
- * pointing it at the separate "DarrenCode Backups" folder so app backups
- * never mix with the StyxRoom "DarrenCode SuperHive" folder. When the
- * script, the interpreter or the sign-in is missing, the result says so
- * in plain words instead of failing silently.
+ * Cloud: Google Drive, signed in natively from the Backup screen
+ * ([DriveAuth], loopback PKCE reusing the bundled OAuth client). The
+ * upload and download still run through the bundled `drive_sync.py`
+ * with the bundled interpreter, pointing at the separate
+ * "DarrenCode Backups" folder so app backups never mix with the
+ * StyxRoom "DarrenCode SuperHive" folder. When the script, the
+ * interpreter or the sign-in is missing, the result says so in plain
+ * words instead of failing silently.
  *
  * Every function here does disk or network work; call from a background
  * thread.
@@ -79,15 +78,24 @@ object BackupManager {
      * A destination that fails does not stop the other, and the outcome
      * names both halves honestly.
      */
-    fun backupNow(context: Context): BackupOutcome {
+    fun backupNow(context: Context, passphrase: CharArray? = null): BackupOutcome {
         val settings = BackupSettings(context)
         val now = System.currentTimeMillis()
+        if (settings.encryptionEnabled && passphrase == null) {
+            // The passphrase is never stored, so nobody can encrypt on
+            // the user's behalf. Refusing beats silently writing a
+            // plain archive the user believes is encrypted.
+            val problem = "Encrypted backup needs your passphrase. Open Backup and tap Back up now."
+            settings.recordProblem(problem)
+            return BackupOutcome(false, emptyList(), 0, 0, listOf(problem))
+        }
         val (manifest, bytes) = try {
-            BackupArchive.createBytes(homeDir(context), BuildConfig.VERSION_NAME, now)
+            BackupArchive.createBytes(homeDir(context), BuildConfig.VERSION_NAME, now, passphrase)
         } catch (e: IOException) {
+            settings.recordProblem(e.message ?: "Backup failed")
             return BackupOutcome(false, emptyList(), 0, 0, listOf(e.message ?: "Backup failed"))
         }
-        val name = BackupArchive.archiveName(now)
+        val name = BackupArchive.archiveName(now) + if (passphrase != null) ".enc" else ""
         val where = mutableListOf<String>()
         val problems = mutableListOf<String>()
 
@@ -111,21 +119,27 @@ object BackupManager {
         if (where.isNotEmpty()) {
             settings.recordBackup(now, where.joinToString(" and "), manifest.files.size, bytes.size.toLong())
         }
+        if (problems.isNotEmpty()) {
+            settings.recordProblem(problems.joinToString(" "))
+        }
         Logger.i(TAG, "Backup finished: ${where.size} destination(s), ${problems.size} problem(s)")
         return BackupOutcome(where.isNotEmpty(), where, manifest.files.size, bytes.size.toLong(), problems)
     }
 
     /**
-     * The check-on-launch schedule. Called from SplashActivity after setup;
-     * returns at once and does any due backup on a daemon thread so launch
-     * never waits on it. This is the whole scheduling mechanism: the app
-     * has no WorkManager and no exact-alarm job for backups, so "daily"
-     * honestly means the first launch after a day has passed.
+     * The check-on-launch fallback. Background scheduling runs through
+     * WorkManager (BackupScheduler); this stays for the case where the
+     * system defers background work past its due time. Called from
+     * SplashActivity after setup; returns at once and does any due
+     * backup on a daemon thread so launch never waits on it.
      */
     fun maybeBackupOnLaunch(context: Context) {
         val appContext = context.applicationContext
         val settings = BackupSettings(appContext)
         if (settings.schedule == BackupSchedule.MANUAL) return
+        // Encrypted backups need the passphrase typed by hand; a launch
+        // check cannot supply it and must not record a problem each time.
+        if (settings.encryptionEnabled) return
         // Nothing to back up to yet: no folder picked and Drive not signed
         // in. Staying quiet beats an error on every launch; the Backup
         // screen shows the state.
@@ -249,9 +263,18 @@ object BackupManager {
             ?: throw IOException("The backup file could not be opened")
 
     /** The newest local backup, inspected, for the restore offer. Null when none. */
-    fun inspectNewestLocalBackup(context: Context): BackupArchive.Inspection? {
+    fun inspectNewestLocalBackup(
+        context: Context,
+        passphrase: CharArray? = null,
+    ): BackupArchive.Inspection? {
+        val bytes = newestLocalBackupBytes(context) ?: return null
+        return BackupArchive.inspectBytes(bytes, passphrase)
+    }
+
+    /** Raw bytes of the newest local backup, so the UI can ask for a passphrase first. */
+    fun newestLocalBackupBytes(context: Context): ByteArray? {
         val newest = findLocalBackups(context).firstOrNull() ?: return null
-        return BackupArchive.inspectBytes(readLocalBackup(context, newest))
+        return readLocalBackup(context, newest)
     }
 
     private fun queryDisplayName(context: Context, treeUri: Uri): String? {
@@ -312,7 +335,7 @@ object BackupManager {
 
     /** Downloads the newest Drive backup and returns its bytes. */
     fun downloadNewestFromDrive(context: Context): ByteArray {
-        val temp = File(context.cacheDir, "darrencode-backup-restore.tar.gz")
+        val temp = File(context.cacheDir, "darrencode-backup-restore.bin")
         try {
             runDriveScript(context, listOf("download", "--out", temp.absolutePath))
             if (!temp.isFile) throw IOException("Drive returned no backup")

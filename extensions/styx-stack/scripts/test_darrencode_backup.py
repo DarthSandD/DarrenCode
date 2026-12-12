@@ -18,6 +18,9 @@ import unittest
 
 SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "darrencode_backup.py")
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import darrencode_backup as backup  # noqa: E402
+
 
 def write(path, content):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -88,11 +91,14 @@ class BackupTest(unittest.TestCase):
             json.dumps({"destination": "both", "keep": 5}),
         )
 
-    def run_cli(self, *argv):
+    def run_cli(self, *argv, **kwargs):
+        env = dict(os.environ)
+        env.update(kwargs.get("env") or {})
         proc = subprocess.run(
             [sys.executable, SCRIPT] + list(argv),
             capture_output=True,
             text=True,
+            env=env,
         )
         try:
             payload = json.loads(proc.stdout)
@@ -434,6 +440,282 @@ class BackupTest(unittest.TestCase):
         conn.close()
         self.assertEqual(rows, [("from the database",)])
 
+
+
+class AesGcmVectorTest(unittest.TestCase):
+    """The pure-Python AES-256-GCM against published NIST vectors."""
+
+    def test_zero_key_and_nonce(self):
+        # NIST GCM test vectors, 256 bit key, 96 bit IV, no AAD.
+        tag_only = backup.aes256_gcm_encrypt(bytes(32), bytes(12), b"", b"")
+        self.assertEqual(
+            tag_only.hex(), "530f8afbc74536b9a963b4f1c4cb738b"
+        )
+        sealed = backup.aes256_gcm_encrypt(bytes(32), bytes(12), bytes(16), b"")
+        self.assertEqual(
+            sealed.hex(),
+            "cea7403d4d606b6e074ec5d3baf39d18"
+            "d0d1c8a799996bf0265b98b5d48ab919",
+        )
+        self.assertEqual(
+            backup.aes256_gcm_decrypt(bytes(32), bytes(12), sealed, b""),
+            bytes(16),
+        )
+
+    def test_vector_with_aad_and_partial_block(self):
+        # McGrew and Viega GCM test case with a 256 bit key, AAD, and a
+        # plaintext that is not a whole number of blocks.
+        key = bytes.fromhex(
+            "feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308"
+        )
+        nonce = bytes.fromhex("cafebabefacedbaddecaf888")
+        plaintext = bytes.fromhex(
+            "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a72"
+            "1c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39"
+        )
+        aad = bytes.fromhex("feedfacedeadbeeffeedfacedeadbeefabaddad2")
+        sealed = backup.aes256_gcm_encrypt(key, nonce, plaintext, aad)
+        self.assertEqual(
+            sealed.hex(),
+            "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa"
+            "8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f662"
+            "76fc6ece0f4e1768cddf8853bb2d551b",
+        )
+        self.assertEqual(
+            backup.aes256_gcm_decrypt(key, nonce, sealed, aad), plaintext
+        )
+        with self.assertRaises(backup.WrongPassphraseError):
+            backup.aes256_gcm_decrypt(key, nonce, sealed, b"other aad")
+
+
+class EncryptedBackupTest(unittest.TestCase):
+    """Passphrase envelope over the CLI. The passphrase travels in an
+    environment variable, never in argv. Fixture helpers are borrowed
+    from BackupTest without inheriting its test methods."""
+
+    setUp = BackupTest.setUp
+    build_home = BackupTest.build_home
+    run_cli = BackupTest.run_cli
+    create = BackupTest.create
+    manifest_of = BackupTest.manifest_of
+
+    ENV = {"DCBK_TEST_PASSPHRASE": "correct horse battery staple"}
+
+    def create_encrypted(self, out=None):
+        code, payload = self.run_cli(
+            "create",
+            "--home", self.home,
+            "--out", out or self.out_dir,
+            "--app-version", "1.2.3",
+            "--passphrase-env", "DCBK_TEST_PASSPHRASE",
+            env=self.ENV,
+        )
+        self.assertEqual(code, 0, payload)
+        self.assertTrue(payload["ok"], payload)
+        self.assertTrue(payload["encrypted"], payload)
+        return payload
+
+    def test_encrypted_roundtrip_inspect_and_restore(self):
+        created = self.create_encrypted()
+        archive = created["archive"]
+        self.assertRegex(
+            os.path.basename(archive),
+            r"^darrencode-backup-\d{8}-\d{6}\.tar\.gz\.enc$",
+        )
+        raw = read(archive)
+        self.assertTrue(backup.is_encrypted_bytes(raw))
+        magic, header_line, _ciphertext = raw.split(b"\n", 2)
+        self.assertEqual(magic, b"DCBKENC1")
+        header = json.loads(header_line.decode("utf-8"))
+        self.assertEqual(header["version"], 1)
+        self.assertEqual(header["kdf"], "PBKDF2-HMAC-SHA256")
+        self.assertEqual(header["iterations"], 600000)
+        self.assertEqual(header["cipher"], "AES-256-GCM")
+        self.assertNotIn(b"remember this", raw)
+
+        code, summary = self.run_cli(
+            "inspect", "--archive", archive,
+            "--passphrase-env", "DCBK_TEST_PASSPHRASE", env=self.ENV,
+        )
+        self.assertEqual(code, 0, summary)
+        self.assertTrue(summary["ok"])
+        self.assertTrue(summary["encrypted"])
+        self.assertEqual(
+            summary["encryption"],
+            {"enabled": True, "cipher": "AES-256-GCM",
+             "kdf": "PBKDF2-HMAC-SHA256"},
+        )
+        self.assertEqual(summary["files"], created["files"])
+
+        fresh = os.path.join(self.tmp.name, "fresh-home")
+        code, restored = self.run_cli(
+            "restore", "--archive", archive, "--home", fresh,
+            "--passphrase-env", "DCBK_TEST_PASSPHRASE", env=self.ENV,
+        )
+        self.assertEqual(code, 0, restored)
+        self.assertEqual(
+            read(os.path.join(fresh, ".styx/memory/notes.md")),
+            b"remember this\n",
+        )
+
+    def test_inspect_without_passphrase_reports_encrypted(self):
+        archive = self.create_encrypted()["archive"]
+        code, payload = self.run_cli("inspect", "--archive", archive)
+        self.assertNotEqual(code, 0)
+        self.assertFalse(payload["ok"])
+        self.assertTrue(payload["encrypted"])
+        self.assertIn("encrypted", payload["error"])
+
+        fresh = os.path.join(self.tmp.name, "fresh-home")
+        code, payload = self.run_cli(
+            "restore", "--archive", archive, "--home", fresh
+        )
+        self.assertNotEqual(code, 0)
+        self.assertTrue(payload["encrypted"])
+        self.assertFalse(os.path.exists(os.path.join(fresh, ".styx")))
+
+    def test_wrong_passphrase_refused_cleanly(self):
+        archive = self.create_encrypted()["archive"]
+        code, payload = self.run_cli(
+            "inspect", "--archive", archive,
+            "--passphrase-env", "DCBK_TEST_PASSPHRASE",
+            env={"DCBK_TEST_PASSPHRASE": "wrong passphrase"},
+        )
+        self.assertNotEqual(code, 0)
+        self.assertFalse(payload["ok"])
+        self.assertTrue(payload["encrypted"])
+        self.assertEqual(
+            payload["error"], "Wrong passphrase, or the backup is damaged"
+        )
+
+    def test_tampered_ciphertext_refused(self):
+        archive = self.create_encrypted()["archive"]
+        raw = bytearray(read(archive))
+        raw[-1] ^= 0x01
+        write(archive, bytes(raw))
+        code, payload = self.run_cli(
+            "inspect", "--archive", archive,
+            "--passphrase-env", "DCBK_TEST_PASSPHRASE", env=self.ENV,
+        )
+        self.assertNotEqual(code, 0)
+        self.assertEqual(
+            payload["error"], "Wrong passphrase, or the backup is damaged"
+        )
+
+    def test_tampered_header_refused_through_aad(self):
+        archive = self.create_encrypted()["archive"]
+        raw = read(archive)
+        tampered = raw.replace(
+            b'"iterations":600000', b'"iterations":600001', 1
+        )
+        self.assertEqual(len(tampered), len(raw))
+        write(archive, tampered)
+        code, payload = self.run_cli(
+            "inspect", "--archive", archive,
+            "--passphrase-env", "DCBK_TEST_PASSPHRASE", env=self.ENV,
+        )
+        self.assertNotEqual(code, 0)
+        self.assertEqual(
+            payload["error"], "Wrong passphrase, or the backup is damaged"
+        )
+
+    def test_plain_archive_still_inspects_and_restores(self):
+        created = self.create()
+        self.assertFalse(created["encrypted"])
+        archive = created["archive"]
+        self.assertFalse(backup.is_encrypted_bytes(read(archive)))
+        manifest = self.manifest_of(archive)
+        self.assertEqual(manifest["encryption"], {"enabled": False})
+        code, summary = self.run_cli("inspect", "--archive", archive)
+        self.assertEqual(code, 0, summary)
+        self.assertFalse(summary["encrypted"])
+        fresh = os.path.join(self.tmp.name, "fresh-home")
+        code, restored = self.run_cli(
+            "restore", "--archive", archive, "--home", fresh
+        )
+        self.assertEqual(code, 0, restored)
+
+    def test_secrets_stay_out_of_the_ciphertext(self):
+        write(
+            os.path.join(self.home, ".styx/memory/api-token.txt"),
+            "sk-live-planted-secret\n",
+        )
+        archive = self.create_encrypted()["archive"]
+        raw = read(archive)
+        for secret in (
+            b"sk-live-planted-secret",
+            b"sk-live-should-not-ship",
+            b"hunter2",
+            b"tok-should-not-ship",
+            b"sk-hermes-should-not-ship",
+        ):
+            self.assertNotIn(secret, raw)
+        plain = backup.decrypt_archive_bytes(
+            raw, self.ENV["DCBK_TEST_PASSPHRASE"]
+        )
+        for secret in (b"sk-live-planted-secret", b"sk-live-should-not-ship"):
+            self.assertNotIn(secret, plain)
+
+    def test_archive_names_both_forms_list_and_prune(self):
+        self.assertTrue(
+            backup.is_archive_name("darrencode-backup-20261213-093015.tar.gz")
+        )
+        self.assertTrue(
+            backup.is_archive_name(
+                "darrencode-backup-20261213-093015.tar.gz.enc"
+            )
+        )
+        self.assertFalse(
+            backup.is_archive_name("darrencode-backup-20261213-093015.enc")
+        )
+        self.assertFalse(backup.is_archive_name("notes.tar.gz.enc"))
+        names = []
+        for index, suffix in enumerate(
+            (".tar.gz.enc", ".tar.gz.enc", ".tar.gz")
+        ):
+            name = "darrencode-backup-2026010%d-000000%s" % (index + 1, suffix)
+            path = os.path.join(self.out_dir, name)
+            write(path, b"not a real archive")
+            stamp = time.time() - (3 - index) * 100
+            os.utime(path, (stamp, stamp))
+            names.append(name)
+        code, listing = self.run_cli("list", "--dir", self.out_dir)
+        self.assertEqual(code, 0, listing)
+        self.assertEqual(
+            [os.path.basename(item["archive"]) for item in listing],
+            list(reversed(names)),
+        )
+        code, payload = self.run_cli(
+            "prune", "--dir", self.out_dir, "--keep", "2"
+        )
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(len(payload["deleted"]), 1)
+        self.assertTrue(payload["deleted"][0].endswith(names[0]))
+
+    def test_encrypted_archive_lists_as_encrypted_error(self):
+        archive = self.create_encrypted()["archive"]
+        code, listing = self.run_cli("list", "--dir", self.out_dir)
+        self.assertEqual(code, 0, listing)
+        self.assertEqual(len(listing), 1)
+        self.assertFalse(listing[0]["ok"])
+        self.assertTrue(listing[0]["encrypted"])
+        self.assertEqual(listing[0]["archive"], archive)
+
+    def test_passphrase_env_must_be_set(self):
+        code, payload = self.run_cli(
+            "create", "--home", self.home, "--out", self.out_dir,
+            "--passphrase-env", "DCBK_TEST_PASSPHRASE_UNSET",
+        )
+        self.assertNotEqual(code, 0)
+        self.assertFalse(payload["ok"])
+        self.assertIn("DCBK_TEST_PASSPHRASE_UNSET", payload["error"])
+        self.assertEqual(os.listdir(self.out_dir), [])
+
+    def test_explicit_out_name_gains_enc_suffix(self):
+        target = os.path.join(self.out_dir, "my-backup.tar.gz")
+        created = self.create_encrypted(out=target)
+        self.assertEqual(created["archive"], target + ".enc")
+        self.assertTrue(os.path.isfile(target + ".enc"))
 
 if __name__ == "__main__":
     unittest.main()

@@ -80,8 +80,8 @@ holds:
 - `extensions`: the installed extension names.
 - `skipped`: paths kept out, each with a reason.
 - `scrubbedSecretKeys`: how many secret-looking keys or lines were removed.
-- `encryption`: reserved for the optional passphrase follow-up. It reads
-  `{"enabled": false, "reserved": "passphrase"}` today.
+- `encryption`: `{"enabled": false}` for a plain archive. Inside an
+  encrypted archive it records the cipher and KDF (see Encryption).
 
 The archive is written to a temporary name and renamed into place, so a crash
 mid-write never leaves a half archive where a good one is expected.
@@ -98,17 +98,32 @@ layer copying archives between the mirror and the picked folder. The fallback
 is app-external storage, and it is weaker: say so in the UI, because it does
 not guarantee survival across an uninstall the way a picked folder does.
 
-Cloud means Google Drive, through the existing sign-in flow, into a separate
-folder named `DarrenCode Backups`. The existing `DarrenCode SuperHive` folder
-is untouched; the two backups never share a folder or overwrite each other.
+Cloud means Google Drive, into a separate folder named
+`DarrenCode Backups`. The existing `DarrenCode SuperHive` folder is
+untouched; the two backups never share a folder or overwrite each other.
+Sign-in is native, in the Backup settings screen: the same OAuth client
+the bundled StyxRoom scripts use, the installed-app loopback flow with
+PKCE, scope `drive.file` only. The refresh token is stored at
+`~/.config/darrencode/drive-credentials.json` mode 0600, the same file
+`drive_sync.py` reads, so signing in once serves both. Sign-out deletes
+that file and asks Google to revoke the token. The screen shows the
+signed-in account masked, for example `k***@gmail.com`.
 
 ## Schedule and retention
 
-Three choices in native settings: manual only (Backup now), on change
-(debounced: watch the allowlisted files, wait for a quiet spell, proposed at
-5 minutes, then back up), or daily. Retention keeps the last N archives per
-destination and prunes older ones after a successful backup. N is the user's
-setting; the core already implements prune.
+Three choices in native settings: manual only (Backup now), on change,
+or daily. Daily and on-change run in the background through WorkManager,
+with the app closed and across a reboot. On-change checks every
+15 minutes and backs up only when a watched settings file changed since
+the last backup; a debounced one-time check can also be enqueued.
+Cloud destinations require a network connection; Android may delay
+background work while the phone is idle, and the screen copy says so.
+Check-on-launch remains as a fallback. A background failure is recorded
+and shown on the Backup screen in plain words. Retention keeps the last
+N archives per destination and prunes older ones after a successful
+backup. One honest limit: with passphrase encryption on, scheduled
+backups cannot run, because the passphrase is never stored. The worker
+records that problem instead of writing a plain archive.
 
 ## Restore
 
@@ -144,44 +159,85 @@ be undone by hand.
 
 ## Encryption
 
-Optional passphrase encryption for cloud archives is designed for but not
-implemented. The manifest reserves the `encryption` field; the exact envelope
-is follow-up design. Until it lands, a cloud archive is a plain `.tar.gz` in
-the user's own Drive: secrets are already excluded and scrubbed, but memory
-notes and settings are still private, and the settings screen should say
-that plainly next to the cloud choice. When encryption lands, a lost
-passphrase means an unreadable backup; there is no recovery path, and the UI
-must say that before the first encrypted backup, not after.
+Optional passphrase encryption wraps the whole `.tar.gz` in an envelope,
+and the file name gains a `.enc` suffix:
+`darrencode-backup-YYYYMMDD-HHMMSS.tar.gz.enc`. Plain and encrypted names
+sort together chronologically, and listing and pruning treat both as
+backups. Secrets are excluded and scrubbed before encryption exactly as
+for a plain archive; encryption protects the memory notes and settings
+that do travel, which is the point for a cloud copy.
+
+The envelope is versioned separately from the manifest. Bytes:
+
+- The magic line `DCBKENC1\n`.
+- One JSON header line, then a newline:
+  `{"version":1,"kdf":"PBKDF2-HMAC-SHA256","iterations":600000,"salt":"<base64, 16 random bytes>","nonce":"<base64, 12 random bytes>","cipher":"AES-256-GCM"}`.
+- AES-256-GCM ciphertext over the `.tar.gz` bytes, with the 16 byte tag
+  appended, as the JCE produces it.
+
+The magic and header line exactly as written are the GCM additional
+authenticated data, so editing any header field (salt, nonce, iterations)
+fails authentication just like editing the ciphertext. A wrong passphrase
+and a damaged file are the same event to AES-GCM and share one message:
+"Wrong passphrase, or the backup is damaged". An encrypted archive opened
+without a passphrase is a distinct case, so the UI can ask for one instead
+of reporting damage.
+
+The key is PBKDF2-HMAC-SHA256 over the UTF-8 passphrase at 600,000
+iterations, the OWASP recommendation. Argon2id would be the first choice
+on a desktop, but it has no platform API on Android and no Python standard
+library implementation, while PBKDF2-HMAC-SHA256 exists identically in the
+JCE and in `hashlib`. Byte-compatible Kotlin and Python formats matter
+more here than the KDF ranking. On read, iterations outside 100,000 to
+2,000,000 are refused, so a crafted header cannot make inspect burn
+minutes of CPU before authentication fails.
+
+The manifest schema stays 1. The envelope version is the format bump: an
+older build sees a `.enc` name it cannot read, and a new build still
+inspects and restores plain archives from before encryption existed. The
+manifest inside an encrypted archive records
+`"encryption": {"enabled": true, "cipher": "AES-256-GCM", "kdf": "PBKDF2-HMAC-SHA256"}`;
+a plain archive records `{"enabled": false}`. That field sits inside the
+envelope, so it is only readable with the passphrase.
+
+The passphrase is never stored, logged, or written into the archive. The
+Python reference takes it from an environment variable named by
+`--passphrase-env VAR` on `create`, `inspect`, and `restore`, never from
+argv, so it stays out of process lists and shell history. Inspect or
+restore of an encrypted archive without it fails with
+`{"ok": false, "encrypted": true, ...}` and a nonzero exit.
+
+A lost passphrase means an unreadable backup. There is no recovery path,
+and the UI must say that before the first encrypted backup, not after.
 
 ## Implemented now, and what is follow-up
 
-Implemented now, as the reference implementation of the format:
+Implemented:
 
+- Native Backup settings screen (destination, schedule, keep-last-N,
+  folder pick, Drive sign-in and sign-out with masked account,
+  encryption switch, Back up now, restore from folder or Drive, last
+  backup and last problem in plain words), first-launch restore offer,
+  SAF local folder that survives uninstall, Drive upload and download
+  into `DarrenCode Backups`.
+- WorkManager background scheduling for daily and on-change, surviving
+  reboot, with check-on-launch as fallback.
+- Passphrase encryption (see Encryption), identical in Kotlin and
+  Python, plain archives from before encryption still restore.
 - `extensions/styx-stack/scripts/darrencode_backup.py`, standard library
-  only, modelled on the SuperHive backup patterns (SQLite snapshot API, safe
-  extract, checksums, staged atomic restore with rollback, refuse newer
-  without force). Commands: `create`, `inspect`, `restore` (with
-  `--dry-run`, `--force`, `--force-schema`), `list`, `prune`. Every command
-  prints one JSON object; `list` prints a JSON array, newest first, with
-  corrupt archives shown as error entries rather than hidden.
-- `extensions/styx-stack/scripts/test_darrencode_backup.py`, a unittest suite
-  over temp directories: create and inspect roundtrip, secret files excluded,
-  settings keys scrubbed, checksum corruption detected, dry-run writes
-  nothing, newer local refused without force, force keeps a rollback copy,
-  too-new schema refused, prune keeps N, path traversal rejected, SQLite
-  snapshot with WAL sidecars excluded.
+  only, the reference implementation of the format. Commands: `create`,
+  `inspect`, `restore` (with `--dry-run`, `--force`, `--force-schema`),
+  `list`, `prune`, and `--passphrase-env VAR` for encrypted archives.
+- The Kotlin core in `backup/BackupArchive.kt`, cross-checked against
+  the Python core both ways, encrypted and plain.
 
 Follow-up, not implemented:
 
-- The native settings screens, the SAF folder picker and mirror, the Drive
-  upload and download, the schedule (debounce watcher and daily job), and
-  the first-launch detection and restore offer.
 - The native writer that records the workspace list and Styx panel choices
   into `backup-settings.json` before each backup.
 - Extension reinstall from the manifest list after a restore. It can fail
   offline or when a recorded version is gone; the restore summary should
   report which extensions came back and which did not.
-- Passphrase encryption for cloud archives.
 
 ## Native Kotlin or the Python script
 

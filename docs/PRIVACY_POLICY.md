@@ -28,12 +28,18 @@ connections listed under **Network Access** below, and the loopback
 traffic between the editor page and the local server. `FOREGROUND_SERVICE` and
 `FOREGROUND_SERVICE_SPECIAL_USE` keep that local server alive while you are
 working. `POST_NOTIFICATIONS` is for the notification showing the server's
-status. `RECEIVE_BOOT_COMPLETED` restarts the local server after the device reboots or the app updates, but only when the server was running. `SCHEDULE_EXACT_ALARM` lets the app restart the server a few seconds after it is swiped from Recents. `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` lets the app ask the system to exempt it from battery optimisation, which is what keeps the server running while the device idles; the user still answers the system dialog.
+status. `RECEIVE_BOOT_COMPLETED` restarts the local server after the device reboots or the app updates, but only when the server was running, and puts a scheduled backup back on the calendar after a reboot. `SCHEDULE_EXACT_ALARM` lets the app restart the server a few seconds after it is swiped from Recents. `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` lets the app ask the system to exempt it from battery optimisation, which is what keeps the server running while the device idles; the user still answers the system dialog.
 
-Two more are added by libraries the app is built with, and the Play listing
+Four more are added by libraries the app is built with, and the Play listing
 shows that merged set rather than ours, so they are named here as well.
 `FOREGROUND_SERVICE_DATA_SYNC` comes from Google's asset delivery library, which
-is what downloads a language toolchain when you pick one. The other is a
+is what downloads a language toolchain when you pick one. Two come from the
+AndroidX library that runs a scheduled backup while the app is closed, if
+you switch a backup schedule on: `WAKE_LOCK` so a scheduled
+backup can finish instead of being cut off when the device sleeps, and
+`ACCESS_NETWORK_STATE` so a backup to Google Drive waits for a connection
+instead of failing without one; it tells the app whether a network is there,
+not which one or where you are. The last is a
 permission the app defines for itself, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`,
 added by AndroidX at signature protection level, which means only code signed
 with the same key as this app can use it; it exists so that a receiver the app

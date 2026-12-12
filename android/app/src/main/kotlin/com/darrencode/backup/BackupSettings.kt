@@ -8,12 +8,11 @@ import androidx.core.content.edit
 enum class BackupDestination { LOCAL, CLOUD, BOTH }
 
 /**
- * When a backup runs on its own. There is no WorkManager in this app, so
- * both automatic schedules are check-on-launch (see
- * [BackupManager.maybeBackupOnLaunch]): daily means "the first launch more
- * than a day after the last backup", and on-change means "the first launch
- * after a settings file changed since the last backup". The Backup screen
- * says this in plain words rather than promising a background job.
+ * When a backup runs on its own. Daily and on-change run in the
+ * background through WorkManager (see BackupScheduler), so they fire
+ * with the app closed and survive a reboot. Check-on-launch
+ * ([BackupManager.maybeBackupOnLaunch]) stays as a fallback for the
+ * case where the system defers background work for a long stretch.
  */
 enum class BackupSchedule { MANUAL, ON_CHANGE, DAILY }
 
@@ -62,6 +61,26 @@ class BackupSettings(context: Context) {
             putString(KEY_LAST_WHERE, where)
             putInt(KEY_LAST_FILES, fileCount)
             putLong(KEY_LAST_SIZE, sizeBytes)
+            remove(KEY_LAST_PROBLEM)
+        }
+    }
+
+    /**
+     * Whether backups are encrypted with a passphrase. The passphrase
+     * itself is never stored anywhere; it is asked for at backup and
+     * restore time. That means a scheduled background backup cannot
+     * run while encryption is on, and the Backup screen says so.
+     */
+    var encryptionEnabled: Boolean
+        get() = prefs.getBoolean(KEY_ENCRYPTION, false)
+        set(value) = prefs.edit { putBoolean(KEY_ENCRYPTION, value) }
+
+    /** The last backup problem in plain words, or null when the last run was clean. */
+    val lastBackupProblem: String? get() = prefs.getString(KEY_LAST_PROBLEM, null)
+
+    fun recordProblem(problem: String?) {
+        prefs.edit {
+            if (problem == null) remove(KEY_LAST_PROBLEM) else putString(KEY_LAST_PROBLEM, problem)
         }
     }
 
@@ -88,6 +107,8 @@ class BackupSettings(context: Context) {
         private const val KEY_LAST_FILES = "backup_last_files"
         private const val KEY_LAST_SIZE = "backup_last_size"
         private const val KEY_RESTORE_OFFER_ANSWERED = "backup_restore_offer_answered"
+        private const val KEY_ENCRYPTION = "backup_encryption_enabled"
+        private const val KEY_LAST_PROBLEM = "backup_last_problem"
     }
 }
 

@@ -271,6 +271,164 @@ class BackupArchiveTest {
         assertTrue(backupDueOnLaunch(BackupSchedule.ON_CHANGE, now, now + 1, now))
     }
 
+
+    // -- Passphrase encryption --------------------------------------------------
+
+    private val passphrase = "correct horse battery staple".toCharArray()
+
+    @Test
+    fun `encrypted roundtrip wraps the archive and restores`(
+        @TempDir home: File,
+        @TempDir target: File,
+    ) {
+        populatedHome(home)
+        val (manifest, bytes) = BackupArchive.createBytes(home, "1.11.0", createdAt, passphrase)
+        assertTrue(manifest.encrypted)
+        assertTrue(BackupArchive.isEncrypted(bytes))
+        // The envelope header is plain, the payload is not.
+        val header = bytes.toString(Charsets.UTF_8).lineSequence().take(2).joinToString("\n")
+        assertTrue(header.startsWith("DCBKENC1\n{\"version\":1,"), header)
+        assertTrue("\"kdf\":\"PBKDF2-HMAC-SHA256\"" in header, header)
+        assertTrue("\"iterations\":600000" in header, header)
+        assertTrue("\"cipher\":\"AES-256-GCM\"" in header, header)
+        assertFalse("remember this" in bytes.toString(Charsets.UTF_8))
+
+        val inspection = BackupArchive.inspectBytes(bytes, passphrase)
+        assertTrue(inspection.verified, inspection.problems.toString())
+        assertTrue(inspection.manifest.encrypted)
+        assertEquals(
+            "remember this",
+            inspection.entries.getValue(".styx/memory/notes.md").toString(Charsets.UTF_8),
+        )
+        val result = BackupArchive.restore(target, inspection, force = false, nowMillis = createdAt)
+        assertTrue(result.restored > 0)
+        assertEquals("remember this", File(target, ".styx/memory/notes.md").readText())
+    }
+
+    @Test
+    fun `encrypted archive without a passphrase asks for one`(@TempDir home: File) {
+        populatedHome(home)
+        val (_, bytes) = BackupArchive.createBytes(home, "1.11.0", createdAt, passphrase)
+        assertThrows(BackupArchive.PassphraseRequiredException::class.java) {
+            BackupArchive.inspectBytes(bytes)
+        }
+        assertThrows(BackupArchive.PassphraseRequiredException::class.java) {
+            BackupArchive.inspectBytes(bytes, CharArray(0))
+        }
+    }
+
+    @Test
+    fun `wrong passphrase is refused cleanly`(@TempDir home: File) {
+        populatedHome(home)
+        val (_, bytes) = BackupArchive.createBytes(home, "1.11.0", createdAt, passphrase)
+        val error = assertThrows(BackupArchive.WrongPassphraseException::class.java) {
+            BackupArchive.inspectBytes(bytes, "wrong passphrase".toCharArray())
+        }
+        assertEquals("Wrong passphrase, or the backup is damaged", error.message)
+    }
+
+    @Test
+    fun `tampered ciphertext is refused`(@TempDir home: File) {
+        populatedHome(home)
+        val (_, bytes) = BackupArchive.createBytes(home, "1.11.0", createdAt, passphrase)
+        val tampered = bytes.copyOf()
+        tampered[tampered.size - 1] = (tampered[tampered.size - 1].toInt() xor 1).toByte()
+        assertThrows(BackupArchive.WrongPassphraseException::class.java) {
+            BackupArchive.inspectBytes(tampered, passphrase)
+        }
+    }
+
+    @Test
+    fun `tampered header is refused through the AAD`(@TempDir home: File) {
+        populatedHome(home)
+        val (_, bytes) = BackupArchive.createBytes(home, "1.11.0", createdAt, passphrase)
+        // One more PBKDF2 iteration than the writer used. The derived key
+        // changes and the header no longer matches the AAD; either way
+        // authentication must fail.
+        // Byte-level edit: the ciphertext after the header is not text.
+        val tampered = bytes.copyOf()
+        val needle = "\"iterations\":600000".toByteArray(Charsets.UTF_8)
+        val at = (0..tampered.size - needle.size).first { start ->
+            needle.indices.all { tampered[start + it] == needle[it] }
+        }
+        tampered[at + needle.size - 1] = '1'.code.toByte()
+        assertThrows(BackupArchive.WrongPassphraseException::class.java) {
+            BackupArchive.inspectBytes(tampered, passphrase)
+        }
+    }
+
+    @Test
+    fun `plain archives still inspect, and ignore a passphrase`(@TempDir home: File) {
+        populatedHome(home)
+        val (manifest, bytes) = BackupArchive.createBytes(home, "1.11.0", createdAt)
+        assertFalse(manifest.encrypted)
+        assertFalse(BackupArchive.isEncrypted(bytes))
+        assertTrue(BackupArchive.inspectBytes(bytes).verified)
+        val withPassphrase = BackupArchive.inspectBytes(bytes, passphrase)
+        assertTrue(withPassphrase.verified)
+        assertFalse(withPassphrase.manifest.encrypted)
+    }
+
+    @Test
+    fun `secrets stay out of the encrypted archive`(@TempDir home: File) {
+        populatedHome(home)
+        write(home, ".styx/memory/api-token.txt", "sk-live-planted-secret")
+        write(
+            home, ".darrencode/User/settings.json",
+            """{"editor.fontSize": 14, "some.apiKey": "sk-settings-secret"}""",
+        )
+        val (_, bytes) = BackupArchive.createBytes(home, "1.11.0", createdAt, passphrase)
+        val asText = bytes.toString(Charsets.UTF_8)
+        assertFalse("sk-live-planted-secret" in asText)
+        assertFalse("sk-settings-secret" in asText)
+        val inspection = BackupArchive.inspectBytes(bytes, passphrase)
+        assertTrue(inspection.entries.values.none {
+            "sk-live-planted-secret" in it.toString(Charsets.UTF_8) ||
+                "sk-settings-secret" in it.toString(Charsets.UTF_8)
+        })
+    }
+
+    @Test
+    fun `encrypted names are archive names and prune with plain ones`() {
+        assertTrue(BackupArchive.isArchiveName("darrencode-backup-20261213-093015.tar.gz"))
+        assertTrue(BackupArchive.isArchiveName("darrencode-backup-20261213-093015.tar.gz.enc"))
+        assertFalse(BackupArchive.isArchiveName("darrencode-backup-20261213-093015.enc"))
+        assertFalse(BackupArchive.isArchiveName("notes.tar.gz.enc"))
+        assertTrue(BackupArchive.archiveName(createdAt, encrypted = true).endsWith(".tar.gz.enc"))
+        assertTrue(BackupArchive.archiveName(createdAt).endsWith(".tar.gz"))
+        // Mixed plain and encrypted names prune in chronological order.
+        val names = listOf(
+            "darrencode-backup-20261201-090000.tar.gz.enc",
+            "darrencode-backup-20261203-090000.tar.gz",
+            "darrencode-backup-20261202-090000.tar.gz.enc",
+        )
+        assertEquals(
+            listOf("darrencode-backup-20261201-090000.tar.gz.enc"),
+            BackupArchive.backupsToPrune(names, keep = 2),
+        )
+    }
+
+    @Test
+    fun `an empty passphrase never silently writes a plain archive`(@TempDir home: File) {
+        populatedHome(home)
+        assertThrows(BackupArchive.BackupException::class.java) {
+            BackupArchive.createBytes(home, "1.11.0", createdAt, CharArray(0))
+        }
+    }
+
+    @Test
+    fun `key derivation matches the PBKDF2-HMAC-SHA256 vector`() {
+        // The published password/salt vector, also what Python hashlib
+        // and the JCE produce; this pins the UTF-8 contract.
+        val key = BackupArchive.deriveKey(
+            "password".toCharArray(), "salt".toByteArray(Charsets.UTF_8), 1,
+        )
+        assertEquals(
+            "120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b",
+            key.joinToString("") { "%02x".format(it) },
+        )
+    }
+
     /**
      * Builds an archive by hand around a given manifest, for the cases
      * [BackupArchive.createBytes] would never produce. Entries come from
