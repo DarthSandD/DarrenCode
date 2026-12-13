@@ -35,15 +35,21 @@ private val OLD_DEFINITION = Regex("""(?m)^([A-Za-z_][A-Za-z0-9_]*)\(\) \{""")
 
 
 /**
- * [block] with its function definitions spelled `function name {`, and the call of `pip` in `pip3` quoted.
+ * [block] with its function definitions spelled `function name {`, the call of `pip` in `pip3` quoted,
+ * and the pre-rename identifiers in it brought to the current name.
  *
- * Only for a text known to be the app's own ([LEGACY_FUNCTION_BLOCKS]). The quoted `\pip` is not
+ * Only for a text known to be the app's own ([LEGACY_FUNCTION_BLOCKS]), so every old-name token in it is
+ * the app's own identifier, path, message, or guide URL, and respelling them is what makes a migrated
+ * block the current block instead of a duplicate the guards cannot see. The quoted `\pip` is not
  * spelling: bash expands an alias inside the body of a function when it defines it, so with `alias pip=pip3`
  * the unquoted call is a call of `pip3` itself.
  */
 internal fun modernizeBlock(block: String): String =
     OLD_DEFINITION.replace(block) { "function ${it.groupValues[1]} {" }
         .replace("function pip3 { pip \"\$@\"; }", "function pip3 { \\pip \"\$@\"; }")
+        .replace("https://rmyndharis.github.io/VSCodroid/", "https://darthsandd.github.io/DarrenCode/")
+        .replace("VSCODROID", "DARRENCODE")
+        .replace("vscodroid", "darrencode")
 
 
 /**
@@ -632,6 +638,9 @@ internal val LEGACY_PROMPT_MARKERS: List<String> = LEGACY_PROMPT_BLOCKS.map { it
  * release whose file writes were not atomic) and the fenced ones of v1.1.0 to v1.11.0. The caller adds the
  * current one. Used to tell a cut-short copy of ours from a file a person wrote.
  */
+/** The first line of a `.bashrc` a pre-rename release wrote. New writes use the current header only. */
+internal val LEGACY_BASHRC_HEADER = "# VSCodroid bash configuration"
+
 internal val LEGACY_STOCK_BASHRC_REGIONS: List<String> = listOf(
     latin1Spelling(
         """
