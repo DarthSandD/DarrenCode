@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Web extensions can now install from Open VSX without a local HTTP 403 error.
 - The editor no longer shows "Forbidden." after a week in the background.
 - A frame in a webview can no longer load a workspace file as a page.
 - A server that stops answering is ended and restarted.

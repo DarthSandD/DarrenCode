@@ -34,8 +34,8 @@ flowchart TD
   X["Other apps on the phone"] -.-> |"loopback TCP"| R
   X -.-> |"loopback TCP"| AG
   AG --> |"external HTTPS"| GA["Antigravity's own services"]
-  W --> |"external HTTPS: gallery queries, READMEs, icons"| O["Open VSX"]
-  P --> |"external HTTPS: VSIX downloads, web extension resources"| O
+  W --> |"external HTTPS: gallery queries, READMEs, icons, web extension resources"| O["Open VSX"]
+  P --> |"external HTTPS: VSIX downloads, retried requests"| O
   N --> |"external HTTPS/SSH"| G["GitHub/GitLab remotes"]
   N --> |"external HTTPS, after a GitHub sign-in"| C["GitHub Copilot service"]
 ```
@@ -47,12 +47,12 @@ that omits the one shipped component which sends the user's source somewhere is 
 only `main`, so it runs in the Node extension host and its requests leave from the server side.
 Section 5.1 carries the consequence for the data classification.
 
-Open VSX is reached from both sides. The WebView fetches gallery queries, READMEs and icons
-itself. The server downloads the VSIX for every install it performs, after checking the version
-against the gallery again (`checkAndGetCompatibleVersion`, `downloadExtension` in
-`out/server-main.js`), answers `/web-extension-resource` from the gallery's `resourceUrlTemplate`,
-and repeats through its `request` channel any request the WebView's fetch throws on or gets a 405
-for. The server side leaves through `dns-proxy.js`, which `server.js` preloads into the editor
+Open VSX is reached from both sides. The WebView queries the gallery itself and fetches READMEs,
+icons and web extension resources over HTTPS, using the Open VSX resource URL `server.js` gives
+the workbench page. The server downloads the VSIX for every install it performs, after checking
+the version against the gallery again (`checkAndGetCompatibleVersion`, `downloadExtension` in
+`out/server-main.js`), and repeats through its `request` channel any request the WebView's fetch
+throws on or gets a 405 for. The server side leaves through `dns-proxy.js`, which `server.js` preloads into the editor
 server: it binds a loopback proxy in that same process and exports it as `HTTPS_PROXY`, so the
 server's request service, and anything else in that process tree that honours the variable, goes
 out through it. Any app on the device can reach a loopback port, so the proxy refuses a client
@@ -124,7 +124,7 @@ without the credential minted for that boot, which rides in the proxy URL.
 | Extension reach                | **No sandbox.** The extension host is Node, so an extension can `require('fs')` and reach whatever the app can. The `vscode.*` API is a convenience, not a boundary |
 | AndroidBridge capability model | All bridge APIs require the valid per-session token; no origin component, and section 3.7 says who shares that origin |
 | Extension provenance           | **A VSIX is trusted on the HTTPS connection to Open VSX and nothing else.** `FirstRunSetup` writes `extensions.verifySignature: false` into the machine defaults, and it has to: signature checking loads `@vscode/vsce-sign`, which no Code - OSS build ships and which is absent from `vscode-reh/node_modules`, so with the setting left at its default every gallery install fails with `SignatureVerificationInternal` (`out/server-main.js`, `downloadExtension`). There is no revocation feed either: `server.js` sets `extensionsGallery.controlUrl` to the empty string, and `getExtensionsControlManifest` then answers an empty malicious-and-deprecated list without asking anyone |
-| Extension updates              | Unattended. `extensions.autoCheckUpdates` (default true) and `extensions.autoUpdate` (default `"on"`) are APPLICATION-scoped, so the machine settings file this app writes cannot change them; the workbench asks Open VSX at startup and every 12 hours (not while the connection counts as metered) and installs what it finds, with no publisher verification behind it. The download itself runs in the server, through the proxy drawn in 2.1. The user can turn both off in the editor's own settings |
+| Extension updates              | Unattended. `extensions.autoCheckUpdates` (default true) and `extensions.autoUpdate` (default `"on"`) are APPLICATION-scoped, so the machine settings file this app writes cannot change them; the workbench asks Open VSX at startup and every 12 hours (not while the connection counts as metered) and installs what it finds, with no publisher verification behind it. The VSIX download itself runs in the server, through the proxy drawn in 2.1, while web extension files are fetched by the WebView directly. The user can turn both off in the editor's own settings |
 | File system scoping            | Extensions see workspace folder by default                                                               |
 | Open VSX moderation            | Open VSX has namespace ownership and abuse reporting                                                     |
 | User consent                   | User explicitly installs each extension. The exception is `GitHub.copilot-chat`, which ships in the server tree and is present from first launch |

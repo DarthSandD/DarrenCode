@@ -621,6 +621,10 @@ const EXTENSION_RECOMMENDATIONS = {
 // above so either script can be added to a page that already has the other.
 const RECOMMENDATIONS_MARKER = 'darrencode-extension-recommendations';
 
+// What says the page already fetches web extension files from Open VSX itself;
+// see the block that adds it.
+const EXTENSION_RESOURCES_MARKER = 'darrencode-extension-resources';
+
 // What says the page already starts on the last theme; see the block that adds it.
 const INITIAL_THEME_MARKER = 'darrencode-initial-theme';
 
@@ -1039,6 +1043,28 @@ if (!fs.existsSync(rehEntryPoint)) {
     } catch (e) {
         log('error', `Could not widen the trusted link domains: ${e.message}`);
         log('error', 'External links still open, behind the confirmation dialog.');
+    }
+
+    // Let the page fetch web extension files from Open VSX itself. The server
+    // rewrites the gallery template to a local URL, and its resource handler
+    // reads the leading slash in that path as an empty host and returns 403,
+    // so a web extension install fails on its file list and manifest. Open VSX
+    // answers cross-origin requests, so the page can use the configured HTTPS
+    // template directly; the server still downloads the VSIX for the installs
+    // it performs itself.
+    try {
+        const added = extendWorkbenchPage(workbenchHtmlPath, EXTENSION_RESOURCES_MARKER, [
+            '\t\t\t\t\tvar gallery = settings.productConfiguration && settings.productConfiguration.extensionsGallery;',
+            '\t\t\t\t\tif (gallery) {',
+            `\t\t\t\t\t\tgallery.resourceUrlTemplate = ${JSON.stringify(productOverrides.extensionsGallery.resourceUrlTemplate)};`,
+            '\t\t\t\t\t}',
+        ]);
+        if (added) {
+            log('info', 'Open VSX resource URL given to the workbench page');
+        }
+    } catch (e) {
+        log('error', `Could not set the web extension resource URL: ${e.message}`);
+        log('error', 'Web extensions still fail to install with a local 403.');
     }
 
     // Give the page the extension recommendations, which reach it the same way and
