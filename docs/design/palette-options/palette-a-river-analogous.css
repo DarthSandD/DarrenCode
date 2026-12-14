@@ -1,0 +1,22 @@
+/* A · River analogous. Analogous harmony, hues 160-225. One river family, saturation steps instead of competing neons. */
+:root{
+  --ink:#0B1719;
+  --ink-deep:#060F11;
+  --surface:#102126;
+  --surface-2:#172B31;
+  --line:#26444B;
+  --line-soft:#1B333A;
+  --text:#E9F3F1;
+  --muted:#ACC6C1;
+  --faint:#86A49E;
+  --cyan:#3EC6B8;
+  --cyan-deep:#2AA79A;
+  --on-cyan:#03211D;
+  --violet:#84AEE6;
+  --on-violet:#0A1B33;
+  --green:#4ED6A0;
+  --red:#FF8F7D;
+  --amber:#F2C063;
+  --diff-add:#A9EFD2;
+  --diff-del:#FFC9BC;
+}

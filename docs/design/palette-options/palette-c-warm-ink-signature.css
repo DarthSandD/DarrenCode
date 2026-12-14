@@ -1,0 +1,22 @@
+/* C · Warm ink, one signature. Warm neutral ink near 35 degrees at low saturation, one signature jade accent near 162. Everything else is temperature and value, not hue. */
+:root{
+  --ink:#171410;
+  --ink-deep:#100E0B;
+  --surface:#201C16;
+  --surface-2:#2A251E;
+  --line:#3D362B;
+  --line-soft:#2F2A21;
+  --text:#F3EEE3;
+  --muted:#C0B4A1;
+  --faint:#9C8F79;
+  --cyan:#45C8A8;
+  --cyan-deep:#31A98B;
+  --on-cyan:#03211A;
+  --violet:#D2A184;
+  --on-violet:#2B180E;
+  --green:#8CCB7E;
+  --red:#EA8D7B;
+  --amber:#EAC06A;
+  --diff-add:#CDEBC0;
+  --diff-del:#F5CDBF;
+}

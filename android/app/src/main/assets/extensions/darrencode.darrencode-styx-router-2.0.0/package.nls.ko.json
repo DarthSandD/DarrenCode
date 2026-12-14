@@ -1,0 +1,9 @@
+{
+  "displayName": "Styx Router",
+  "description": "Gateway dashboard: health, models, route test for the Styx Router this phone hosts.",
+  "command.styxRouter.openDashboard": "Styx Router: Open Gateway Panel",
+  "command.styxRouter.refresh": "Styx Router: Recheck Status",
+  "command.styxRouter.openTerminal": "Styx Router: Open Terminal",
+  "view.name": "Styx Router",
+  "activitybar.title": "Styx Router"
+}

@@ -1,0 +1,8 @@
+{
+  "displayName": "Styx Skills",
+  "description": "Skill library dashboard: search, curator state, progressive disclosure.",
+  "command.styxSkills.openLibrary": "Styx Skills: Open Skill Library",
+  "command.styxSkills.refresh": "Styx Skills: Recheck Installed Skills",
+  "view.name": "Styx Skills",
+  "activitybar.title": "Styx Skills"
+}

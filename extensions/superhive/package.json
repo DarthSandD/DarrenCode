@@ -107,14 +107,14 @@
       ]
     }
   },
-  "description": "Open StyxRoom this phone hosts, from the editor side bar.",
+  "description": "Room dashboard: server health, agents, Drive backup for the StyxRoom this phone hosts.",
   "displayName": "StyxRoom",
   "engines": {
     "vscode": "^1.96.0"
   },
+  "l10n": "./l10n",
   "main": "./extension.js",
   "name": "darrencode-superhive",
   "publisher": "darrencode",
-  "version": "1.0.1",
-  "l10n": "./l10n"
+  "version": "2.0.0"
 }

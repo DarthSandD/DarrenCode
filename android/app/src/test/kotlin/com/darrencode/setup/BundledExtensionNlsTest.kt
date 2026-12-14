@@ -196,8 +196,8 @@ class BundledExtensionNlsTest {
 
         const val BASE = "package.nls.json"
 
-        /** welcome, saf-bridge, process-monitor, serve-network, editor-menus, superhive, styx-router, styx-harness, styx-skills. */
-        const val EXPECTED_EXTENSIONS = 9
+        /** welcome, saf-bridge, process-monitor, serve-network, editor-menus, superhive, styx-router, styx-harness, styx-skills, styx-stack. */
+        const val EXPECTED_EXTENSIONS = 10
 
         /** Em dash, en dash and horizontal bar, by number so they are not written here. */
         val BANNED = listOf(0x2014, 0x2013, 0x2015)

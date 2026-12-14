@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!-- Preview data: all names, figures and states on this page are sample content for design review, not live product data. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=412, initial-scale=1">
+<title>Styx Harness, Ferryman direction</title><style>
+:root{
+--paper:#F4EFE6;--sheet:#FBF8F1;--sheet2:#EFE7D8;--ink:#1C1917;--ink2:#44403C;--muted:#6B6259;
+--rust:#9A451F;--rust-bright:#B4552D;--olive:#5A6B3A;--ochre:#8A5A12;--brick:#9E2B25;
+--rule:#D8CDBB;--rule-dark:#B9AB93;--add:#E4E8D2;--del:#F0DCD2;
+--serif:Georgia,'Times New Roman',serif;--sans:Barlow,'DejaVu Sans',sans-serif;--mono:ui-monospace,'DejaVu Sans Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:412px;height:915px;overflow:hidden;overflow-x:clip;background:var(--paper);color:var(--ink);font-family:var(--sans)}
+button{font-family:var(--sans);cursor:pointer;background:none;border:none;color:inherit;min-height:44px;min-width:44px}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+button:active{transform:scale(.98)}
+.page{height:915px;display:flex;flex-direction:column;padding:16px 24px 0}
+.mast{display:flex;justify-content:space-between;align-items:baseline}
+.wordmark{font-family:var(--serif);font-size:23px;font-weight:700}
+.wordmark span{color:var(--rust)}
+.mast-date{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.mast-sub{display:flex;justify-content:space-between;align-items:center;margin-top:3px;font-size:13px;color:var(--muted)}
+.tally{font-family:var(--mono);font-size:13px;color:var(--rust);letter-spacing:2px}
+.double-rule{border-top:2.5px solid var(--ink);margin-top:12px;position:relative}
+.double-rule:after{content:"";display:block;border-top:1px solid var(--ink);margin-top:2.5px}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--rule)}
+.tab{font-size:15.5px;color:var(--muted);padding:0 2px;position:relative}
+.tab.active{color:var(--ink);font-weight:600}
+.tab.active:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2.5px;background:var(--rust)}
+.title-row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px}
+h1{font-family:var(--serif);font-size:35px;line-height:1.02;font-weight:700}
+.lede{font-family:var(--serif);font-size:15.5px;line-height:1.38;color:var(--ink2);margin-top:6px;max-width:340px}
+.preview{font-size:11.5px;color:var(--muted);margin-top:8px}
+.preview b{color:var(--ochre);font-weight:600}
+main{flex:1;min-height:0}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid var(--ink);padding-bottom:5px;margin-top:15px}
+.sec-head h2{font-family:var(--serif);font-size:19px}
+.sec-head span{font-size:13px;color:var(--muted)}
+.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+/* 160ms ease-out fade is the product motion spec; preview stays static so captures are not mid-fade */
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}button:active{transform:none}}
+
+.mode{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--rule);padding:2px 0;margin-top:10px}.mode .icon{width:24px;height:24px}
+.mode .boat{color:var(--rust);display:flex}
+.mode-text{flex:1}.mode-text b{font-size:15px}.mode-text p{font-size:13px;color:var(--muted);line-height:1.3}
+.switch{width:52px;height:44px;display:flex;align-items:center}
+.switch i{display:block;width:46px;height:26px;border:1.5px solid var(--ink);border-radius:4px;position:relative;background:var(--sheet)}
+.switch i:after{content:"";position:absolute;top:3px;right:3px;width:18px;height:16px;background:var(--rust);border-radius:2px}
+.entry{display:grid;grid-template-columns:52px 1fr;gap:14px;padding:12px 0 11px;border-bottom:1px solid var(--rule)}
+.margin{font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.5;padding-top:3px}
+.margin b{display:block;font-family:var(--sans);font-size:13px;color:var(--ink)}
+.entry .prose{font-family:var(--serif);font-size:16px;line-height:1.46;color:var(--ink)}
+.entry .prose em{color:var(--rust)}
+.inset{background:var(--sheet);border:1px solid var(--rule);border-left:3px solid var(--ink);border-radius:5px;padding:9px 12px;margin-top:9px}
+.inset.ochre{border-left-color:var(--ochre)}
+.inset-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.inset-head b{font-size:14.5px}
+.inset-head span{font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
+.file{font-family:var(--mono);font-size:12px;color:var(--ink2);margin-top:5px;word-break:break-all}
+.diff{font-family:var(--mono);font-size:11.5px;line-height:1.55;margin-top:6px}
+.diff div{padding:1px 7px;border-radius:3px;white-space:nowrap;overflow:hidden}
+.diff .add{background:var(--add)}.diff .del{background:var(--del)}
+.cmd{font-family:var(--mono);font-size:12.5px;background:var(--sheet2);border-radius:4px;padding:8px 11px;margin-top:7px;white-space:nowrap;overflow:hidden}
+.approve-row{display:flex;gap:10px;margin-top:9px}
+.btn{flex:1;border-radius:5px;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px}
+.btn.primary{background:var(--rust);color:var(--sheet)}
+.btn.ghost{border:1.5px solid var(--rule-dark);color:var(--ink)}
+.status{display:grid;grid-template-columns:1.35fr 1fr .8fr;border-top:1.5px solid var(--ink);margin-top:11px;padding-top:8px}
+.status div+div{border-left:1px solid var(--rule);padding-left:13px}
+.status label{display:block;font-size:12px;color:var(--muted)}
+.status b{font-family:var(--mono);font-size:13.5px;font-weight:500}
+.composer{margin:10px -24px 0;background:var(--sheet);border-top:1px solid var(--rule-dark);padding:11px 24px 16px}
+.composer-box{display:flex;align-items:center;gap:12px}
+.composer p{flex:1;font-family:var(--serif);font-size:16.5px;color:var(--muted)}
+.send{width:48px;height:48px;border-radius:5px;background:var(--ink);color:var(--sheet);display:flex;align-items:center;justify-content:center}
+.composer small{display:block;margin-top:7px;font-size:12.5px;color:var(--muted)}
+</style></head>
+<body><div class="page">
+<header>
+<div class="mast"><div class="wordmark">Styx<span>.</span></div><div class="mast-date">Sat 12 Dec 2026</div></div>
+<div class="mast-sub"><span>DarrenCode, the crossing ledger</span><span class="tally" aria-hidden="true">||||</span></div>
+<div class="double-rule"></div>
+<nav class="tabs" aria-label="Styx panels"><button class="tab active" aria-current="page">Harness</button><button class="tab" aria-current="false">Learning</button><button class="tab" aria-current="false">Stack</button></nav>
+</header>
+
+<main>
+<div class="title-row"><h1>Harness</h1></div>
+<p class="lede">One crossing at a time. The plan is written down before anything moves.</p>
+<div class="mode"><span class="boat"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-2.5 4h-13z"/><path d="M12 15V5"/><path d="M12 5l6 7h-6"/><path d="M2 21c2-1.4 4-1.4 6 0s4 1.4 6 0 4-1.4 6 0"/></svg></span><div class="mode-text"><b>Plan mode is on</b><p>Read only. Nothing changes until you approve the plan.</p></div>
+<button class="switch" aria-label="Turn plan mode off"><i></i></button></div>
+<section aria-label="Conversation">
+<div class="entry"><div class="margin"><b>You</b>18:31</div>
+<p class="prose">The new build will not install over the old one. Find out why before changing anything.</p></div>
+<div class="entry"><div class="margin"><b>Styx</b>18:33</div>
+<div><p class="prose">Each CI run signed the APK with a fresh debug key, so Android sees a different app. Pinning one keystore in the secrets fixes it. <em>Your installed copy stays untouched until you say go.</em></p>
+<div class="inset"><div class="inset-head"><b>Edit proposed</b><span>+12, -3 lines</span></div>
+<div class="file">.github/workflows/build.yml</div>
+<div class="diff"><div class="del">- signing: generated per run</div><div class="add">+ signing: pinned keystore from secrets</div></div></div>
+<div class="inset ochre"><div class="inset-head"><b>Approval needed</b><span>exact command</span></div>
+<div class="cmd">git push origin fix/pinned-signing</div>
+<div class="approve-row"><button class="btn primary"><svg class="icon" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Approve</button>
+<button class="btn ghost">Decline</button></div></div>
+</div></div>
+</section>
+<div class="status"><div><label>Model</label><b>claude-sonnet</b></div><div><label>Context used</label><b>38 percent</b></div><div><label>Cost so far</label><b>$0.42</b></div></div>
+</main>
+<footer class="composer"><div class="composer-box"><p>Write the next instruction</p>
+<button class="send" aria-label="Send instruction"><svg class="icon" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button></div>
+<small>Preview data. Slash opens commands. Plan mode holds every change for approval.</small></footer>
+
+</div></body></html>

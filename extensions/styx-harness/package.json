@@ -8,40 +8,52 @@
   "contributes": {
     "commands": [
       {
-        "command": "darrencode.styxHarness.openTerminal",
-        "title": "Styx Harness: Open Terminal"
+        "command": "darrencode.styxHarness.openPanel",
+        "title": "Styx Harness: Open Agent Panel"
       },
       {
-        "command": "darrencode.styxHarness.showAbout",
-        "title": "Styx Harness: Show Parity and About"
+        "command": "darrencode.styxHarness.newSession",
+        "title": "Styx Harness: New Session"
+      },
+      {
+        "command": "darrencode.styxHarness.openTerminal",
+        "title": "Styx Harness: Open Terminal"
       }
     ],
     "menus": {
       "commandPalette": [
         {
-          "command": "darrencode.styxHarness.openTerminal"
+          "command": "darrencode.styxHarness.openPanel"
         },
         {
-          "command": "darrencode.styxHarness.showAbout"
+          "command": "darrencode.styxHarness.newSession"
+        },
+        {
+          "command": "darrencode.styxHarness.openTerminal"
         }
       ],
       "view/title": [
         {
-          "command": "darrencode.styxHarness.openTerminal",
+          "command": "darrencode.styxHarness.openPanel",
           "group": "navigation",
-          "when": "view == styxHarness.about"
+          "when": "view == styxHarness.panel"
         },
         {
-          "command": "darrencode.styxHarness.showAbout",
+          "command": "darrencode.styxHarness.newSession",
           "group": "navigation",
-          "when": "view == styxHarness.about"
+          "when": "view == styxHarness.panel"
+        },
+        {
+          "command": "darrencode.styxHarness.openTerminal",
+          "group": "navigation",
+          "when": "view == styxHarness.panel"
         }
       ]
     },
     "views": {
       "styx-harness": [
         {
-          "id": "styxHarness.about",
+          "id": "styxHarness.panel",
           "name": "Styx Harness",
           "type": "webview"
         }
@@ -57,13 +69,14 @@
       ]
     }
   },
-  "description": "Terminal and about panel for the Styx coding agent CLI.",
+  "description": "Agent panel for the Styx coding harness: chat, tool cards, diff approvals, plan mode, learning.",
   "displayName": "Styx Harness",
   "engines": {
     "vscode": "^1.96.0"
   },
+  "l10n": "./l10n",
   "main": "./extension.js",
   "name": "darrencode-styx-harness",
   "publisher": "darrencode",
-  "version": "1.0.0"
+  "version": "2.0.0"
 }
