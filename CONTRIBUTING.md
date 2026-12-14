@@ -227,6 +227,8 @@ DarrenCode/
 │   │   │   │   ├── libssh-keygen.so      # ssh-keygen
 │   │   │   │   ├── libscp.so             # OpenSSH scp
 │   │   │   │   ├── libsftp.so            # OpenSSH sftp
+│   │   │   │   ├── libcurl-cli.so        # curl CLI
+│   │   │   │   ├── libsqlite3-cli.so     # sqlite3 CLI
 │   │   │   │   ├── libripgrep.so         # ripgrep (for VS Code Search)
 │   │   │   │   ├── libldmusl.so          # musl loader (runs the Claude Code CLI)
 │   │   │   │   ├── libclaude-launch.so   # Starts that CLI with the shim preloaded

@@ -71,6 +71,11 @@ REQUIRED_PACKAGES=(
     libicu
     libc++
     libsqlite
+    # CLI front-ends for libraries already shipped above: curl is a
+    # subpackage of libcurl, sqlite3 (package name sqlite) of libsqlite.
+    # Zero new libraries; agent toolbelt parity (PC Claude habits).
+    curl
+    sqlite
     # Not a component that ships: it carries usr/share/LICENSES, the shared
     # licence texts most of the packages above point their copyright symlink
     # at. Without it termux_copy_notices has nothing to resolve those links
@@ -254,6 +259,28 @@ if [ -f "$SFTP_BIN" ]; then
 else
     echo "  ERROR: sftp binary not found at $SFTP_BIN"
     find "extracted/openssh" -name "sftp" -type f 2>/dev/null || true
+    exit 1
+fi
+
+# curl CLI (subpackage of libcurl; library already shipped as libcurl.so)
+CURL_BIN="extracted/curl/data/data/com.termux/files/usr/bin/curl"
+if [ -f "$CURL_BIN" ]; then
+    cp "$CURL_BIN" "$JNILIBS_DIR/libcurl-cli.so"
+    echo "  libcurl-cli.so ($(du -sh "$JNILIBS_DIR/libcurl-cli.so" | cut -f1))"
+else
+    echo "  ERROR: curl binary not found at $CURL_BIN"
+    find "extracted/curl" -name "curl" -type f 2>/dev/null || true
+    exit 1
+fi
+
+# sqlite3 CLI (package sqlite, subpackage of libsqlite)
+SQLITE3_BIN="extracted/sqlite/data/data/com.termux/files/usr/bin/sqlite3"
+if [ -f "$SQLITE3_BIN" ]; then
+    cp "$SQLITE3_BIN" "$JNILIBS_DIR/libsqlite3-cli.so"
+    echo "  libsqlite3-cli.so ($(du -sh "$JNILIBS_DIR/libsqlite3-cli.so" | cut -f1))"
+else
+    echo "  ERROR: sqlite3 binary not found at $SQLITE3_BIN"
+    find "extracted/sqlite" -name "sqlite3" -type f 2>/dev/null || true
     exit 1
 fi
 
@@ -700,7 +727,8 @@ echo "=== Verifying placed binaries ==="
 # verifying earlier would be verifying a directory still being built.
 
 JNILIBS_BINARIES=(libbash.so libgit.so libgit-remote-curl.so libtmux.so libmake.so
-                  libssh.so libssh-keygen.so libscp.so libsftp.so)
+                  libssh.so libssh-keygen.so libscp.so libsftp.so
+                  libcurl-cli.so libsqlite3-cli.so)
 
 verify_failures=0
 verify_checked=0

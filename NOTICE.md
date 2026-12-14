@@ -105,7 +105,7 @@ verbatim; `docs/LEGAL_NOTICES.md` records which text covers which component.
 | libandroid-support | Apache-2.0, MIT | Bash, Kerberos 5, OpenSSH, Python, readline, tmux |
 | libc++ | NCSA | ICU, Node.js, and the on-demand C/C++ toolchain |
 | libcrypt | BSD-2-Clause | bundled tool in its own right |
-| libcurl | MIT | Git |
+| libcurl | MIT | Git, bundled tool in its own right (curl CLI) |
 | libedit | BSD-3-Clause | OpenSSH |
 | libevent | BSD-3-Clause | tmux |
 | libffi | MIT | Python, and the on-demand C/C++ toolchain |
@@ -125,7 +125,7 @@ verbatim; `docs/LEGAL_NOTICES.md` records which text covers which component.
 | Python | PSF-2.0 | Python |
 | readline | GPL-3.0 | Bash, Python |
 | ripgrep | MIT | bundled tool in its own right |
-| SQLite | Public Domain | Node.js, Python |
+| SQLite | Public Domain | Node.js, Python, bundled tool in its own right (sqlite3 CLI) |
 | termux-exec | Apache-2.0, MIT, BSD-3-Clause, GPL-2.0-only WITH Classpath-exception-2.0 | preloaded into every terminal; built here from upstream source, https://github.com/termux/termux-exec-package |
 | tmux | ISC | bundled tool in its own right |
 | utf8proc | MIT | tmux |

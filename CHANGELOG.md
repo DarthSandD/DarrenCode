@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Bundled `curl` and `sqlite3` command-line tools, front-ends for the libcurl and SQLite libraries already shipped, so terminal and agent shell commands match PC habits.
 - Bundled OpenSSH `scp` and `sftp` alongside `ssh` and `ssh-keygen`, configured to use `~/.ssh/config` and resolve the bundled `ssh` binary through `PATH`.
 - A notice says what opening a device folder left out of the editor: folders it could not read, files over 50 MiB and items with names the editor cannot use.
 - A notice says when a device folder has more subfolders than DarrenCode can watch, and when it could not make up changes it missed.

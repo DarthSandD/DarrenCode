@@ -375,6 +375,8 @@ internal fun FirstRunSetup.setupToolSymlinksImpl() {
         "ssh-keygen" to "libssh-keygen.so",
         "scp" to "libscp.so",
         "sftp" to "libsftp.so",
+        "curl" to "libcurl-cli.so",
+        "sqlite3" to "libsqlite3-cli.so",
     )
 
     var created = 0

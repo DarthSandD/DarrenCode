@@ -530,7 +530,7 @@ files that carry terms of their own changes.
 | [libandroid-support](https://github.com/termux/libandroid-support) | Apache-2.0, MIT | no | `libandroid-support.so` |
 | [libc++](https://libcxx.llvm.org) | NCSA | no | `libc++_shared.so` |
 | [libcrypt](http://michael.dipperstein.com/crypt/) | BSD-2-Clause | no | `libcrypt.so` |
-| [libcurl](https://curl.se) | MIT | no | `libcurl.so` |
+| [libcurl](https://curl.se) | MIT | no | `libcurl.so`, `libcurl-cli.so` |
 | [libedit](https://thrysoee.dk/editline/) | BSD-3-Clause | no | `libedit.so` |
 | [libevent](https://libevent.org) | BSD-3-Clause | no | `libevent-2.1.so`, `libevent_core-2.1.so` |
 | [libffi](https://sourceware.org/libffi/) | MIT | no | `libffi.so` |
@@ -550,7 +550,7 @@ files that carry terms of their own changes.
 | [Python](https://www.python.org) | PSF-2.0 | no | `libpython.so`, `libpython3.14.so` |
 | [readline](https://tiswww.case.edu/php/chet/readline/rltop.html) | GPL-3.0 | **yes** | `libreadline.so.8` |
 | [ripgrep](https://github.com/BurntSushi/ripgrep) | MIT | no | `libripgrep.so` |
-| [SQLite](https://sqlite.org) | Public Domain | no | `libsqlite3.so` |
+| [SQLite](https://sqlite.org) | Public Domain | no | `libsqlite3.so`, `libsqlite3-cli.so` |
 | [termux-exec](https://github.com/termux/termux-exec-package) | Apache-2.0, MIT, BSD-3-Clause, GPL-2.0-only WITH Classpath-exception-2.0 | **yes** | `libtermux-exec.so` |
 | [tmux](https://github.com/tmux/tmux) | ISC | no | `libtmux.so` |
 | [utf8proc](https://juliastrings.github.io/utf8proc/) | MIT | no | `libutf8proc.so.3` |

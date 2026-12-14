@@ -137,6 +137,8 @@ RENAMED = {
     "make": ("libmake.so",),
     "openssh": ("libssh.so", "libssh-keygen.so", "libscp.so", "libsftp.so"),
     "tmux": ("libtmux.so",),
+    "curl": ("libcurl-cli.so",),
+    "sqlite": ("libsqlite3-cli.so",),
     # download-node.sh names its package in a bare variable rather than in a
     # REQUIRED_PACKAGES array, so this row is also what puts it in the subject
     # set at all.
