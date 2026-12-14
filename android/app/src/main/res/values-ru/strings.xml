@@ -758,6 +758,9 @@
     <string name="backup_last_title">Последняя копия</string>
     <string name="backup_last_none">Копий пока нет. Ваши настройки и память живут только на этом телефоне.</string>
     <plurals name="backup_last_done">
+        <item quantity="one">%1$s, в %2$s. %3$d файлов, %4$s.</item>
+        <item quantity="few">%1$s, в %2$s. %3$d файлов, %4$s.</item>
+        <item quantity="many">%1$s, в %2$s. %3$d файлов, %4$s.</item>
         <item quantity="other">%1$s, в %2$s. %3$d файлов, %4$s.</item>
     </plurals>
     <string name="backup_destination_title">Куда отправляются копии</string>
@@ -775,6 +778,9 @@
     <string name="backup_keep_title">Хранить последние</string>
     <string name="backup_keep_desc">Старые копии в папке телефона удаляются после новой.</string>
     <plurals name="backup_keep_value">
+        <item quantity="one">%d копий</item>
+        <item quantity="few">%d копий</item>
+        <item quantity="many">%d копий</item>
         <item quantity="other">%d копий</item>
     </plurals>
     <string name="backup_keep_less">Хранить меньше копий</string>
@@ -812,6 +818,9 @@
     <string name="backup_problem_last">Проблема последней копии: %s</string>
     <string name="backup_working">Работаю. Это может занять время.</string>
     <plurals name="backup_done">
+        <item quantity="one">Копия сохранена в %1$s. %2$d файлов, %3$s.</item>
+        <item quantity="few">Копия сохранена в %1$s. %2$d файлов, %3$s.</item>
+        <item quantity="many">Копия сохранена в %1$s. %2$d файлов, %3$s.</item>
         <item quantity="other">Копия сохранена в %1$s. %2$d файлов, %3$s.</item>
     </plurals>
     <string name="backup_failed">Копия не завершена. %s</string>
@@ -824,6 +833,9 @@
     <string name="backup_restore_none">В этой папке копий пока не найдено.</string>
     <string name="backup_restore_summary_title">Восстановить эту копию?</string>
     <plurals name="backup_restore_summary">
+        <item quantity="one">Создана %1$s приложением DarrenCode %2$s. Будет записано файлов: %3$d: %4$s. Файлов, которые уже здесь, будет заменено: %5$d.</item>
+        <item quantity="few">Создана %1$s приложением DarrenCode %2$s. Будет записано файлов: %3$d: %4$s. Файлов, которые уже здесь, будет заменено: %5$d.</item>
+        <item quantity="many">Создана %1$s приложением DarrenCode %2$s. Будет записано файлов: %3$d: %4$s. Файлов, которые уже здесь, будет заменено: %5$d.</item>
         <item quantity="other">Создана %1$s приложением DarrenCode %2$s. Будет записано файлов: %3$d: %4$s. Файлов, которые уже здесь, будет заменено: %5$d.</item>
     </plurals>
     <string name="backup_restore_summary_newer_local">Некоторые файлы на этом телефоне новее этой копии (%d). Восстановление заменит и их.</string>
@@ -833,6 +845,9 @@
     <string name="backup_restore_confirm">Восстановить</string>
     <string name="backup_restore_cancel">Отмена</string>
     <plurals name="backup_restore_done">
+        <item quantity="one">Восстановлено файлов: %d. Перезапустите DarrenCode, чтобы всё применилось.</item>
+        <item quantity="few">Восстановлено файлов: %d. Перезапустите DarrenCode, чтобы всё применилось.</item>
+        <item quantity="many">Восстановлено файлов: %d. Перезапустите DarrenCode, чтобы всё применилось.</item>
         <item quantity="other">Восстановлено файлов: %d. Перезапустите DarrenCode, чтобы всё применилось.</item>
     </plurals>
     <string name="backup_restore_failed">Восстановление не завершено. %s</string>

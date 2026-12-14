@@ -758,6 +758,9 @@
     <string name="backup_last_title">Poslední záloha</string>
     <string name="backup_last_none">Zatím žádná záloha. Vaše nastavení a paměť žijí jen v tomto telefonu.</string>
     <plurals name="backup_last_done">
+        <item quantity="one">%1$s, do %2$s. %3$d souborů, %4$s.</item>
+        <item quantity="few">%1$s, do %2$s. %3$d souborů, %4$s.</item>
+        <item quantity="many">%1$s, do %2$s. %3$d souborů, %4$s.</item>
         <item quantity="other">%1$s, do %2$s. %3$d souborů, %4$s.</item>
     </plurals>
     <string name="backup_destination_title">Kam zálohy jdou</string>
@@ -775,6 +778,9 @@
     <string name="backup_keep_title">Ponechat poslední</string>
     <string name="backup_keep_desc">Starší zálohy ve složce telefonu se po nové smažou.</string>
     <plurals name="backup_keep_value">
+        <item quantity="one">%d záloh</item>
+        <item quantity="few">%d záloh</item>
+        <item quantity="many">%d záloh</item>
         <item quantity="other">%d záloh</item>
     </plurals>
     <string name="backup_keep_less">Ponechat méně záloh</string>
@@ -812,6 +818,9 @@
     <string name="backup_problem_last">Problém poslední zálohy: %s</string>
     <string name="backup_working">Pracuji. Může to chvíli trvat.</string>
     <plurals name="backup_done">
+        <item quantity="one">Zálohováno do %1$s. %2$d souborů, %3$s.</item>
+        <item quantity="few">Zálohováno do %1$s. %2$d souborů, %3$s.</item>
+        <item quantity="many">Zálohováno do %1$s. %2$d souborů, %3$s.</item>
         <item quantity="other">Zálohováno do %1$s. %2$d souborů, %3$s.</item>
     </plurals>
     <string name="backup_failed">Záloha nebyla dokončena. %s</string>
@@ -824,6 +833,9 @@
     <string name="backup_restore_none">V této složce zatím nebyla nalezena žádná záloha.</string>
     <string name="backup_restore_summary_title">Obnovit tuto zálohu?</string>
     <plurals name="backup_restore_summary">
+        <item quantity="one">Vytvořena %1$s aplikací DarrenCode %2$s. Zapíše se %3$d souborů: %4$s. %5$d souborů, které už tu jsou, se nahradí.</item>
+        <item quantity="few">Vytvořena %1$s aplikací DarrenCode %2$s. Zapíše se %3$d souborů: %4$s. %5$d souborů, které už tu jsou, se nahradí.</item>
+        <item quantity="many">Vytvořena %1$s aplikací DarrenCode %2$s. Zapíše se %3$d souborů: %4$s. %5$d souborů, které už tu jsou, se nahradí.</item>
         <item quantity="other">Vytvořena %1$s aplikací DarrenCode %2$s. Zapíše se %3$d souborů: %4$s. %5$d souborů, které už tu jsou, se nahradí.</item>
     </plurals>
     <string name="backup_restore_summary_newer_local">Některé soubory v tomto telefonu jsou novější než tato záloha (%d). Obnovení nahradí i je.</string>
@@ -833,6 +845,9 @@
     <string name="backup_restore_confirm">Obnovit</string>
     <string name="backup_restore_cancel">Zrušit</string>
     <plurals name="backup_restore_done">
+        <item quantity="one">Obnoveno %d souborů. Restartujte DarrenCode, aby se vše převzalo.</item>
+        <item quantity="few">Obnoveno %d souborů. Restartujte DarrenCode, aby se vše převzalo.</item>
+        <item quantity="many">Obnoveno %d souborů. Restartujte DarrenCode, aby se vše převzalo.</item>
         <item quantity="other">Obnoveno %d souborů. Restartujte DarrenCode, aby se vše převzalo.</item>
     </plurals>
     <string name="backup_restore_failed">Obnovení nebylo dokončeno. %s</string>

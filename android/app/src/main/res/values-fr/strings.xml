@@ -747,6 +747,8 @@
     <string name="backup_last_title">Dernière sauvegarde</string>
     <string name="backup_last_none">Aucune sauvegarde pour le moment. Vos réglages et votre mémoire vivent uniquement sur ce téléphone.</string>
     <plurals name="backup_last_done">
+        <item quantity="one">%1$s, vers %2$s. %3$d fichiers, %4$s.</item>
+        <item quantity="many">%1$s, vers %2$s. %3$d fichiers, %4$s.</item>
         <item quantity="other">%1$s, vers %2$s. %3$d fichiers, %4$s.</item>
     </plurals>
     <string name="backup_destination_title">Où vont les sauvegardes</string>
@@ -764,6 +766,8 @@
     <string name="backup_keep_title">Garder les dernières</string>
     <string name="backup_keep_desc">Les anciennes sauvegardes du dossier du téléphone sont supprimées après une nouvelle.</string>
     <plurals name="backup_keep_value">
+        <item quantity="one">%d sauvegardes</item>
+        <item quantity="many">%d sauvegardes</item>
         <item quantity="other">%d sauvegardes</item>
     </plurals>
     <string name="backup_keep_less">Garder moins de sauvegardes</string>
@@ -801,6 +805,8 @@
     <string name="backup_problem_last">Problème de la dernière sauvegarde : %s</string>
     <string name="backup_working">En cours. Cela peut prendre un moment.</string>
     <plurals name="backup_done">
+        <item quantity="one">Sauvegardé vers %1$s. %2$d fichiers, %3$s.</item>
+        <item quantity="many">Sauvegardé vers %1$s. %2$d fichiers, %3$s.</item>
         <item quantity="other">Sauvegardé vers %1$s. %2$d fichiers, %3$s.</item>
     </plurals>
     <string name="backup_failed">La sauvegarde ne s\'est pas terminée. %s</string>
@@ -813,6 +819,8 @@
     <string name="backup_restore_none">Aucune sauvegarde trouvée dans ce dossier pour le moment.</string>
     <string name="backup_restore_summary_title">Restaurer cette sauvegarde ?</string>
     <plurals name="backup_restore_summary">
+        <item quantity="one">Faite le %1$s par DarrenCode %2$s. %3$d fichiers seront écrits : %4$s. %5$d fichiers déjà ici seront remplacés.</item>
+        <item quantity="many">Faite le %1$s par DarrenCode %2$s. %3$d fichiers seront écrits : %4$s. %5$d fichiers déjà ici seront remplacés.</item>
         <item quantity="other">Faite le %1$s par DarrenCode %2$s. %3$d fichiers seront écrits : %4$s. %5$d fichiers déjà ici seront remplacés.</item>
     </plurals>
     <string name="backup_restore_summary_newer_local">Certains fichiers de ce téléphone sont plus récents que cette sauvegarde (%d). La restauration les remplace aussi.</string>
@@ -822,6 +830,8 @@
     <string name="backup_restore_confirm">Restaurer</string>
     <string name="backup_restore_cancel">Annuler</string>
     <plurals name="backup_restore_done">
+        <item quantity="one">%d fichiers restaurés. Redémarrez DarrenCode pour tout prendre en compte.</item>
+        <item quantity="many">%d fichiers restaurés. Redémarrez DarrenCode pour tout prendre en compte.</item>
         <item quantity="other">%d fichiers restaurés. Redémarrez DarrenCode pour tout prendre en compte.</item>
     </plurals>
     <string name="backup_restore_failed">La restauration ne s\'est pas terminée. %s</string>

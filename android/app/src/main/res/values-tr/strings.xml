@@ -736,6 +736,7 @@
     <string name="backup_last_title">Son yedek</string>
     <string name="backup_last_none">Henüz yedek yok. Ayarlarınız ve belleğiniz yalnızca bu telefonda yaşıyor.</string>
     <plurals name="backup_last_done">
+        <item quantity="one">%1$s, %2$s konumuna. %3$d dosya, %4$s.</item>
         <item quantity="other">%1$s, %2$s konumuna. %3$d dosya, %4$s.</item>
     </plurals>
     <string name="backup_destination_title">Yedekler nereye gider</string>
@@ -753,6 +754,7 @@
     <string name="backup_keep_title">Sonuncuları sakla</string>
     <string name="backup_keep_desc">Telefon klasöründeki eski yedekler yenisinden sonra silinir.</string>
     <plurals name="backup_keep_value">
+        <item quantity="one">%d yedek</item>
         <item quantity="other">%d yedek</item>
     </plurals>
     <string name="backup_keep_less">Daha az yedek sakla</string>
@@ -790,6 +792,7 @@
     <string name="backup_problem_last">Son yedek sorunu: %s</string>
     <string name="backup_working">Çalışıyor. Biraz sürebilir.</string>
     <plurals name="backup_done">
+        <item quantity="one">%1$s konumuna yedeklendi. %2$d dosya, %3$s.</item>
         <item quantity="other">%1$s konumuna yedeklendi. %2$d dosya, %3$s.</item>
     </plurals>
     <string name="backup_failed">Yedek tamamlanmadı. %s</string>
@@ -802,6 +805,7 @@
     <string name="backup_restore_none">Bu klasörde henüz yedek bulunamadı.</string>
     <string name="backup_restore_summary_title">Bu yedek geri yüklensin mi?</string>
     <plurals name="backup_restore_summary">
+        <item quantity="one">%1$s tarihinde DarrenCode %2$s tarafından oluşturuldu. %3$d dosya yazılacak: %4$s. Burada zaten olan %5$d dosya değiştirilecek.</item>
         <item quantity="other">%1$s tarihinde DarrenCode %2$s tarafından oluşturuldu. %3$d dosya yazılacak: %4$s. Burada zaten olan %5$d dosya değiştirilecek.</item>
     </plurals>
     <string name="backup_restore_summary_newer_local">Bu telefondaki bazı dosyalar bu yedekten daha yeni (%d). Geri yükleme onları da değiştirir.</string>
@@ -811,6 +815,7 @@
     <string name="backup_restore_confirm">Geri yükle</string>
     <string name="backup_restore_cancel">İptal</string>
     <plurals name="backup_restore_done">
+        <item quantity="one">%d dosya geri yüklendi. Her şeyin uygulanması için DarrenCode\'u yeniden başlatın.</item>
         <item quantity="other">%d dosya geri yüklendi. Her şeyin uygulanması için DarrenCode\'u yeniden başlatın.</item>
     </plurals>
     <string name="backup_restore_failed">Geri yükleme tamamlanmadı. %s</string>

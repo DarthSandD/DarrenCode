@@ -818,8 +818,8 @@
         <item quantity="one">Restored %d file. Restart DarrenCode to pick everything up.</item>
         <item quantity="other">Restored %d files. Restart DarrenCode to pick everything up.</item>
     </plurals>
-    <string name="backup_keep_less_symbol">-</string>
-    <string name="backup_keep_more_symbol">+</string>
+    <string name="backup_keep_less_symbol" translatable="false">-</string>
+    <string name="backup_keep_more_symbol" translatable="false">+</string>
     <string name="backup_restore_failed">Restore did not finish. %s</string>
     <string name="backup_category_editor">editor settings</string>
     <string name="backup_category_styx">Styx memory</string>

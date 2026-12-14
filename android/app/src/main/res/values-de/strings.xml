@@ -736,6 +736,7 @@
     <string name="backup_last_title">Letzte Sicherung</string>
     <string name="backup_last_none">Noch keine Sicherung. Ihre Einstellungen und Ihr Speicher liegen nur auf diesem Telefon.</string>
     <plurals name="backup_last_done">
+        <item quantity="one">%1$s, nach %2$s. %3$d Dateien, %4$s.</item>
         <item quantity="other">%1$s, nach %2$s. %3$d Dateien, %4$s.</item>
     </plurals>
     <string name="backup_destination_title">Wohin Sicherungen gehen</string>
@@ -753,6 +754,7 @@
     <string name="backup_keep_title">Letzte behalten</string>
     <string name="backup_keep_desc">Ältere Sicherungen im Telefonordner werden nach einer neuen gelöscht.</string>
     <plurals name="backup_keep_value">
+        <item quantity="one">%d Sicherungen</item>
         <item quantity="other">%d Sicherungen</item>
     </plurals>
     <string name="backup_keep_less">Weniger Sicherungen behalten</string>
@@ -790,6 +792,7 @@
     <string name="backup_problem_last">Problem der letzten Sicherung: %s</string>
     <string name="backup_working">Arbeitet. Das kann einen Moment dauern.</string>
     <plurals name="backup_done">
+        <item quantity="one">Gesichert nach %1$s. %2$d Dateien, %3$s.</item>
         <item quantity="other">Gesichert nach %1$s. %2$d Dateien, %3$s.</item>
     </plurals>
     <string name="backup_failed">Sicherung nicht abgeschlossen. %s</string>
@@ -802,6 +805,7 @@
     <string name="backup_restore_none">Noch keine Sicherung in diesem Ordner gefunden.</string>
     <string name="backup_restore_summary_title">Diese Sicherung wiederherstellen?</string>
     <plurals name="backup_restore_summary">
+        <item quantity="one">Erstellt %1$s von DarrenCode %2$s. %3$d Dateien werden geschrieben: %4$s. %5$d Dateien, die schon hier sind, werden ersetzt.</item>
         <item quantity="other">Erstellt %1$s von DarrenCode %2$s. %3$d Dateien werden geschrieben: %4$s. %5$d Dateien, die schon hier sind, werden ersetzt.</item>
     </plurals>
     <string name="backup_restore_summary_newer_local">Einige Dateien auf diesem Telefon sind neuer als diese Sicherung (%d). Die Wiederherstellung ersetzt sie ebenfalls.</string>
@@ -811,6 +815,7 @@
     <string name="backup_restore_confirm">Wiederherstellen</string>
     <string name="backup_restore_cancel">Abbrechen</string>
     <plurals name="backup_restore_done">
+        <item quantity="one">%d Dateien wiederhergestellt. Starten Sie DarrenCode neu, um alles zu übernehmen.</item>
         <item quantity="other">%d Dateien wiederhergestellt. Starten Sie DarrenCode neu, um alles zu übernehmen.</item>
     </plurals>
     <string name="backup_restore_failed">Wiederherstellung nicht abgeschlossen. %s</string>
