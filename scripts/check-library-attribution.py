@@ -203,8 +203,8 @@ LIBRARIES = {
     "libncursesw.so.6": ("ncurses", "MIT"),
     "libpanelw.so.6": ("ncurses", "MIT"),
     "libcurl.so": ("libcurl", "MIT"),
-    "libssl.so.3": ("OpenSSL", "Apache-2.0"),
-    "libcrypto.so.3": ("OpenSSL", "Apache-2.0"),
+    "libssl.so.4": ("OpenSSL", "Apache-2.0"),
+    "libcrypto.so.4": ("OpenSSL", "Apache-2.0"),
     "libz.so.1": ("zlib", "Zlib"),
     # bzip2-1.0.6 is the SPDX identifier for bzip2's own licence, not a
     # placeholder. This said BSD-4-Clause until 2026-08-23, which is the BSD

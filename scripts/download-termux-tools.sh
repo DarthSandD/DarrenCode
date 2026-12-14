@@ -82,7 +82,7 @@ get_sonames() {
         libiconv)          echo "libiconv.so" ;;
         libandroid-support) echo "libandroid-support.so" ;;
         libcurl)           echo "libcurl.so" ;;
-        openssl)           echo "libssl.so.3 libcrypto.so.3" ;;
+        openssl)           echo "libssl.so.4 libcrypto.so.4" ;;
         pcre2)             echo "libpcre2-8.so" ;;
         libexpat)          echo "libexpat.so.1" ;;
         libnghttp2)        echo "libnghttp2.so" ;;

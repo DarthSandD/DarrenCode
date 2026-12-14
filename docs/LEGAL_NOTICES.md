@@ -399,8 +399,8 @@ licence that asks for the notice to travel with the copy.
 ### OpenSSL
 
 - **Project**: https://www.openssl.org
-- **License**: Apache License 2.0 (OpenSSL 3.x)
-- **Ships**: `libcrypto.so.3` and `libssl.so.3`, and the legacy provider module `ossl-modules/legacy.so`. BoringSSL is not bundled; the bundled Node links these
+- **License**: Apache License 2.0 (OpenSSL 4.x)
+- **Ships**: `libcrypto.so.4` and `libssl.so.4`, and the legacy provider module `ossl-modules/legacy.so`. BoringSSL is not bundled; the bundled Node links these
 - **Used by**: Node.js, Python, Git, OpenSSH, ldns, libcrypt, libcurl, libssh2 and ngtcp2
 
 Git is GPL-2.0 and reaches OpenSSL through libcurl, and the two licenses are
@@ -545,7 +545,7 @@ files that carry terms of their own changes.
 | [ngtcp2](https://github.com/ngtcp2/ngtcp2) | MIT | no | `libngtcp2.so`, `libngtcp2_crypto_ossl.so` |
 | [Node.js](https://nodejs.org) | MIT | no | `libnode.so` |
 | [OpenSSH](https://www.openssh.com) | BSD | no | `libscp.so`, `libsftp.so`, `libssh-keygen.so`, `libssh.so` |
-| [OpenSSL](https://www.openssl.org) | Apache-2.0 | no | `libcrypto.so.3`, `libssl.so.3` |
+| [OpenSSL](https://www.openssl.org) | Apache-2.0 | no | `libcrypto.so.4`, `libssl.so.4` |
 | [PCRE2](https://www.pcre.org) | BSD-3-Clause | no | `libpcre2-8.so` |
 | [Python](https://www.python.org) | PSF-2.0 | no | `libpython.so`, `libpython3.14.so` |
 | [readline](https://tiswww.case.edu/php/chet/readline/rltop.html) | GPL-3.0 | **yes** | `libreadline.so.8` |
