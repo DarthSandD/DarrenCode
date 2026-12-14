@@ -28,7 +28,13 @@ REQUIRED_PACKAGES=(
     git
     pcre2
     libcurl
+    # libcurl links libzstd since Termux rebuilt it with zstd support;
+    # without it libcurl.so fails to load on device.
+    zstd
     openssl
+    # Node (nodejs-lts) still links libssl.so.3/libcrypto.so.3; Termux ships
+    # those in the openssl3 compat package alongside OpenSSL 4.
+    openssl3
     zlib
     libnghttp2
     libnghttp3
@@ -82,7 +88,9 @@ get_sonames() {
         libiconv)          echo "libiconv.so" ;;
         libandroid-support) echo "libandroid-support.so" ;;
         libcurl)           echo "libcurl.so" ;;
-        openssl)           echo "libssl.so.3 libcrypto.so.3" ;;
+        zstd)              echo "libzstd.so.1" ;;
+        openssl)           echo "libssl.so.4 libcrypto.so.4" ;;
+        openssl3)          echo "libssl.so.3 libcrypto.so.3" ;;
         pcre2)             echo "libpcre2-8.so" ;;
         libexpat)          echo "libexpat.so.1" ;;
         libnghttp2)        echo "libnghttp2.so" ;;
@@ -109,7 +117,7 @@ get_sonames() {
 # Packages that have shared libraries to extract (not bash/git; those go to jniLibs)
 LIB_PACKAGES=(
     readline ncurses libiconv libandroid-support
-    libcurl openssl pcre2 libexpat
+    libcurl zstd openssl openssl3 pcre2 libexpat
     libnghttp2 libnghttp3 libngtcp2 libssh2 zlib
     libevent utf8proc libandroid-glob libedit ldns
     krb5 libresolv-wrapper
