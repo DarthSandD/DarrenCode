@@ -30,8 +30,9 @@ files that are correct.
 `--self-test` hands verify() a synthetic executable naming a glibc loader and
 two it must accept, a shared object whose DT_NEEDED names cannot be read for
 want of a mapped string table, and --tree a 32-bit ELF it has to skip rather
-than fail, since no file this repository places can make those rules fire and a
-rule that has stopped firing looks exactly like a clean tree.
+than fail plus the foreign-interpreter allowlist in both directions, since no
+file this repository places can make those rules fire and a rule that has
+stopped firing looks exactly like a clean tree.
 
 Pure Python on purpose: the NDK's readelf is not available everywhere this runs,
 and having one implementation means the addon build and the runtime download
@@ -342,19 +343,45 @@ def self_test() -> int:
         tree.mkdir()
         (tree / "libaarch64.so").write_bytes(synthetic_elf(None))
         (tree / "libarm32.so").write_bytes(ELF_MAGIC + bytes([1, 1, 1, 0]) + b"\0" * 44)
+        # The synthetic trees carry their own allowlist. Sweeping them against
+        # FOREIGN_INTERP_ALLOWED would report the real tree's entries stale
+        # here, where the files they name were never meant to be: that is how
+        # adding the Claude Code CLI entry turned this self-test red on every
+        # checkout, and with it the lint job that runs it first.
         swept = io.StringIO()
         with contextlib.redirect_stdout(swept):
-            status = alignment_sweep(tree)
+            status = alignment_sweep(tree, allowed=set())
         print(swept.getvalue(), end="")
         if status != 0 or "libarm32.so (another ABI)" not in swept.getvalue():
             print("  FAIL   self-test: --tree did not skip a 32-bit ELF as another ABI")
             return 1
+
+        # The allowlist in both directions: an entry that wins for a real
+        # foreign-interpreter file passes, the same file unlisted is refused,
+        # and an entry matching nothing is stale and refused.
+        allowed_tree = pathlib.Path(tmp) / "allowed-tree"
+        (allowed_tree / "extensions").mkdir(parents=True)
+        (allowed_tree / "extensions" / "claude").write_bytes(
+            synthetic_elf("/lib/ld-musl-aarch64.so.1"))
+        for allowed, expected, what in (
+                ({"extensions/claude"}, 0, "allow a listed foreign interpreter"),
+                (set(), 1, "refuse an unlisted foreign interpreter"),
+                ({"extensions/claude", "extensions/gone"}, 1,
+                 "refuse a stale allowlist entry")):
+            swept = io.StringIO()
+            with contextlib.redirect_stdout(swept):
+                status = alignment_sweep(allowed_tree, allowed=allowed)
+            print(swept.getvalue(), end="")
+            if status != expected:
+                print(f"  FAIL   self-test: --tree did not {what}")
+                return 1
     print("  ok     self-test: a foreign program interpreter and an unreadable "
-          "dependency list are refused, and --tree skips a 32-bit ELF")
+          "dependency list are refused, --tree skips a 32-bit ELF, and the "
+          "foreign-interpreter allowlist is honoured in both directions")
     return 0
 
 
-def alignment_sweep(root: pathlib.Path) -> int:
+def alignment_sweep(root: pathlib.Path, allowed=None) -> int:
     """Ask two questions of every ELF under [root]: can it be mapped, and can it
     be started.
 
@@ -394,6 +421,10 @@ def alignment_sweep(root: pathlib.Path) -> int:
     whatever later arrives at that path. An entry earns its place by matching a
     real file or it goes.
     """
+    # The allowlist is a parameter so the self-test can sweep synthetic trees
+    # against their own entries; the packaged tree always gets the real one.
+    if allowed is None:
+        allowed = FOREIGN_INTERP_ALLOWED
     checked = 0
     # By path rather than a counter: a file can fail both questions below, and a
     # counter bumped by each branch reported more rejections than there were
@@ -461,7 +492,7 @@ def alignment_sweep(root: pathlib.Path) -> int:
             if interp is not None and interp != ANDROID_INTERP:
                 rel = path.relative_to(root).as_posix()
                 foreign_seen.add(rel)
-                if rel not in FOREIGN_INTERP_ALLOWED:
+                if rel not in allowed:
                     print(f"  FAIL   {path}")
                     print(f"         PT_INTERP is {interp}: a glibc build, which "
                           f"nothing on this device can start")
@@ -478,7 +509,7 @@ def alignment_sweep(root: pathlib.Path) -> int:
     # walk rather than at the entry, because only the whole walk knows what
     # matched. Kept out of `rejected`: that set is files in the tree, and this is
     # a line in this file.
-    stale = sorted(FOREIGN_INTERP_ALLOWED - foreign_seen)
+    stale = sorted(allowed - foreign_seen)
     for rel in stale:
         print(f"  FAIL   {rel}")
         print(f"         allowed as a known glibc build and no longer in the "

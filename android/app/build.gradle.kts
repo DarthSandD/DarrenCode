@@ -1091,8 +1091,10 @@ val verifyPackagedAlignment = tasks.register<Exec>("verifyPackagedAlignment") {
             "where SELinux refuses execve outright, and the loader indirection\n" +
             "that does start a payload there hands it to /system/bin/linker64,\n" +
             "which cannot satisfy a glibc binary either. verify-android-elf.py\n" +
-            "can allow one by path in FOREIGN_INTERP_ALLOWED, which is empty\n" +
-            "today; one arriving with a VS Code bump is what this catches.\n" +
+            "can allow one by path in FOREIGN_INTERP_ALLOWED, which today\n" +
+            "names only the bundled Claude Code CLI binary, a musl build the\n" +
+            "app starts through its own loader; one arriving with a VS Code\n" +
+            "bump is what this catches.\n" +
             "That allowlist is checked in the other direction too:\n" +
             "an entry no file matched fails, because a bump that moves an allowed\n" +
             "file leaves a path waving through whatever lands there next. That FAIL\n" +
