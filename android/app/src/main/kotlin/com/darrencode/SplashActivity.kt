@@ -1716,6 +1716,7 @@ internal fun publishDynamicShortcut(
  * dynamic shortcut list, so every shortcut the app wants standing has to
  * be in the one call; API 30 and above pushes each in turn.
  */
+@SuppressLint("NewApi") // pushDynamicShortcut is guarded by sdkInt >= Build.VERSION_CODES.R.
 internal fun publishDynamicShortcuts(
     shortcutManager: ShortcutManager?,
     shortcuts: List<ShortcutInfo>,

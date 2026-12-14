@@ -1,11 +1,12 @@
 package com.darrencode.service
 
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.core.net.toUri
 import com.darrencode.util.Logger
 
 /**
@@ -59,9 +60,12 @@ object ExactAlarmPermission {
      * page itself is the system's, and the answer is the user's; this
      * intent only opens it.
      */
+    // Only reached when canScheduleExactAlarms() is false, which is only
+    // possible on API 31+, where this action exists.
+    @SuppressLint("InlinedApi")
     fun requestIntent(context: Context): Intent =
         Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-            data = Uri.parse("package:${context.packageName}")
+            data = "package:${context.packageName}".toUri()
         }
 
     /**

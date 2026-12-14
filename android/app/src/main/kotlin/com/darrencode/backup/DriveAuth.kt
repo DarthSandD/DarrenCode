@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.system.Os
+import androidx.core.net.toUri
 import com.darrencode.util.Environment
 import com.darrencode.util.Logger
 import org.json.JSONObject
@@ -124,7 +125,7 @@ object DriveAuth {
         val redirectUri = "http://127.0.0.1:${server.localPort}"
         pending = PendingSignIn(server, clientId, clientSecret, verifier, state, redirectUri)
         val url = driveAuthUrl(clientId, redirectUri, verifier, state)
-        return Result.success(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        return Result.success(Intent(Intent.ACTION_VIEW, url.toUri()))
     }
 
     /**
