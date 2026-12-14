@@ -284,9 +284,11 @@ function activate(context) {
     // Old pre-rename command IDs, kept as forwarding aliases for one release.
     // They are not listed in package.json contributes.
     context.subscriptions.push(
-        vscode.commands.registerCommand('vscodroid.welcome.open' // legacy-allowlist TODO(remove after one release, by 2027-02), () =>
+        vscode.commands.registerCommand('vscodroid.welcome.open', // legacy-allowlist TODO(remove after one release, by 2027-02)
+            () =>
             vscode.commands.executeCommand('darrencode.welcome.open')),
-        vscode.commands.registerCommand('vscodroid.welcome.toolsDismissed' // legacy-allowlist TODO(remove after one release, by 2027-02), () =>
+        vscode.commands.registerCommand('vscodroid.welcome.toolsDismissed', // legacy-allowlist TODO(remove after one release, by 2027-02)
+            () =>
             vscode.commands.executeCommand('darrencode.welcome.toolsDismissed'))
     );
 

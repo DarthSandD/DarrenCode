@@ -347,7 +347,7 @@ add('a document with no body and no root colour is left alone', () => {
 add('running the script twice installs one listener of each kind', () => {
     const p = page({ install: 2 });
     const kinds = p.listeners.map((l) => l.type).sort();
-    assert.deepStrictEqual(kinds, ['beforeunload', 'pageshow', 'darrencode-navigation-declined']);
+    assert.deepStrictEqual(kinds, ['beforeunload', 'darrencode-navigation-declined', 'pageshow']);
     p.leave();
     assert.strictEqual(p.onRoot.length, 1);
 });
