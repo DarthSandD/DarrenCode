@@ -342,19 +342,45 @@ def self_test() -> int:
         tree.mkdir()
         (tree / "libaarch64.so").write_bytes(synthetic_elf(None))
         (tree / "libarm32.so").write_bytes(ELF_MAGIC + bytes([1, 1, 1, 0]) + b"\0" * 44)
+        # The synthetic tree carries no allowlisted path, so the sweep is
+        # handed an empty allowlist: with the shipped one, the stale-entry
+        # refusal below fired on this tree and the self-test reported it as
+        # the 32-bit skip failing, which is how this gate stayed red while
+        # the skip itself worked.
         swept = io.StringIO()
         with contextlib.redirect_stdout(swept):
-            status = alignment_sweep(tree)
+            status = alignment_sweep(tree, allowed=set())
         print(swept.getvalue(), end="")
         if status != 0 or "libarm32.so (another ABI)" not in swept.getvalue():
             print("  FAIL   self-test: --tree did not skip a 32-bit ELF as another ABI")
             return 1
+
+        # The allowlist itself, both ways: a foreign interpreter at an
+        # allowed path passes, the same file unallowed is refused, and an
+        # allowed path with no file behind it is refused as stale. Without
+        # these, isolating the case above could have hidden a gate that had
+        # stopped refusing.
+        allowed_tree = pathlib.Path(tmp) / "allowed-tree"
+        allowed_tree.mkdir()
+        (allowed_tree / "claude").write_bytes(
+            synthetic_elf("/lib/ld-musl-aarch64.so.1"))
+        for allowed, expected, label in (
+                ({"claude"}, 0, "an allowed foreign interpreter"),
+                (set(), 1, "an unallowed foreign interpreter"),
+                ({"claude", "gone"}, 1, "a stale allowlist entry")):
+            swept = io.StringIO()
+            with contextlib.redirect_stdout(swept):
+                status = alignment_sweep(allowed_tree, allowed=allowed)
+            print(swept.getvalue(), end="")
+            if status != expected:
+                print(f"  FAIL   self-test: --tree mishandled {label}")
+                return 1
     print("  ok     self-test: a foreign program interpreter and an unreadable "
           "dependency list are refused, and --tree skips a 32-bit ELF")
     return 0
 
 
-def alignment_sweep(root: pathlib.Path) -> int:
+def alignment_sweep(root: pathlib.Path, allowed=None) -> int:
     """Ask two questions of every ELF under [root]: can it be mapped, and can it
     be started.
 
@@ -394,6 +420,8 @@ def alignment_sweep(root: pathlib.Path) -> int:
     whatever later arrives at that path. An entry earns its place by matching a
     real file or it goes.
     """
+    if allowed is None:
+        allowed = FOREIGN_INTERP_ALLOWED
     checked = 0
     # By path rather than a counter: a file can fail both questions below, and a
     # counter bumped by each branch reported more rejections than there were
@@ -461,7 +489,7 @@ def alignment_sweep(root: pathlib.Path) -> int:
             if interp is not None and interp != ANDROID_INTERP:
                 rel = path.relative_to(root).as_posix()
                 foreign_seen.add(rel)
-                if rel not in FOREIGN_INTERP_ALLOWED:
+                if rel not in allowed:
                     print(f"  FAIL   {path}")
                     print(f"         PT_INTERP is {interp}: a glibc build, which "
                           f"nothing on this device can start")
@@ -478,7 +506,7 @@ def alignment_sweep(root: pathlib.Path) -> int:
     # walk rather than at the entry, because only the whole walk knows what
     # matched. Kept out of `rejected`: that set is files in the tree, and this is
     # a line in this file.
-    stale = sorted(FOREIGN_INTERP_ALLOWED - foreign_seen)
+    stale = sorted(allowed - foreign_seen)
     for rel in stale:
         print(f"  FAIL   {rel}")
         print(f"         allowed as a known glibc build and no longer in the "
