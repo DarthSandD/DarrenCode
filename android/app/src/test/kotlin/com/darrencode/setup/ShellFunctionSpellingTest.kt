@@ -173,8 +173,7 @@ class ShellFunctionSpellingTest {
         assertTrue(modernizeBlock(LEGACY_SSH_V1_7).contains("function ssh {"), "ssh is not respelled")
         assertEquals(
             String(PROMPT_BLOCK.toByteArray(), Charsets.ISO_8859_1),
-            LEGACY_PROMPT_BLOCK_V3
-                .replace("__darrencode_prompt() {", "function __darrencode_prompt {")
+            modernizeBlock(LEGACY_PROMPT_BLOCK_V3)
                 .replace("prompt v3", "prompt v4"),
             "the prompt block differs from the frozen v3 by more than its spelling and its version",
         )

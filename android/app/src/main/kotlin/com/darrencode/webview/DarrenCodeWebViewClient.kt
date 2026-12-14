@@ -2040,7 +2040,7 @@ class DarrenCodeWebViewClient(
                 "location.replace(m.content+(i<0?'':location.href.slice(i)));})();"
 
         private const val LOCALHOST_REDIRECT_SCRIPT_SHA256 =
-            "12S0/MiWkbc/DxjB+EURR2Z2QX9aY2WLWhzAv3LvtkQ="
+            "0gfPkw4TCkR8Cp0HUK42Ez7unMGbqHR9THpjm8xzfbg="
 
         internal const val LOCALHOST_REDIRECT_CSP =
             "default-src 'none'; script-src 'sha256-$LOCALHOST_REDIRECT_SCRIPT_SHA256'; base-uri 'none'"

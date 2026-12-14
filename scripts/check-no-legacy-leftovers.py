@@ -33,6 +33,7 @@ ALLOWLIST = {
     "android/app/src/main/kotlin/com/darrencode/setup/LegacyShellBlocks.kt",
     "android/app/src/main/kotlin/com/darrencode/setup/SetupSettingsMigrator.kt",
     "android/app/src/test/kotlin/com/darrencode/setup/SettingsMigrationTest.kt",
+    "android/app/src/test/kotlin/com/darrencode/setup/TruncatedRepairRetryTest.kt",
     "android/app/src/test/kotlin/com/darrencode/setup/StartupDirGuardTest.kt",
     "android/app/src/test/kotlin/com/darrencode/setup/WriteLockSymlinkSerializationTest.kt",
     "android/app/src/main/assets/extensions/darrencode.darrencode-process-monitor-1.4.9/extension.js",

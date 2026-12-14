@@ -41,13 +41,19 @@ that would break downloads.
 
 ## Port candidates
 
-Open upstream PRs at independence time (2026-12-12):
+Open upstream PRs at independence time (2026-12-12), all merged upstream
+later that day, plus three more merged the same day. None ported yet; the
+2026-12-13 daily run spent its one PR on the rename-fallout test fixes.
 
 | PR | Subject | Call |
 | --- | --- | --- |
+| #807 | test: wait for failed Play reinstalls to finish | Skip for now: Play reinstall test timing, no DarrenCode Play flow yet |
+| #806 | fix: load web extension files directly from Open VSX | Port candidate: editor extension loading |
+| #805 | fix: preserve queued folder moves during rescans | Port candidate: file operations correctness |
 | #804 | docs: list permissions SECURITY.md was missing | Port candidate: security docs accuracy |
 | #803 | test: name the script to rerun when a toolchain pack is stale | Port candidate: small |
 | #802 | build: stop unit suite on host without secure directory streams | Port candidate: relevant to unit suite |
+| #801 | test: observe the renderer death note without mocking a Thread | Port candidate: small |
 | #800 | ci: keep unit test results, print assertion messages | Port candidate: helps diagnose failing tests |
 
 Recently merged upstream worth porting: #801, #794, #791, #789, #788, #785,
@@ -67,3 +73,4 @@ ported or skipped.
 | Date | Upstream | Call | Reason |
 | --- | --- | --- | --- |
 | 2026-12-12 | independence rename | n/a | Namespace, home, settings, deep link, docs, wheels repointed; gate added |
+| 2026-12-13 | upstream #800-#807, no open upstream PRs | none ported | Daily PR went to the 5 rename-fallout unit tests and the Deploy Docs blocker instead; #805 and #806 are the next port candidates, #807 skipped for now |

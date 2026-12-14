@@ -181,7 +181,7 @@ class TruncatedRepairRetryTest {
     /** Longer or shorter, a cut of the unfenced prompt v1.0.0 wrote is still a copy of ours. */
     @Test
     fun `a cut of the prompt v1_0_0 wrote is repaired as well`() {
-        val own = "# DarrenCode bash configuration\n# Prompt via PROMPT_COMMAND (readline can't show PS1 on pipe stdin)\n__darrencode_prompt() {\n    local dir=\"\$PWD\"\n"
+        val own = "# VSCodroid bash configuration\n# Prompt via PROMPT_COMMAND (readline can't show PS1 on pipe stdin)\n__vscodroid_prompt() {\n    local dir=\"\$PWD\"\n"
         bashrc.writeText(own)
 
         FirstRunSetup(context).repairTruncatedSetupFiles()

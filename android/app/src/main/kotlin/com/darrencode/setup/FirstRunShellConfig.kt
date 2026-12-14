@@ -1011,9 +1011,13 @@ internal fun FirstRunSetup.repairTruncatedSetupFilesImpl() {
             val bytes = runCatching { bashrc.readBytes() }.getOrNull()
             val text = bytes?.let { String(it, Charsets.UTF_8) }
             val emptied = text != null && isLeftBlank(text)
-            val afterHeader = text
-                ?.takeIf { it.startsWith(BASHRC_HEADER) && !it.contains("export PROJECTS_DIR") }
-                ?.removePrefix(BASHRC_HEADER)
+            // A pre-rename release opened the file with its own header, and its cut-short copies are
+            // still ours to repair; the prefix check below is what tells them from a person's text.
+            val header = listOf(BASHRC_HEADER, LEGACY_BASHRC_HEADER)
+                .firstOrNull { text?.startsWith(it) == true }
+            val afterHeader = header?.let { matched ->
+                text?.takeIf { !it.contains("export PROJECTS_DIR") }?.removePrefix(matched)
+            }
             val headerWithoutBody = afterHeader != null
             // A header with nothing after it is a cut-short copy of ours, and so is text that is no more than
             // the beginning of what this app writes there ([isCutShortStockBashrc]). Any other text is a
@@ -1022,7 +1026,7 @@ internal fun FirstRunSetup.repairTruncatedSetupFilesImpl() {
             // the only trace, so it is left as it is.
             val beyondHeader = afterHeader != null && !isLeftBlank(afterHeader)
             val editedByPerson = beyondHeader &&
-                !isCutShortStockBashrc(String(bytes ?: ByteArray(0), Charsets.ISO_8859_1).removePrefix(BASHRC_HEADER))
+                !isCutShortStockBashrc(String(bytes ?: ByteArray(0), Charsets.ISO_8859_1).removePrefix(header ?: BASHRC_HEADER))
             // And a link is the file they keep elsewhere, often in a repository other machines read:
             // the rewrite would put this device's paths into what the link names. Left as it is.
             val linked = beyondHeader && Files.isSymbolicLink(bashrc.toPath())

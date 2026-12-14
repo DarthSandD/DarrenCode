@@ -199,7 +199,6 @@ https://github.com/DarthSandD/DarrenCode
 
 If you have questions about this privacy policy, please contact us at:
 
-- **Email**: yudhi@rmyndharis.com
 - **GitHub Issues**: https://github.com/DarthSandD/DarrenCode/issues
 
 ---
