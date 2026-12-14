@@ -746,7 +746,9 @@
     <string name="backup_navigate_up">Volver al editor</string>
     <string name="backup_last_title">Última copia</string>
     <string name="backup_last_none">Todavía no hay copia. Tus ajustes y tu memoria viven solo en este teléfono.</string>
-    <string name="backup_last_done">%1$s, a %2$s. %3$d archivos, %4$s.</string>
+    <plurals name="backup_last_done">
+        <item quantity="other">%1$s, a %2$s. %3$d archivos, %4$s.</item>
+    </plurals>
     <string name="backup_destination_title">Adónde van las copias</string>
     <string name="backup_destination_local">Carpeta de este teléfono</string>
     <string name="backup_destination_local_desc">Una carpeta que elijas, como Documentos. Sobrevive a la desinstalación de la app.</string>
@@ -761,7 +763,9 @@
     <string name="backup_schedule_daily_desc">Se ejecuta en segundo plano una vez al día, incluso con la app cerrada. Android puede retrasarla si el teléfono está inactivo.</string>
     <string name="backup_keep_title">Conservar las últimas</string>
     <string name="backup_keep_desc">Las copias antiguas de la carpeta del teléfono se eliminan después de una nueva.</string>
-    <string name="backup_keep_value">%d copias</string>
+    <plurals name="backup_keep_value">
+        <item quantity="other">%d copias</item>
+    </plurals>
     <string name="backup_keep_less">Conservar menos copias</string>
     <string name="backup_keep_more">Conservar más copias</string>
     <string name="backup_folder_title">Carpeta del teléfono</string>
@@ -796,7 +800,9 @@
     <string name="backup_passphrase_wrong">Frase incorrecta, o la copia está dañada.</string>
     <string name="backup_problem_last">Problema de la última copia: %s</string>
     <string name="backup_working">Trabajando. Puede tardar un momento.</string>
-    <string name="backup_done">Copia guardada en %1$s. %2$d archivos, %3$s.</string>
+    <plurals name="backup_done">
+        <item quantity="other">Copia guardada en %1$s. %2$d archivos, %3$s.</item>
+    </plurals>
     <string name="backup_failed">La copia no terminó. %s</string>
     <string name="backup_partial">Copia guardada en %1$s, pero no en todas partes. %2$s</string>
     <string name="backup_secrets_note">Los secretos nunca se incluyen. Las claves SSH, los tokens y las contraseñas se quedan en este teléfono, y los ajustes que parecen secretos se eliminan antes de escribir la copia.</string>
@@ -806,14 +812,18 @@
     <string name="backup_restore_drive">Restaurar desde Drive</string>
     <string name="backup_restore_none">Todavía no se encontró ninguna copia en esa carpeta.</string>
     <string name="backup_restore_summary_title">¿Restaurar esta copia?</string>
-    <string name="backup_restore_summary">Hecha el %1$s por DarrenCode %2$s. Se escribirán %3$d archivos: %4$s. Se reemplazarán %5$d archivos que ya están aquí.</string>
+    <plurals name="backup_restore_summary">
+        <item quantity="other">Hecha el %1$s por DarrenCode %2$s. Se escribirán %3$d archivos: %4$s. Se reemplazarán %5$d archivos que ya están aquí.</item>
+    </plurals>
     <string name="backup_restore_summary_newer_local">Algunos archivos de este teléfono son más nuevos que esta copia (%d). Restaurar también los reemplaza.</string>
     <string name="backup_restore_summary_newer_schema">Esta copia la hizo una versión más nueva de DarrenCode. Actualiza la app antes de restaurarla.</string>
     <string name="backup_restore_summary_damaged">Esta copia no pasó sus comprobaciones y no se puede restaurar. %s</string>
     <string name="backup_restore_nothing">Todo lo de esta copia ya está en este teléfono. Nada cambiaría.</string>
     <string name="backup_restore_confirm">Restaurar</string>
     <string name="backup_restore_cancel">Cancelar</string>
-    <string name="backup_restore_done">%d archivos restaurados. Reinicia DarrenCode para aplicar todo.</string>
+    <plurals name="backup_restore_done">
+        <item quantity="other">%d archivos restaurados. Reinicia DarrenCode para aplicar todo.</item>
+    </plurals>
     <string name="backup_restore_failed">La restauración no terminó. %s</string>
     <string name="backup_category_editor">ajustes del editor</string>
     <string name="backup_category_styx">memoria de Styx</string>

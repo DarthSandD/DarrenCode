@@ -757,7 +757,9 @@
     <string name="backup_navigate_up">Zpět do editoru</string>
     <string name="backup_last_title">Poslední záloha</string>
     <string name="backup_last_none">Zatím žádná záloha. Vaše nastavení a paměť žijí jen v tomto telefonu.</string>
-    <string name="backup_last_done">%1$s, do %2$s. %3$d souborů, %4$s.</string>
+    <plurals name="backup_last_done">
+        <item quantity="other">%1$s, do %2$s. %3$d souborů, %4$s.</item>
+    </plurals>
     <string name="backup_destination_title">Kam zálohy jdou</string>
     <string name="backup_destination_local">Složka v tomto telefonu</string>
     <string name="backup_destination_local_desc">Složka, kterou si vyberete, například Dokumenty. Přežije odinstalaci aplikace.</string>
@@ -772,7 +774,9 @@
     <string name="backup_schedule_daily_desc">Běží na pozadí jednou denně, i když je aplikace zavřená. Android ji může odložit, když je telefon v klidu.</string>
     <string name="backup_keep_title">Ponechat poslední</string>
     <string name="backup_keep_desc">Starší zálohy ve složce telefonu se po nové smažou.</string>
-    <string name="backup_keep_value">%d záloh</string>
+    <plurals name="backup_keep_value">
+        <item quantity="other">%d záloh</item>
+    </plurals>
     <string name="backup_keep_less">Ponechat méně záloh</string>
     <string name="backup_keep_more">Ponechat více záloh</string>
     <string name="backup_folder_title">Složka telefonu</string>
@@ -807,7 +811,9 @@
     <string name="backup_passphrase_wrong">Nesprávná fráze, nebo je záloha poškozená.</string>
     <string name="backup_problem_last">Problém poslední zálohy: %s</string>
     <string name="backup_working">Pracuji. Může to chvíli trvat.</string>
-    <string name="backup_done">Zálohováno do %1$s. %2$d souborů, %3$s.</string>
+    <plurals name="backup_done">
+        <item quantity="other">Zálohováno do %1$s. %2$d souborů, %3$s.</item>
+    </plurals>
     <string name="backup_failed">Záloha nebyla dokončena. %s</string>
     <string name="backup_partial">Zálohováno do %1$s, ale ne všude. %2$s</string>
     <string name="backup_secrets_note">Tajemství se nikdy nezahrnují. Klíče SSH, tokeny a hesla zůstávají v tomto telefonu a nastavení, která vypadají jako tajemství, se před zápisem zálohy odstraní.</string>
@@ -817,14 +823,18 @@
     <string name="backup_restore_drive">Obnovit z Drive</string>
     <string name="backup_restore_none">V této složce zatím nebyla nalezena žádná záloha.</string>
     <string name="backup_restore_summary_title">Obnovit tuto zálohu?</string>
-    <string name="backup_restore_summary">Vytvořena %1$s aplikací DarrenCode %2$s. Zapíše se %3$d souborů: %4$s. %5$d souborů, které už tu jsou, se nahradí.</string>
+    <plurals name="backup_restore_summary">
+        <item quantity="other">Vytvořena %1$s aplikací DarrenCode %2$s. Zapíše se %3$d souborů: %4$s. %5$d souborů, které už tu jsou, se nahradí.</item>
+    </plurals>
     <string name="backup_restore_summary_newer_local">Některé soubory v tomto telefonu jsou novější než tato záloha (%d). Obnovení nahradí i je.</string>
     <string name="backup_restore_summary_newer_schema">Tuto zálohu vytvořila novější verze DarrenCode. Před obnovením aplikaci aktualizujte.</string>
     <string name="backup_restore_summary_damaged">Tato záloha neprošla kontrolami a nelze ji obnovit. %s</string>
     <string name="backup_restore_nothing">Vše v této záloze už v tomto telefonu je. Nic by se nezměnilo.</string>
     <string name="backup_restore_confirm">Obnovit</string>
     <string name="backup_restore_cancel">Zrušit</string>
-    <string name="backup_restore_done">Obnoveno %d souborů. Restartujte DarrenCode, aby se vše převzalo.</string>
+    <plurals name="backup_restore_done">
+        <item quantity="other">Obnoveno %d souborů. Restartujte DarrenCode, aby se vše převzalo.</item>
+    </plurals>
     <string name="backup_restore_failed">Obnovení nebylo dokončeno. %s</string>
     <string name="backup_category_editor">nastavení editoru</string>
     <string name="backup_category_styx">paměť Styx</string>

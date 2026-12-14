@@ -746,7 +746,9 @@
     <string name="backup_navigate_up">Retour à l\'éditeur</string>
     <string name="backup_last_title">Dernière sauvegarde</string>
     <string name="backup_last_none">Aucune sauvegarde pour le moment. Vos réglages et votre mémoire vivent uniquement sur ce téléphone.</string>
-    <string name="backup_last_done">%1$s, vers %2$s. %3$d fichiers, %4$s.</string>
+    <plurals name="backup_last_done">
+        <item quantity="other">%1$s, vers %2$s. %3$d fichiers, %4$s.</item>
+    </plurals>
     <string name="backup_destination_title">Où vont les sauvegardes</string>
     <string name="backup_destination_local">Dossier de ce téléphone</string>
     <string name="backup_destination_local_desc">Un dossier que vous choisissez, comme Documents. Il survit à la désinstallation de l\'app.</string>
@@ -761,7 +763,9 @@
     <string name="backup_schedule_daily_desc">S\'exécute en arrière-plan une fois par jour, même application fermée. Android peut la retarder si le téléphone est au repos.</string>
     <string name="backup_keep_title">Garder les dernières</string>
     <string name="backup_keep_desc">Les anciennes sauvegardes du dossier du téléphone sont supprimées après une nouvelle.</string>
-    <string name="backup_keep_value">%d sauvegardes</string>
+    <plurals name="backup_keep_value">
+        <item quantity="other">%d sauvegardes</item>
+    </plurals>
     <string name="backup_keep_less">Garder moins de sauvegardes</string>
     <string name="backup_keep_more">Garder plus de sauvegardes</string>
     <string name="backup_folder_title">Dossier du téléphone</string>
@@ -796,7 +800,9 @@
     <string name="backup_passphrase_wrong">Phrase incorrecte, ou sauvegarde endommagée.</string>
     <string name="backup_problem_last">Problème de la dernière sauvegarde : %s</string>
     <string name="backup_working">En cours. Cela peut prendre un moment.</string>
-    <string name="backup_done">Sauvegardé vers %1$s. %2$d fichiers, %3$s.</string>
+    <plurals name="backup_done">
+        <item quantity="other">Sauvegardé vers %1$s. %2$d fichiers, %3$s.</item>
+    </plurals>
     <string name="backup_failed">La sauvegarde ne s\'est pas terminée. %s</string>
     <string name="backup_partial">Sauvegardé vers %1$s, mais pas partout. %2$s</string>
     <string name="backup_secrets_note">Les secrets ne sont jamais inclus. Les clés SSH, les jetons et les mots de passe restent sur ce téléphone, et les réglages qui ressemblent à des secrets sont retirés avant l\'écriture de la sauvegarde.</string>
@@ -806,14 +812,18 @@
     <string name="backup_restore_drive">Restaurer depuis Drive</string>
     <string name="backup_restore_none">Aucune sauvegarde trouvée dans ce dossier pour le moment.</string>
     <string name="backup_restore_summary_title">Restaurer cette sauvegarde ?</string>
-    <string name="backup_restore_summary">Faite le %1$s par DarrenCode %2$s. %3$d fichiers seront écrits : %4$s. %5$d fichiers déjà ici seront remplacés.</string>
+    <plurals name="backup_restore_summary">
+        <item quantity="other">Faite le %1$s par DarrenCode %2$s. %3$d fichiers seront écrits : %4$s. %5$d fichiers déjà ici seront remplacés.</item>
+    </plurals>
     <string name="backup_restore_summary_newer_local">Certains fichiers de ce téléphone sont plus récents que cette sauvegarde (%d). La restauration les remplace aussi.</string>
     <string name="backup_restore_summary_newer_schema">Cette sauvegarde a été faite par une version plus récente de DarrenCode. Mettez l\'app à jour avant de la restaurer.</string>
     <string name="backup_restore_summary_damaged">Cette sauvegarde n\'a pas passé ses vérifications et ne peut pas être restaurée. %s</string>
     <string name="backup_restore_nothing">Tout ce que contient cette sauvegarde est déjà sur ce téléphone. Rien ne changerait.</string>
     <string name="backup_restore_confirm">Restaurer</string>
     <string name="backup_restore_cancel">Annuler</string>
-    <string name="backup_restore_done">%d fichiers restaurés. Redémarrez DarrenCode pour tout prendre en compte.</string>
+    <plurals name="backup_restore_done">
+        <item quantity="other">%d fichiers restaurés. Redémarrez DarrenCode pour tout prendre en compte.</item>
+    </plurals>
     <string name="backup_restore_failed">La restauration ne s\'est pas terminée. %s</string>
     <string name="backup_category_editor">réglages de l\'éditeur</string>
     <string name="backup_category_styx">mémoire Styx</string>

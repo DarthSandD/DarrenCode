@@ -757,7 +757,9 @@
     <string name="backup_navigate_up">Wróć do edytora</string>
     <string name="backup_last_title">Ostatnia kopia</string>
     <string name="backup_last_none">Brak kopii. Twoje ustawienia i pamięć żyją tylko na tym telefonie.</string>
-    <string name="backup_last_done">%1$s, do %2$s. %3$d plików, %4$s.</string>
+    <plurals name="backup_last_done">
+        <item quantity="other">%1$s, do %2$s. %3$d plików, %4$s.</item>
+    </plurals>
     <string name="backup_destination_title">Dokąd trafiają kopie</string>
     <string name="backup_destination_local">Folder w tym telefonie</string>
     <string name="backup_destination_local_desc">Folder, który wybierzesz, na przykład Dokumenty. Przetrwa odinstalowanie aplikacji.</string>
@@ -772,7 +774,9 @@
     <string name="backup_schedule_daily_desc">Działa w tle raz dziennie, nawet gdy aplikacja jest zamknięta. Android może opóźnić ją, gdy telefon jest bezczynny.</string>
     <string name="backup_keep_title">Zachowaj ostatnie</string>
     <string name="backup_keep_desc">Starsze kopie w folderze telefonu są usuwane po utworzeniu nowej.</string>
-    <string name="backup_keep_value">%d kopii</string>
+    <plurals name="backup_keep_value">
+        <item quantity="other">%d kopii</item>
+    </plurals>
     <string name="backup_keep_less">Zachowaj mniej kopii</string>
     <string name="backup_keep_more">Zachowaj więcej kopii</string>
     <string name="backup_folder_title">Folder telefonu</string>
@@ -807,7 +811,9 @@
     <string name="backup_passphrase_wrong">Błędne hasło albo kopia jest uszkodzona.</string>
     <string name="backup_problem_last">Problem ostatniej kopii: %s</string>
     <string name="backup_working">Pracuję. To może chwilę potrwać.</string>
-    <string name="backup_done">Zapisano kopię w %1$s. %2$d plików, %3$s.</string>
+    <plurals name="backup_done">
+        <item quantity="other">Zapisano kopię w %1$s. %2$d plików, %3$s.</item>
+    </plurals>
     <string name="backup_failed">Kopia nie została ukończona. %s</string>
     <string name="backup_partial">Zapisano kopię w %1$s, ale nie wszędzie. %2$s</string>
     <string name="backup_secrets_note">Sekrety nigdy nie są dołączane. Klucze SSH, tokeny i hasła zostają na tym telefonie, a ustawienia wyglądające na sekrety są usuwane przed zapisaniem kopii.</string>
@@ -817,14 +823,18 @@
     <string name="backup_restore_drive">Przywróć z Drive</string>
     <string name="backup_restore_none">Nie znaleziono jeszcze kopii w tym folderze.</string>
     <string name="backup_restore_summary_title">Przywrócić tę kopię?</string>
-    <string name="backup_restore_summary">Utworzona %1$s przez DarrenCode %2$s. Zapisanych zostanie %3$d plików: %4$s. %5$d plików, które już tu są, zostanie zastąpionych.</string>
+    <plurals name="backup_restore_summary">
+        <item quantity="other">Utworzona %1$s przez DarrenCode %2$s. Zapisanych zostanie %3$d plików: %4$s. %5$d plików, które już tu są, zostanie zastąpionych.</item>
+    </plurals>
     <string name="backup_restore_summary_newer_local">Niektóre pliki na tym telefonie są nowsze niż ta kopia (%d). Przywracanie zastąpi także je.</string>
     <string name="backup_restore_summary_newer_schema">Tę kopię utworzyła nowsza wersja DarrenCode. Zaktualizuj aplikację przed przywróceniem.</string>
     <string name="backup_restore_summary_damaged">Ta kopia nie przeszła kontroli i nie można jej przywrócić. %s</string>
     <string name="backup_restore_nothing">Wszystko z tej kopii jest już na tym telefonie. Nic by się nie zmieniło.</string>
     <string name="backup_restore_confirm">Przywróć</string>
     <string name="backup_restore_cancel">Anuluj</string>
-    <string name="backup_restore_done">Przywrócono %d plików. Uruchom DarrenCode ponownie, aby wszystko przejąć.</string>
+    <plurals name="backup_restore_done">
+        <item quantity="other">Przywrócono %d plików. Uruchom DarrenCode ponownie, aby wszystko przejąć.</item>
+    </plurals>
     <string name="backup_restore_failed">Przywracanie nie zostało ukończone. %s</string>
     <string name="backup_category_editor">ustawienia edytora</string>
     <string name="backup_category_styx">pamięć Styx</string>

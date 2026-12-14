@@ -724,7 +724,9 @@
     <string name="backup_navigate_up">返回编辑器</string>
     <string name="backup_last_title">上次备份</string>
     <string name="backup_last_none">还没有备份。你的设置和记忆只存在这部手机上。</string>
-    <string name="backup_last_done">%1$s，到 %2$s。%3$d 个文件，%4$s。</string>
+    <plurals name="backup_last_done">
+        <item quantity="other">%1$s，到 %2$s。%3$d 个文件，%4$s。</item>
+    </plurals>
     <string name="backup_destination_title">备份去向</string>
     <string name="backup_destination_local">这部手机的文件夹</string>
     <string name="backup_destination_local_desc">你选择的文件夹，例如文档。卸载应用后它仍然保留。</string>
@@ -739,7 +741,9 @@
     <string name="backup_schedule_daily_desc">即使应用已关闭，也每天在后台运行一次。手机闲置时 Android 可能会延迟。</string>
     <string name="backup_keep_title">保留最近的</string>
     <string name="backup_keep_desc">手机文件夹中较旧的备份会在新备份后删除。</string>
-    <string name="backup_keep_value">%d 个备份</string>
+    <plurals name="backup_keep_value">
+        <item quantity="other">%d 个备份</item>
+    </plurals>
     <string name="backup_keep_less">保留更少备份</string>
     <string name="backup_keep_more">保留更多备份</string>
     <string name="backup_folder_title">手机文件夹</string>
@@ -774,7 +778,9 @@
     <string name="backup_passphrase_wrong">密码短语错误，或备份已损坏。</string>
     <string name="backup_problem_last">上次备份的问题：%s</string>
     <string name="backup_working">正在处理。这可能需要一点时间。</string>
-    <string name="backup_done">已备份到 %1$s。%2$d 个文件，%3$s。</string>
+    <plurals name="backup_done">
+        <item quantity="other">已备份到 %1$s。%2$d 个文件，%3$s。</item>
+    </plurals>
     <string name="backup_failed">备份未完成。%s</string>
     <string name="backup_partial">已备份到 %1$s，但不是所有位置。%2$s</string>
     <string name="backup_secrets_note">秘密信息绝不会包含在内。SSH 密钥、令牌和密码留在手机上，看似秘密的设置会在写入备份前移除。</string>
@@ -784,14 +790,18 @@
     <string name="backup_restore_drive">从 Drive 恢复</string>
     <string name="backup_restore_none">该文件夹中尚未找到备份。</string>
     <string name="backup_restore_summary_title">恢复此备份吗？</string>
-    <string name="backup_restore_summary">由 DarrenCode %2$s 于 %1$s 创建。将写入 %3$d 个文件：%4$s。这里已有的 %5$d 个文件将被替换。</string>
+    <plurals name="backup_restore_summary">
+        <item quantity="other">由 DarrenCode %2$s 于 %1$s 创建。将写入 %3$d 个文件：%4$s。这里已有的 %5$d 个文件将被替换。</item>
+    </plurals>
     <string name="backup_restore_summary_newer_local">这部手机上的一些文件比此备份更新（%d）。恢复也会替换它们。</string>
     <string name="backup_restore_summary_newer_schema">此备份由更新版本的 DarrenCode 创建。恢复前请更新应用。</string>
     <string name="backup_restore_summary_damaged">此备份未通过检查，无法恢复。%s</string>
     <string name="backup_restore_nothing">此备份中的所有内容已在这部手机上。不会有任何改变。</string>
     <string name="backup_restore_confirm">恢复</string>
     <string name="backup_restore_cancel">取消</string>
-    <string name="backup_restore_done">已恢复 %d 个文件。重启 DarrenCode 以应用全部内容。</string>
+    <plurals name="backup_restore_done">
+        <item quantity="other">已恢复 %d 个文件。重启 DarrenCode 以应用全部内容。</item>
+    </plurals>
     <string name="backup_restore_failed">恢复未完成。%s</string>
     <string name="backup_category_editor">编辑器设置</string>
     <string name="backup_category_styx">Styx 记忆</string>

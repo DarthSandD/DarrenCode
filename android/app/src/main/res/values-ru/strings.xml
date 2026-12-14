@@ -757,7 +757,9 @@
     <string name="backup_navigate_up">Назад в редактор</string>
     <string name="backup_last_title">Последняя копия</string>
     <string name="backup_last_none">Копий пока нет. Ваши настройки и память живут только на этом телефоне.</string>
-    <string name="backup_last_done">%1$s, в %2$s. %3$d файлов, %4$s.</string>
+    <plurals name="backup_last_done">
+        <item quantity="other">%1$s, в %2$s. %3$d файлов, %4$s.</item>
+    </plurals>
     <string name="backup_destination_title">Куда отправляются копии</string>
     <string name="backup_destination_local">Папка на этом телефоне</string>
     <string name="backup_destination_local_desc">Папка, которую вы выбираете, например Документы. Она переживёт удаление приложения.</string>
@@ -772,7 +774,9 @@
     <string name="backup_schedule_daily_desc">Запускается в фоне раз в день, даже если приложение закрыто. Android может отложить запуск, когда телефон бездействует.</string>
     <string name="backup_keep_title">Хранить последние</string>
     <string name="backup_keep_desc">Старые копии в папке телефона удаляются после новой.</string>
-    <string name="backup_keep_value">%d копий</string>
+    <plurals name="backup_keep_value">
+        <item quantity="other">%d копий</item>
+    </plurals>
     <string name="backup_keep_less">Хранить меньше копий</string>
     <string name="backup_keep_more">Хранить больше копий</string>
     <string name="backup_folder_title">Папка телефона</string>
@@ -807,7 +811,9 @@
     <string name="backup_passphrase_wrong">Неверная фраза, или копия повреждена.</string>
     <string name="backup_problem_last">Проблема последней копии: %s</string>
     <string name="backup_working">Работаю. Это может занять время.</string>
-    <string name="backup_done">Копия сохранена в %1$s. %2$d файлов, %3$s.</string>
+    <plurals name="backup_done">
+        <item quantity="other">Копия сохранена в %1$s. %2$d файлов, %3$s.</item>
+    </plurals>
     <string name="backup_failed">Копия не завершена. %s</string>
     <string name="backup_partial">Копия сохранена в %1$s, но не везде. %2$s</string>
     <string name="backup_secrets_note">Секреты никогда не включаются. Ключи SSH, токены и пароли остаются на этом телефоне, а настройки, похожие на секреты, удаляются перед записью копии.</string>
@@ -817,14 +823,18 @@
     <string name="backup_restore_drive">Восстановить из Drive</string>
     <string name="backup_restore_none">В этой папке копий пока не найдено.</string>
     <string name="backup_restore_summary_title">Восстановить эту копию?</string>
-    <string name="backup_restore_summary">Создана %1$s приложением DarrenCode %2$s. Будет записано файлов: %3$d: %4$s. Файлов, которые уже здесь, будет заменено: %5$d.</string>
+    <plurals name="backup_restore_summary">
+        <item quantity="other">Создана %1$s приложением DarrenCode %2$s. Будет записано файлов: %3$d: %4$s. Файлов, которые уже здесь, будет заменено: %5$d.</item>
+    </plurals>
     <string name="backup_restore_summary_newer_local">Некоторые файлы на этом телефоне новее этой копии (%d). Восстановление заменит и их.</string>
     <string name="backup_restore_summary_newer_schema">Эту копию создала более новая версия DarrenCode. Обновите приложение перед восстановлением.</string>
     <string name="backup_restore_summary_damaged">Эта копия не прошла проверки и не может быть восстановлена. %s</string>
     <string name="backup_restore_nothing">Всё из этой копии уже есть на этом телефоне. Ничего не изменится.</string>
     <string name="backup_restore_confirm">Восстановить</string>
     <string name="backup_restore_cancel">Отмена</string>
-    <string name="backup_restore_done">Восстановлено файлов: %d. Перезапустите DarrenCode, чтобы всё применилось.</string>
+    <plurals name="backup_restore_done">
+        <item quantity="other">Восстановлено файлов: %d. Перезапустите DarrenCode, чтобы всё применилось.</item>
+    </plurals>
     <string name="backup_restore_failed">Восстановление не завершено. %s</string>
     <string name="backup_category_editor">настройки редактора</string>
     <string name="backup_category_styx">память Styx</string>

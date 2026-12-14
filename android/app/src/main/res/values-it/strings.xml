@@ -746,7 +746,9 @@
     <string name="backup_navigate_up">Torna all\'editor</string>
     <string name="backup_last_title">Ultimo backup</string>
     <string name="backup_last_none">Nessun backup ancora. Le tue impostazioni e la tua memoria vivono solo su questo telefono.</string>
-    <string name="backup_last_done">%1$s, verso %2$s. %3$d file, %4$s.</string>
+    <plurals name="backup_last_done">
+        <item quantity="other">%1$s, verso %2$s. %3$d file, %4$s.</item>
+    </plurals>
     <string name="backup_destination_title">Dove vanno i backup</string>
     <string name="backup_destination_local">Cartella di questo telefono</string>
     <string name="backup_destination_local_desc">Una cartella che scegli tu, come Documenti. Sopravvive alla disinstallazione dell\'app.</string>
@@ -761,7 +763,9 @@
     <string name="backup_schedule_daily_desc">Viene eseguito in background una volta al giorno, anche con l\'app chiusa. Android può ritardarlo se il telefono è inattivo.</string>
     <string name="backup_keep_title">Conserva gli ultimi</string>
     <string name="backup_keep_desc">I backup più vecchi nella cartella del telefono vengono eliminati dopo uno nuovo.</string>
-    <string name="backup_keep_value">%d backup</string>
+    <plurals name="backup_keep_value">
+        <item quantity="other">%d backup</item>
+    </plurals>
     <string name="backup_keep_less">Conserva meno backup</string>
     <string name="backup_keep_more">Conserva più backup</string>
     <string name="backup_folder_title">Cartella del telefono</string>
@@ -796,7 +800,9 @@
     <string name="backup_passphrase_wrong">Passphrase errata, oppure backup danneggiato.</string>
     <string name="backup_problem_last">Problema dell\'ultimo backup: %s</string>
     <string name="backup_working">In corso. Potrebbe volerci un momento.</string>
-    <string name="backup_done">Backup salvato in %1$s. %2$d file, %3$s.</string>
+    <plurals name="backup_done">
+        <item quantity="other">Backup salvato in %1$s. %2$d file, %3$s.</item>
+    </plurals>
     <string name="backup_failed">Il backup non è terminato. %s</string>
     <string name="backup_partial">Backup salvato in %1$s, ma non ovunque. %2$s</string>
     <string name="backup_secrets_note">I segreti non vengono mai inclusi. Chiavi SSH, token e password restano su questo telefono, e le impostazioni che sembrano segreti vengono rimosse prima che il backup venga scritto.</string>
@@ -806,14 +812,18 @@
     <string name="backup_restore_drive">Ripristina da Drive</string>
     <string name="backup_restore_none">Nessun backup trovato in quella cartella per ora.</string>
     <string name="backup_restore_summary_title">Ripristinare questo backup?</string>
-    <string name="backup_restore_summary">Creato il %1$s da DarrenCode %2$s. Verranno scritti %3$d file: %4$s. %5$d file già presenti verranno sostituiti.</string>
+    <plurals name="backup_restore_summary">
+        <item quantity="other">Creato il %1$s da DarrenCode %2$s. Verranno scritti %3$d file: %4$s. %5$d file già presenti verranno sostituiti.</item>
+    </plurals>
     <string name="backup_restore_summary_newer_local">Alcuni file su questo telefono sono più recenti di questo backup (%d). Il ripristino sostituisce anche quelli.</string>
     <string name="backup_restore_summary_newer_schema">Questo backup è stato creato da una versione più recente di DarrenCode. Aggiorna l\'app prima di ripristinarlo.</string>
     <string name="backup_restore_summary_damaged">Questo backup non ha superato i controlli e non può essere ripristinato. %s</string>
     <string name="backup_restore_nothing">Tutto ciò che contiene questo backup è già su questo telefono. Niente cambierebbe.</string>
     <string name="backup_restore_confirm">Ripristina</string>
     <string name="backup_restore_cancel">Annulla</string>
-    <string name="backup_restore_done">%d file ripristinati. Riavvia DarrenCode per applicare tutto.</string>
+    <plurals name="backup_restore_done">
+        <item quantity="other">%d file ripristinati. Riavvia DarrenCode per applicare tutto.</item>
+    </plurals>
     <string name="backup_restore_failed">Il ripristino non è terminato. %s</string>
     <string name="backup_category_editor">impostazioni dell\'editor</string>
     <string name="backup_category_styx">memoria Styx</string>
