@@ -1,7 +1,7 @@
 # DarrenCode Privacy Policy
 
 **Effective Date: February 13, 2026**
-**Last Updated: December 7, 2026**
+**Last Updated: December 15, 2026**
 
 ## Summary
 
