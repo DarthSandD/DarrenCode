@@ -470,6 +470,22 @@ jobs:
       - name: Check the welcome screen states nothing that goes stale
         run: python3 scripts/check-welcome-claims.py
 
+      # Pin the debug signing key. Without this every CI runner generates a
+      # fresh ephemeral Android Debug key, so each build has a different
+      # signature and Android refuses to install it over (or alongside any
+      # remnant of) a previous build with a generic "App not installed".
+      - name: Install pinned debug keystore
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_B64" ]; then
+            mkdir -p "$HOME/.android"
+            printf '%s' "$DEBUG_KEYSTORE_B64" | base64 -d > "$HOME/.android/debug.keystore"
+            echo "pinned debug keystore installed"
+          else
+            echo "::warning::DEBUG_KEYSTORE_B64 secret missing; debug APK will use an ephemeral key"
+          fi
+
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
