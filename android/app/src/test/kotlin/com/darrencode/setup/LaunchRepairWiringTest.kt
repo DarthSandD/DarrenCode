@@ -351,7 +351,7 @@ class LaunchRepairWiringTest {
 
         val after = guardedLines(code(bodyOf("private fun continueAfterSetup(", 200..4_000)))
         assertEquals(
-            listOf("reconcileDeliveredPacks", "startBackgroundInstall"),
+            listOf("reconcileDeliveredPacks", "startBackgroundInstall", "sync", "maybeBackupOnLaunch"),
             after.map { calledName(it) ?: it },
             "continueAfterSetup no longer runs the delivered-pack reconcile in a guard " +
                 "of its own, so a Play delivery that completed unwatched is never finished, " +

@@ -17,6 +17,12 @@ mockk = "1.14.13"
 # uses; scripts/check-permission-claims.py is what caught it and will catch the
 # next attempt too.
 playAssetDelivery = "2.2.2"
+# Scheduled backups. Its manifest merges in WAKE_LOCK and
+# ACCESS_NETWORK_STATE (RECEIVE_BOOT_COMPLETED and FOREGROUND_SERVICE are
+# already ours); both are recorded in scripts/check-permission-claims.py and
+# named in docs/PRIVACY_POLICY.md, which is the price of a backup that runs
+# while the app is closed.
+work = "2.10.0"
 constraintlayout = "2.2.2"
 viewpager2 = "1.1.0"
 browser = "1.10.0"
@@ -45,6 +51,7 @@ junit-jupiter-engine = { group = "org.junit.jupiter", name = "junit-jupiter-engi
 junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform-launcher" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 mockk-android = { group = "io.mockk", name = "mockk-android", version.ref = "mockk" }
+androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 androidx-viewpager2 = { group = "androidx.viewpager2", name = "viewpager2", version.ref = "viewpager2" }
 androidx-browser = { group = "androidx.browser", name = "browser", version.ref = "browser" }

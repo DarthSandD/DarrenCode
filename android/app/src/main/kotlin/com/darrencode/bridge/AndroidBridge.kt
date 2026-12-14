@@ -1269,6 +1269,20 @@ class AndroidBridge(
         context.startActivity(intent)
     }
 
+    // -- Backup Settings --
+
+    /**
+     * Opens the BackupActivity settings screen for backup and restore.
+     */
+    @JavascriptInterface
+    fun openBackupSettings(authToken: String) {
+        if (!security.validateToken(authToken)) return
+        Logger.i(tag, "Opening backup settings")
+        val intent = Intent(context, com.darrencode.BackupActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+    }
+
     // -- Toolchain Management --
 
     /**

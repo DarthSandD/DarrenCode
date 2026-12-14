@@ -341,8 +341,11 @@ Native responses on the workbench origin require `EditorGateway` to own the clie
 | `FOREGROUND_SERVICE`             | Keep Node.js alive in background                | Install time   |
 | `FOREGROUND_SERVICE_SPECIAL_USE` | Dev server foreground service type              | Install time   |
 | `POST_NOTIFICATIONS`             | Foreground Service notification (API 33+)       | Runtime        |
+| `RECEIVE_BOOT_COMPLETED`         | Restart the server and scheduled backups after a reboot | Install time |
+| `SCHEDULE_EXACT_ALARM`           | Exact restart alarm for the server              | User-granted   |
+| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Ask to exempt the server from battery optimisation | Install time |
 
-Those four are what **this app's own** `AndroidManifest.xml` declares. The **installed** app holds
+Those seven are what **this app's own** `AndroidManifest.xml` declares. The **installed** app holds
 more, because the manifest merger adds permissions from libraries, and a Play Store listing shows
 the merged set rather than ours:
 
@@ -350,6 +353,8 @@ the merged set rather than ours:
 | ------------------------------------------------ | -------------------------------------------------------------------------- |
 | `FOREGROUND_SERVICE_DATA_SYNC`                    | `com.google.android.play:asset-delivery`, which backs toolchain downloads   |
 | `<applicationId>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX, for its own runtime-registered receivers                 |
+| `WAKE_LOCK`                                       | AndroidX WorkManager, so a scheduled backup can finish while the phone sleeps |
+| `ACCESS_NETWORK_STATE`                            | AndroidX WorkManager, so a cloud backup waits for a connection instead of failing |
 
 Neither table is the authority. `android/app/build/outputs/logs/manifest-merger-release-report.txt`
 is, and reading it is the step that catches a library adding a permission nobody asked for.
@@ -362,7 +367,6 @@ until 2026-08-20; the rest have never been in scope.
 | Permission                                              | Why not                                                                                                                                                                                                                                                          |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `MANAGE_EXTERNAL_STORAGE`                               | It would pull in a Play declaration process the app has no need of. Folders outside app storage are reached through SAF, which is a per-folder user grant rather than a permission, and which has the sync engine that makes write-back work                       |
-| `WAKE_LOCK`                                             | A consequence worth knowing: a foreground service raises process priority but does not keep the CPU awake, so a long build or test run in the terminal can stall when the screen goes off. Holding a wake lock is a product decision nobody has made yet           |
 | `READ_EXTERNAL_STORAGE`                                 | SAF is used instead, which grants one folder at a time rather than the whole of shared storage                                                                                                                                                                    |
 | `REQUEST_INSTALL_PACKAGES`                              | Not needed. The app installs no APKs; toolchains land in `filesDir` as plain files                                                                                                                                                                                |
 | `CAMERA`, `MICROPHONE`, `LOCATION`, `CONTACTS`, `PHONE` | Not needed by a code editor                                                                                                                                                                                                                                      |

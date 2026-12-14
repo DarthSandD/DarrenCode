@@ -14,6 +14,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.doOnLayout
 import androidx.core.widget.NestedScrollView
@@ -29,6 +30,9 @@ import com.darrencode.setup.ToolchainManager
 import com.darrencode.setup.ToolchainCardMode
 import com.darrencode.setup.ToolchainPickerAdapter
 import com.darrencode.setup.ToolchainRegistry
+import com.darrencode.backup.BackupManager
+import com.darrencode.backup.BackupScheduler
+import com.darrencode.backup.BackupSettings
 import com.darrencode.storage.SafStorageManager
 import com.darrencode.util.drawBehindSystemBars
 import com.darrencode.util.isLightColor
@@ -814,11 +818,84 @@ class SplashActivity : AppCompatActivity() {
         // left, and an unguarded throw here would cost the delivered-pack
         // reconcile above on every launch of exactly that phone.
         repair("the Claude Code extension") { ClaudeExtensionInstaller.startBackgroundInstall(applicationContext) }
-        if (shouldShowPicker()) {
+        // Background backups run through WorkManager; sync keeps the
+        // enqueued work matching the settings, and the check-on-launch
+        // fallback covers a system that deferred the background job.
+        repair("the backup schedule sync") { BackupScheduler.sync(applicationContext) }
+        repair("the scheduled backup check") { BackupManager.maybeBackupOnLaunch(applicationContext) }
+        if (shouldOfferRestore()) {
+            Logger.i(tag, "First run with no restore answer yet; offering a restore")
+            showRestoreOffer()
+        } else if (shouldShowPicker()) {
             Logger.i(tag, "The toolchain picker has not been answered yet; offering it")
             showToolchainPicker()
         } else {
             launchMain()
+        }
+    }
+
+    /**
+     * Whether to offer restoring from a backup before anything else.
+     *
+     * Asked until answered, like the toolchain picker, with one guard the
+     * picker does not need: an install that already answered the picker is
+     * an existing user upgrading, not a fresh install, so the offer is
+     * marked answered silently instead of interrupting them. A fresh
+     * install has answered neither. After an uninstall the preferences are
+     * gone with the app, which is exactly the case this offer exists for:
+     * the backup folder survives outside the app, the flag does not.
+     */
+    private fun shouldOfferRestore(): Boolean {
+        if (restoreOfferShowing) return false
+        val backupSettings = BackupSettings(this)
+        if (backupSettings.restoreOfferAnswered) return false
+        val prefs = getSharedPreferences("darrencode", MODE_PRIVATE)
+        if (prefs.getBoolean("toolchain_picker_shown", false)) {
+            backupSettings.restoreOfferAnswered = true
+            return false
+        }
+        return true
+    }
+
+    private var restoreOfferShowing = false
+
+    /**
+     * The first-launch restore offer. It never blocks setup: setup is
+     * already finished when this runs, either answer marks the offer
+     * answered, and any failure to show it falls through to the picker.
+     * Choosing Restore hands over to [BackupActivity], which owns the
+     * folder pick, the inspection and the summary; the picker and the
+     * editor wait for the next launch, which is the honest order when the
+     * point of this launch is getting settings back.
+     */
+    private fun showRestoreOffer() {
+        restoreOfferShowing = true
+        try {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.backup_offer_title)
+                .setMessage(R.string.backup_offer_message)
+                .setPositiveButton(R.string.backup_offer_restore) { _, _ ->
+                    BackupSettings(this).restoreOfferAnswered = true
+                    startActivity(BackupActivity.firstLaunchRestoreIntent(this))
+                    finish()
+                }
+                .setNegativeButton(R.string.backup_offer_fresh) { _, _ ->
+                    BackupSettings(this).restoreOfferAnswered = true
+                    continueAfterSetup()
+                }
+                .setOnCancelListener {
+                    BackupSettings(this).restoreOfferAnswered = true
+                    continueAfterSetup()
+                }
+                .show()
+        } catch (e: Exception) {
+            Logger.w(tag, "Could not show the restore offer: ${e.javaClass.simpleName}")
+            restoreOfferShowing = false
+            // Answered, so the fall-through below does not offer it again in a
+            // loop; continueAfterSetup is the one place that decides what
+            // shows next, picker included.
+            BackupSettings(this).restoreOfferAnswered = true
+            continueAfterSetup()
         }
     }
 
@@ -1368,7 +1445,7 @@ class SplashActivity : AppCompatActivity() {
      */
     private fun publishToolchainShortcut() {
         try {
-            val shortcut = ShortcutInfo.Builder(this, "toolchains")
+            val toolchains = ShortcutInfo.Builder(this, "toolchains")
                 .setShortLabel(getString(R.string.shortcut_toolchains_short))
                 .setLongLabel(getString(R.string.shortcut_toolchains_long))
                 .setIcon(Icon.createWithResource(this, R.drawable.ic_shortcut_toolchain))
@@ -1377,9 +1454,24 @@ class SplashActivity : AppCompatActivity() {
                         .setAction(Intent.ACTION_VIEW)
                 )
                 .build()
-            val published = publishDynamicShortcut(
+            // The Backup screen gets the same treatment, for the same
+            // reason: restoring settings matters most when the editor layer
+            // is the thing that is broken. Both are published in one call
+            // because below API 30 setDynamicShortcuts replaces the whole
+            // list, so publishing them one at a time would leave only the
+            // second standing.
+            val backup = ShortcutInfo.Builder(this, "backup")
+                .setShortLabel(getString(R.string.shortcut_backup_short))
+                .setLongLabel(getString(R.string.shortcut_backup_long))
+                .setIcon(Icon.createWithResource(this, R.drawable.ic_shortcut_backup))
+                .setIntent(
+                    Intent(this, BackupActivity::class.java)
+                        .setAction(Intent.ACTION_VIEW)
+                )
+                .build()
+            val published = publishDynamicShortcuts(
                 getSystemService(ShortcutManager::class.java),
-                shortcut,
+                listOf(toolchains, backup),
                 Build.VERSION.SDK_INT,
             )
             // It reports refusal by returning false, not by throwing -- rate
@@ -1387,10 +1479,10 @@ class SplashActivity : AppCompatActivity() {
             // route to this screen disappear with nothing to show for it, which
             // is the failure mode the screen already had.
             if (!published) {
-                Logger.w(tag, "Toolchain shortcut was refused; the screen has no other entry point")
+                Logger.w(tag, "Launcher shortcuts were refused; the screens have no other entry point")
             }
         } catch (e: Exception) {
-            Logger.w(tag, "Could not publish the toolchain shortcut: ${e.message}")
+            Logger.w(tag, "Could not publish the launcher shortcuts: ${e.message}")
         }
     }
 }
@@ -1617,18 +1709,29 @@ internal fun publishDynamicShortcut(
     shortcutManager: ShortcutManager?,
     shortcut: ShortcutInfo,
     sdkInt: Int = Build.VERSION.SDK_INT,
+): Boolean = publishDynamicShortcuts(shortcutManager, listOf(shortcut), sdkInt)
+
+/**
+ * The list form. Below API 30 the only publish call replaces the whole
+ * dynamic shortcut list, so every shortcut the app wants standing has to
+ * be in the one call; API 30 and above pushes each in turn.
+ */
+internal fun publishDynamicShortcuts(
+    shortcutManager: ShortcutManager?,
+    shortcuts: List<ShortcutInfo>,
+    sdkInt: Int = Build.VERSION.SDK_INT,
 ): Boolean {
     if (shortcutManager == null || shortcutManager.maxShortcutCountPerActivity <= 0) {
         return false
     }
     return if (sdkInt >= Build.VERSION_CODES.R) {
-        shortcutManager.pushDynamicShortcut(shortcut)
+        shortcuts.forEach { shortcutManager.pushDynamicShortcut(it) }
         true
     } else {
         if (shortcutManager.isRateLimitingActive) {
             false
         } else {
-            shortcutManager.setDynamicShortcuts(listOf(shortcut))
+            shortcutManager.setDynamicShortcuts(shortcuts)
         }
     }
 }

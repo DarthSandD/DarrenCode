@@ -89,6 +89,14 @@ MERGED_IN = {
     # named after the applicationId, which is why names are compared on their
     # last segment.
     "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+    # androidx.work (WorkManager), which runs scheduled backups while the app
+    # is closed. WAKE_LOCK lets a scheduled backup finish instead of being
+    # cut off when the device sleeps; ACCESS_NETWORK_STATE lets a cloud
+    # backup wait for a connection instead of failing without one. The other
+    # two WorkManager asks for, RECEIVE_BOOT_COMPLETED and FOREGROUND_SERVICE,
+    # are already in our own manifest above, so they are not merged-in extras.
+    "WAKE_LOCK",
+    "ACCESS_NETWORK_STATE",
 }
 
 # A permission name as the policy writes it: in backticks, and recognised by its
