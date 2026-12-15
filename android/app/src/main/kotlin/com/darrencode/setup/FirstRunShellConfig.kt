@@ -377,6 +377,9 @@ internal fun FirstRunSetup.setupToolSymlinksImpl() {
         "sftp" to "libsftp.so",
         "curl" to "libcurl-cli.so",
         "sqlite3" to "libsqlite3-cli.so",
+        "jq" to "libjq-cli.so",
+        "zip" to "libzip.so",
+        "unzip" to "libunzip.so",
     )
 
     var created = 0

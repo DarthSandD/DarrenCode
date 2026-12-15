@@ -523,6 +523,7 @@ files that carry terms of their own changes.
 | [Git](https://git-scm.com) | GPL-2.0 | **yes** | `libgit-remote-curl.so`, `libgit.so` |
 | [GNU Make](https://www.gnu.org/software/make/) | GPL-3.0 | **yes** | `libmake.so` |
 | [ICU](https://icu.unicode.org) | Unicode-3.0, ICU | no | `libicudata.so.79`, `libicui18n.so.79`, `libicuuc.so.79` |
+| [jq](https://jqlang.org) | MIT | no | `libjq.so`, `libjq-cli.so` |
 | [Kerberos 5](https://web.mit.edu/kerberos/) | MIT | no | `libcom_err.so.3`, `libgssapi_krb5.so.2`, `libk5crypto.so.3`, `libkrb5.so.3`, `libkrb5support.so.0` |
 | [ldns](https://www.nlnetlabs.nl/projects/ldns/) | BSD-3-Clause | no | `libldns.so` |
 | [libandroid-glob](https://github.com/termux/libandroid-glob) | BSD-3-Clause | no | `libandroid-glob.so` |
@@ -541,6 +542,7 @@ files that carry terms of their own changes.
 | [musl libc](https://musl.libc.org) | MIT | no | `libldmusl.so` |
 | [ncurses](https://invisible-island.net/ncurses/) | MIT | no | `libncursesw.so.6`, `libpanelw.so.6` |
 | [nghttp2](https://nghttp2.org) | MIT | no | `libnghttp2.so` |
+| [oniguruma](https://github.com/kkos/oniguruma) | BSD-2-Clause | no | `libonig.so` |
 | [nghttp3](https://github.com/ngtcp2/nghttp3) | MIT | no | `libnghttp3.so` |
 | [ngtcp2](https://github.com/ngtcp2/ngtcp2) | MIT | no | `libngtcp2.so`, `libngtcp2_crypto_ossl.so` |
 | [Node.js](https://nodejs.org) | MIT | no | `libnode.so` |
@@ -553,8 +555,10 @@ files that carry terms of their own changes.
 | [SQLite](https://sqlite.org) | Public Domain | no | `libsqlite3.so`, `libsqlite3-cli.so` |
 | [termux-exec](https://github.com/termux/termux-exec-package) | Apache-2.0, MIT, BSD-3-Clause, GPL-2.0-only WITH Classpath-exception-2.0 | **yes** | `libtermux-exec.so` |
 | [tmux](https://github.com/tmux/tmux) | ISC | no | `libtmux.so` |
+| [unzip](https://infozip.sourceforge.net) | Info-ZIP | no | `libunzip.so` |
 | [utf8proc](https://juliastrings.github.io/utf8proc/) | MIT | no | `libutf8proc.so.3` |
 | [xz / liblzma](https://tukaani.org/xz/) | LGPL-2.1, GPL-2.0, GPL-3.0 | **yes** | `liblzma.so.5` |
+| [zip](https://infozip.sourceforge.net) | Info-ZIP | no | `libzip.so` |
 | [zlib](https://zlib.net) | Zlib | no | `libz.so.1` |
 | [Zstandard](https://facebook.github.io/zstd/) | GPL-2.0 | **yes** | `libzstd.so.1` |
 

@@ -1062,6 +1062,11 @@ check_symlink "ssh"     "libssh.so"
 check_symlink "ssh-keygen" "libssh-keygen.so"
 check_symlink "scp"     "libscp.so"
 check_symlink "sftp"    "libsftp.so"
+check_symlink "curl"    "libcurl-cli.so"
+check_symlink "sqlite3" "libsqlite3-cli.so"
+check_symlink "jq"      "libjq-cli.so"
+check_symlink "zip"     "libzip.so"
+check_symlink "unzip"   "libunzip.so"
 
 # The bundle git reads. A certificate count checks availability, not whether
 # every platform trust decision was preserved. Raw system files include roots

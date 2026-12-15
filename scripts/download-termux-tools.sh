@@ -76,6 +76,12 @@ REQUIRED_PACKAGES=(
     # Zero new libraries; agent toolbelt parity (PC Claude habits).
     curl
     sqlite
+    # Agent toolbelt batch: jq (links oniguruma, the one new library),
+    # zip/unzip (link libbz2, already shipped by download-python.sh).
+    jq
+    oniguruma
+    zip
+    unzip
     # Not a component that ships: it carries usr/share/LICENSES, the shared
     # licence texts most of the packages above point their copyright symlink
     # at. Without it termux_copy_notices has nothing to resolve those links
@@ -115,6 +121,8 @@ get_sonames() {
         libicu)            echo "libicui18n.so.79 libicuuc.so.79 libicudata.so.79" ;;
         libc++)            echo "libc++_shared.so" ;;
         libsqlite)         echo "libsqlite3.so" ;;
+        oniguruma)         echo "libonig.so" ;;
+        jq)                echo "libjq.so" ;;
         *)                 echo "" ;;
     esac
 }
@@ -126,7 +134,7 @@ LIB_PACKAGES=(
     libnghttp2 libnghttp3 libngtcp2 libssh2 zlib
     libevent utf8proc libandroid-glob libedit ldns
     krb5 libresolv-wrapper
-    c-ares libicu libc++ libsqlite
+    c-ares libicu libc++ libsqlite jq oniguruma
 )
 
 echo "=== Downloading Termux Tools (bash + git + tmux + make + ssh) ==="
@@ -283,6 +291,23 @@ else
     find "extracted/sqlite" -name "sqlite3" -type f 2>/dev/null || true
     exit 1
 fi
+
+# jq / zip / unzip CLIs (agent toolbelt batch)
+# jq's executable is libjq-cli.so: libjq.so is its library, shipped in
+# assets/usr/lib, and the binary lists it in DT_NEEDED.
+for tool in jq zip unzip; do
+    TOOL_BIN="extracted/$tool/data/data/com.termux/files/usr/bin/$tool"
+    TOOL_LIB="lib$tool.so"
+    [ "$tool" = jq ] && TOOL_LIB="libjq-cli.so"
+    if [ -f "$TOOL_BIN" ]; then
+        cp "$TOOL_BIN" "$JNILIBS_DIR/$TOOL_LIB"
+        echo "  $TOOL_LIB ($(du -sh "$JNILIBS_DIR/$TOOL_LIB" | cut -f1))"
+    else
+        echo "  ERROR: $tool binary not found at $TOOL_BIN"
+        find "extracted/$tool" -name "$tool" -type f 2>/dev/null || true
+        exit 1
+    fi
+done
 
 # --- Step 4b: Point the compiled-in default shell at one this app can run ---
 #
@@ -728,7 +753,8 @@ echo "=== Verifying placed binaries ==="
 
 JNILIBS_BINARIES=(libbash.so libgit.so libgit-remote-curl.so libtmux.so libmake.so
                   libssh.so libssh-keygen.so libscp.so libsftp.so
-                  libcurl-cli.so libsqlite3-cli.so)
+                  libcurl-cli.so libsqlite3-cli.so
+                  libjq-cli.so libzip.so libunzip.so)
 
 verify_failures=0
 verify_checked=0

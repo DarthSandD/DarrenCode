@@ -229,6 +229,9 @@ DarrenCode/
 │   │   │   │   ├── libsftp.so            # OpenSSH sftp
 │   │   │   │   ├── libcurl-cli.so        # curl CLI
 │   │   │   │   ├── libsqlite3-cli.so     # sqlite3 CLI
+│   │   │   │   ├── libjq-cli.so              # jq
+│   │   │   │   ├── libzip.so             # zip
+│   │   │   │   ├── libunzip.so           # unzip
 │   │   │   │   ├── libripgrep.so         # ripgrep (for VS Code Search)
 │   │   │   │   ├── libldmusl.so          # musl loader (runs the Claude Code CLI)
 │   │   │   │   ├── libclaude-launch.so   # Starts that CLI with the shim preloaded
