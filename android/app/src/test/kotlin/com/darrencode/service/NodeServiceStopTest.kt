@@ -66,21 +66,6 @@ class NodeServiceStopTest {
         every { ServerKeepAlive.scheduleHeartbeat(any()) } just Runs
         every { ServerKeepAlive.cancelHeartbeat(any()) } just Runs
         service = mockk(relaxed = true)
-        // isServiceRunning has a custom setter (it mirrors to the companion's
-        // isRunning), and on a relaxed mock that setter is intercepted and
-        // does nothing: the field never flips, so stopEnded always read
-        // "not running" and a start that arrived during the stop was never
-        // launched in the test, whatever the service itself does. Plain
-        // fields are direct field access and were never affected, which is
-        // why the neighbouring tests passed. Give the setter its real body.
-        // (A spy instead broke private-method stubbing for the whole class.)
-        every { service["setIsServiceRunning"](any<Boolean>()) } answers {
-            val value = firstArg<Boolean>()
-            NodeService::class.java.getDeclaredField("isServiceRunning")
-                .apply { isAccessible = true }.setBoolean(service, value)
-            NodeService::class.java.getDeclaredField("isRunning")
-                .apply { isAccessible = true }.setBoolean(null, value)
-        }
         processes = mockk(relaxed = true)
         every { processes.stopServer() } answers {
             events += "stopServer on ${Thread.currentThread().name}"
