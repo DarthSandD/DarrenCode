@@ -71,7 +71,7 @@ class NodeServiceStopTest {
         // start that arrived during the stop was then never launched in the
         // test, whatever the service itself does. The spy keeps the real
         // fields and setters; only the framework half below is stubbed.
-        service = spyk(mockk(relaxed = true))
+        service = spyk(mockk<NodeService>(relaxed = true))
         NodeService::class.java.getDeclaredField("tag").apply { isAccessible = true }.set(service, "NodeService")
         processes = mockk(relaxed = true)
         every { processes.stopServer() } answers {
