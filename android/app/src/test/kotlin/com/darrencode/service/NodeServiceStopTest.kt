@@ -65,14 +65,22 @@ class NodeServiceStopTest {
         every { ServerKeepAlive.cancelRestart(any()) } just Runs
         every { ServerKeepAlive.scheduleHeartbeat(any()) } just Runs
         every { ServerKeepAlive.cancelHeartbeat(any()) } just Runs
-        // A spy on a relaxed mock, as in restartedDuringStop: on a plain mock the
-        // custom setter of isServiceRunning is intercepted and does nothing, so
-        // the field never flips and stopEnded always reads "not running" -- a
-        // start that arrived during the stop was then never launched in the
-        // test, whatever the service itself does. The spy keeps the real
-        // fields and setters; only the framework half below is stubbed.
-        service = spyk(mockk<NodeService>(relaxed = true))
-        NodeService::class.java.getDeclaredField("tag").apply { isAccessible = true }.set(service, "NodeService")
+        service = mockk(relaxed = true)
+        // isServiceRunning has a custom setter (it mirrors to the companion's
+        // isRunning), and on a relaxed mock that setter is intercepted and
+        // does nothing: the field never flips, so stopEnded always read
+        // "not running" and a start that arrived during the stop was never
+        // launched in the test, whatever the service itself does. Plain
+        // fields are direct field access and were never affected, which is
+        // why the neighbouring tests passed. Give the setter its real body.
+        // (A spy instead broke private-method stubbing for the whole class.)
+        every { service["setIsServiceRunning"](any<Boolean>()) } answers {
+            val value = firstArg<Boolean>()
+            NodeService::class.java.getDeclaredField("isServiceRunning")
+                .apply { isAccessible = true }.setBoolean(service, value)
+            NodeService::class.java.getDeclaredField("isRunning")
+                .apply { isAccessible = true }.setBoolean(null, value)
+        }
         processes = mockk(relaxed = true)
         every { processes.stopServer() } answers {
             events += "stopServer on ${Thread.currentThread().name}"
@@ -83,9 +91,9 @@ class NodeServiceStopTest {
         every { processes.releaseAwayOrigin() } answers { events += "releaseAwayOrigin on ${Thread.currentThread().name}" }
         NodeService::class.java.getDeclaredField("processManager").apply { isAccessible = true }.set(service, processes)
         every { service.mainExecutor } returns Executor { posted += it }
-        // No callOriginal stubs for shutdown/stopEnded/onStartCommand: the spy
-        // runs the originals, and stubbing private methods that way on a spy
-        // is what broke the stop's end in CI.
+        every { service["shutdown"]() } answers { callOriginal() }
+        every { service["stopEnded"]() } answers { callOriginal() }
+        every { service.onStartCommand(any(), any(), any()) } answers { callOriginal() }
         every { service["promoteToForeground"](any<Boolean>()) } returns true
         every { service["removeNotification"]() } answers { events += "removeNotification" }
         every { service["launchServer"]() } answers { events += "launchServer" }
