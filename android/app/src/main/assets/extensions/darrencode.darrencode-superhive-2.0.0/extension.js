@@ -889,7 +889,7 @@ class RoomViewProvider {
         const drive = this.lastDrive;
         const driveLine = !drive ? 'not checked yet'
             : drive.signedIn ? ('signed in' + (drive.email ? ' as ' + drive.email : '') +
-                (drive.lastBackup ? ', last backup ' + drive.lastBackup : ', no backup yet'))
+                (drive.lastBackup ? ', last backup ' + drive.lastBackup.name : ', no backup yet'))
             : (drive.reason || 'not signed in');
         return {
             status: status.running ? { label: 'Room live', tone: 'ok' }
@@ -903,6 +903,7 @@ class RoomViewProvider {
                     : status.starting ? 'starting up' : 'no answer',
                 agents: null, sessions: null, agentList: [],
                 drive: driveLine,
+                driveStatus: drive || null,
                 driveResult: this.driveResult || ''
             },
             learning: learningState()

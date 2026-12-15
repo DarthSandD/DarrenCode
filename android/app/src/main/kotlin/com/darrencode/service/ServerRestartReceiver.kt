@@ -1,5 +1,6 @@
 package com.darrencode.service
 
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.ForegroundServiceStartNotAllowedException
 import android.content.BroadcastReceiver
@@ -152,6 +153,7 @@ class ServerRestartReceiver : BroadcastReceiver() {
      * chances. A device that stays background-restricted must not spin a
      * two-second alarm loop.
      */
+    @SuppressLint("NewApi") // The exception class exists only where it can be thrown, API 31+; see above.
     private fun startServiceWithRetry(context: Context, trigger: String) {
         try {
             ContextCompat.startForegroundService(context, Intent(context, NodeService::class.java))

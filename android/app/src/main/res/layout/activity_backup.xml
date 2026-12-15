@@ -289,7 +289,7 @@
                             android:contentDescription="@string/backup_keep_less"
                             android:minWidth="48dp"
                             android:minHeight="48dp"
-                            android:text="-"
+                            android:text="@string/backup_keep_less_symbol"
                             android:textAllCaps="false"
                             android:textColor="@color/colorPrimaryText"
                             android:textSize="18sp" />
@@ -311,7 +311,7 @@
                             android:contentDescription="@string/backup_keep_more"
                             android:minWidth="48dp"
                             android:minHeight="48dp"
-                            android:text="+"
+                            android:text="@string/backup_keep_more_symbol"
                             android:textAllCaps="false"
                             android:textColor="@color/colorPrimaryText"
                             android:textSize="18sp" />

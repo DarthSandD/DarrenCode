@@ -179,7 +179,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data android:scheme="darrencode" android:host="callback" />
-                <!-- legacy-allowlist TODO(remove after one release, by 2027-02): pre-rename scheme, kept one release for installed extensions -->
+            </intent-filter>
+
+            <!-- legacy-allowlist TODO(remove after one release, by 2027-02): pre-rename scheme, kept one release for installed extensions -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
                 <data android:scheme="vscodroid" android:host="callback" />
             </intent-filter>
 

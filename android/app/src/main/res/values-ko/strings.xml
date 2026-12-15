@@ -724,7 +724,9 @@
     <string name="backup_navigate_up">편집기로 돌아가기</string>
     <string name="backup_last_title">마지막 백업</string>
     <string name="backup_last_none">아직 백업이 없습니다. 설정과 메모리는 이 전화 안에만 있습니다.</string>
-    <string name="backup_last_done">%1$s, %2$s(으)로. 파일 %3$d개, %4$s.</string>
+    <plurals name="backup_last_done">
+        <item quantity="other">%1$s, %2$s(으)로. 파일 %3$d개, %4$s.</item>
+    </plurals>
     <string name="backup_destination_title">백업이 가는 곳</string>
     <string name="backup_destination_local">이 전화의 폴더</string>
     <string name="backup_destination_local_desc">문서처럼 직접 고르는 폴더입니다. 앱을 삭제해도 남습니다.</string>
@@ -739,7 +741,9 @@
     <string name="backup_schedule_daily_desc">앱이 닫혀 있어도 하루에 한 번 백그라운드에서 실행됩니다. 휴대폰이 유휴 상태이면 Android가 지연시킬 수 있습니다.</string>
     <string name="backup_keep_title">최근 항목 유지</string>
     <string name="backup_keep_desc">전화 폴더의 오래된 백업은 새 백업 뒤에 삭제됩니다.</string>
-    <string name="backup_keep_value">백업 %d개</string>
+    <plurals name="backup_keep_value">
+        <item quantity="other">백업 %d개</item>
+    </plurals>
     <string name="backup_keep_less">백업 더 적게 유지</string>
     <string name="backup_keep_more">백업 더 많이 유지</string>
     <string name="backup_folder_title">전화 폴더</string>
@@ -774,7 +778,9 @@
     <string name="backup_passphrase_wrong">암호 문구가 틀렸거나 백업이 손상되었습니다.</string>
     <string name="backup_problem_last">마지막 백업 문제: %s</string>
     <string name="backup_working">작업 중입니다. 잠시 걸릴 수 있습니다.</string>
-    <string name="backup_done">%1$s에 백업했습니다. 파일 %2$d개, %3$s.</string>
+    <plurals name="backup_done">
+        <item quantity="other">%1$s에 백업했습니다. 파일 %2$d개, %3$s.</item>
+    </plurals>
     <string name="backup_failed">백업이 끝나지 않았습니다. %s</string>
     <string name="backup_partial">%1$s에 백업했지만 모든 곳은 아닙니다. %2$s</string>
     <string name="backup_secrets_note">비밀은 절대 포함되지 않습니다. SSH 키, 토큰, 비밀번호는 이 전화에 남고, 비밀처럼 보이는 설정은 백업이 기록되기 전에 제거됩니다.</string>
@@ -784,14 +790,18 @@
     <string name="backup_restore_drive">Drive에서 복원</string>
     <string name="backup_restore_none">이 폴더에서 아직 백업을 찾지 못했습니다.</string>
     <string name="backup_restore_summary_title">이 백업을 복원할까요?</string>
-    <string name="backup_restore_summary">%1$s에 DarrenCode %2$s에서 만들었습니다. 파일 %3$d개를 씁니다: %4$s. 이미 있는 파일 %5$d개가 교체됩니다.</string>
+    <plurals name="backup_restore_summary">
+        <item quantity="other">%1$s에 DarrenCode %2$s에서 만들었습니다. 파일 %3$d개를 씁니다: %4$s. 이미 있는 파일 %5$d개가 교체됩니다.</item>
+    </plurals>
     <string name="backup_restore_summary_newer_local">이 전화의 일부 파일이 이 백업보다 최신입니다(%d). 복원하면 그것도 교체됩니다.</string>
     <string name="backup_restore_summary_newer_schema">이 백업은 더 새로운 버전의 DarrenCode에서 만들었습니다. 복원하기 전에 앱을 업데이트하세요.</string>
     <string name="backup_restore_summary_damaged">이 백업은 검사를 통과하지 못해 복원할 수 없습니다. %s</string>
     <string name="backup_restore_nothing">이 백업의 모든 것이 이미 이 전화에 있습니다. 아무것도 바뀌지 않습니다.</string>
     <string name="backup_restore_confirm">복원</string>
     <string name="backup_restore_cancel">취소</string>
-    <string name="backup_restore_done">파일 %d개를 복원했습니다. 모두 적용하려면 DarrenCode를 다시 시작하세요.</string>
+    <plurals name="backup_restore_done">
+        <item quantity="other">파일 %d개를 복원했습니다. 모두 적용하려면 DarrenCode를 다시 시작하세요.</item>
+    </plurals>
     <string name="backup_restore_failed">복원이 끝나지 않았습니다. %s</string>
     <string name="backup_category_editor">편집기 설정</string>
     <string name="backup_category_styx">Styx 메모리</string>

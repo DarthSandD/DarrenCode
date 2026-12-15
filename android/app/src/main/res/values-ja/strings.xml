@@ -724,7 +724,9 @@
     <string name="backup_navigate_up">エディタに戻る</string>
     <string name="backup_last_title">最後のバックアップ</string>
     <string name="backup_last_none">まだバックアップがありません。設定とメモリはこの電話の中だけにあります。</string>
-    <string name="backup_last_done">%1$s、%2$s へ。%3$d ファイル、%4$s。</string>
+    <plurals name="backup_last_done">
+        <item quantity="other">%1$s、%2$s へ。%3$d ファイル、%4$s。</item>
+    </plurals>
     <string name="backup_destination_title">バックアップの保存先</string>
     <string name="backup_destination_local">この電話のフォルダ</string>
     <string name="backup_destination_local_desc">ドキュメントなど、あなたが選ぶフォルダ。アプリをアンインストールしても残ります。</string>
@@ -739,7 +741,9 @@
     <string name="backup_schedule_daily_desc">アプリが閉じていても1日1回バックグラウンドで実行されます。デバイスがアイドル状態だとAndroidが遅らせることがあります。</string>
     <string name="backup_keep_title">最新のものを保持</string>
     <string name="backup_keep_desc">電話フォルダ内の古いバックアップは、新しいものができた後に削除されます。</string>
-    <string name="backup_keep_value">%d 件のバックアップ</string>
+    <plurals name="backup_keep_value">
+        <item quantity="other">%d 件のバックアップ</item>
+    </plurals>
     <string name="backup_keep_less">保持するバックアップを減らす</string>
     <string name="backup_keep_more">保持するバックアップを増やす</string>
     <string name="backup_folder_title">電話のフォルダ</string>
@@ -774,7 +778,9 @@
     <string name="backup_passphrase_wrong">パスフレーズが違うか、バックアップが破損しています。</string>
     <string name="backup_problem_last">前回のバックアップの問題: %s</string>
     <string name="backup_working">作業中です。少し時間がかかる場合があります。</string>
-    <string name="backup_done">%1$s にバックアップしました。%2$d ファイル、%3$s。</string>
+    <plurals name="backup_done">
+        <item quantity="other">%1$s にバックアップしました。%2$d ファイル、%3$s。</item>
+    </plurals>
     <string name="backup_failed">バックアップが完了しませんでした。%s</string>
     <string name="backup_partial">%1$s にバックアップしましたが、すべてではありません。%2$s</string>
     <string name="backup_secrets_note">秘密情報は決して含まれません。SSH キー、トークン、パスワードはこの電話に残り、秘密らしく見える設定はバックアップが書かれる前に取り除かれます。</string>
@@ -784,14 +790,18 @@
     <string name="backup_restore_drive">Drive から復元</string>
     <string name="backup_restore_none">このフォルダにはまだバックアップが見つかりません。</string>
     <string name="backup_restore_summary_title">このバックアップを復元しますか？</string>
-    <string name="backup_restore_summary">%1$s に DarrenCode %2$s が作成。%3$d ファイルが書かれます: %4$s。すでにある %5$d ファイルが置き換えられます。</string>
+    <plurals name="backup_restore_summary">
+        <item quantity="other">%1$s に DarrenCode %2$s が作成。%3$d ファイルが書かれます: %4$s。すでにある %5$d ファイルが置き換えられます。</item>
+    </plurals>
     <string name="backup_restore_summary_newer_local">この電話の一部のファイルはこのバックアップより新しいです (%d)。復元するとそれらも置き換えられます。</string>
     <string name="backup_restore_summary_newer_schema">このバックアップはより新しいバージョンの DarrenCode で作成されました。復元する前にアプリを更新してください。</string>
     <string name="backup_restore_summary_damaged">このバックアップはチェックに合格せず、復元できません。%s</string>
     <string name="backup_restore_nothing">このバックアップの内容はすでにすべてこの電話にあります。何も変わりません。</string>
     <string name="backup_restore_confirm">復元</string>
     <string name="backup_restore_cancel">キャンセル</string>
-    <string name="backup_restore_done">%d ファイルを復元しました。すべて反映するには DarrenCode を再起動してください。</string>
+    <plurals name="backup_restore_done">
+        <item quantity="other">%d ファイルを復元しました。すべて反映するには DarrenCode を再起動してください。</item>
+    </plurals>
     <string name="backup_restore_failed">復元が完了しませんでした。%s</string>
     <string name="backup_category_editor">エディタ設定</string>
     <string name="backup_category_styx">Styx メモリ</string>

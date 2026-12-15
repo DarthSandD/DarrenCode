@@ -71,6 +71,11 @@ const vscodeStub = {
     },
     Uri: {
         parse: (value) => ({ toString: () => value, fsPath: value }),
+        file: (value) => ({ toString: () => 'file://' + value, fsPath: value }),
+        joinPath: (base, ...parts) => {
+            const joined = [base.fsPath, ...parts].join('/');
+            return { toString: () => 'file://' + joined, fsPath: joined };
+        },
     },
 };
 
@@ -207,6 +212,8 @@ function makeView() {
         webview: {
             options: {},
             html: '',
+            cspSource: 'vscode-resource:',
+            asWebviewUri: (uri) => uri,
             onDidReceiveMessage: (fn) => { messageHandler = fn; },
             postMessage: (message) => { posted.push(message); },
         },
@@ -217,22 +224,24 @@ function makeView() {
         view,
         posted,
         send: (message) => { messageHandler(message); },
-        driveMessages: () => posted.filter((m) => m.command === 'driveStatus' || m.command === 'driveResult'),
+        // The panel protocol is one dashboard state message: room.driveStatus
+        // carries the structured Drive status, room.driveResult the last
+        // action's result line.
+        driveMessages: () => posted.filter((m) => m.command === 'state'),
         lastDriveStatus: () => {
-            const list = posted.filter((m) => m.command === 'driveStatus');
-            return list[list.length - 1];
+            const list = posted.filter((m) => m.command === 'state' && m.state.room.driveStatus);
+            const last = list[list.length - 1];
+            return last ? last.state.room.driveStatus : undefined;
         },
         lastDriveResult: () => {
-            const list = posted.filter((m) => m.command === 'driveResult');
-            return list[list.length - 1];
-        },
-        // The result of a Drive action arrives in the driveStatus message
-        // that follows it (refreshDrive posts result with the status), so
-        // this is what the action checks read.
-        lastResultText: () => {
-            const list = posted.filter((m) => m.command === 'driveStatus');
+            const list = posted.filter((m) => m.command === 'state');
             const last = list[list.length - 1];
-            return last ? last.result : undefined;
+            return last ? last.state.room.driveResult : undefined;
+        },
+        lastResultText: () => {
+            const list = posted.filter((m) => m.command === 'state');
+            const last = list[list.length - 1];
+            return last ? last.state.room.driveResult : undefined;
         },
     };
 }
@@ -249,7 +258,7 @@ async function flush() {
 
 async function main() {
     const extension = require(EXTENSION);
-    const context = { extensionPath: EXTENSION_DIR, subscriptions: [] };
+    const context = { extensionPath: EXTENSION_DIR, extensionUri: vscodeStub.Uri.file(EXTENSION_DIR), subscriptions: [] };
     extension.activate(context);
 
     check('activation registers the room view provider',
@@ -267,10 +276,10 @@ async function main() {
     // Room probe still works (server down on this machine).
     await provider.refresh();
     await flush();
-    const roomStatus = fake.posted.filter((m) => m.command === 'status');
+    const roomStatus = fake.posted.filter((m) => m.command === 'state');
     check('room refresh posts a status message', roomStatus.length >= 1);
     check('room refresh reports the server down here',
-        roomStatus[roomStatus.length - 1].running === false);
+        roomStatus[roomStatus.length - 1].state.room.running === false);
 
     // Drive status: signed in, one backup.
     stub.whoami = 'signed-in';

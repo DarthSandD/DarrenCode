@@ -136,7 +136,7 @@ function activate(context) {
     // Old pre-rename command ID, kept as a forwarding alias for one release.
     // It is not listed in package.json contributes.
     context.subscriptions.push(
-        vscode.commands.registerCommand('vscodroid.showProcesses' // legacy-allowlist TODO(remove after one release, by 2027-02), () => {
+        vscode.commands.registerCommand('vscodroid.showProcesses', () => { // legacy-allowlist TODO(remove after one release, by 2027-02)
             vscode.commands.executeCommand('darrencode.showProcesses');
         })
     );

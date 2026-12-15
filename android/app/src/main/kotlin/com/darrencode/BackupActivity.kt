@@ -170,8 +170,9 @@ class BackupActivity : AppCompatActivity() {
         if (settings.lastBackupAtMillis == 0L) {
             lastText.text = getString(R.string.backup_last_none)
         } else {
-            lastText.text = getString(
-                R.string.backup_last_done,
+            lastText.text = resources.getQuantityString(
+                R.plurals.backup_last_done,
+                settings.lastBackupFileCount,
                 formatWhen(settings.lastBackupAtMillis),
                 settings.lastBackupWhere ?: "",
                 settings.lastBackupFileCount,
@@ -179,7 +180,7 @@ class BackupActivity : AppCompatActivity() {
             )
         }
         findViewById<TextView>(R.id.keepValueText).text =
-            getString(R.string.backup_keep_value, settings.keepCount)
+            resources.getQuantityString(R.plurals.backup_keep_value, settings.keepCount, settings.keepCount)
         val folderText = findViewById<TextView>(R.id.folderText)
         val folderName = settings.localFolderName
         folderText.text = if (folderName == null) {
@@ -273,8 +274,9 @@ class BackupActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 val message = when {
-                    outcome.ok && outcome.problems.isEmpty() -> getString(
-                        R.string.backup_done,
+                    outcome.ok && outcome.problems.isEmpty() -> resources.getQuantityString(
+                        R.plurals.backup_done,
+                        outcome.fileCount,
                         outcome.where.joinToString(" and "),
                         outcome.fileCount,
                         formatBytes(outcome.sizeBytes),
@@ -411,8 +413,9 @@ class BackupActivity : AppCompatActivity() {
                 var message = if (writes == 0) {
                     getString(R.string.backup_restore_nothing)
                 } else {
-                    getString(
-                        R.string.backup_restore_summary,
+                    resources.getQuantityString(
+                        R.plurals.backup_restore_summary,
+                        writes,
                         formatWhen(manifest.createdAtMillis),
                         manifest.appVersion,
                         writes,
@@ -447,7 +450,7 @@ class BackupActivity : AppCompatActivity() {
                 )
                 runOnUiThread {
                     if (isFinishing || isDestroyed) return@runOnUiThread
-                    setBusy(false, getString(R.string.backup_restore_done, result.restored))
+                    setBusy(false, resources.getQuantityString(R.plurals.backup_restore_done, result.restored, result.restored))
                     refresh()
                 }
             } catch (e: Exception) {

@@ -735,7 +735,10 @@
     <string name="backup_navigate_up">Zurück zum Editor</string>
     <string name="backup_last_title">Letzte Sicherung</string>
     <string name="backup_last_none">Noch keine Sicherung. Ihre Einstellungen und Ihr Speicher liegen nur auf diesem Telefon.</string>
-    <string name="backup_last_done">%1$s, nach %2$s. %3$d Dateien, %4$s.</string>
+    <plurals name="backup_last_done">
+        <item quantity="one">%1$s, nach %2$s. %3$d Dateien, %4$s.</item>
+        <item quantity="other">%1$s, nach %2$s. %3$d Dateien, %4$s.</item>
+    </plurals>
     <string name="backup_destination_title">Wohin Sicherungen gehen</string>
     <string name="backup_destination_local">Ordner auf diesem Telefon</string>
     <string name="backup_destination_local_desc">Ein Ordner Ihrer Wahl, zum Beispiel Dokumente. Er bleibt beim Deinstallieren der App erhalten.</string>
@@ -750,7 +753,10 @@
     <string name="backup_schedule_daily_desc">Läuft einmal täglich im Hintergrund, auch bei geschlossener App. Android kann sie verzögern, wenn das Telefon ruht.</string>
     <string name="backup_keep_title">Letzte behalten</string>
     <string name="backup_keep_desc">Ältere Sicherungen im Telefonordner werden nach einer neuen gelöscht.</string>
-    <string name="backup_keep_value">%d Sicherungen</string>
+    <plurals name="backup_keep_value">
+        <item quantity="one">%d Sicherungen</item>
+        <item quantity="other">%d Sicherungen</item>
+    </plurals>
     <string name="backup_keep_less">Weniger Sicherungen behalten</string>
     <string name="backup_keep_more">Mehr Sicherungen behalten</string>
     <string name="backup_folder_title">Telefonordner</string>
@@ -785,7 +791,10 @@
     <string name="backup_passphrase_wrong">Falsche Passphrase, oder die Sicherung ist beschädigt.</string>
     <string name="backup_problem_last">Problem der letzten Sicherung: %s</string>
     <string name="backup_working">Arbeitet. Das kann einen Moment dauern.</string>
-    <string name="backup_done">Gesichert nach %1$s. %2$d Dateien, %3$s.</string>
+    <plurals name="backup_done">
+        <item quantity="one">Gesichert nach %1$s. %2$d Dateien, %3$s.</item>
+        <item quantity="other">Gesichert nach %1$s. %2$d Dateien, %3$s.</item>
+    </plurals>
     <string name="backup_failed">Sicherung nicht abgeschlossen. %s</string>
     <string name="backup_partial">Gesichert nach %1$s, aber nicht überallhin. %2$s</string>
     <string name="backup_secrets_note">Geheimnisse werden nie aufgenommen. SSH-Schlüssel, Token und Passwörter bleiben auf diesem Telefon, und geheim aussehende Einstellungen werden entfernt, bevor die Sicherung geschrieben wird.</string>
@@ -795,14 +804,20 @@
     <string name="backup_restore_drive">Aus Drive wiederherstellen</string>
     <string name="backup_restore_none">Noch keine Sicherung in diesem Ordner gefunden.</string>
     <string name="backup_restore_summary_title">Diese Sicherung wiederherstellen?</string>
-    <string name="backup_restore_summary">Erstellt %1$s von DarrenCode %2$s. %3$d Dateien werden geschrieben: %4$s. %5$d Dateien, die schon hier sind, werden ersetzt.</string>
+    <plurals name="backup_restore_summary">
+        <item quantity="one">Erstellt %1$s von DarrenCode %2$s. %3$d Dateien werden geschrieben: %4$s. %5$d Dateien, die schon hier sind, werden ersetzt.</item>
+        <item quantity="other">Erstellt %1$s von DarrenCode %2$s. %3$d Dateien werden geschrieben: %4$s. %5$d Dateien, die schon hier sind, werden ersetzt.</item>
+    </plurals>
     <string name="backup_restore_summary_newer_local">Einige Dateien auf diesem Telefon sind neuer als diese Sicherung (%d). Die Wiederherstellung ersetzt sie ebenfalls.</string>
     <string name="backup_restore_summary_newer_schema">Diese Sicherung wurde von einer neueren Version von DarrenCode erstellt. Aktualisieren Sie die App, bevor Sie sie wiederherstellen.</string>
     <string name="backup_restore_summary_damaged">Diese Sicherung hat ihre Prüfungen nicht bestanden und kann nicht wiederhergestellt werden. %s</string>
     <string name="backup_restore_nothing">Alles in dieser Sicherung ist bereits auf diesem Telefon. Nichts würde sich ändern.</string>
     <string name="backup_restore_confirm">Wiederherstellen</string>
     <string name="backup_restore_cancel">Abbrechen</string>
-    <string name="backup_restore_done">%d Dateien wiederhergestellt. Starten Sie DarrenCode neu, um alles zu übernehmen.</string>
+    <plurals name="backup_restore_done">
+        <item quantity="one">%d Dateien wiederhergestellt. Starten Sie DarrenCode neu, um alles zu übernehmen.</item>
+        <item quantity="other">%d Dateien wiederhergestellt. Starten Sie DarrenCode neu, um alles zu übernehmen.</item>
+    </plurals>
     <string name="backup_restore_failed">Wiederherstellung nicht abgeschlossen. %s</string>
     <string name="backup_category_editor">Editor-Einstellungen</string>
     <string name="backup_category_styx">Styx-Speicher</string>

@@ -466,6 +466,7 @@ android {
         // an error.
         informational += listOf(
             "GradleDependency",
+            "NewerVersionAvailable",
             "AndroidGradlePluginVersion",
             "ExpiringTargetSdkVersion",
             "OutdatedLibrary",

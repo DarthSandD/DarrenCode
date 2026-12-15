@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
+import androidx.core.net.toUri
 import com.darrencode.BuildConfig
 import com.darrencode.util.Environment
 import com.darrencode.util.Logger
@@ -200,7 +201,7 @@ object BackupManager {
     private fun localTreeUri(context: Context): Uri {
         val stored = BackupSettings(context).localFolderUri
             ?: throw IOException("No backup folder chosen yet")
-        return Uri.parse(stored)
+        return stored.toUri()
     }
 
     private fun writeLocalBackup(context: Context, name: String, bytes: ByteArray) {
@@ -220,7 +221,7 @@ object BackupManager {
     /** Backups in the picked folder, newest first. Empty when none chosen. */
     fun findLocalBackups(context: Context): List<LocalBackup> {
         val stored = BackupSettings(context).localFolderUri ?: return emptyList()
-        val treeUri = Uri.parse(stored)
+        val treeUri = stored.toUri()
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(
             treeUri, DocumentsContract.getTreeDocumentId(treeUri)
         )

@@ -735,7 +735,10 @@
     <string name="backup_navigate_up">Back to the editor</string>
     <string name="backup_last_title">Last backup</string>
     <string name="backup_last_none">No backup yet. Your settings and memory live only on this phone.</string>
-    <string name="backup_last_done">%1$s, to %2$s. %3$d files, %4$s.</string>
+    <plurals name="backup_last_done">
+        <item quantity="one">%1$s, to %2$s. %3$d file, %4$s.</item>
+        <item quantity="other">%1$s, to %2$s. %3$d files, %4$s.</item>
+    </plurals>
     <string name="backup_destination_title">Where backups go</string>
     <string name="backup_destination_local">This phone folder</string>
     <string name="backup_destination_local_desc">A folder you choose, such as Documents. It survives uninstalling the app.</string>
@@ -750,7 +753,10 @@
     <string name="backup_schedule_daily_desc">Runs in the background once a day, even with the app closed. Android may delay it while the phone is idle.</string>
     <string name="backup_keep_title">Keep last</string>
     <string name="backup_keep_desc">Older backups in the phone folder are deleted after a new one.</string>
-    <string name="backup_keep_value">%d backups</string>
+    <plurals name="backup_keep_value">
+        <item quantity="one">%d backup</item>
+        <item quantity="other">%d backups</item>
+    </plurals>
     <string name="backup_keep_less">Keep fewer backups</string>
     <string name="backup_keep_more">Keep more backups</string>
     <string name="backup_folder_title">Phone folder</string>
@@ -763,7 +769,7 @@
     <string name="backup_drive_signed_in_as">Signed in as %s. Backups go to the DarrenCode Backups folder.</string>
     <string name="backup_drive_sign_in">Sign in to Google Drive</string>
     <string name="backup_drive_sign_out">Sign out</string>
-    <string name="backup_drive_signing_in">Waiting for Google sign-in in the browser. Come back here when it says signed in.</string>
+    <string name="backup_drive_signing_in">Waiting for Google sign-in to finish in the browser. Come back here when it says signed in.</string>
     <string name="backup_drive_sign_in_failed">Google sign-in did not finish. %s</string>
     <string name="backup_drive_signed_out">Signed out of Google Drive.</string>
     <string name="backup_drive_not_signed_in">Not signed in. Sign in here and backups can go to your Drive.</string>
@@ -785,7 +791,10 @@
     <string name="backup_passphrase_wrong">Wrong passphrase, or the backup is damaged.</string>
     <string name="backup_problem_last">Last backup problem: %s</string>
     <string name="backup_working">Working. This can take a moment.</string>
-    <string name="backup_done">Backed up to %1$s. %2$d files, %3$s.</string>
+    <plurals name="backup_done">
+        <item quantity="one">Backed up to %1$s. %2$d file, %3$s.</item>
+        <item quantity="other">Backed up to %1$s. %2$d files, %3$s.</item>
+    </plurals>
     <string name="backup_failed">Backup did not finish. %s</string>
     <string name="backup_partial">Backed up to %1$s, but not everywhere. %2$s</string>
     <string name="backup_secrets_note">Secrets are never included. SSH keys, tokens and passwords stay on this phone, and secret-looking settings are removed before the backup is written.</string>
@@ -795,14 +804,22 @@
     <string name="backup_restore_drive">Restore from Drive</string>
     <string name="backup_restore_none">No backup found in that folder yet.</string>
     <string name="backup_restore_summary_title">Restore this backup?</string>
-    <string name="backup_restore_summary">Made %1$s by DarrenCode %2$s. %3$d files will be written: %4$s. %5$d files already here will be replaced.</string>
+    <plurals name="backup_restore_summary">
+        <item quantity="one">Made %1$s by DarrenCode %2$s. %3$d file will be written: %4$s. %5$d already here will be replaced.</item>
+        <item quantity="other">Made %1$s by DarrenCode %2$s. %3$d files will be written: %4$s. %5$d already here will be replaced.</item>
+    </plurals>
     <string name="backup_restore_summary_newer_local">Some files on this phone are newer than this backup (%d). Restoring replaces them too.</string>
     <string name="backup_restore_summary_newer_schema">This backup was made by a newer version of DarrenCode. Update the app before restoring it.</string>
     <string name="backup_restore_summary_damaged">This backup did not pass its checks and cannot be restored. %s</string>
     <string name="backup_restore_nothing">Everything in this backup is already on this phone. Nothing would change.</string>
     <string name="backup_restore_confirm">Restore</string>
     <string name="backup_restore_cancel">Cancel</string>
-    <string name="backup_restore_done">Restored %d files. Restart DarrenCode to pick everything up.</string>
+    <plurals name="backup_restore_done">
+        <item quantity="one">Restored %d file. Restart DarrenCode to pick everything up.</item>
+        <item quantity="other">Restored %d files. Restart DarrenCode to pick everything up.</item>
+    </plurals>
+    <string name="backup_keep_less_symbol" translatable="false">-</string>
+    <string name="backup_keep_more_symbol" translatable="false">+</string>
     <string name="backup_restore_failed">Restore did not finish. %s</string>
     <string name="backup_category_editor">editor settings</string>
     <string name="backup_category_styx">Styx memory</string>
