@@ -1064,6 +1064,8 @@ class ToolchainExecTableTest {
         stateFile.writeText("[]")
         elf("usr/bin/ffmpeg")
         elf("usr/bin/ffprobe")
+        elf("usr/bin/curl")
+        elf("usr/bin/sqlite3")
 
         regenerate()
 
@@ -1074,6 +1076,14 @@ class ToolchainExecTableTest {
         assertEquals(
             listOf("ffprobe\t${filesDir.absolutePath}/usr/bin/ffprobe"),
             tableLines().filter { it.startsWith("ffprobe\t") },
+        )
+        assertEquals(
+            listOf("curl\t${filesDir.absolutePath}/usr/bin/curl"),
+            tableLines().filter { it.startsWith("curl\t") },
+        )
+        assertEquals(
+            listOf("sqlite3\t${filesDir.absolutePath}/usr/bin/sqlite3"),
+            tableLines().filter { it.startsWith("sqlite3\t") },
         )
     }
 

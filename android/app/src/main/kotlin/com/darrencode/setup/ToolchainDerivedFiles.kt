@@ -417,7 +417,7 @@ internal class ToolchainDerivedFiles(private val manager: ToolchainManager) {
             )
         }
         addNpmRows(rows)
-        addMediaRows(rows)
+        addToolbeltRows(rows)
         addCodexRows(rows, installed, stateKnown = readable != null)
         val setAside = addGitHelperRows(rows, GIT_EXTENSION_DIST, GIT_HELPER_SCRIPTS) +
             addGitHelperRows(rows, REMOTE_CLI_DIR, listOf(REMOTE_CLI)) +
@@ -525,12 +525,14 @@ internal class ToolchainDerivedFiles(private val manager: ToolchainManager) {
     }
 
     /**
-     * ffmpeg/ffprobe rows when the binaries are on disk under usr/bin, so a
-     * program (Claude's Bash tool, a task, spawn by name) finds them on PATH
-     * like on a PC, not only as bash functions an interactive shell defines.
+     * Toolbelt rows (ffmpeg/ffprobe/curl/sqlite3) when the binaries are on
+     * disk under usr/bin, so a program (Claude's Bash tool, a task, an MCP
+     * server spawning by name) finds them on PATH like on a PC, not only as
+     * bash functions an interactive shell defines. gh stays out until its
+     * bundled-vs-on-demand decision is made.
      */
-    private fun addMediaRows(rows: LinkedHashMap<String, String>) {
-        for (command in listOf("ffmpeg", "ffprobe")) {
+    private fun addToolbeltRows(rows: LinkedHashMap<String, String>) {
+        for (command in listOf("ffmpeg", "ffprobe", "curl", "sqlite3")) {
             val binary = File(manager.filesDir, "usr/bin/$command")
             if (command !in rows && isElfFile(binary)) {
                 rows[command] = "$command\t${binary.absolutePath}"
