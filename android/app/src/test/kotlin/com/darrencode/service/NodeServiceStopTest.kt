@@ -65,7 +65,14 @@ class NodeServiceStopTest {
         every { ServerKeepAlive.cancelRestart(any()) } just Runs
         every { ServerKeepAlive.scheduleHeartbeat(any()) } just Runs
         every { ServerKeepAlive.cancelHeartbeat(any()) } just Runs
-        service = mockk(relaxed = true)
+        // A spy on a relaxed mock, as in restartedDuringStop: on a plain mock the
+        // custom setter of isServiceRunning is intercepted and does nothing, so
+        // the field never flips and stopEnded always reads "not running" -- a
+        // start that arrived during the stop was then never launched in the
+        // test, whatever the service itself does. The spy keeps the real
+        // fields and setters; only the framework half below is stubbed.
+        service = spyk(mockk(relaxed = true))
+        NodeService::class.java.getDeclaredField("tag").apply { isAccessible = true }.set(service, "NodeService")
         processes = mockk(relaxed = true)
         every { processes.stopServer() } answers {
             events += "stopServer on ${Thread.currentThread().name}"
@@ -138,7 +145,11 @@ class NodeServiceStopTest {
         release.countDown()
         runEnd()
 
-        assertEquals(listOf("stopServer on server-stop", "releaseAwayOrigin on server-stop", "launchServer"), events.toList())
+        assertEquals(
+            listOf("stopServer on server-stop", "releaseAwayOrigin on server-stop", "launchServer"),
+            events.toList(),
+            "the start that arrived during the stop was not launched when it ended, or the card was taken down: ${events.toList()}",
+        )
     }
 
     @Test

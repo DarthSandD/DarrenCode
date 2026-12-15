@@ -47,6 +47,13 @@ private val OLD_DEFINITION = Regex("""(?m)^([A-Za-z_][A-Za-z0-9_]*)\(\) \{""")
 internal fun modernizeBlock(block: String): String =
     OLD_DEFINITION.replace(block) { "function ${it.groupValues[1]} {" }
         .replace("function pip3 { pip \"\$@\"; }", "function pip3 { \\pip \"\$@\"; }")
+        // The npm wrapper's current flags, for every frozen npm block above: without them an
+        // install that already carries the block keeps the audit, fund and spinner stalls the
+        // flags were added to stop, because the guard that appends the block counts it present.
+        .replace(
+            "npm-cli.js\" --prefer-offline \"\$@\"",
+            "npm-cli.js\" --prefer-offline --no-audit --no-fund --progress=false \"\$@\"",
+        )
         .replace("https://rmyndharis.github.io/VSCodroid/", "https://darthsandd.github.io/DarrenCode/")
         .replace("VSCODROID", "DARRENCODE")
         .replace("vscodroid", "darrencode")
@@ -496,9 +503,61 @@ ssh() {
 """)
 
 
+/**
+ * The npm block as the releases after the `function name {` respelling wrote it, before the
+ * `--no-audit --no-fund --progress=false` flags: exact text, so an install that already carries
+ * it is brought to the current block by [modernizeBlock] and a person's edit of it is left alone.
+ */
+internal val LEGACY_NPM_PRE_AUDIT_FLAGS = """
+
+# npm/npx: shell functions (SELinux blocks exec of scripts under filesDir)
+# DARRENCODE_PLATFORM_FIX=1: override process.platform to "linux" for npm only
+# (child processes like Rollup/esbuild see real "android" platform)
+# --prefer-offline: use local cache first, saves time on slow mobile connections
+function npm {
+    DARRENCODE_PLATFORM_FIX=1 node "${'$'}PREFIX/lib/node_modules/npm/bin/npm-cli.js" --prefer-offline "${'$'}@"
+    # Captured before anything else runs, and handed back below, so wrapping the
+    # command cannot change what a script or a task sees.
+    local __npm_status=${'$'}?
+    [ ${'$'}__npm_status -eq 0 ] || __darrencode_symlink_note
+    return ${'$'}__npm_status
+}
+function npx { DARRENCODE_PLATFORM_FIX=1 node "${'$'}PREFIX/lib/node_modules/npm/bin/npx-cli.js" "${'$'}@"; }
+
+# One line of cause when npm fails somewhere that cannot hold a symbolic link.
+# npm writes node_modules/.bin/<name> as a link for every package that ships an
+# executable, which is most of them, and shared storage is served through FUSE,
+# which has no symlink(2) at all: the install dies with EPERM on a .bin path that
+# says nothing about where the folder lives. Measured on an API 37 emulator:
+# `ln -s` under Android/data answers "Permission denied" where the same call
+# under the app's own files directory succeeds.
+#
+# The directory is ASKED rather than its path matched, so this says nothing about
+# a workspace it does not recognise and nothing at all where links do work. Once
+# per shell, because it is a property of the folder rather than of the command,
+# and on stderr, because BASH_ENV is read by the shell behind every $(...) and
+# stdout there belongs to whoever wrote the substitution.
+function __darrencode_symlink_note {
+    [ -n "${'$'}{__DARRENCODE_SYMLINK_NOTED-}" ] && return 0
+    # A directory nobody may write refuses the probe for its own reason, and a
+    # note blaming symlinks for that would be wrong.
+    [ -w . ] || return 0
+    local probe=".darrencode-symlink-probe.${'$'}${'$'}"
+    if ln -s . "${'$'}probe" 2>/dev/null; then
+        rm -f "${'$'}probe" 2>/dev/null
+        return 0
+    fi
+    __DARRENCODE_SYMLINK_NOTED=1
+    echo "darrencode: this folder is on shared storage, which cannot hold symbolic links," >&2
+    echo "darrencode: so npm cannot create node_modules/.bin here. Move the project to" >&2
+    echo "darrencode: internal storage and open it there:  mv \"${'$'}PWD\" ~/" >&2
+}
+"""
+
+
 /** Every function block a release before the `function name {` spelling appended to `.bashrc`. */
 internal val LEGACY_FUNCTION_BLOCKS: List<String> = listOf(
-    LEGACY_NPM_V1_0, LEGACY_NPM_V1_1, LEGACY_NPM_V1_2,
+    LEGACY_NPM_V1_0, LEGACY_NPM_V1_1, LEGACY_NPM_V1_2, LEGACY_NPM_PRE_AUDIT_FLAGS,
     LEGACY_PIP_V1_3, LEGACY_PIP_V1_4, LEGACY_PIP_V1_6,
     LEGACY_CLAUDE_V1_2, LEGACY_CLAUDE_V1_4,
     LEGACY_SSH_V1_7,
