@@ -1323,6 +1323,12 @@ esac
 
 # On-demand toolchain env vars
 [ -f "${'$'}HOME/.darrencode/toolchain-env.sh" ] && . "${'$'}HOME/.darrencode/toolchain-env.sh"
+
+# User-installed media tools: ffmpeg/ffprobe/vframes are functions in this
+# file on installs that have them, and a non-interactive agent shell never
+# reads .bashrc, so without this Claude reports ffmpeg missing while the
+# terminal beside it runs it.
+[ -f "${'$'}HOME/.darrencode/ffmpeg.sh" ] && . "${'$'}HOME/.darrencode/ffmpeg.sh"
 """
     if (envFile.isFile && runCatching { envFile.readText() }.getOrNull() == content) return
 
@@ -1605,7 +1611,7 @@ internal fun npmBashFunctions(): String = """
 # (child processes like Rollup/esbuild see real "android" platform)
 # --prefer-offline: use local cache first, saves time on slow mobile connections
 function npm {
-    DARRENCODE_PLATFORM_FIX=1 node "${'$'}PREFIX/lib/node_modules/npm/bin/npm-cli.js" --prefer-offline "${'$'}@"
+    DARRENCODE_PLATFORM_FIX=1 node "${'$'}PREFIX/lib/node_modules/npm/bin/npm-cli.js" --prefer-offline --no-audit --no-fund --progress=false "${'$'}@"
     # Captured before anything else runs, and handed back below, so wrapping the
     # command cannot change what a script or a task sees.
     local __npm_status=${'$'}?

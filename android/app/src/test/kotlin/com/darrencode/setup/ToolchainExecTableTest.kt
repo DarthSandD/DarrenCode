@@ -1023,7 +1023,7 @@ class ToolchainExecTableTest {
 
         assertEquals(
             listOf(
-                "arg=${npmBin.absolutePath}/npm-cli.js", "arg=--prefer-offline",
+                "arg=${npmBin.absolutePath}/npm-cli.js", "arg=--prefer-offline", "arg=--no-audit", "arg=--no-fund", "arg=--progress=false",
                 "arg=install", "arg=a b", "fix=1", "options=$preload",
             ),
             run("npm", null, "install", "a b"),
@@ -1056,6 +1056,24 @@ class ToolchainExecTableTest {
         assertFalse(
             Files.exists(File(filesDir, "usr/libexec/tcbin/npm").toPath(), LinkOption.NOFOLLOW_LINKS),
             "npm is on PATH with nothing behind it",
+        )
+    }
+
+    @Test
+    fun `ffmpeg and ffprobe on disk are commands a program can start by name`() {
+        stateFile.writeText("[]")
+        elf("usr/bin/ffmpeg")
+        elf("usr/bin/ffprobe")
+
+        regenerate()
+
+        assertEquals(
+            listOf("ffmpeg\t${filesDir.absolutePath}/usr/bin/ffmpeg"),
+            tableLines().filter { it.startsWith("ffmpeg\t") },
+        )
+        assertEquals(
+            listOf("ffprobe\t${filesDir.absolutePath}/usr/bin/ffprobe"),
+            tableLines().filter { it.startsWith("ffprobe\t") },
         )
     }
 
