@@ -14,10 +14,9 @@ We take security seriously. If you discover a security vulnerability in DarrenCo
 
 **Please DO NOT open a public GitHub issue for security vulnerabilities.**
 
-Please report it by email:
+Please report it privately:
 
-- 📧 **Email**: yudhi@rmyndharis.com
-- 🔒 **GitHub Security Advisories**: Private vulnerability reporting is also enabled on https://github.com/DarthSandD/DarrenCode, and you can send an email alongside a report filed there so we see it right away.
+- 🔒 **GitHub Security Advisories**: Private vulnerability reporting is enabled on https://github.com/DarthSandD/DarrenCode. File the report there so it reaches the DarrenCode maintainer directly.
 
 ### What to Include
 

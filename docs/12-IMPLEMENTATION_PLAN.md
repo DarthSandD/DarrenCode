@@ -712,7 +712,7 @@ scripts/
 **Implementation steps**:
 
 1. **Day 1 (fork and understand code-server)**:
-   - Fork `coder/code-server` to `rmyndharis/code-server`
+   - Fork `coder/code-server` to `DarthSandD/code-server`
    - Clone as git submodule: `git submodule add <url> server`
    - Study code-server build system: `ci/dev/`, `ci/build/`, patch mechanism
    - Read each existing code-server patch to understand what it does

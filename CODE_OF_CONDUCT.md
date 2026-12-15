@@ -45,8 +45,8 @@ an individual is officially representing the community in public spaces.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-**yudhi@rmyndharis.com**.
+reported privately to the DarrenCode maintainer through GitHub:
+**https://github.com/DarthSandD**.
 
 All complaints will be reviewed and investigated promptly and fairly.
 

@@ -861,7 +861,6 @@ All other trademarks are the property of their respective owners. The use of the
 
 For questions about licenses, trademarks, or legal notices:
 
-- **Email**: yudhi@rmyndharis.com
 - **GitHub**: https://github.com/DarthSandD/DarrenCode
 
 ---

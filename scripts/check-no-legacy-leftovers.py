@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail if the pre-rename product name reappears outside the allowlist.
+"""Fail if the pre-rename product or upstream maintainer name reappears outside the allowlist.
 
 DarrenCode is independent; the old name survives only where removing it
 would break attribution or existing installs:
@@ -19,7 +19,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PATTERN = re.compile(r"vscodroid", re.IGNORECASE)
+PATTERN = re.compile(r"vscodroid|rmyndharis", re.IGNORECASE)
 
 ALLOWLIST = {
     # Attribution, legally required, minimal and factual.

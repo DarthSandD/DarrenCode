@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Security, conduct and legal-notice contacts no longer point at the upstream maintainer; reports go to the DarrenCode maintainer through GitHub, and the legacy-leftover gate now also bans the upstream maintainer name outside attribution and migration fallbacks.
 - Web extensions can now install from Open VSX without a local HTTP 403 error.
 - The editor no longer shows "Forbidden." after a week in the background.
 - A frame in a webview can no longer load a workspace file as a page.
