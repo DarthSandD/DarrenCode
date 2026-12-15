@@ -417,6 +417,7 @@ internal class ToolchainDerivedFiles(private val manager: ToolchainManager) {
             )
         }
         addNpmRows(rows)
+        addToolbeltRows(rows)
         addCodexRows(rows, installed, stateKnown = readable != null)
         val setAside = addGitHelperRows(rows, GIT_EXTENSION_DIST, GIT_HELPER_SCRIPTS) +
             addGitHelperRows(rows, REMOTE_CLI_DIR, listOf(REMOTE_CLI)) +
@@ -496,7 +497,7 @@ internal class ToolchainDerivedFiles(private val manager: ToolchainManager) {
         val node = Environment.getNodePath(manager.context)
         val platformFix = "${manager.filesDir}/server/platform-fix.js"
         for ((command, cli, flags) in listOf(
-            Triple("npm", "npm-cli.js", " --prefer-offline"),
+            Triple("npm", "npm-cli.js", " --prefer-offline --no-audit --no-fund --progress=false"),
             Triple("npx", "npx-cli.js", ""),
         )) {
             if (command in rows || !File(cliDir, cli).isFile) continue
@@ -520,6 +521,22 @@ internal class ToolchainDerivedFiles(private val manager: ToolchainManager) {
                 continue
             }
             rows[command] = "$command\t$SYSTEM_SHELL\t${launcher.absolutePath}"
+        }
+    }
+
+    /**
+     * Toolbelt rows (ffmpeg/ffprobe/curl/sqlite3) when the binaries are on
+     * disk under usr/bin, so a program (Claude's Bash tool, a task, an MCP
+     * server spawning by name) finds them on PATH like on a PC, not only as
+     * bash functions an interactive shell defines. gh stays out until its
+     * bundled-vs-on-demand decision is made.
+     */
+    private fun addToolbeltRows(rows: LinkedHashMap<String, String>) {
+        for (command in listOf("ffmpeg", "ffprobe", "curl", "sqlite3")) {
+            val binary = File(manager.filesDir, "usr/bin/$command")
+            if (command !in rows && isElfFile(binary)) {
+                rows[command] = "$command\t${binary.absolutePath}"
+            }
         }
     }
 
