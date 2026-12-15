@@ -291,6 +291,127 @@ if (process.platform === 'android') {
     }
   }
 
+  // A program an extension declares directly, with no shell -- a stdio MCP
+  // server or an agent hook naming a script or a musl binary in the app's
+  // storage -- is started the way a terminal start would run it. The kernel
+  // refuses both as written (SELinux will not exec under the data directory,
+  // and a musl binary asks for a loader Android does not have), so on PC the
+  // same declaration runs and here it failed before its first line. A script
+  // goes to the interpreter its `#!` line names, a musl binary to the musl
+  // loader the app ships with the seccomp shim preloaded, as claude-launch
+  // starts the Claude CLI, and each carries the terminal's exec interceptor
+  // for whatever it starts in turn, on the same terms as a start through the
+  // linker above. A command run in a shell still gets none of this: naming a
+  // program in a command is not declaring it, and that refusal stays.
+  //
+  // The musl loader and shim sit in the native library directory, which
+  // Environment.kt puts first on LD_LIBRARY_PATH; read once, as HOME is.
+  var MUSL_LOADER = null;
+  var MUSL_SHIM = null;
+  (process.env.LD_LIBRARY_PATH || '').split(':').forEach(function (dir) {
+    if (MUSL_LOADER || !dir) return;
+    try {
+      var loader = path.join(dir, 'libldmusl.so');
+      if (fs.statSync(loader).isFile()) {
+        MUSL_LOADER = loader;
+        var shim = path.join(dir, 'libseccomp-shim.so');
+        if (fs.statSync(shim).isFile()) MUSL_SHIM = shim;
+      }
+    } catch (e) { /* not there: a musl start is left as written */ }
+  });
+
+  /** The real path of `file` when it is a regular file inside the data directory, else null. */
+  function declaredFile(file) {
+    if (!APP_DATA || INTERCEPTED || !path.isAbsolute(file)) return null;
+    try {
+      var real = fs.realpathSync(file);
+      if (real.indexOf(APP_DATA + '/') !== 0) return null;
+      var fd = fs.openSync(real, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK);
+      try { return fs.fstatSync(fd).isFile() ? real : null; } finally { fs.closeSync(fd); }
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /** The first `limit` bytes of `file` as latin1 text, or null when it cannot be read. */
+  function headText(file, limit) {
+    try {
+      var fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK);
+      try {
+        var buf = Buffer.alloc(limit);
+        var read = fs.readSync(fd, buf, 0, limit, 0);
+        return buf.toString('latin1', 0, read);
+      } finally { fs.closeSync(fd); }
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /**
+   * What a direct, shell-less start of `file` becomes when `file` is a script
+   * or a musl binary inside the data directory: the interpreter or loader call
+   * with the interceptor in its options and no argv0, or null when the call is
+   * left alone. `rest` and `cwd` are as in throughLinker.
+   */
+  function declaredProgram(file, rest, cwd) {
+    if (typeof file !== 'string') return null;
+    var listed = Array.isArray(rest[0]) || rest[0] == null;
+    var tail = rest.slice(listed ? 1 : 0);
+    var options = tail[0];
+    if (options && options.shell) return null;
+    var real = declaredFile(file);
+    if (!real) return null;
+    var args = Array.isArray(rest[0]) ? rest[0] : [];
+    var env = geminiNamed([file].concat(args), options, false, cwd) ? null : interceptorEnv(options && options.env, file);
+    function routed(program, programArgs) {
+      var out = tail;
+      if (env || (options !== null && typeof options === 'object')) {
+        out = withOptions(tail, env ? { env: env } : {});
+        delete out[0].argv0;
+      }
+      return [program, programArgs].concat(out);
+    }
+    var head = headText(real, 512);
+    if (head === null) return null;
+    if (head.indexOf('#!') === 0) {
+      var line = head.split('\n')[0].replace(/\r$/, '');
+      var match = /^#![ \t]*(\S+)(?:[ \t]+(.*?))?[ \t]*$/.exec(line);
+      if (!match) return null;
+      var interpreter = match[1];
+      var rest1 = match[2] ? match[2].split(/[ \t]+/) : [];
+      if (path.basename(interpreter) === 'env') {
+        // `env <program> ...`: the program env would run, by name. An env
+        // option (`-S`, `-u`, ...) is left as written; the system's env has
+        // no `-S` either, and guessing its meaning helps nobody.
+        if (!rest1.length || rest1[0].charAt(0) === '-') return null;
+        return routed(rest1[0], rest1.slice(1).concat([file], args));
+      }
+      if (path.isAbsolute(interpreter) && declaredFile(interpreter)) {
+        // An interpreter inside the data directory: a Bionic one starts
+        // through the linker, as any declared program does; anything else
+        // (a script, a musl binary) is left as written rather than chained.
+        if (!bionicInAppData(interpreter)) return null;
+        return throughLinker(interpreter, [rest1.concat([file], args)].concat(tail), null, cwd);
+      }
+      // A system interpreter path (/bin/sh, /usr/bin/python3) names the
+      // toolchain command of that name here, reached through PATH as a
+      // terminal reaches it.
+      return routed(path.basename(interpreter), rest1.concat([file], args));
+    }
+    var fd;
+    try {
+      fd = fs.openSync(real, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK);
+      var interp = elfInterpreter(fd);
+      if (!interp || !/(^|\/)ld-musl[^/]*$/.test(interp) || !MUSL_LOADER) return null;
+    } catch (e) {
+      return null;
+    } finally {
+      if (fd !== undefined) fs.closeSync(fd);
+    }
+    var loaderArgs = MUSL_SHIM ? ['--preload=' + MUSL_SHIM, '--', file] : ['--', file];
+    return routed(MUSL_LOADER, loaderArgs.concat(args));
+  }
+
   /**
    * What follows `file` in a child_process call (an argument list, options and a
    * callback, whichever are given) as a call to `linker64 <file> <args>` with the
@@ -1082,7 +1203,8 @@ if (process.platform === 'android') {
     if (refused || (gemini && !on)) endEarlierHub();
     if (refused) return linked ? { call: [file].concat(rest) } : {};
     if (!relay) hub = null;
-    var call = throughLinker(file, rest, hub ? function () { return hub.args; } : null, cwd);
+    var call = throughLinker(file, rest, hub ? function () { return hub.args; } : null, cwd) ||
+      (hub ? null : declaredProgram(file, rest, cwd));
     if (!call && isLinker && frozen !== null) {
       return { call: [origFile].concat(origRest) };
     }

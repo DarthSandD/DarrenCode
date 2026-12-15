@@ -1740,7 +1740,11 @@ none do. The Codex extension is handled by the app instead: see [Codex](#codex).
 program built for Android itself that an extension downloads into its storage and then starts with `spawn`,
 `execFile` or their synchronous forms: the app hands it to the system loader, which is how the engine of Google
 Antigravity runs (see [Google Antigravity](#google-antigravity)), and gives it the terminal's program loader for
-whatever it starts in turn, unless the start names, runs in or searches `~/.gemini`.
+whatever it starts in turn, unless the start names, runs in or searches `~/.gemini`. A program declared the same
+direct way, with no shell, that is a script or a musl binary in the app's storage -- a stdio MCP server or an
+agent hook naming one, as extensions declare them -- is started through the interpreter its `#!` line names or
+through the musl loader the app ships, with the terminal's program loader for whatever it starts in turn. A
+command run in a shell is not covered: naming a program in a command is not declaring it.
 
 **How to recognise it.** The extension is installed and enabled, its commands are
 missing from the Command Palette or do nothing when run, and the Problems panel
