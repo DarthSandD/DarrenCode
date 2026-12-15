@@ -83,9 +83,9 @@ class NodeServiceStopTest {
         every { processes.releaseAwayOrigin() } answers { events += "releaseAwayOrigin on ${Thread.currentThread().name}" }
         NodeService::class.java.getDeclaredField("processManager").apply { isAccessible = true }.set(service, processes)
         every { service.mainExecutor } returns Executor { posted += it }
-        every { service["shutdown"]() } answers { callOriginal() }
-        every { service["stopEnded"]() } answers { callOriginal() }
-        every { service.onStartCommand(any(), any(), any()) } answers { callOriginal() }
+        // No callOriginal stubs for shutdown/stopEnded/onStartCommand: the spy
+        // runs the originals, and stubbing private methods that way on a spy
+        // is what broke the stop's end in CI.
         every { service["promoteToForeground"](any<Boolean>()) } returns true
         every { service["removeNotification"]() } answers { events += "removeNotification" }
         every { service["launchServer"]() } answers { events += "launchServer" }
