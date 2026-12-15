@@ -1691,6 +1691,16 @@ Android 13 and 14 as well. If the panel still reports
 answer yet. Please report it with your Android version and the extension
 version; there is nothing to change on your side.
 
+What Claude Code starts gets the same start a terminal gives it. The
+extension launches the CLI without a terminal, so the exec interceptor a
+terminal shell carries never reached the CLI, and its Bash tool, its MCP
+servers and its hooks ran without it: a script with a `#!` line, or a
+program built in the workspace, was refused there and ran in the terminal
+beside it. The launcher that starts the CLI now hands the interceptor to
+everything below it, the way a terminal does. The Android walls stay where
+they were: Claude Code reaches DarrenCode's own storage and the folders you
+grant it, and nothing else on the phone.
+
 ### Extensions That Bundle a Compiled Program
 
 Extensions written in JavaScript, TypeScript or WebAssembly work. An extension

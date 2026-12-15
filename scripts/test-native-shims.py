@@ -1436,6 +1436,57 @@ int main(void) {
                     "--flag",
                 ], result.stdout.splitlines())
 
+    @unittest.skipUnless(sys.platform.startswith("linux"), "needs /proc/self/exe")
+    def test_claude_launch_gives_its_children_the_exec_interceptor(self):
+        # The Claude extension spawns the CLI without a pty, so the terminal's
+        # LD_PRELOAD never reaches it, and everything the CLI starts (bash for
+        # its Bash tool, node/npx for MCP servers, hooks) ran without the exec
+        # interceptor a terminal shell has: a #! script or a program built in
+        # the workspace was refused there and ran in the terminal beside it.
+        # The launcher is the one place that can close that: musl's loader is
+        # given --preload=<shim> alone, so an LD_PRELOAD in the environment is
+        # ignored for the CLI itself and loaded by the Bionic children.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            launcher = root / "libclaude-launch.so"
+            loader = root / "libldmusl.so"
+            loader.write_text("#!/bin/sh\nprintf 'LD_PRELOAD=%s\\n' \"${LD_PRELOAD-unset}\"\n")
+            loader.chmod(0o755)
+            subprocess.run([
+                "cc", "-Wall", "-Wextra", "-Werror",
+                str(ROOT / "scripts/claude-launch.c"), "-o", str(launcher),
+            ], check=True, timeout=30)
+            prefix = root / "usr"
+            interceptor = prefix / "lib" / "libtermux-exec.so"
+            interceptor.parent.mkdir(parents=True)
+
+            def run(env):
+                result = subprocess.run(
+                    [str(launcher), "/data/bin/claude"],
+                    env={"PATH": "/usr/bin:/bin", **env},
+                    capture_output=True, text=True, check=True, timeout=10,
+                )
+                return result.stdout.strip().removeprefix("LD_PRELOAD=")
+
+            # No interceptor on disk: nothing is named, because a preload the
+            # linker cannot map aborts every exec in that environment.
+            self.assertEqual("unset", run({"TERMUX__PREFIX": str(prefix)}))
+            self.assertEqual("/other.so", run({
+                "TERMUX__PREFIX": str(prefix), "LD_PRELOAD": "/other.so"}))
+
+            interceptor.write_bytes(b"\x7fELF")
+            # The extension-spawn case: no LD_PRELOAD arrives, the children get one.
+            self.assertEqual(str(interceptor), run({"TERMUX__PREFIX": str(prefix)}))
+            # A caller's own preloads keep their place behind the interceptor.
+            self.assertEqual(f"{interceptor}:/other.so", run({
+                "TERMUX__PREFIX": str(prefix), "LD_PRELOAD": "/other.so"}))
+            # The terminal case: already carrying it, left exactly as it arrived.
+            self.assertEqual(f"{interceptor}:/other.so", run({
+                "TERMUX__PREFIX": str(prefix),
+                "LD_PRELOAD": f"{interceptor}:/other.so"}))
+            # No prefix named: the launcher cannot know where the library is.
+            self.assertEqual("unset", run({}))
+
     def test_sysconf_table_names_the_pairs_it_was_read_from(self):
         pairs = dict(sysconf_names())
         # The four numbers the shipped addons ask for, from glibc's bits/confname.h (libc6-dev 2.36).

@@ -27,10 +27,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 static const char kLoader[] = "libldmusl.so";
 static const char kShim[] = "libseccomp-shim.so";
+static const char kInterceptor[] = "lib/libtermux-exec.so";
 static char kEndOfOptions[] = "--";
 
 int main(int argc, char **argv) {
@@ -99,6 +101,59 @@ int main(int argc, char **argv) {
     next[2] = kEndOfOptions;
     for (int i = 1; i < argc; i++) next[i + 2] = argv[i];
     next[argc + 2] = NULL;
+
+    // Give the CLI's children the terminal's exec interceptor. The extension
+    // spawns this launcher without a pty, so the LD_PRELOAD that
+    // terminal.integrated.env.linux gives a terminal shell never arrives
+    // here, and everything the CLI starts -- bash for its Bash tool, node
+    // and npx for MCP servers, hooks -- ran without the interceptor: a `#!`
+    // script or a program built in the workspace was refused there and ran
+    // in the terminal beside it. Naming it in the environment is safe for
+    // the CLI itself for the reason above: `--preload=<shim>` alone makes
+    // musl's loader ignore the variable, while the Bionic children load it
+    // exactly as they do under a terminal. That is the measured terminal
+    // case, made the only case.
+    //
+    // Found under TERMUX__PREFIX, as platform-fix.js finds it for the starts
+    // it routes, and only while it is a file on disk: Bionic aborts every
+    // exec in an environment whose preload it cannot map, so a build whose
+    // assets lack the library must name nothing. A caller that already
+    // carries it (a terminal) is left exactly as it arrived; any other
+    // preloads a caller named keep their place behind it.
+    const char *prefix = getenv("TERMUX__PREFIX");
+    if (prefix && *prefix) {
+        char interceptor[PATH_MAX];
+        struct stat st;
+        if (snprintf(interceptor, sizeof(interceptor), "%s/%s", prefix, kInterceptor) <
+                (int)sizeof(interceptor) &&
+            stat(interceptor, &st) == 0 && S_ISREG(st.st_mode)) {
+            const char *preload = getenv("LD_PRELOAD");
+            size_t want = strlen(interceptor);
+            int carried = 0;
+            if (preload) {
+                const char *p = preload;
+                while (*p) {
+                    while (*p == ':' || *p == ' ' || *p == '\t') p++;
+                    const char *end = p;
+                    while (*end && *end != ':' && *end != ' ' && *end != '\t') end++;
+                    if ((size_t)(end - p) == want && strncmp(p, interceptor, want) == 0) carried = 1;
+                    p = end;
+                }
+            }
+            if (!carried) {
+                if (preload && *preload) {
+                    char *joined = malloc(want + 1 + strlen(preload) + 1);
+                    if (joined) {
+                        snprintf(joined, want + 1 + strlen(preload) + 1, "%s:%s", interceptor, preload);
+                        setenv("LD_PRELOAD", joined, 1);
+                        free(joined);
+                    }
+                } else {
+                    setenv("LD_PRELOAD", interceptor, 1);
+                }
+            }
+        }
+    }
 
     execv(loader, next);
     fprintf(stderr, "claude-launch: cannot run %s: %s\n", loader, strerror(errno));
