@@ -1059,6 +1059,41 @@ class ToolchainExecTableTest {
         )
     }
 
+    // pip and pip3, the same shape as npm/npx above: bash functions do not
+    // exist for a program that looks the name up on PATH itself, so an MCP
+    // server or process task spawning `pip` got ENOENT where PC works.
+    @Test
+    fun `pip and pip3 are commands a program can start by name`() {
+        stateFile.writeText("[]")
+        File(filesDir, "usr/bin").mkdirs()
+        File(filesDir, "usr/bin/python3").writeText("elf")
+
+        regenerate()
+
+        for (command in listOf("pip", "pip3")) {
+            assertTrue(
+                tableLines().contains("$command\t/system/bin/sh\t${launcher(command).absolutePath}"),
+                "no row starts $command, so a program spawning it gets ENOENT:\n" + execTable.readText(),
+            )
+            val link = File(filesDir, "usr/libexec/tcbin/$command").toPath()
+            assertTrue(Files.isSymbolicLink(link), "$command is not on PATH")
+            assertEquals(trampoline, Files.readSymbolicLink(link).toString())
+            assertTrue(
+                launcher(command).readText().contains("-P -m pip"),
+                "$command launcher does not run the pip module",
+            )
+        }
+    }
+
+    @Test
+    fun `no python on disk, no pip command`() {
+        stateFile.writeText("[]")
+
+        regenerate()
+
+        assertTrue(tableLines().none { it.startsWith("pip\t") || it.startsWith("pip3\t") }, execTable.readText())
+    }
+
     @Test
     fun `ffmpeg and ffprobe on disk are commands a program can start by name`() {
         stateFile.writeText("[]")
