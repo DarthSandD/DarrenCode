@@ -291,6 +291,187 @@ if (process.platform === 'android') {
     }
   }
 
+  // A program an extension declares directly, with no shell -- a stdio MCP
+  // server or an agent hook naming a script or a musl binary in the app's
+  // storage -- is started the way a terminal start would run it. The kernel
+  // refuses both as written (SELinux will not exec under the data directory,
+  // and a musl binary asks for a loader Android does not have), so on PC the
+  // same declaration runs and here it failed before its first line. A script
+  // goes to the interpreter its `#!` line names, a musl binary to the musl
+  // loader the app ships with the seccomp shim preloaded, as claude-launch
+  // starts the Claude CLI, and each carries the terminal's exec interceptor
+  // for whatever it starts in turn, on the same terms as a start through the
+  // linker above. A command run in a shell still gets none of this: naming a
+  // program in a command is not declaring it, and that refusal stays.
+  //
+  // The musl loader and shim sit in the native library directory, which
+  // Environment.kt puts first on LD_LIBRARY_PATH; read once, as HOME is.
+  var MUSL_LOADER = null;
+  var MUSL_SHIM = null;
+  (process.env.LD_LIBRARY_PATH || '').split(':').forEach(function (dir) {
+    if (MUSL_LOADER || !dir) return;
+    try {
+      var loader = path.join(dir, 'libldmusl.so');
+      if (fs.statSync(loader).isFile()) {
+        MUSL_LOADER = loader;
+        var shim = path.join(dir, 'libseccomp-shim.so');
+        if (fs.statSync(shim).isFile()) MUSL_SHIM = shim;
+      }
+    } catch (e) { /* not there: a musl start is left as written */ }
+  });
+
+  /** The real path of `file` when it is a regular file inside the data directory, else null. */
+  function declaredFile(file) {
+    if (!APP_DATA || INTERCEPTED || !path.isAbsolute(file)) return null;
+    try {
+      var real = fs.realpathSync(file);
+      if (real.indexOf(APP_DATA + '/') !== 0) return null;
+      var fd = fs.openSync(real, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK);
+      try { return fs.fstatSync(fd).isFile() ? real : null; } finally { fs.closeSync(fd); }
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /** The first `limit` bytes of `file` as latin1 text, or null when it cannot be read. */
+  function headText(file, limit) {
+    try {
+      var fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK);
+      try {
+        var buf = Buffer.alloc(limit);
+        var read = fs.readSync(fd, buf, 0, limit, 0);
+        return buf.toString('latin1', 0, read);
+      } finally { fs.closeSync(fd); }
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /**
+   * What a direct, shell-less start of `file` becomes when `file` is a script
+   * or a musl binary inside the data directory: the interpreter or loader call
+   * with the interceptor in its options and no argv0, or null when the call is
+   * left alone. `rest` and `cwd` are as in throughLinker.
+   */
+  function declaredProgram(file, rest, cwd) {
+    if (typeof file !== 'string') return null;
+    var listed = Array.isArray(rest[0]) || rest[0] == null;
+    var tail = rest.slice(listed ? 1 : 0);
+    var options = tail[0];
+    if (options && options.shell) return null;
+    // A relative path with a slash (`./hook.sh`, `tools/server`) names a file
+    // from the directory the call runs in, as it does on PC; a bare name is a
+    // PATH lookup and is bareNameProgram's, below. The resolved path is what
+    // is routed and handed to the interpreter, so the start does not depend
+    // on the child keeping the same working directory. One that resolves
+    // into ~/.gemini is left as written, which the kernel refuses, on the
+    // same terms as an absolute start there with the setting off.
+    if (!path.isAbsolute(file)) {
+      if (file.indexOf('/') < 0 || cwd === null) return null;
+      file = path.resolve(cwd, file);
+      if (fromGemini(file) && !engineTurnedOn()) return null;
+    }
+    var real = declaredFile(file);
+    if (!real) return null;
+    var args = Array.isArray(rest[0]) ? rest[0] : [];
+    var env = geminiNamed([file].concat(args), options, false, cwd) ? null : interceptorEnv(options && options.env, file);
+    function routed(program, programArgs) {
+      var out = tail;
+      if (env || (options !== null && typeof options === 'object')) {
+        out = withOptions(tail, env ? { env: env } : {});
+        delete out[0].argv0;
+      }
+      return [program, programArgs].concat(out);
+    }
+    var head = headText(real, 512);
+    if (head === null) return null;
+    if (head.indexOf('#!') === 0) {
+      var line = head.split('\n')[0].replace(/\r$/, '');
+      var match = /^#![ \t]*(\S+)(?:[ \t]+(.*?))?[ \t]*$/.exec(line);
+      if (!match) return null;
+      var interpreter = match[1];
+      var rest1 = match[2] ? match[2].split(/[ \t]+/) : [];
+      if (path.basename(interpreter) === 'env') {
+        // `env <program> ...`: the program env would run, by name. An env
+        // option (`-S`, `-u`, ...) is left as written; the system's env has
+        // no `-S` either, and guessing its meaning helps nobody.
+        if (!rest1.length || rest1[0].charAt(0) === '-') return null;
+        // `env ~/.gemini/bin/agy` names the engine as the program: left as
+        // written with the setting off, as a direct start there is.
+        if (rest1[0].indexOf('/') >= 0 && cwd !== null &&
+            fromGemini(path.resolve(cwd, rest1[0])) && !engineTurnedOn()) return null;
+        return routed(rest1[0], rest1.slice(1).concat([file], args));
+      }
+      // A script outside ~/.gemini that names a program inside it as its
+      // interpreter would otherwise start that program through the linker
+      // below, past the gate a direct start there meets. Left as written
+      // with the setting off, which the kernel refuses.
+      if (path.isAbsolute(interpreter) && fromGemini(interpreter) && !engineTurnedOn()) return null;
+      if (path.isAbsolute(interpreter) && declaredFile(interpreter)) {
+        // An interpreter inside the data directory: a Bionic one starts
+        // through the linker, as any declared program does; anything else
+        // (a script, a musl binary) is left as written rather than chained.
+        if (!bionicInAppData(interpreter)) return null;
+        return throughLinker(interpreter, [rest1.concat([file], args)].concat(tail), null, cwd);
+      }
+      // A system interpreter path (/bin/sh, /usr/bin/python3) names the
+      // toolchain command of that name here, reached through PATH as a
+      // terminal reaches it.
+      return routed(path.basename(interpreter), rest1.concat([file], args));
+    }
+    var fd;
+    try {
+      fd = fs.openSync(real, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK);
+      var interp = elfInterpreter(fd);
+      if (!interp || !/(^|\/)ld-musl[^/]*$/.test(interp) || !MUSL_LOADER) return null;
+    } catch (e) {
+      return null;
+    } finally {
+      if (fd !== undefined) fs.closeSync(fd);
+    }
+    var loaderArgs = MUSL_SHIM ? ['--preload=' + MUSL_SHIM, '--', file] : ['--', file];
+    return routed(MUSL_LOADER, loaderArgs.concat(args));
+  }
+
+  // The dominant MCP declaration is a bare command name -- `npx -y <package>`,
+  // `node server.js`, `python3 server.py` -- started shell-less. The name
+  // resolves through PATH to the toolchain trampoline, which starts the real
+  // program, but without the terminal's exec interceptor whatever that
+  // program starts in turn (the package's bin script, a built binary) is
+  // refused the way a declared script was. So a shell-less start of one of
+  // these names that PATH resolves to a file is given the interceptor in a
+  // copy of its environment, on the same terms as a declared program: never
+  // for a shell command, never when the call could reach ~/.gemini (its
+  // arguments, its directory, or a PATH directory there), and never when the
+  // name resolves into ~/.gemini. `npx` also gets the platform opt-in its
+  // terminal function sets, so packages resolve as they do in a terminal;
+  // `node` and `python3` keep the truth, as the extension host sees it.
+  var BARE_PROGRAMS = { npx: true, node: true, python3: true };
+
+  function bareNameProgram(file, rest, cwd) {
+    if (!BARE_PROGRAMS[file] || cwd === null) return null;
+    var listed = Array.isArray(rest[0]) || rest[0] == null;
+    var tail = rest.slice(listed ? 1 : 0);
+    var options = tail[0];
+    if (options && options.shell) return null;
+    var args = Array.isArray(rest[0]) ? rest[0] : [];
+    if (geminiNamed([file].concat(args), options, false, cwd)) return null;
+    var from = (options && options.env) || process.env;
+    var dirs = typeof from.PATH === 'string' ? from.PATH.split(':') : [];
+    var resolved = null;
+    for (var i = 0; i < dirs.length && !resolved; i++) {
+      var candidate = path.resolve(cwd, dirs[i] || '.', file);
+      try {
+        if (fs.statSync(candidate).isFile()) resolved = candidate;
+      } catch (e) { /* not in this directory */ }
+    }
+    if (!resolved || fromGemini(resolved)) return null;
+    var env = interceptorEnv(options && options.env, resolved);
+    if (!env) return null;
+    if (file === 'npx' && env.DARRENCODE_PLATFORM_FIX == null) env.DARRENCODE_PLATFORM_FIX = '1';
+    return [file, args].concat(withOptions(tail, { env: env }));
+  }
+
   /**
    * What follows `file` in a child_process call (an argument list, options and a
    * callback, whichever are given) as a call to `linker64 <file> <args>` with the
@@ -519,9 +700,16 @@ if (process.platform === 'android') {
     }
   }
 
-  /** Whether the real path of `file` is `root` (geminiRoot) or inside it; an error of any kind says it is not. */
+  /**
+   * Whether the real path of `file` is `root` (geminiRoot) or inside it. A path that does not
+   * exist yet has no real path, so it is also read as written against `root`: naming a file
+   * inside ~/.gemini that the extension is about to download still counts as reaching it,
+   * which is the safe side for withholding the interceptor.
+   */
   function within(root, file) {
     if (root === null || !path.isAbsolute(file)) return false;
+    var resolved = path.resolve(file);
+    if (resolved === root || resolved.indexOf(root + '/') === 0) return true;
     try {
       var real = realPathOf(file);
       return real === root || real.indexOf(root + '/') === 0;
@@ -549,18 +737,26 @@ if (process.platform === 'android') {
     if (root === null) return null;
     if (cwd === null) return gemini;
     var spelled = false;
+    var namedOnly = null;
     for (var i = 0; i < words.length; i++) {
       var word = String(words[i]);
       if (shell) word = word.replace(/["'\\]/g, '').replace(/^(?:~|\$\{HOME\}|\$HOME)(?=\/|$)/, HOME);
       if (!word) continue;
       var full = path.resolve(cwd, word);
-      if (within(root, full)) return full;
+      if (within(root, full)) {
+        // A word that exists there is what the call reaches; one that only
+        // spells a path there (within, as written) is kept as the answer
+        // only when nothing that exists is named, so `linker64 ./agy` run
+        // in ~/.gemini/bin still names the engine, not a linker beside it.
+        if (fs.existsSync(full)) return full;
+        if (!namedOnly) namedOnly = full;
+      }
       if (shell && word.indexOf('.gemini') >= 0) spelled = true;
     }
     var env = (options && options.env) || process.env;
     var dirs = typeof env.PATH === 'string' ? env.PATH.split(':') : [];
     var searched = dirs.some(function (dir) { return dir !== '' && within(root, path.resolve(cwd, dir)); });
-    return spelled || searched || within(root, cwd) ? gemini : null;
+    return namedOnly || (spelled || searched || within(root, cwd) ? gemini : null);
   }
 
   var WEBVIEW_ORIGIN = 'https://*.vscode-cdn.net';
@@ -1082,7 +1278,8 @@ if (process.platform === 'android') {
     if (refused || (gemini && !on)) endEarlierHub();
     if (refused) return linked ? { call: [file].concat(rest) } : {};
     if (!relay) hub = null;
-    var call = throughLinker(file, rest, hub ? function () { return hub.args; } : null, cwd);
+    var call = throughLinker(file, rest, hub ? function () { return hub.args; } : null, cwd) ||
+      (hub ? null : declaredProgram(file, rest, cwd) || bareNameProgram(file, rest, cwd));
     if (!call && isLinker && frozen !== null) {
       return { call: [origFile].concat(origRest) };
     }

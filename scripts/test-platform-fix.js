@@ -323,6 +323,14 @@ const MUSL = put(path.join(REAL_DATA, 'files/home/musl-tool'), elf64('/lib/ld-mu
 const OVERSIZED = put(path.join(REAL_DATA, 'files/home/oversized-tool'), elf64(BIONIC_LINKER + '\0'.repeat(5000 - BIONIC_LINKER.length)));
 const STATIC = put(path.join(REAL_DATA, 'files/home/static-tool'), elf64(null));
 const SCRIPT = put(path.join(REAL_DATA, 'files/home/script.sh'), '#!/bin/sh\nexit 0\n');
+const SCRIPT_ENV = put(path.join(REAL_DATA, 'files/home/mcp-server.js'), '#!/usr/bin/env node\nprocess.exit(0);\n');
+const SCRIPT_ENV_S = put(path.join(REAL_DATA, 'files/home/env-s.sh'), '#!/usr/bin/env -S sh -e\nexit 0\n');
+const SCRIPT_OUTSIDE = put(path.join(tmp, 'outside/hook.sh'), '#!/bin/sh\nexit 0\n');
+// The musl loader and seccomp shim sit in the native library directory, which
+// Environment.kt puts first on LD_LIBRARY_PATH.
+const MUSL_LOADER = put(path.join(tmp, 'native/libldmusl.so'), 'elf');
+const MUSL_SHIM = put(path.join(tmp, 'native/libseccomp-shim.so'), 'elf');
+const NATIVE_DIR = path.dirname(MUSL_LOADER);
 const NATIVE = put(path.join(tmp, 'native/libtool.so'), elf64(BIONIC_LINKER));
 const OUTSIDE = put(path.join(tmp, 'outside/agy'), elf64(BIONIC_LINKER));
 const LINK_TO_NATIVE = path.join(REAL_DATA, 'files/usr/bin/tool');
@@ -355,11 +363,12 @@ fs.mkdirSync(BARE_PREFIX, { recursive: true });
 /** The environment a run's process is started with. */
 // Only what the shim reads, and PATH, so a recorded environment is short enough to read when a case fails and
 // carries nothing of the machine running this.
-function childEnv({ preload = null, dataDir = DATA_LINK, home = NO_SETTINGS_HOME, prefix = PREFIX } = {}) {
+function childEnv({ preload = null, dataDir = DATA_LINK, home = NO_SETTINGS_HOME, prefix = PREFIX, ldLibraryPath = null } = {}) {
     const env = { PATH: process.env.PATH, HOME: home };
     if (preload !== null) env.FAKE_LD_PRELOAD = preload;
     if (dataDir !== null) env.TERMUX_APP__DATA_DIR = dataDir;
     if (prefix !== null) env.TERMUX__PREFIX = prefix;
+    if (ldLibraryPath !== null) env.LD_LIBRARY_PATH = ldLibraryPath;
     return env;
 }
 
@@ -382,8 +391,8 @@ const seenEnv = (conditions = {}) => ({ ...childEnv(conditions), ...ADDED_BY_SYS
  */
 const routedEnv = (file, conditions = {}) => ({ ...seenEnv(conditions), LD_PRELOAD: PRELOAD, TERMUX_EXEC__PROC_SELF_EXE: file });
 
-function spawnedUnder(call, { preload = null, dataDir = DATA_LINK, record = RECORD_SPAWN, main = SPAWN_MAIN, cwd = undefined, home = NO_SETTINGS_HOME, prefix = PREFIX } = {}) {
-    const env = childEnv({ preload, dataDir, home, prefix });
+function spawnedUnder(call, { preload = null, dataDir = DATA_LINK, record = RECORD_SPAWN, main = SPAWN_MAIN, cwd = undefined, home = NO_SETTINGS_HOME, prefix = PREFIX, ldLibraryPath = null } = {}) {
+    const env = childEnv({ preload, dataDir, home, prefix, ldLibraryPath });
     const out = execFileSync(
         process.execPath,
         ['--require', FAKE_ANDROID, '--require', SET_PRELOAD, '--require', record, '--require', FIX, main, JSON.stringify(call)],
@@ -413,6 +422,100 @@ assert.deepStrictEqual(
     'a link that resolves into the data directory was left alone',
 );
 checked += 5;
+// A program an extension declares directly -- a stdio MCP server or an agent
+// hook naming a script or a musl binary in the app's storage, no shell -- is
+// started the way a terminal start would run it: a script through the
+// interpreter its `#!` line names, a musl binary through the musl loader the
+// app ships (seccomp shim preloaded, as claude-launch does), each with the
+// terminal's exec interceptor for whatever it starts in turn. Before this,
+// both were refused by the kernel exactly as written.
+assert.deepStrictEqual(
+    spawnedUnder([SCRIPT, TOOL_ARGS, SPAWN_OPTIONS]),
+    ['sh', [SCRIPT, ...TOOL_ARGS], { ...SPAWN_OPTIONS, env: routedEnv(SCRIPT) }],
+    'a declared script was not started through its interpreter with the interceptor',
+);
+assert.deepStrictEqual(
+    spawnedUnder([SCRIPT_ENV, TOOL_ARGS, SPAWN_OPTIONS]),
+    ['node', [SCRIPT_ENV, ...TOOL_ARGS], { ...SPAWN_OPTIONS, env: routedEnv(SCRIPT_ENV) }],
+    'a declared env script was not started through the program env names',
+);
+assert.deepStrictEqual(
+    spawnedUnder([MUSL, TOOL_ARGS, SPAWN_OPTIONS], { ldLibraryPath: NATIVE_DIR }),
+    [MUSL_LOADER, [`--preload=${MUSL_SHIM}`, '--', MUSL, ...TOOL_ARGS],
+        { ...SPAWN_OPTIONS, env: routedEnv(MUSL, { ldLibraryPath: NATIVE_DIR }) }],
+    'a declared musl executable was not started through the musl loader with the interceptor',
+);
+checked += 3;
+// The dominant MCP declaration is a bare name -- `npx -y <package>`, `node server.js`,
+// `python3 server.py` -- shell-less. One that PATH resolves to a file gets the interceptor
+// for whatever it starts in turn; `npx` also gets its terminal platform opt-in. A name PATH
+// does not resolve, and a call that could reach ~/.gemini, are left as written.
+{
+    const BIN = path.join(tmp, 'bare-bin');
+    for (const name of ['npx', 'node', 'python3']) put(path.join(BIN, name), 'elf');
+    const bareOptions = { cwd: tmp, env: { PATH: BIN } };
+    const bareEnv = (name, extra = {}) => ({
+        PATH: BIN, LD_PRELOAD: PRELOAD, TERMUX_APP__DATA_DIR: DATA_LINK, TERMUX__PREFIX: PREFIX,
+        TERMUX_EXEC__PROC_SELF_EXE: path.join(BIN, name), ...extra,
+    });
+    assert.deepStrictEqual(
+        spawnedUnder(['npx', ['-y', 'some-mcp-server'], bareOptions]),
+        ['npx', ['-y', 'some-mcp-server'], { cwd: tmp, env: bareEnv('npx', { DARRENCODE_PLATFORM_FIX: '1' }) }],
+        'a bare npx MCP start did not get the interceptor and platform opt-in',
+    );
+    assert.deepStrictEqual(
+        spawnedUnder(['node', ['server.js'], bareOptions]),
+        ['node', ['server.js'], { cwd: tmp, env: bareEnv('node') }],
+        'a bare node MCP start did not get the interceptor',
+    );
+    assert.deepStrictEqual(
+        spawnedUnder(['python3', ['server.py'], bareOptions]),
+        ['python3', ['server.py'], { cwd: tmp, env: bareEnv('python3') }],
+        'a bare python3 MCP start did not get the interceptor',
+    );
+    const missing = ['npx', ['-y', 'some-mcp-server'], { cwd: tmp, env: { PATH: path.join(tmp, 'no-bin') } }];
+    assert.deepStrictEqual(spawnedUnder(missing), missing, 'a bare name PATH does not resolve was changed');
+    const geminiHome = path.join(REAL_DATA, 'files/home');
+    const reaching = ['node', [path.join(geminiHome, '.gemini/server.js')], bareOptions];
+    assert.deepStrictEqual(
+        spawnedUnder(reaching, { home: geminiHome }), reaching,
+        'a bare start naming ~/.gemini was given the interceptor',
+    );
+    checked += 5;
+}
+// A relative declared path (`./hook.sh`) resolves from the call's directory and routes like
+// the absolute form. One resolving into ~/.gemini, and a script naming a program there as
+// its interpreter or through env, are left as written with the setting off: routing any of
+// them would start what the gate holds back.
+{
+    const geminiHome = path.join(REAL_DATA, 'files/home');
+    const relative = { cwd: geminiHome, stdio: ['ignore', 'pipe', 'pipe'] };
+    assert.deepStrictEqual(
+        spawnedUnder(['./script.sh', TOOL_ARGS, relative]),
+        ['sh', [SCRIPT, ...TOOL_ARGS], { ...relative, env: routedEnv(SCRIPT) }],
+        'a relative declared script was not started through its interpreter with the interceptor',
+    );
+    const geminiScript = put(path.join(geminiHome, '.gemini/bin/hook.sh'), '#!/bin/sh\nexit 0\n');
+    const intoGemini = ['./.gemini/bin/hook.sh', TOOL_ARGS, relative];
+    assert.deepStrictEqual(
+        spawnedUnder(intoGemini, { home: geminiHome }), intoGemini,
+        'a relative script inside ~/.gemini was routed past the gate',
+    );
+    assert.ok(fs.existsSync(geminiScript));
+    const engineInterpreter = put(path.join(geminiHome, 'engine-interpreter.sh'), `#!${ENGINE}\nexit 0\n`);
+    const viaInterpreter = [engineInterpreter, TOOL_ARGS, SPAWN_OPTIONS];
+    assert.deepStrictEqual(
+        spawnedUnder(viaInterpreter, { home: geminiHome }), viaInterpreter,
+        'a script naming the ~/.gemini engine as interpreter was routed past the gate',
+    );
+    const engineEnv = put(path.join(geminiHome, 'engine-env.sh'), `#!/usr/bin/env ${ENGINE}\nexit 0\n`);
+    const viaEnv = [engineEnv, TOOL_ARGS, SPAWN_OPTIONS];
+    assert.deepStrictEqual(
+        spawnedUnder(viaEnv, { home: geminiHome }), viaEnv,
+        'a script naming the ~/.gemini engine through env was routed past the gate',
+    );
+    checked += 4;
+}
 // Node takes null or undefined for the argument list and reads the options after it. A call written that way
 // has to keep its options (cwd, env, stdio), which a rewrite that took the empty slot for them dropped or threw on.
 assert.deepStrictEqual(
@@ -527,9 +630,11 @@ for (const inherits of ['shell', 'env option']) {
 }
 checked += 6;
 for (const [label, call, conditions] of [
-    ['a musl executable, which needs its own loader', [MUSL, TOOL_ARGS, SPAWN_OPTIONS]],
+    ['a musl executable with no musl loader on LD_LIBRARY_PATH', [MUSL, TOOL_ARGS, SPAWN_OPTIONS]],
     ['a static or shared object with no interpreter entry', [STATIC, TOOL_ARGS, SPAWN_OPTIONS]],
-    ['a script', [SCRIPT, TOOL_ARGS, SPAWN_OPTIONS]],
+    ['a script run through a shell', [SCRIPT, TOOL_ARGS, { ...SPAWN_OPTIONS, shell: true }]],
+    ['a script outside the data directory', [SCRIPT_OUTSIDE, TOOL_ARGS, SPAWN_OPTIONS]],
+    ['a script whose env line carries options', [SCRIPT_ENV_S, TOOL_ARGS, SPAWN_OPTIONS]],
     ['an Android executable outside the data directory', [OUTSIDE, TOOL_ARGS, SPAWN_OPTIONS]],
     ['a usr/bin link that ends in the native library directory', [LINK_TO_NATIVE, TOOL_ARGS, SPAWN_OPTIONS]],
     ['a call that asks for a shell', [ENGINE, TOOL_ARGS, { ...SPAWN_OPTIONS, shell: true }]],
@@ -594,7 +699,6 @@ for (const [label, how, call, expected] of [
     checked++;
 }
 for (const [label, how, call] of [
-    ['a musl executable', 'plain', [MUSL, ['--version'], VERSION_OPTIONS, CALLBACK]],
     ['a call that asks for a shell', 'plain', [ENGINE, ['--version'], { shell: true }, CALLBACK]],
     ['an executable outside the data directory', 'promisified', [OUTSIDE, ['--version'], VERSION_OPTIONS]],
 ]) {
