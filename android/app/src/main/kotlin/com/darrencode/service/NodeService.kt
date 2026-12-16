@@ -96,14 +96,14 @@ class NodeService : Service() {
      */
     private var lastReadyAt = NEVER_READY_AT
     /**
-     * Whether the server is serving, mirrored to [isRunning] so the watchdog
-     * worker and the restart receiver can read it without binding.
+     * Whether the server is serving, mirrored to [isRunning] at every write
+     * below so the watchdog worker and the restart receiver can read it
+     * without binding. The mirror is written out at each site rather than
+     * hidden in a custom setter: a setter is a method, and on a mocked
+     * service it is intercepted and does nothing, so the field never
+     * flipped in tests and a start arriving during a stop looked unlaunched.
      */
     private var isServiceRunning = false
-        set(value) {
-            field = value
-            isRunning = value
-        }
     private var launchJob: Job? = null
 
     /**
@@ -239,6 +239,7 @@ class NodeService : Service() {
 
             StartCommand.SERVE -> {
                 isServiceRunning = true
+                isRunning = true
                 // The record the restart path reads: a run is serving from
                 // here until the user stops it or the budget runs out, and
                 // only those two clear it. A restart alarm left over from a
@@ -355,6 +356,7 @@ class NodeService : Service() {
     override fun onDestroy() {
         Logger.i(tag, "Service destroying")
         isServiceRunning = false
+        isRunning = false
         // Re-arm the alarm chains in the short window before this service
         // dies, while there is still a process to ask AlarmManager from.
         // A system kill that calls onDestroy at all is exactly the case
@@ -652,6 +654,7 @@ class NodeService : Service() {
     private fun shutdown() {
         Logger.i(tag, "Stop requested from the notification")
         isServiceRunning = false
+        isRunning = false
         // The user asked for it to end, so the restart path stands down with
         // it: the serving record is cleared, so a reboot or an alarm does not
         // bring back a server that was stopped on purpose, and a pending
@@ -1394,6 +1397,7 @@ class NodeService : Service() {
      */
     private fun stopServingRecoverably() {
         isServiceRunning = false
+        isRunning = false
         // This run is over too, for the same reason [shutdown] says so.
         runId++
         // A fresh budget and a fresh first message for whoever starts it next.
@@ -1633,8 +1637,8 @@ class NodeService : Service() {
          * from outside the service: a worker that finds the server was
          * serving but is not running schedules a restart, and a receiver
          * that finds it running does nothing on unlock. It mirrors
-         * [isServiceRunning] through that field's setter, so there is one
-         * place that keeps them in step. Volatile because the worker reads
+         * [isServiceRunning], written beside it at every write site.
+         * Volatile because the worker reads
          * it off the main thread.
          */
         @Volatile

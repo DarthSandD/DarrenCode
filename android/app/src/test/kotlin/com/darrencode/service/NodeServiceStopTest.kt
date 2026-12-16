@@ -138,7 +138,11 @@ class NodeServiceStopTest {
         release.countDown()
         runEnd()
 
-        assertEquals(listOf("stopServer on server-stop", "releaseAwayOrigin on server-stop", "launchServer"), events.toList())
+        assertEquals(
+            listOf("stopServer on server-stop", "releaseAwayOrigin on server-stop", "launchServer"),
+            events.toList(),
+            "the start that arrived during the stop was not launched when it ended, or the card was taken down: ${events.toList()}",
+        )
     }
 
     @Test
