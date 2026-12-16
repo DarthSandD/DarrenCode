@@ -48,7 +48,12 @@ object ShizukuSurvival {
         if (status() != Status.READY) return emptyList()
         return commands(context.packageName).map { cmd ->
             try {
-                val proc = Shizuku.newProcess(arrayOf("sh", "-c", cmd), null, null)
+                // newProcess is private in Shizuku API 13; reflection is the
+                // documented community route for shell commands. Failure is
+                // caught and reported, never fatal.
+                val m = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
+                m.isAccessible = true
+                val proc = m.invoke(null, arrayOf("sh", "-c", cmd), null, null) as Process
                 val code = proc.waitFor()
                 Logger.i(TAG, "shizuku [$code] $cmd")
                 code

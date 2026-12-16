@@ -30,11 +30,7 @@ class SurvivalActivity : AppCompatActivity() {
         col.addView(Button(this).apply { text = getString(R.string.action_allow_unrestricted_battery); setOnClickListener { BatteryExemption.requestExemption(this@SurvivalActivity) } })
         col.addView(TextView(this).apply {
             textSize = 13f
-            text = "
-" + getString(R.string.survival_oem_steps) + "
-" + ShizukuSurvival.adbFallback(packageName) + "
-
-" + getString(R.string.survival_honest_limit)
+            text = listOf(getString(R.string.survival_oem_steps), ShizukuSurvival.adbFallback(packageName), getString(R.string.survival_honest_limit)).joinToString(System.lineSeparator())
         })
         setContentView(ScrollView(this).apply { addView(col) })
         try { Shizuku.addRequestPermissionResultListener(permListener) } catch (_: Exception) {}
