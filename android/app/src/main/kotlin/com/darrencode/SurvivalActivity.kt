@@ -1,5 +1,6 @@
 package com.darrencode
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.widget.Button
 import android.widget.LinearLayout
@@ -13,6 +14,7 @@ import rikka.shizuku.Shizuku
 import kotlin.concurrent.thread
 
 /** Survival status: wake lock, battery exemption, optional Shizuku boost, OEM + ADB fallback. */
+@SuppressLint("SetTextI18n") // diagnostic status screen, values are state names/codes
 class SurvivalActivity : AppCompatActivity() {
     private lateinit var status: TextView
     private val permListener = Shizuku.OnRequestPermissionResultListener { _, _ -> refresh() }
