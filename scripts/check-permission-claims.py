@@ -95,7 +95,6 @@ MERGED_IN = {
     # backup wait for a connection instead of failing without one. The other
     # two WorkManager asks for, RECEIVE_BOOT_COMPLETED and FOREGROUND_SERVICE,
     # are already in our own manifest above, so they are not merged-in extras.
-    "WAKE_LOCK",
     "ACCESS_NETWORK_STATE",
 }
 
