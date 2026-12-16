@@ -52,7 +52,7 @@ ported #806.
 | #806 | fix: load web extension files directly from Open VSX | Ported 2026-12-14, rebranded marker `darrencode-extension-resources` |
 | #805 | fix: preserve queued folder moves during rescans | Port candidate: file operations correctness |
 | #804 | docs: list permissions SECURITY.md was missing | Port candidate: security docs accuracy |
-| #803 | test: name the script to rerun when a toolchain pack is stale | Port candidate: small |
+| #803 | test: name the script to rerun when a toolchain pack is stale | Ported 2026-12-15 |
 | #802 | build: stop unit suite on host without secure directory streams | Port candidate: relevant to unit suite |
 | #801 | test: observe the renderer death note without mocking a Thread | Ported 2026-12-16 |
 | #800 | ci: keep unit test results, print assertion messages | Port candidate: helps diagnose failing tests |
@@ -74,8 +74,8 @@ them waits for the upstream merge shape to settle:
 | #809 | docs: clarify how web extensions load from Open VSX | Partly covered by the #806 port; remaining bootstrap upgrade case is a small candidate |
 | #808 | build: keep source lines in unit test failures | Port candidate: helps diagnose failing unit tests |
 
-Upstream PRs seen 2026-12-16 (merged in the last 48 hours unless noted; the
-log had not been updated since 2026-12-14, so this covers #814 to #828):
+Upstream PRs seen 2026-12-16 (merged in the last 48 hours unless noted;
+this covers #814 to #828):
 
 | PR | Subject | Call |
 | --- | --- | --- |
@@ -110,4 +110,5 @@ log had not been updated since 2026-12-14, so this covers #814 to #828):
 | 2026-12-12 | independence rename | n/a | Namespace, home, settings, deep link, docs, wheels repointed; gate added |
 | 2026-12-13 | upstream #800-#807, no open upstream PRs | none ported | Daily PR went to the 5 rename-fallout unit tests and the Deploy Docs blocker instead; #805 and #806 are the next port candidates, #807 skipped for now |
 | 2026-12-14 | upstream #800-#807 merged in last 48h, #808-#813 open | #806 ported | Web extension files load directly from Open VSX, rebranded; #808-#813 logged above and left until upstream merges settle, #813 not ported wholesale; Deploy Docs still blocked on the repo Pages setting, which is Darren's one-time call |
+| 2026-12-15 | upstream #813-#818 and #820 merged in last 48h, #821 open | #803 ported | Stale C/C++ pack test now names scripts/download-cpp.sh to rerun; #817 already in DarrenCode, #820 skipped as wheel hosting, #814 logged as a larger candidate, #805/#813/#818 blocked on the delete-journal storage shape; Deploy Docs and Lint now pass on main |
 | 2026-12-16 | upstream #801, #814-#828 seen | #801 ported | Renderer death note test no longer stubs a Thread-returning function (MockK hangs on JDK 25); the real note runs and renderer.log is asserted. Baseline cleared since 2026-12-14: pinned signing (PR #7), rename-fallout tests (PR #10), lint gate (PR #15), last unit failures (PR #19, merged 2026-12-16), Deploy Docs green on main |
