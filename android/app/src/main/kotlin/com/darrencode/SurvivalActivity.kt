@@ -25,7 +25,7 @@ class SurvivalActivity : AppCompatActivity() {
         col.addView(Button(this).apply { text = getString(R.string.survival_request_shizuku); setOnClickListener { ShizukuSurvival.requestPermission() } })
         col.addView(Button(this).apply {
             text = getString(R.string.survival_apply_shizuku)
-            setOnClickListener { thread { val codes = ShizukuSurvival.apply(this@SurvivalActivity); runOnUiThread { status.text = getString(R.string.survival_applied, codes.toString()) + "\n\n" + statusText() } } }
+            setOnClickListener { thread { val codes = ShizukuSurvival.apply(this@SurvivalActivity); runOnUiThread { status.text = getString(R.string.survival_applied, codes.toString()) + System.lineSeparator() + statusText() } } }
         })
         col.addView(Button(this).apply { text = getString(R.string.action_allow_unrestricted_battery); setOnClickListener { BatteryExemption.requestExemption(this@SurvivalActivity) } })
         col.addView(TextView(this).apply {
