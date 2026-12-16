@@ -58,30 +58,7 @@ A full VS Code-compatible IDE for Android, built in the Darren Labs direction: t
 
 DarrenCode runs a local VS Code Server instance on your Android device. The VS Code Web Client renders inside a WebView, and the VS Code Server (Node.js) runs as a native ARM64 process. The app retains a loopback endpoint and relays HTTP and WebSocket traffic to Node through a private filesystem socket. Alongside it, the app hosts the StyxRoom server and the agent bridge, both bound to loopback only.
 
-```mermaid
-flowchart TD
-  subgraph APP["Android App (Kotlin)"]
-    WV["WebView"]
-    WEB["VS Code Web Client (vscode-web)"]
-    KEY["Extra Key Row [Tab][Esc][Ctrl][Alt][F1-F12] + cursor trackpad"]
-    NODE["Node.js Process (VS Code Server, vscode-reh, ARM64)"]
-    REH["VS Code Server (vscode-reh)"]
-    EXT["Extension Host"]
-    TERM["Terminal (node-pty)"]
-    FS["File System / Search"]
-    ROOM["StyxRoom Server (loopback only)"]
-    BRIDGE["Agent Bridge to Styx Router"]
-    WV --> WEB
-    NODE --> REH
-    REH --> EXT
-    REH --> TERM
-    REH --> FS
-    KEY --> WV
-  end
-  WEB <--> LOCAL["EditorGateway: 127.0.0.1:PORT<br/>(HTTP + WebSocket)"]
-  LOCAL <-->|"Private filesystem socket"| REH
-  ROOM <-->|"127.0.0.1:8787"| BRIDGE
-```
+![DarrenCode architecture](docs/diagrams/darrencode-architecture.svg)
 
 > For full architecture details, see the [Architecture Design Document](docs/03-ARCHITECTURE.md).
 
