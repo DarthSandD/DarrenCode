@@ -353,7 +353,8 @@ the merged set rather than ours:
 | ------------------------------------------------ | -------------------------------------------------------------------------- |
 | `FOREGROUND_SERVICE_DATA_SYNC`                    | `com.google.android.play:asset-delivery`, which backs toolchain downloads   |
 | `<applicationId>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX, for its own runtime-registered receivers                 |
-| `WAKE_LOCK`                                       | AndroidX WorkManager, so a scheduled backup can finish while the phone sleeps |
+| `WAKE_LOCK`                                       | Held while serving so agents are not frozen screen-off; also WorkManager backups |
+| `API_V23`                                         | Optional Shizuku permission, only after user starts Shizuku and grants it |
 | `ACCESS_NETWORK_STATE`                            | AndroidX WorkManager, so a cloud backup waits for a connection instead of failing |
 
 Neither table is the authority. `android/app/build/outputs/logs/manifest-merger-release-report.txt`

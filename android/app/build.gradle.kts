@@ -547,6 +547,9 @@ dependencies {
     // ACCESS_NETWORK_STATE into the manifest; both are recorded in
     // scripts/check-permission-claims.py and docs/PRIVACY_POLICY.md.
     implementation(libs.androidx.work.runtime.ktx)
+    // Optional Shizuku survival boost (user-started, user-granted; app works without it)
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
 
     // Unit Testing (JUnit 5, JVM only)
     testImplementation(libs.junit.jupiter)

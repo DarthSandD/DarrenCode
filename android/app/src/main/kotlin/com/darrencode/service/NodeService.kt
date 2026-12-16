@@ -380,6 +380,7 @@ class NodeService : Service() {
         // killed and report it ready. Nothing observes that today, because this
         // instance dies with the service, but the two teardown paths disagreeing
         // is how the next reader learns the wrong order.
+        SurvivalWakeLock.release()
         serviceScope.cancel()
         processManager.stopServer()
         // Deliberately does NOT call [removeNotification]. Reaching here after
@@ -606,6 +607,7 @@ class NodeService : Service() {
             },
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
         )
+        SurvivalWakeLock.acquire(this)
         true
     } catch (e: Exception) {
         Logger.e(tag, "The foreground promotion was refused; starting no server", e)
@@ -652,6 +654,7 @@ class NodeService : Service() {
      * activity does can re-enter.
      */
     private fun shutdown() {
+        SurvivalWakeLock.release()
         Logger.i(tag, "Stop requested from the notification")
         isServiceRunning = false
         isRunning = false
@@ -1617,6 +1620,14 @@ class NodeService : Service() {
             )
         }
 
+        if (serverRunning) {
+            val pendingSurvival = PendingIntent.getActivity(
+                this, 3,
+                Intent(this, com.darrencode.SurvivalActivity::class.java),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+            builder.addAction(0, "Survival", pendingSurvival)
+        }
         return builder.build()
     }
 
