@@ -832,4 +832,9 @@
     <string name="backup_offer_fresh">Start fresh</string>
     <string name="shortcut_backup_short">Backup</string>
     <string name="shortcut_backup_long">Backup and restore</string>
+    <string name="survival_request_shizuku">Request Shizuku permission</string>
+    <string name="survival_apply_shizuku">Apply Shizuku survival boost</string>
+    <string name="survival_applied">Applied, exit codes: %1$s</string>
+    <string name="survival_oem_steps">OEM steps (general Android 16+): set DarrenCode battery to Unrestricted, allow autostart / background activity, remove from sleeping apps, lock it in Recents. Samsung: Never sleeping apps. Xiaomi: Autostart + No restrictions. Oppo/Vivo: Allow background activity + autostart. Pixel: Unrestricted battery. Developer Options alternative: enable Disable child process restrictions. ADB fallback (no Shizuku):</string>
+    <string name="survival_honest_limit">Honest limit: without root/system app nothing is invisible to Android kill. This stack makes kills rare and recovery automatic.</string>
 </resources>

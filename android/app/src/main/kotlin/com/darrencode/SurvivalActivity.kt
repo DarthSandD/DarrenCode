@@ -22,15 +22,19 @@ class SurvivalActivity : AppCompatActivity() {
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 48, 48, 48) }
         status = TextView(this).apply { textSize = 15f }
         col.addView(status)
-        col.addView(Button(this).apply { text = "Request Shizuku permission"; setOnClickListener { ShizukuSurvival.requestPermission() } })
+        col.addView(Button(this).apply { text = getString(R.string.survival_request_shizuku); setOnClickListener { ShizukuSurvival.requestPermission() } })
         col.addView(Button(this).apply {
-            text = "Apply Shizuku survival boost"
-            setOnClickListener { thread { val codes = ShizukuSurvival.apply(this@SurvivalActivity); runOnUiThread { status.text = "Applied, exit codes: $codes\n\n" + statusText() } } }
+            text = getString(R.string.survival_apply_shizuku)
+            setOnClickListener { thread { val codes = ShizukuSurvival.apply(this@SurvivalActivity); runOnUiThread { status.text = getString(R.string.survival_applied, codes.toString()) + "\n\n" + statusText() } } }
         })
-        col.addView(Button(this).apply { text = "Allow unrestricted battery"; setOnClickListener { BatteryExemption.requestExemption(this@SurvivalActivity) } })
+        col.addView(Button(this).apply { text = getString(R.string.action_allow_unrestricted_battery); setOnClickListener { BatteryExemption.requestExemption(this@SurvivalActivity) } })
         col.addView(TextView(this).apply {
             textSize = 13f
-            text = "\nOEM steps (general Android 16+): set DarrenCode battery to Unrestricted, allow autostart / background activity, remove from sleeping apps, lock it in Recents. Samsung: Never sleeping apps. Xiaomi: Autostart + No restrictions. Oppo/Vivo: Allow background activity + autostart. Pixel: Unrestricted battery.\n\nDeveloper Options alternative: enable \u201cDisable child process restrictions\u201d.\n\nADB fallback (no Shizuku):\n" + ShizukuSurvival.adbFallback(packageName) + "\n\nHonest limit: without root/system app nothing is invisible to Android kill. This stack makes kills rare and recovery automatic."
+            text = "
+" + getString(R.string.survival_oem_steps) + "
+" + ShizukuSurvival.adbFallback(packageName) + "
+
+" + getString(R.string.survival_honest_limit)
         })
         setContentView(ScrollView(this).apply { addView(col) })
         try { Shizuku.addRequestPermissionResultListener(permListener) } catch (_: Exception) {}
