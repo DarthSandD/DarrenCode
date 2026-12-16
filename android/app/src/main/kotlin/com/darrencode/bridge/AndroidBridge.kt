@@ -17,6 +17,8 @@ import com.darrencode.authCallbackIsExpected
 import com.darrencode.callbackSecretMatches
 import com.darrencode.isExtensionCallback
 import com.darrencode.setup.ToolchainManager
+import com.darrencode.setup.UserSettingsMirror
+import com.darrencode.util.Environment
 import com.darrencode.setup.ToolchainRegistry
 import com.darrencode.storage.SafStorageManager
 import com.darrencode.util.CrashReporter
@@ -1165,6 +1167,39 @@ class AndroidBridge(
     fun getAvailableStorage(authToken: String): Long {
         if (!security.validateToken(authToken)) return 0
         return StorageManager.getAvailableStorage(context)
+    }
+
+    /**
+     * The mirrored user settings files, for the page to seed its IndexedDB
+     * from when that store is empty or a restore is waiting. See
+     * [UserSettingsMirror]. Synchronous and small by construction: the
+     * mirror caps every file it will read back.
+     */
+    @JavascriptInterface
+    fun getUserSettingsFiles(authToken: String): String {
+        if (!security.validateToken(authToken)) return "{}"
+        return UserSettingsMirror.readFilesJson(File(Environment.getHomeDir(context)))
+    }
+
+    /**
+     * One complete snapshot of the page's user settings IndexedDB entries,
+     * written to real files under `~/.darrencode/User/`. See
+     * [UserSettingsMirror.writeSnapshot] for what is refused and why an
+     * empty snapshot deletes nothing.
+     */
+    @JavascriptInterface
+    fun mirrorUserSettings(authToken: String, snapshotJson: String): Boolean {
+        if (!security.validateToken(authToken)) return false
+        return UserSettingsMirror.writeSnapshot(
+            File(Environment.getHomeDir(context)), snapshotJson,
+        )
+    }
+
+    /** The page seeded its IndexedDB from the files; a restore is applied. */
+    @JavascriptInterface
+    fun confirmUserSettingsSeeded(authToken: String): Boolean {
+        if (!security.validateToken(authToken)) return false
+        return UserSettingsMirror.clearRestorePending(File(Environment.getHomeDir(context)))
     }
 
     /**

@@ -36,7 +36,7 @@ A practical guide to using DarrenCode, the full VS Code IDE running natively on 
 | Projects folder | `~/projects/` |
 | Extensions and editor data | `~/.darrencode/` |
 | Settings on the **Remote** tab of Settings | `~/.darrencode/data/Machine/settings.json` |
-| Settings and keybindings on the **User** tab | Inside the WebView's storage, not a file |
+| Settings and keybindings on the **User** tab | `~/.darrencode/User/settings.json` and `~/.darrencode/User/keybindings.json`, mirrored from the editor; snippets in `~/.darrencode/User/snippets/` |
 | SSH keys | `~/.ssh/` |
 
 All files are stored in the app's private sandbox. No root access is required.
@@ -253,7 +253,13 @@ Common commands:
 
 Open the Command Palette (**Ctrl+Shift+P**) and run `Preferences: Open Settings (UI)`.
 Settings you change on the **User** tab, the one Settings opens on, are kept by
-the editor inside the WebView's storage, not in a file. The tab labelled **Remote
+the editor in its WebView storage and mirrored to real files at
+`~/.darrencode/User/settings.json`, `~/.darrencode/User/keybindings.json` and
+`~/.darrencode/User/snippets/`, so backup carries them and a restore puts them
+back. While the editor holds settings, its copy wins: editing the mirrored
+file by hand is overwritten by the next mirror pass. The files are applied
+when the editor's own store is empty, as after a reinstall, or after a
+restore. The tab labelled **Remote
 [127.0.0.1:13337]** (the port can differ on your device) edits
 `~/.darrencode/data/Machine/settings.json`, the file DarrenCode writes its own
 settings into. Key defaults:
