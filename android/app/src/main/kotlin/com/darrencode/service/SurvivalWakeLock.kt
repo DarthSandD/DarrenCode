@@ -1,5 +1,6 @@
 package com.darrencode.service
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.PowerManager
 import com.darrencode.util.Logger
@@ -15,6 +16,7 @@ object SurvivalWakeLock {
     private const val TAG = "SurvivalWakeLock"
     @Volatile private var lock: PowerManager.WakeLock? = null
 
+    @SuppressLint("WakelockTimeout") // held exactly while serving, released on Stop/destroy; a timeout would freeze long agent runs
     @Synchronized fun acquire(context: Context) {
         try {
             if (lock?.isHeld == true) return
