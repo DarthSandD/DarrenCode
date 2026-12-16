@@ -658,6 +658,22 @@ object BackupArchive {
             }
             throw BackupException("Restore failed part-way and was rolled back: ${e.message}")
         }
+        // Restored editor files are not live until the workbench's IndexedDB
+        // holds them: the User tab reads that store, not these files. The
+        // marker is what the settings mirror page script checks on load to
+        // seed IndexedDB from the files and reload once, instead of
+        // mirroring the pre-restore WebView state back over them. The path
+        // is UserSettingsMirror.RESTORE_PENDING under its USER_DIR, spelled
+        // out because this object stays pure JVM and that one does not.
+        if (applied.any { it.path.startsWith(".darrencode/User/") }) {
+            try {
+                File(home, ".darrencode/User/.restore-pending").writeText("1")
+            } catch (e: IOException) {
+                // The files landed; without the marker they seed only when
+                // IndexedDB is empty. Failing the restore over the marker
+                // would roll back a good apply for a missing hint.
+            }
+        }
         return RestoreResult(
             restored = applied.size,
             skippedNewerLocal = if (force) emptyList() else plan.newerLocal,

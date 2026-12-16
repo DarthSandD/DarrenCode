@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Survival stack: partial wake lock while serving, optional Shizuku boost (phantom-process monitor off, battery whitelist, background appops) with status screen, OEM guidance and ADB fallback. Works without Shizuku; no root.
+- User settings, keybindings and snippets are mirrored to real files under `~/.darrencode/User/`, so backup carries them, a restore reapplies them, and the terminal can read them. The editor's own store stays the source of truth while it holds settings; the files seed it when it is empty or after a restore.
 
 - Bundled `curl`, `sqlite3`, `jq`, `zip` and `unzip` command-line tools, so terminal and agent shell commands match PC habits.
 - A stdio MCP server or agent hook declared directly, with no shell, that names a script or a musl binary in the app's storage now starts through its interpreter or the shipped musl loader, with the terminal's exec interceptor for whatever it starts, instead of being refused where the same declaration runs on PC. The same holds for a relative declared path (`./hook.sh`) and for the bare-name form (`npx -y <package>`, `node server.js`, `python3 server.py`), whose children now run like they do in a terminal.

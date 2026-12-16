@@ -486,6 +486,26 @@ fun getAvailableStorage(authToken: String): Long
 // Returns: available disk space in bytes
 
 @JavascriptInterface
+fun getUserSettingsFiles(authToken: String): String
+// Returns JSON: {"files": {"/User/settings.json": "...", ...},
+// "restorePending": false}. The mirrored user settings, keybindings and
+// snippet files under ~/.darrencode/User/, keyed by their IndexedDB path,
+// for the page to seed its store from when empty or after a restore.
+// "{}" on a refused token.
+
+@JavascriptInterface
+fun mirrorUserSettings(authToken: String, snapshotJson: String): Boolean
+// Writes one complete snapshot of the page's user settings IndexedDB
+// entries (JSON object of path to text) to ~/.darrencode/User/ files.
+// Returns false on a refused token or a malformed snapshot. An empty
+// snapshot deletes nothing.
+
+@JavascriptInterface
+fun confirmUserSettingsSeeded(authToken: String): Boolean
+// Clears the restore-pending marker after the page seeded its IndexedDB
+// from the mirrored files. Returns false on a refused token.
+
+@JavascriptInterface
 fun listSafMirrors(authToken: String, replyId: String): String
 // Returns "" once accepted, with the outcome posted against replyId. A non-empty
 // return is an immediate refusal and starts no work.

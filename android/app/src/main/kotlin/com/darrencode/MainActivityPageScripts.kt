@@ -80,6 +80,8 @@ internal fun MainActivity.injectBridgeToken() {
         injectClipboardReadFallback()
         // Keeps a downloaded blob readable long enough to be saved, and names it
         injectDownloadCapture()
+        // Mirrors User settings/keybindings/snippets to real files, seeds back on restore
+        injectUserSettingsMirror()
         // Open in Browser, SSH keys and About are contributed by the bundled bridge
         // extension, which registers them through the extension API and reaches Android
         // over the relay below. They cannot be injected from here: the workbench is an
@@ -3735,6 +3737,140 @@ internal fun MainActivity.injectMemoryPressureHandler() {
             window.__darrencode.onLowMemory = function(level) {
                 console.warn('[DarrenCode] Memory pressure: level=' + level);
             };
+        })();
+        """.trimIndent(),
+        null
+    )
+}
+
+/**
+ * Mirrors the User settings, keybindings and snippets to real files, and
+ * seeds them back when the WebView store has nothing.
+ *
+ * The workbench keeps those documents in IndexedDB (`vscode-web-db`,
+ * store `vscode-userdata-store`, key = URI path, value = bytes or string),
+ * where neither the terminal nor backup can reach them. This script is the
+ * page half of [com.darrencode.setup.UserSettingsMirror]: it reads the
+ * entries the mirror carries and hands them over the bridge, on load, on a
+ * slow poll, and when the page hides, sending only when the snapshot
+ * changed. The files land at `~/.darrencode/User/`, the layout desktop
+ * VS Code uses and the backup allowlist already names.
+ *
+ * The other direction runs first and only when there is nothing to lose:
+ * IndexedDB holds no settings document (fresh install, cleared WebView
+ * storage) or a restore left its pending marker. Then the files are
+ * written into IndexedDB and the page reloads once, guarded by
+ * sessionStorage so a seed that does not take cannot loop the editor.
+ * While IndexedDB holds settings it stays the source of truth, so this
+ * never fights the workbench's own writes.
+ */
+internal fun MainActivity.injectUserSettingsMirror() {
+    webView?.evaluateJavascript(
+        """
+        (function() {
+            if (window.__darrencodeSettingsMirror) return;
+            window.__darrencodeSettingsMirror = true;
+            function token() { return (window.__darrencode || {}).authToken; }
+            function wanted(key) {
+                return key === '/User/settings.json' ||
+                    key === '/User/keybindings.json' ||
+                    /^\/User\/snippets\/[A-Za-z0-9][A-Za-z0-9._-]*\.json${'$'}/.test(key);
+            }
+            function openDb() {
+                return new Promise(function(resolve, reject) {
+                    var req = indexedDB.open('vscode-web-db');
+                    req.onsuccess = function() { resolve(req.result); };
+                    req.onerror = function() { reject(req.error); };
+                });
+            }
+            function readAll(db) {
+                return new Promise(function(resolve, reject) {
+                    if (!db.objectStoreNames.contains('vscode-userdata-store')) {
+                        resolve({});
+                        return;
+                    }
+                    var store = db.transaction('vscode-userdata-store', 'readonly')
+                        .objectStore('vscode-userdata-store');
+                    var keysReq = store.getAllKeys();
+                    var valsReq = store.getAll();
+                    var done = 0;
+                    function finish() {
+                        if (++done < 2) return;
+                        var out = {};
+                        var decoder = new TextDecoder();
+                        keysReq.result.forEach(function(key, i) {
+                            if (typeof key !== 'string' || !wanted(key)) return;
+                            var value = valsReq.result[i];
+                            if (typeof value === 'string') out[key] = value;
+                            else if (ArrayBuffer.isView(value)) out[key] = decoder.decode(value);
+                        });
+                        resolve(out);
+                    }
+                    keysReq.onsuccess = finish;
+                    valsReq.onsuccess = finish;
+                    keysReq.onerror = function() { reject(keysReq.error); };
+                    valsReq.onerror = function() { reject(valsReq.error); };
+                });
+            }
+            function writeAll(db, files) {
+                return new Promise(function(resolve, reject) {
+                    var tx = db.transaction('vscode-userdata-store', 'readwrite');
+                    var store = tx.objectStore('vscode-userdata-store');
+                    var encoder = new TextEncoder();
+                    Object.keys(files).forEach(function(key) {
+                        if (wanted(key)) store.put(encoder.encode(files[key]), key);
+                    });
+                    tx.oncomplete = function() { resolve(); };
+                    tx.onerror = function() { reject(tx.error); };
+                });
+            }
+            var lastSent = null;
+            function mirrorOut(db) {
+                return readAll(db).then(function(entries) {
+                    var snapshot = JSON.stringify(entries);
+                    if (snapshot === lastSent) return;
+                    var t = token();
+                    if (!t || typeof AndroidBridge === 'undefined') return;
+                    if (AndroidBridge.mirrorUserSettings(t, snapshot)) lastSent = snapshot;
+                });
+            }
+            openDb().then(function(db) {
+                var t = token();
+                var seeded = null;
+                try {
+                    if (t && typeof AndroidBridge !== 'undefined') {
+                        seeded = JSON.parse(AndroidBridge.getUserSettingsFiles(t) || '{}');
+                    }
+                } catch (e) { seeded = null; }
+                return readAll(db).then(function(entries) {
+                    var files = (seeded && seeded.files) || {};
+                    var hasFiles = Object.keys(files).length > 0;
+                    var needsSeed = hasFiles &&
+                        (seeded.restorePending || !('/User/settings.json' in entries));
+                    if (needsSeed &&
+                        !sessionStorage.getItem('darrencode-settings-seeded')) {
+                        sessionStorage.setItem('darrencode-settings-seeded', '1');
+                        return writeAll(db, files).then(function() {
+                            if (t) AndroidBridge.confirmUserSettingsSeeded(t);
+                            location.reload();
+                        });
+                    }
+                    if (seeded && seeded.restorePending && t) {
+                        AndroidBridge.confirmUserSettingsSeeded(t);
+                    }
+                    return mirrorOut(db).then(function() {
+                        setInterval(function() { mirrorOut(db).catch(function() {}); }, 15000);
+                        document.addEventListener('visibilitychange', function() {
+                            if (document.visibilityState === 'hidden') {
+                                mirrorOut(db).catch(function() {});
+                            }
+                        });
+                        window.addEventListener('beforeunload', function() {
+                            mirrorOut(db).catch(function() {});
+                        });
+                    });
+                });
+            }).catch(function() { /* the mirror is best effort; the editor is not */ });
         })();
         """.trimIndent(),
         null
