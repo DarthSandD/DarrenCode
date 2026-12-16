@@ -1,0 +1,1 @@
+{"type":"architecture","title":"DarrenCode Survival Architecture","nodes":["Foreground Service","Wake Lock","Shizuku (optional)","Battery Exemption","Restart Chain","Agent Children"],"edges":[["Foreground Service","Wake Lock"],["Wake Lock","Shizuku (optional)"],["Battery Exemption","Restart Chain"],["Restart Chain","Agent Children"]]}
