@@ -77,11 +77,15 @@ REQUIRED_PACKAGES=(
     curl
     sqlite
     # Agent toolbelt batch: jq (links oniguruma, the one new library),
-    # zip/unzip (link libbz2, already shipped by download-python.sh).
+    # zip/unzip (link libbz2.so.1.0). libbz2 also arrives with
+    # download-python.sh, but that runs after this script's ELF verifier,
+    # so zip/unzip would fail to load in the tree this script ships;
+    # it is named here as well, like libsqlite and zstd above.
     jq
     oniguruma
     zip
     unzip
+    libbz2
     # Not a component that ships: it carries usr/share/LICENSES, the shared
     # licence texts most of the packages above point their copyright symlink
     # at. Without it termux_copy_notices has nothing to resolve those links
@@ -123,6 +127,7 @@ get_sonames() {
         libsqlite)         echo "libsqlite3.so" ;;
         oniguruma)         echo "libonig.so" ;;
         jq)                echo "libjq.so" ;;
+        libbz2)            echo "libbz2.so.1.0" ;;
         *)                 echo "" ;;
     esac
 }
@@ -134,7 +139,7 @@ LIB_PACKAGES=(
     libnghttp2 libnghttp3 libngtcp2 libssh2 zlib
     libevent utf8proc libandroid-glob libedit ldns
     krb5 libresolv-wrapper
-    c-ares libicu libc++ libsqlite jq oniguruma
+    c-ares libicu libc++ libsqlite jq oniguruma libbz2
 )
 
 echo "=== Downloading Termux Tools (bash + git + tmux + make + ssh) ==="

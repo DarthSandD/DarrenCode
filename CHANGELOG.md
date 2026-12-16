@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Bundled `zip` and `unzip` now load on device: `libbz2.so.1.0` ships with the terminal tools instead of arriving later with Python.
+
 - Claude Code's Bash tool, MCP servers and hooks now get the terminal's exec interceptor, so a `#!` script or a program built in the workspace runs for the agent the way it runs in a terminal.
 
 - Web extensions can now install from Open VSX without a local HTTP 403 error.
