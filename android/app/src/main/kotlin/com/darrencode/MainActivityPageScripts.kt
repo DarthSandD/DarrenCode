@@ -3802,7 +3802,7 @@ internal fun MainActivity.injectUserSettingsMirror() {
                             if (typeof key !== 'string' || !wanted(key)) return;
                             var value = valsReq.result[i];
                             if (typeof value === 'string') out[key] = value;
-                            else if (value instanceof Uint8Array) out[key] = decoder.decode(value);
+                            else if (ArrayBuffer.isView(value)) out[key] = decoder.decode(value);
                         });
                         resolve(out);
                     }
