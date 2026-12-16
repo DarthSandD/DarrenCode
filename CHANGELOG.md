@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Bundled `curl`, `sqlite3`, `jq`, `zip` and `unzip` command-line tools, so terminal and agent shell commands match PC habits.
-- A stdio MCP server or agent hook declared directly, with no shell, that names a script or a musl binary in the app's storage now starts through its interpreter or the shipped musl loader, with the terminal's exec interceptor for whatever it starts, instead of being refused where the same declaration runs on PC.
+- A stdio MCP server or agent hook declared directly, with no shell, that names a script or a musl binary in the app's storage now starts through its interpreter or the shipped musl loader, with the terminal's exec interceptor for whatever it starts, instead of being refused where the same declaration runs on PC. The same holds for a relative declared path (`./hook.sh`) and for the bare-name form (`npx -y <package>`, `node server.js`, `python3 server.py`), whose children now run like they do in a terminal.
 
 - Bundled OpenSSH `scp` and `sftp` alongside `ssh` and `ssh-keygen`, configured to use `~/.ssh/config` and resolve the bundled `ssh` binary through `PATH`.
 - A notice says what opening a device folder left out of the editor: folders it could not read, files over 50 MiB and items with names the editor cannot use.

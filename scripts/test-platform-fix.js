@@ -446,6 +446,76 @@ assert.deepStrictEqual(
     'a declared musl executable was not started through the musl loader with the interceptor',
 );
 checked += 3;
+// The dominant MCP declaration is a bare name -- `npx -y <package>`, `node server.js`,
+// `python3 server.py` -- shell-less. One that PATH resolves to a file gets the interceptor
+// for whatever it starts in turn; `npx` also gets its terminal platform opt-in. A name PATH
+// does not resolve, and a call that could reach ~/.gemini, are left as written.
+{
+    const BIN = path.join(tmp, 'bare-bin');
+    for (const name of ['npx', 'node', 'python3']) put(path.join(BIN, name), 'elf');
+    const bareOptions = { cwd: tmp, env: { PATH: BIN } };
+    const bareEnv = (name, extra = {}) => ({
+        PATH: BIN, LD_PRELOAD: PRELOAD, TERMUX_APP__DATA_DIR: DATA_LINK, TERMUX__PREFIX: PREFIX,
+        TERMUX_EXEC__PROC_SELF_EXE: path.join(BIN, name), ...extra,
+    });
+    assert.deepStrictEqual(
+        spawnedUnder(['npx', ['-y', 'some-mcp-server'], bareOptions]),
+        ['npx', ['-y', 'some-mcp-server'], { cwd: tmp, env: bareEnv('npx', { DARRENCODE_PLATFORM_FIX: '1' }) }],
+        'a bare npx MCP start did not get the interceptor and platform opt-in',
+    );
+    assert.deepStrictEqual(
+        spawnedUnder(['node', ['server.js'], bareOptions]),
+        ['node', ['server.js'], { cwd: tmp, env: bareEnv('node') }],
+        'a bare node MCP start did not get the interceptor',
+    );
+    assert.deepStrictEqual(
+        spawnedUnder(['python3', ['server.py'], bareOptions]),
+        ['python3', ['server.py'], { cwd: tmp, env: bareEnv('python3') }],
+        'a bare python3 MCP start did not get the interceptor',
+    );
+    const missing = ['npx', ['-y', 'some-mcp-server'], { cwd: tmp, env: { PATH: path.join(tmp, 'no-bin') } }];
+    assert.deepStrictEqual(spawnedUnder(missing), missing, 'a bare name PATH does not resolve was changed');
+    const geminiHome = path.join(REAL_DATA, 'files/home');
+    const reaching = ['node', [path.join(geminiHome, '.gemini/server.js')], bareOptions];
+    assert.deepStrictEqual(
+        spawnedUnder(reaching, { home: geminiHome }), reaching,
+        'a bare start naming ~/.gemini was given the interceptor',
+    );
+    checked += 5;
+}
+// A relative declared path (`./hook.sh`) resolves from the call's directory and routes like
+// the absolute form. One resolving into ~/.gemini, and a script naming a program there as
+// its interpreter or through env, are left as written with the setting off: routing any of
+// them would start what the gate holds back.
+{
+    const geminiHome = path.join(REAL_DATA, 'files/home');
+    const relative = { cwd: geminiHome, stdio: ['ignore', 'pipe', 'pipe'] };
+    assert.deepStrictEqual(
+        spawnedUnder(['./script.sh', TOOL_ARGS, relative]),
+        ['sh', [SCRIPT, ...TOOL_ARGS], { ...relative, env: routedEnv(SCRIPT) }],
+        'a relative declared script was not started through its interpreter with the interceptor',
+    );
+    const geminiScript = put(path.join(geminiHome, '.gemini/bin/hook.sh'), '#!/bin/sh\nexit 0\n');
+    const intoGemini = ['./.gemini/bin/hook.sh', TOOL_ARGS, relative];
+    assert.deepStrictEqual(
+        spawnedUnder(intoGemini, { home: geminiHome }), intoGemini,
+        'a relative script inside ~/.gemini was routed past the gate',
+    );
+    assert.ok(fs.existsSync(geminiScript));
+    const engineInterpreter = put(path.join(geminiHome, 'engine-interpreter.sh'), `#!${ENGINE}\nexit 0\n`);
+    const viaInterpreter = [engineInterpreter, TOOL_ARGS, SPAWN_OPTIONS];
+    assert.deepStrictEqual(
+        spawnedUnder(viaInterpreter, { home: geminiHome }), viaInterpreter,
+        'a script naming the ~/.gemini engine as interpreter was routed past the gate',
+    );
+    const engineEnv = put(path.join(geminiHome, 'engine-env.sh'), `#!/usr/bin/env ${ENGINE}\nexit 0\n`);
+    const viaEnv = [engineEnv, TOOL_ARGS, SPAWN_OPTIONS];
+    assert.deepStrictEqual(
+        spawnedUnder(viaEnv, { home: geminiHome }), viaEnv,
+        'a script naming the ~/.gemini engine through env was routed past the gate',
+    );
+    checked += 4;
+}
 // Node takes null or undefined for the argument list and reads the options after it. A call written that way
 // has to keep its options (cwd, env, stdio), which a rewrite that took the empty slot for them dropped or threw on.
 assert.deepStrictEqual(

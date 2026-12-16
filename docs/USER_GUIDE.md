@@ -1744,7 +1744,9 @@ whatever it starts in turn, unless the start names, runs in or searches `~/.gemi
 direct way, with no shell, that is a script or a musl binary in the app's storage -- a stdio MCP server or an
 agent hook naming one, as extensions declare them -- is started through the interpreter its `#!` line names or
 through the musl loader the app ships, with the terminal's program loader for whatever it starts in turn. A
-command run in a shell is not covered: naming a program in a command is not declaring it.
+relative declared path (`./hook.sh`) and the bare-name form (`npx -y <package>`, `node server.js`,
+`python3 server.py`) are covered the same way, so what those starts launch in turn runs as it does in a
+terminal. A command run in a shell is not covered: naming a program in a command is not declaring it.
 
 **How to recognise it.** The extension is installed and enabled, its commands are
 missing from the Command Palette or do nothing when run, and the Problems panel
