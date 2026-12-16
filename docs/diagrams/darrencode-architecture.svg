@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="820" viewBox="0 0 1240 820" font-family="Inter,system-ui,sans-serif">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#A8A59C"/></marker></defs>
+<rect width="1240" height="820" fill="#0E1013"/>
+<text x="48" y="52" fill="#F2EFE9" font-size="30" font-weight="700">DarrenCode architecture</text>
+<text x="48" y="80" fill="#A8A59C" font-size="15">Local VS Code on Android, loopback only</text>
+<rect x="40" y="110" width="1160" height="520" rx="20" fill="#12151A" stroke="#2A2F38"/>
+<text x="64" y="142" fill="#F2EFE9" font-size="16" font-weight="600">Android App (Kotlin)</text>
+<line x1="500" y1="266" x2="500" y2="330" stroke="#A8A59C" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="510" y="298" fill="#FFB224" font-size="13">input</text>
+<line x1="500" y1="410" x2="500" y2="480" stroke="#A8A59C" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="510" y="445" fill="#FFB224" font-size="13">renders</text>
+<line x1="910" y1="266" x2="910" y2="330" stroke="#A8A59C" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="920" y="298" fill="#FFB224" font-size="13">runs</text>
+<line x1="910" y1="373" x2="755" y2="538" stroke="#A8A59C" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="920" y1="416" x2="920" y2="500" stroke="#A8A59C" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="910" y1="373" x2="1105" y2="538" stroke="#A8A59C" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="190" y1="266" x2="190" y2="400" stroke="#A8A59C" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="200" y="333" fill="#FFB224" font-size="13">127.0.0.1:8787</text>
+<rect x="80" y="180" width="220" height="86" rx="14" fill="#181C22" stroke="#FFB224" stroke-width="1.4"/>
+<circle cx="102" cy="204" r="6" fill="#FFB224"/>
+<text x="120" y="210" fill="#F2EFE9" font-size="17" font-weight="650">StyxRoom Server</text>
+<text x="120" y="236" fill="#A8A59C" font-size="13">loopback only</text>
+<rect x="80" y="400" width="220" height="86" rx="14" fill="#181C22" stroke="#FFB224" stroke-width="1.4"/>
+<circle cx="102" cy="424" r="6" fill="#FFB224"/>
+<text x="120" y="430" fill="#F2EFE9" font-size="17" font-weight="650">Agent Bridge</text>
+<text x="120" y="456" fill="#A8A59C" font-size="13">to Styx Router</text>
+<rect x="380" y="170" width="240" height="96" rx="14" fill="#181C22" stroke="#7FB2D9" stroke-width="1.4"/>
+<circle cx="402" cy="194" r="6" fill="#7FB2D9"/>
+<text x="420" y="200" fill="#F2EFE9" font-size="17" font-weight="650">Extra Key Row</text>
+<text x="420" y="226" fill="#A8A59C" font-size="13">Tab Esc Ctrl Alt F1-F12</text>
+<rect x="380" y="330" width="240" height="80" rx="14" fill="#181C22" stroke="#7FB2D9" stroke-width="1.4"/>
+<circle cx="402" cy="354" r="6" fill="#7FB2D9"/>
+<text x="420" y="360" fill="#F2EFE9" font-size="17" font-weight="650">WebView</text>
+<text x="420" y="386" fill="#A8A59C" font-size="13">Android shell</text>
+<rect x="380" y="480" width="240" height="86" rx="14" fill="#181C22" stroke="#7FB2D9" stroke-width="1.4"/>
+<circle cx="402" cy="504" r="6" fill="#7FB2D9"/>
+<text x="420" y="510" fill="#F2EFE9" font-size="17" font-weight="650">VS Code Web Client</text>
+<text x="420" y="536" fill="#A8A59C" font-size="13">vscode-web</text>
+<rect x="760" y="170" width="300" height="96" rx="14" fill="#181C22" stroke="#8FD18B" stroke-width="1.4"/>
+<circle cx="782" cy="194" r="6" fill="#8FD18B"/>
+<text x="800" y="200" fill="#F2EFE9" font-size="17" font-weight="650">Node.js Process</text>
+<text x="800" y="226" fill="#A8A59C" font-size="13">VS Code Server · vscode-reh · ARM64</text>
+<rect x="760" y="330" width="300" height="86" rx="14" fill="#181C22" stroke="#8FD18B" stroke-width="1.4"/>
+<circle cx="782" cy="354" r="6" fill="#8FD18B"/>
+<text x="800" y="360" fill="#F2EFE9" font-size="17" font-weight="650">VS Code Server</text>
+<text x="800" y="386" fill="#A8A59C" font-size="13">vscode-reh</text>
+<rect x="680" y="500" width="150" height="76" rx="14" fill="#181C22" stroke="#8FD18B" stroke-width="1.4"/>
+<circle cx="702" cy="524" r="6" fill="#8FD18B"/>
+<text x="720" y="530" fill="#F2EFE9" font-size="15" font-weight="650">Extension Host</text>
+<rect x="855" y="500" width="150" height="76" rx="14" fill="#181C22" stroke="#8FD18B" stroke-width="1.4"/>
+<circle cx="877" cy="524" r="6" fill="#8FD18B"/>
+<text x="895" y="530" fill="#F2EFE9" font-size="17" font-weight="650">File System</text>
+<text x="895" y="556" fill="#A8A59C" font-size="13">Search</text>
+<rect x="1030" y="500" width="150" height="76" rx="14" fill="#181C22" stroke="#8FD18B" stroke-width="1.4"/>
+<circle cx="1052" cy="524" r="6" fill="#8FD18B"/>
+<text x="1070" y="530" fill="#F2EFE9" font-size="17" font-weight="650">Terminal</text>
+<text x="1070" y="556" fill="#A8A59C" font-size="13">node-pty</text>
+<rect x="380" y="680" width="480" height="92" rx="16" fill="#181C22" stroke="#FFB224" stroke-width="1.6"/>
+<text x="620" y="718" text-anchor="middle" fill="#F2EFE9" font-size="19" font-weight="650">EditorGateway · 127.0.0.1:PORT</text>
+<text x="620" y="746" text-anchor="middle" fill="#A8A59C" font-size="14">HTTP + WebSocket · private filesystem socket to vscode-reh</text>
+<path d="M500 566 L500 680" stroke="#A8A59C" fill="none" marker-end="url(#a)"/>
+<path d="M860 680 L910 416" stroke="#FFB224" fill="none" stroke-dasharray="6 5" marker-end="url(#a)"/>
+</svg>

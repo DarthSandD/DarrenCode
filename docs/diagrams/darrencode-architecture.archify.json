@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "DarrenCode architecture",
+    "output": "docs/diagrams/darrencode-architecture.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "room",
+      "type": "backend",
+      "label": "StyxRoom Server",
+      "sublabel": "loopback only",
+      "pos": [
+        80,
+        180
+      ],
+      "size": [
+        220,
+        86
+      ]
+    },
+    {
+      "id": "bridge",
+      "type": "backend",
+      "label": "Agent Bridge",
+      "sublabel": "to Styx Router",
+      "pos": [
+        80,
+        400
+      ],
+      "size": [
+        220,
+        86
+      ]
+    },
+    {
+      "id": "keys",
+      "type": "backend",
+      "label": "Extra Key Row",
+      "sublabel": "Tab Esc Ctrl Alt F1-F12",
+      "pos": [
+        380,
+        170
+      ],
+      "size": [
+        240,
+        96
+      ]
+    },
+    {
+      "id": "webview",
+      "type": "backend",
+      "label": "WebView",
+      "sublabel": "Android shell",
+      "pos": [
+        380,
+        330
+      ],
+      "size": [
+        240,
+        80
+      ]
+    },
+    {
+      "id": "web",
+      "type": "backend",
+      "label": "VS Code Web Client",
+      "sublabel": "vscode-web",
+      "pos": [
+        380,
+        480
+      ],
+      "size": [
+        240,
+        86
+      ]
+    },
+    {
+      "id": "node",
+      "type": "backend",
+      "label": "Node.js Process",
+      "sublabel": "VS Code Server \u00b7 vscode-reh \u00b7 ARM64",
+      "pos": [
+        760,
+        170
+      ],
+      "size": [
+        300,
+        96
+      ]
+    },
+    {
+      "id": "reh",
+      "type": "backend",
+      "label": "VS Code Server",
+      "sublabel": "vscode-reh",
+      "pos": [
+        760,
+        330
+      ],
+      "size": [
+        300,
+        86
+      ]
+    },
+    {
+      "id": "ext",
+      "type": "backend",
+      "label": "Extension Host",
+      "sublabel": "",
+      "pos": [
+        680,
+        500
+      ],
+      "size": [
+        150,
+        76
+      ]
+    },
+    {
+      "id": "fs",
+      "type": "backend",
+      "label": "File System",
+      "sublabel": "Search",
+      "pos": [
+        855,
+        500
+      ],
+      "size": [
+        150,
+        76
+      ]
+    },
+    {
+      "id": "term",
+      "type": "backend",
+      "label": "Terminal",
+      "sublabel": "node-pty",
+      "pos": [
+        1030,
+        500
+      ],
+      "size": [
+        150,
+        76
+      ]
+    },
+    {
+      "id": "gateway",
+      "type": "backend",
+      "label": "EditorGateway",
+      "sublabel": "127.0.0.1:PORT HTTP + WebSocket",
+      "pos": [
+        380,
+        680
+      ],
+      "size": [
+        480,
+        92
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Android App (Kotlin)",
+      "wraps": [
+        "room",
+        "bridge",
+        "keys",
+        "webview",
+        "web",
+        "node",
+        "reh",
+        "ext",
+        "fs",
+        "term"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "keys-webview",
+      "from": "keys",
+      "to": "webview",
+      "label": "input"
+    },
+    {
+      "id": "webview-web",
+      "from": "webview",
+      "to": "web",
+      "label": "renders"
+    },
+    {
+      "id": "node-reh",
+      "from": "node",
+      "to": "reh",
+      "label": "runs"
+    },
+    {
+      "id": "reh-ext",
+      "from": "reh",
+      "to": "ext",
+      "label": ""
+    },
+    {
+      "id": "reh-fs",
+      "from": "reh",
+      "to": "fs",
+      "label": ""
+    },
+    {
+      "id": "reh-term",
+      "from": "reh",
+      "to": "term",
+      "label": ""
+    },
+    {
+      "id": "room-bridge",
+      "from": "room",
+      "to": "bridge",
+      "label": "127.0.0.1:8787"
+    },
+    {
+      "id": "web-gateway",
+      "from": "web",
+      "to": "gateway",
+      "label": "HTTP + WebSocket"
+    },
+    {
+      "id": "gateway-reh",
+      "from": "gateway",
+      "to": "reh",
+      "label": "Private filesystem socket",
+      "variant": "dashed"
+    }
+  ]
+}
