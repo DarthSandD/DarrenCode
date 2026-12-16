@@ -54,7 +54,7 @@ ported #806.
 | #804 | docs: list permissions SECURITY.md was missing | Port candidate: security docs accuracy |
 | #803 | test: name the script to rerun when a toolchain pack is stale | Port candidate: small |
 | #802 | build: stop unit suite on host without secure directory streams | Port candidate: relevant to unit suite |
-| #801 | test: observe the renderer death note without mocking a Thread | Port candidate: small |
+| #801 | test: observe the renderer death note without mocking a Thread | Ported 2026-12-16 |
 | #800 | ci: keep unit test results, print assertion messages | Port candidate: helps diagnose failing tests |
 
 Recently merged upstream worth porting: #801, #794, #791, #789, #788, #785,
@@ -74,6 +74,27 @@ them waits for the upstream merge shape to settle:
 | #809 | docs: clarify how web extensions load from Open VSX | Partly covered by the #806 port; remaining bootstrap upgrade case is a small candidate |
 | #808 | build: keep source lines in unit test failures | Port candidate: helps diagnose failing unit tests |
 
+Upstream PRs seen 2026-12-16 (merged in the last 48 hours unless noted; the
+log had not been updated since 2026-12-14, so this covers #814 to #828):
+
+| PR | Subject | Call |
+| --- | --- | --- |
+| #828 | chore: prepare v1.14.0 (open) | Skip: upstream release prep |
+| #827 | fix: Copilot WebView root, restart lifecycle, setup derived files | Watch: large and Copilot-pack shaped; the restart-readiness part may fit later, split out first |
+| #825 | ci: pin republished server-1.150.0 tarball | Skip for now: tied to the 1.150.0 upgrade below |
+| #824 | fix: harden SAF recovery, upgrade setup, Copilot pack, browser shortcut, 1.150.0 patches | Watch: large bundle across diverged storage code; port pieces only after splitting |
+| #823 | feat: status bar shortcut to open active local servers | Port candidate: editor convenience, but 64 files with locale churn; rebrand cost is high |
+| #822 | build: bundle only server-web target | Skip for now: part of the 1.150.0 upgrade |
+| #821 | build: upgrade Code - OSS to 1.150.0 | Watch: a server upgrade is its own planned change, not a daily port |
+| #820 | feat: OpenSSL 4 wheelhouse slot, cryptography 51.0.1 | Skip: wheel hosting; DarrenCode OpenSSL 4 support already landed in PR #12 |
+| #818 | fix: keep file beside folder with unread content after crash | Skip for now: DarrenCode storage code has diverged and has no delete-journal file to patch; needs the journal refactor first |
+| #817 | build: Termux OpenSSL 4 with openssl3 and zstd | Already covered: PR #12 shipped the OpenSSL 3 compat libraries and libzstd |
+| #816 | feat: GitHub Copilot Chat as on-demand toolchain pack | Skip for now: new pack plus hosting; DarrenCode direction is Claude and Styx first |
+| #815 | test: consolidate SAF watcher helpers, contributor and release docs | Skip for now: helper shapes differ in the diverged storage tests |
+| #814 | feat: skip unchanged assets on upgrade using SHA-256 digests | Port candidate: real upgrade-speed win, but 1,800 lines; plan it as its own PR |
+| #813 | fix: preserve folder moves and tighten release checks | Watch: merged upstream; folder-move part still a candidate, release-check parts are upstream process |
+| #808 to #812 | docs, ci, build smalls | Closed upstream without merging into the shapes logged on 2026-12-14; #808 and #810 remain small candidates |
+
 ## Skip list
 
 | PR | Subject | Reason |
@@ -89,3 +110,4 @@ them waits for the upstream merge shape to settle:
 | 2026-12-12 | independence rename | n/a | Namespace, home, settings, deep link, docs, wheels repointed; gate added |
 | 2026-12-13 | upstream #800-#807, no open upstream PRs | none ported | Daily PR went to the 5 rename-fallout unit tests and the Deploy Docs blocker instead; #805 and #806 are the next port candidates, #807 skipped for now |
 | 2026-12-14 | upstream #800-#807 merged in last 48h, #808-#813 open | #806 ported | Web extension files load directly from Open VSX, rebranded; #808-#813 logged above and left until upstream merges settle, #813 not ported wholesale; Deploy Docs still blocked on the repo Pages setting, which is Darren's one-time call |
+| 2026-12-16 | upstream #801, #814-#828 seen | #801 ported | Renderer death note test no longer stubs a Thread-returning function (MockK hangs on JDK 25); the real note runs and renderer.log is asserted. Baseline cleared since 2026-12-14: pinned signing (PR #7), rename-fallout tests (PR #10), lint gate (PR #15), last unit failures (PR #19, merged 2026-12-16), Deploy Docs green on main |
