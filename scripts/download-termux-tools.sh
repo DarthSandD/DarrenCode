@@ -71,6 +71,17 @@ REQUIRED_PACKAGES=(
     libicu
     libc++
     libsqlite
+    # CLI front-ends for libraries already shipped above: curl is a
+    # subpackage of libcurl, sqlite3 (package name sqlite) of libsqlite.
+    # Zero new libraries; agent toolbelt parity (PC Claude habits).
+    curl
+    sqlite
+    # Agent toolbelt batch: jq (links oniguruma, the one new library),
+    # zip/unzip (link libbz2, already shipped by download-python.sh).
+    jq
+    oniguruma
+    zip
+    unzip
     # Not a component that ships: it carries usr/share/LICENSES, the shared
     # licence texts most of the packages above point their copyright symlink
     # at. Without it termux_copy_notices has nothing to resolve those links
@@ -110,6 +121,8 @@ get_sonames() {
         libicu)            echo "libicui18n.so.79 libicuuc.so.79 libicudata.so.79" ;;
         libc++)            echo "libc++_shared.so" ;;
         libsqlite)         echo "libsqlite3.so" ;;
+        oniguruma)         echo "libonig.so" ;;
+        jq)                echo "libjq.so" ;;
         *)                 echo "" ;;
     esac
 }
@@ -121,7 +134,7 @@ LIB_PACKAGES=(
     libnghttp2 libnghttp3 libngtcp2 libssh2 zlib
     libevent utf8proc libandroid-glob libedit ldns
     krb5 libresolv-wrapper
-    c-ares libicu libc++ libsqlite
+    c-ares libicu libc++ libsqlite jq oniguruma
 )
 
 echo "=== Downloading Termux Tools (bash + git + tmux + make + ssh) ==="
@@ -256,6 +269,45 @@ else
     find "extracted/openssh" -name "sftp" -type f 2>/dev/null || true
     exit 1
 fi
+
+# curl CLI (subpackage of libcurl; library already shipped as libcurl.so)
+CURL_BIN="extracted/curl/data/data/com.termux/files/usr/bin/curl"
+if [ -f "$CURL_BIN" ]; then
+    cp "$CURL_BIN" "$JNILIBS_DIR/libcurl-cli.so"
+    echo "  libcurl-cli.so ($(du -sh "$JNILIBS_DIR/libcurl-cli.so" | cut -f1))"
+else
+    echo "  ERROR: curl binary not found at $CURL_BIN"
+    find "extracted/curl" -name "curl" -type f 2>/dev/null || true
+    exit 1
+fi
+
+# sqlite3 CLI (package sqlite, subpackage of libsqlite)
+SQLITE3_BIN="extracted/sqlite/data/data/com.termux/files/usr/bin/sqlite3"
+if [ -f "$SQLITE3_BIN" ]; then
+    cp "$SQLITE3_BIN" "$JNILIBS_DIR/libsqlite3-cli.so"
+    echo "  libsqlite3-cli.so ($(du -sh "$JNILIBS_DIR/libsqlite3-cli.so" | cut -f1))"
+else
+    echo "  ERROR: sqlite3 binary not found at $SQLITE3_BIN"
+    find "extracted/sqlite" -name "sqlite3" -type f 2>/dev/null || true
+    exit 1
+fi
+
+# jq / zip / unzip CLIs (agent toolbelt batch)
+# jq's executable is libjq-cli.so: libjq.so is its library, shipped in
+# assets/usr/lib, and the binary lists it in DT_NEEDED.
+for tool in jq zip unzip; do
+    TOOL_BIN="extracted/$tool/data/data/com.termux/files/usr/bin/$tool"
+    TOOL_LIB="lib$tool.so"
+    [ "$tool" = jq ] && TOOL_LIB="libjq-cli.so"
+    if [ -f "$TOOL_BIN" ]; then
+        cp "$TOOL_BIN" "$JNILIBS_DIR/$TOOL_LIB"
+        echo "  $TOOL_LIB ($(du -sh "$JNILIBS_DIR/$TOOL_LIB" | cut -f1))"
+    else
+        echo "  ERROR: $tool binary not found at $TOOL_BIN"
+        find "extracted/$tool" -name "$tool" -type f 2>/dev/null || true
+        exit 1
+    fi
+done
 
 # --- Step 4b: Point the compiled-in default shell at one this app can run ---
 #
@@ -700,7 +752,9 @@ echo "=== Verifying placed binaries ==="
 # verifying earlier would be verifying a directory still being built.
 
 JNILIBS_BINARIES=(libbash.so libgit.so libgit-remote-curl.so libtmux.so libmake.so
-                  libssh.so libssh-keygen.so libscp.so libsftp.so)
+                  libssh.so libssh-keygen.so libscp.so libsftp.so
+                  libcurl-cli.so libsqlite3-cli.so
+                  libjq-cli.so libzip.so libunzip.so)
 
 verify_failures=0
 verify_checked=0

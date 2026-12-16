@@ -91,13 +91,14 @@ verbatim; `docs/LEGAL_NOTICES.md` records which text covers which component.
 | Component | License | Linked by |
 |---|---|---|
 | Bash | GPL-3.0 | bundled tool in its own right |
-| bzip2 | bzip2-1.0.6 | Python |
+| bzip2 | bzip2-1.0.6 | Python, unzip, zip |
 | c-ares | MIT | Node.js |
 | Expat | MIT | Git, Python |
 | gdbm | GPL-3.0 | Python, gdbm |
 | Git | GPL-2.0 | bundled tool in its own right |
 | GNU Make | GPL-3.0 | bundled tool in its own right |
 | ICU | Unicode-3.0, ICU | ICU, Node.js |
+| jq | MIT | bundled tool in its own right |
 | Kerberos 5 | MIT | Kerberos 5, OpenSSH |
 | ldns | BSD-3-Clause | OpenSSH |
 | libandroid-glob | BSD-3-Clause | Kerberos 5, tmux |
@@ -105,7 +106,7 @@ verbatim; `docs/LEGAL_NOTICES.md` records which text covers which component.
 | libandroid-support | Apache-2.0, MIT | Bash, Kerberos 5, OpenSSH, Python, readline, tmux |
 | libc++ | NCSA | ICU, Node.js, and the on-demand C/C++ toolchain |
 | libcrypt | BSD-2-Clause | bundled tool in its own right |
-| libcurl | MIT | Git |
+| libcurl | MIT | Git, bundled tool in its own right (curl CLI) |
 | libedit | BSD-3-Clause | OpenSSH |
 | libevent | BSD-3-Clause | tmux |
 | libffi | MIT | Python, and the on-demand C/C++ toolchain |
@@ -116,6 +117,7 @@ verbatim; `docs/LEGAL_NOTICES.md` records which text covers which component.
 | musl libc | MIT | bundled tool in its own right |
 | ncurses | MIT | Python, libedit, ncurses, readline, tmux |
 | nghttp2 | MIT | libcurl |
+| oniguruma | BSD-2-Clause | jq |
 | nghttp3 | MIT | libcurl |
 | ngtcp2 | MIT | libcurl, ngtcp2 |
 | Node.js | MIT | bundled tool in its own right |
@@ -125,11 +127,13 @@ verbatim; `docs/LEGAL_NOTICES.md` records which text covers which component.
 | Python | PSF-2.0 | Python |
 | readline | GPL-3.0 | Bash, Python |
 | ripgrep | MIT | bundled tool in its own right |
-| SQLite | Public Domain | Node.js, Python |
+| SQLite | Public Domain | Node.js, Python, bundled tool in its own right (sqlite3 CLI) |
 | termux-exec | Apache-2.0, MIT, BSD-3-Clause, GPL-2.0-only WITH Classpath-exception-2.0 | preloaded into every terminal; built here from upstream source, https://github.com/termux/termux-exec-package |
 | tmux | ISC | bundled tool in its own right |
+| unzip | Info-ZIP | bundled tool in its own right |
 | utf8proc | MIT | tmux |
 | xz / liblzma | LGPL-2.1, GPL-2.0, GPL-3.0 | Python |
+| zip | Info-ZIP | bundled tool in its own right |
 | zlib | Zlib | Git, Node.js, OpenSSH, Python, SQLite, libcurl, libssh2, and the on-demand Java, Ruby and C/C++ toolchains |
 | Zstandard | GPL-2.0 | Python, and the on-demand C/C++ toolchain |
 

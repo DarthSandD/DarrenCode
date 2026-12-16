@@ -1328,8 +1328,10 @@ val requiredJniLibs = listOf(
     // spawns a path that is not there; and a launcher whose --preload names a
     // shim that is not there fails in musl's loader before the CLI runs at all.
     "libclaude-launch.so",
+    "libcurl-cli.so",
     "libexec-trampoline.so",
     "libgit.so",
+    "libjq-cli.so",
     "libgit-remote-curl.so",
     "libldmusl.so",
     "libmake.so",
@@ -1342,10 +1344,13 @@ val requiredJniLibs = listOf(
     "libripgrep.so",
     "libscp.so",
     "libseccomp-shim.so",
+    "libsqlite3-cli.so",
     "libsftp.so",
     "libssh.so",
     "libssh-keygen.so",
     "libtmux.so",
+    "libunzip.so",
+    "libzip.so",
 )
 
 // Which script places each of the above, so the failure below can name the one
@@ -1353,8 +1358,10 @@ val requiredJniLibs = listOf(
 val jniLibProducers = mapOf(
     "libbash.so" to "scripts/download-termux-tools.sh",
     "libclaude-launch.so" to "scripts/build-claude-shim.sh",
+    "libcurl-cli.so" to "scripts/download-termux-tools.sh",
     "libexec-trampoline.so" to "scripts/build-exec-trampoline.sh",
     "libgit.so" to "scripts/download-termux-tools.sh",
+    "libjq-cli.so" to "scripts/download-termux-tools.sh",
     "libgit-remote-curl.so" to "scripts/download-termux-tools.sh",
     "libldmusl.so" to "scripts/download-musl-loader.sh",
     "libmake.so" to "scripts/download-termux-tools.sh",
@@ -1364,10 +1371,13 @@ val jniLibProducers = mapOf(
     "libripgrep.so" to "scripts/fetch-vscode-oss.sh",
     "libscp.so" to "scripts/download-termux-tools.sh",
     "libseccomp-shim.so" to "scripts/build-claude-shim.sh",
+    "libsqlite3-cli.so" to "scripts/download-termux-tools.sh",
     "libsftp.so" to "scripts/download-termux-tools.sh",
     "libssh.so" to "scripts/download-termux-tools.sh",
     "libssh-keygen.so" to "scripts/download-termux-tools.sh",
     "libtmux.so" to "scripts/download-termux-tools.sh",
+    "libunzip.so" to "scripts/download-termux-tools.sh",
+    "libzip.so" to "scripts/download-termux-tools.sh",
 )
 
 val verifyRequiredBinaries = tasks.register("verifyRequiredBinaries") {

@@ -525,14 +525,14 @@ internal class ToolchainDerivedFiles(private val manager: ToolchainManager) {
     }
 
     /**
-     * Toolbelt rows (ffmpeg/ffprobe/curl/sqlite3) when the binaries are on
+     * Toolbelt rows (ffmpeg/ffprobe/curl/sqlite3/jq/zip/unzip) when the binaries are on
      * disk under usr/bin, so a program (Claude's Bash tool, a task, an MCP
      * server spawning by name) finds them on PATH like on a PC, not only as
      * bash functions an interactive shell defines. gh stays out until its
      * bundled-vs-on-demand decision is made.
      */
     private fun addToolbeltRows(rows: LinkedHashMap<String, String>) {
-        for (command in listOf("ffmpeg", "ffprobe", "curl", "sqlite3")) {
+        for (command in listOf("ffmpeg", "ffprobe", "curl", "sqlite3", "jq", "zip", "unzip")) {
             val binary = File(manager.filesDir, "usr/bin/$command")
             if (command !in rows && isElfFile(binary)) {
                 rows[command] = "$command\t${binary.absolutePath}"

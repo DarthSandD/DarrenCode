@@ -471,6 +471,10 @@ tmux -V           # tmux 3.x
 make --version    # GNU Make 4.4.x
 ssh -V            # OpenSSH 10.x (ssh, ssh-keygen; scp and sftp from the next release)
 rg --version      # ripgrep (powers VS Code search)
+curl --version    # curl (HTTPS uses the device CA bundle)
+sqlite3 --version # sqlite3 CLI
+jq --version      # jq
+zip -v            # zip (unzip alongside)
 ```
 
 ### Using the Extra Key Row in Terminal
