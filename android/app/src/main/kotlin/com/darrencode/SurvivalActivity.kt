@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
+import androidx.core.content.edit
 import android.os.Handler
 import android.os.Looper
 import java.text.DateFormat
@@ -93,9 +94,9 @@ class SurvivalActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.refreshButton).setOnClickListener { refresh() }
         findViewById<Button>(R.id.childOnButton).setOnClickListener {
-            prefs().edit().putString(KEY_CHILD, CHILD_ON).apply(); refresh() }
+            prefs().edit { putString(KEY_CHILD, CHILD_ON) }; refresh() }
         findViewById<Button>(R.id.childOffButton).setOnClickListener {
-            prefs().edit().putString(KEY_CHILD, CHILD_OFF).apply(); refresh() }
+            prefs().edit { putString(KEY_CHILD, CHILD_OFF) }; refresh() }
         findViewById<Button>(R.id.adbPairButton).setOnClickListener { pairAdb() }
         findViewById<Button>(R.id.adbApplyButton).setOnClickListener { connectApplyAdb() }
         discoverPairingService()
@@ -111,7 +112,7 @@ class SurvivalActivity : AppCompatActivity() {
     private fun prefs() = getSharedPreferences("survival", MODE_PRIVATE)
 
     private fun openDeveloperOptions() {
-        prefs().edit().putBoolean("setupStarted", true).apply()
+        prefs().edit { putBoolean("setupStarted", true) }
         for (action in ShizukuSurvival.developerOptionsActions()) {
             try { startActivity(Intent(action)); refresh(); return }
             catch (_: ActivityNotFoundException) { /* try fallback */ }
@@ -121,7 +122,7 @@ class SurvivalActivity : AppCompatActivity() {
     }
 
     private fun openShizuku() {
-        prefs().edit().putBoolean("setupStarted", true).apply()
+        prefs().edit { putBoolean("setupStarted", true) }
         val intent = packageManager.getLaunchIntentForPackage(ShizukuSurvival.SHIZUKU_PACKAGE)
         if (intent != null) { try { startActivity(intent) } catch (_: Exception) {} }
         refresh()
@@ -211,7 +212,7 @@ class SurvivalActivity : AppCompatActivity() {
         thread {
             val ok = code.length == 6 && host != null && port > 0 &&
                 WirelessAdb.pair(this@SurvivalActivity, host, port, code)
-            prefs().edit().putBoolean(KEY_ADB_PAIRED, ok).putBoolean(KEY_ADB_FAILED, !ok).apply()
+            prefs().edit { putBoolean(KEY_ADB_PAIRED, ok); putBoolean(KEY_ADB_FAILED, !ok) }
             runOnUiThread {
                 resultText.text = getString(if (ok) R.string.survival_adb_paired_ok else R.string.survival_adb_pair_failed)
                 refresh()
@@ -223,7 +224,7 @@ class SurvivalActivity : AppCompatActivity() {
         thread {
             val connected = WirelessAdb.connect(this@SurvivalActivity)
             val codes = if (connected) WirelessAdb.applyBoost(this@SurvivalActivity) else emptyList()
-            prefs().edit().putBoolean(KEY_ADB_FAILED, !connected).apply()
+            prefs().edit { putBoolean(KEY_ADB_FAILED, !connected) }
             runOnUiThread {
                 resultText.text = if (connected) applyResult(codes)
                     else getString(R.string.survival_adb_connect_failed)
