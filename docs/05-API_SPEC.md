@@ -795,6 +795,21 @@ fun openBackupSettings(authToken: String)
 // The launcher long-press shortcut SplashActivity publishes is the other
 // route, and the first-launch restore offer opens the same screen.
 // BackupActivity is not exported.
+
+@JavascriptInterface
+fun openSurvivalSettings(authToken: String)
+// Starts SurvivalActivity, the native Background survival settings screen.
+// Reachable over the relay as `openSurvivalSettings`, and the bundled
+// saf-bridge extension sends it: Settings search "Background survival" and
+// the command palette entry "DarrenCode: Background Survival".
+// SurvivalActivity is not exported.
+
+@JavascriptInterface
+fun getSurvivalStatus(authToken: String): String
+// Returns the current Shizuku status label for the Settings row summary.
+// Reachable over the relay as `getSurvivalStatus`; the bundled saf-bridge
+// extension refreshes the `darrencode.backgroundSurvival.status` setting
+// from it on start and when the window regains focus.
 ```
 
 #### About

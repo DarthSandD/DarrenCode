@@ -290,7 +290,7 @@ M6 (Release)   → Play Store release
      - ESLint, Prettier, Python, Tailwind CSS
    - [x] 10 custom DarrenCode extensions:
      - `darrencode.darrencode-welcome-1.10.1`, welcome tab with quick actions
-     - `darrencode.darrencode-saf-bridge-1.12.9`, SAF storage integration
+     - `darrencode.darrencode-saf-bridge-1.13.0`, SAF storage integration
      - `darrencode.darrencode-process-monitor-1.4.9`, phantom process monitoring
      - `darrencode.darrencode-serve-network-1.3.3`, serve a dev server on the LAN
      - `darrencode.darrencode-editor-menus-1.0.0`, Select All in the editor context menu, declared without code so Ctrl+A never waits on an extension host
