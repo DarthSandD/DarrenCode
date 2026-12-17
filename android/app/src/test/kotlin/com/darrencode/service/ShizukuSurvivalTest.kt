@@ -53,6 +53,13 @@ class ShizukuSurvivalTest {
         assertEquals(listOf(ShizukuSurvival.Status.READY, ShizukuSurvival.Status.NOT_RUNNING,
             ShizukuSurvival.Status.NO_PERMISSION, ShizukuSurvival.Status.READY), seq)
     }
+    @Test fun wirelessAdbStateTransitions() {
+        assertEquals(WirelessAdb.AdbState.NOT_PAIRED, WirelessAdb.adbState(false, false, false))
+        assertEquals(WirelessAdb.AdbState.PAIRED, WirelessAdb.adbState(true, false, false))
+        assertEquals(WirelessAdb.AdbState.CONNECTED, WirelessAdb.adbState(true, true, false))
+        assertEquals(WirelessAdb.AdbState.FAILED, WirelessAdb.adbState(false, false, true))
+        assertTrue(WirelessAdb.adbLabel(WirelessAdb.AdbState.CONNECTED).contains("connected"))
+    }
     @Test fun developerOptionsIntentFallbackOrder() {
         assertEquals(listOf("android.settings.APPLICATION_DEVELOPMENT_SETTINGS", "android.settings.SETTINGS"),
             ShizukuSurvival.developerOptionsActions())

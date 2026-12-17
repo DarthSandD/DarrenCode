@@ -15,6 +15,10 @@ import androidx.appcompat.app.AppCompatActivity
 import com.darrencode.service.BatteryExemption
 import com.darrencode.service.ShizukuSurvival
 import com.darrencode.service.SurvivalWakeLock
+import com.darrencode.service.WirelessAdb
+import android.net.nsd.NsdManager
+import android.net.nsd.NsdServiceInfo
+import android.widget.EditText
 import com.darrencode.util.drawBehindSystemBars
 import com.darrencode.util.padForSystemBars
 import com.google.android.material.appbar.MaterialToolbar
@@ -32,6 +36,11 @@ import kotlin.concurrent.thread
  */
 @SuppressLint("SetTextI18n") // status values are state names/codes
 class SurvivalActivity : AppCompatActivity() {
+    private companion object {
+        const val KEY_CHILD = "childRestrictions"
+        const val CHILD_ON = "on"; const val CHILD_OFF = "off"; const val CHILD_UNKNOWN = "unknown"
+        const val KEY_ADB_PAIRED = "adbPaired"; const val KEY_ADB_FAILED = "adbFailed"
+    }
     private lateinit var statusText: TextView
     private lateinit var resultText: TextView
     private lateinit var shizukuText: TextView
@@ -83,6 +92,13 @@ class SurvivalActivity : AppCompatActivity() {
             BatteryExemption.requestExemption(this@SurvivalActivity)
         }
         findViewById<Button>(R.id.refreshButton).setOnClickListener { refresh() }
+        findViewById<Button>(R.id.childOnButton).setOnClickListener {
+            prefs().edit().putString(KEY_CHILD, CHILD_ON).apply(); refresh() }
+        findViewById<Button>(R.id.childOffButton).setOnClickListener {
+            prefs().edit().putString(KEY_CHILD, CHILD_OFF).apply(); refresh() }
+        findViewById<Button>(R.id.adbPairButton).setOnClickListener { pairAdb() }
+        findViewById<Button>(R.id.adbApplyButton).setOnClickListener { connectApplyAdb() }
+        discoverPairingService()
         try { Shizuku.addRequestPermissionResultListener(permListener) } catch (_: Exception) {}
         try { Shizuku.addBinderReceivedListenerSticky(binderReceived) } catch (_: Exception) {}
         try { Shizuku.addBinderDeadListener(binderDead) } catch (_: Exception) {}
@@ -121,11 +137,11 @@ class SurvivalActivity : AppCompatActivity() {
         if (!::statusText.isInitialized) return
         val detection = ShizukuSurvival.detect(this)
         val status = detection.status
-        findViewById<TextView>(R.id.diagnosticsText).text =
-            "Diagnostics: Shizuku app installed ${yesNo(detection.installed)}, binder alive ${yesNo(detection.binderAlive)}, " +
-            "permission granted ${yesNo(detection.permissionGranted)}, Shizuku version ${detection.version?.toString() ?: "unknown"}, " +
-            "last checked ${DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(detection.checkedAt))}" +
-            (detection.error?.let { ", last error $it" } ?: "")
+        findViewById<TextView>(R.id.diagnosticsText).text = getString(
+            R.string.survival_diagnostics_format, yesNo(detection.installed), yesNo(detection.binderAlive),
+            yesNo(detection.permissionGranted), detection.version?.toString() ?: getString(R.string.survival_unknown),
+            DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(detection.checkedAt)),
+            detection.error?.let { getString(R.string.survival_diagnostics_error, it) } ?: "")
         val ready = status == ShizukuSurvival.Status.READY
         if (ready) prefs().edit().putLong("lastReadyAt", System.currentTimeMillis()).apply()
         val pairing = ShizukuSurvival.pairingState(
@@ -148,10 +164,72 @@ class SurvivalActivity : AppCompatActivity() {
             R.string.survival_battery_format,
             getString(if (BatteryExemption.isExempt(this)) R.string.survival_yes else R.string.survival_no),
         )
+        val child = prefs().getString(KEY_CHILD, CHILD_UNKNOWN)
+        findViewById<TextView>(R.id.childText).text = getString(when (child) {
+            CHILD_ON -> R.string.survival_child_on
+            CHILD_OFF -> R.string.survival_child_off
+            else -> R.string.survival_child_unknown
+        })
+        findViewById<TextView>(R.id.adbText).text = WirelessAdb.adbLabel(
+            WirelessAdb.adbState(prefs().getBoolean(KEY_ADB_PAIRED, false),
+                WirelessAdb.isConnected(), prefs().getBoolean(KEY_ADB_FAILED, false)))
         applyButton.isEnabled = ready
         applyButton.text = getString(
             if (ready) R.string.survival_apply_shizuku else R.string.survival_apply_not_ready
         )
+    }
+
+    @Volatile private var pairingHost: String? = null
+    @Volatile private var pairingPort: Int = 0
+
+    private fun discoverPairingService() {
+        try {
+            val nsd = getSystemService(NsdManager::class.java) ?: return
+            nsd.discoverServices("_adb-tls-pairing._tcp", NsdManager.PROTOCOL_DNS_SD,
+                object : NsdManager.DiscoveryListener {
+                    override fun onDiscoveryStarted(t: String) {}
+                    override fun onDiscoveryStopped(t: String) {}
+                    override fun onStartDiscoveryFailed(t: String, e: Int) {}
+                    override fun onStopDiscoveryFailed(t: String, e: Int) {}
+                    override fun onServiceLost(info: NsdServiceInfo) {}
+                    override fun onServiceFound(info: NsdServiceInfo) {
+                        nsd.resolveService(info, object : NsdManager.ResolveListener {
+                            override fun onResolveFailed(i: NsdServiceInfo, e: Int) {}
+                            override fun onServiceResolved(i: NsdServiceInfo) {
+                                pairingHost = i.host?.hostAddress
+                                pairingPort = i.port
+                            }
+                        })
+                    }
+                })
+        } catch (_: Exception) { /* manual code entry still shown; pair reports error */ }
+    }
+
+    private fun pairAdb() {
+        val code = findViewById<EditText>(R.id.adbCodeInput).text.toString().trim()
+        val host = pairingHost; val port = pairingPort
+        thread {
+            val ok = code.length == 6 && host != null && port > 0 &&
+                WirelessAdb.pair(this@SurvivalActivity, host, port, code)
+            prefs().edit().putBoolean(KEY_ADB_PAIRED, ok).putBoolean(KEY_ADB_FAILED, !ok).apply()
+            runOnUiThread {
+                resultText.text = getString(if (ok) R.string.survival_adb_paired_ok else R.string.survival_adb_pair_failed)
+                refresh()
+            }
+        }
+    }
+
+    private fun connectApplyAdb() {
+        thread {
+            val connected = WirelessAdb.connect(this@SurvivalActivity)
+            val codes = if (connected) WirelessAdb.applyBoost(this@SurvivalActivity) else emptyList()
+            prefs().edit().putBoolean(KEY_ADB_FAILED, !connected).apply()
+            runOnUiThread {
+                resultText.text = if (connected) applyResult(codes)
+                    else getString(R.string.survival_adb_connect_failed)
+                refresh()
+            }
+        }
     }
 
     private fun yesNo(v: Boolean) = if (v) "yes" else "no"
