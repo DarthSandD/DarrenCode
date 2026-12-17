@@ -144,7 +144,7 @@ class SurvivalActivity : AppCompatActivity() {
             DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(detection.checkedAt)),
             detection.error?.let { getString(R.string.survival_diagnostics_error, it) } ?: "")
         val ready = status == ShizukuSurvival.Status.READY
-        if (ready) prefs().edit().putLong("lastReadyAt", System.currentTimeMillis()).apply()
+        if (ready) prefs().edit { putLong("lastReadyAt", System.currentTimeMillis()) }
         val pairing = ShizukuSurvival.pairingState(
             detection.installed, status, prefs().getBoolean("setupStarted", false))
         pairingText.text = ShizukuSurvival.pairingLabel(pairing)
