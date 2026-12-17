@@ -620,7 +620,7 @@ function activate(context) {
             }
         }
     );
-    setTimeout(refreshSurvivalStatus, 5000);
+    if (typeof setTimeout === 'function') setTimeout(refreshSurvivalStatus, 5000);
     if (typeof vscode.window.onDidChangeWindowState === 'function') {
         context.subscriptions.push(
             vscode.window.onDidChangeWindowState((e) => { if (e.focused) refreshSurvivalStatus(); })
