@@ -55,7 +55,7 @@ ported #806.
 | #803 | test: name the script to rerun when a toolchain pack is stale | Ported 2026-12-15 |
 | #802 | build: stop unit suite on host without secure directory streams | Port candidate: relevant to unit suite |
 | #801 | test: observe the renderer death note without mocking a Thread | Ported 2026-12-16 |
-| #800 | ci: keep unit test results, print assertion messages | Port candidate: helps diagnose failing tests |
+| #800 | ci: keep unit test results, print assertion messages | Ported 2026-12-17 |
 
 Recently merged upstream worth porting: #801, #794, #791, #789, #788, #785,
 #787, #786. Each needs the rebrand treatment and a log entry here when
@@ -95,6 +95,14 @@ this covers #814 to #828):
 | #813 | fix: preserve folder moves and tighten release checks | Watch: merged upstream; folder-move part still a candidate, release-check parts are upstream process |
 | #808 to #812 | docs, ci, build smalls | Closed upstream without merging into the shapes logged on 2026-12-14; #808 and #810 remain small candidates |
 
+Upstream PRs seen 2026-12-17 (merged in the last 48 hours):
+
+| PR | Subject | Call |
+| --- | --- | --- |
+| #830 | ci: tighten what the release job reads and what its gates require | Skip: upstream release process, 736 added lines of release gates |
+| #828 | chore: prepare v1.14.0 | Skip: upstream release prep |
+| #827 | fix: Copilot WebView root, restart lifecycle, setup derived files | Watch: merged upstream, still large and Copilot-pack shaped; the restart-readiness part may fit later, split out first |
+
 ## Skip list
 
 | PR | Subject | Reason |
@@ -112,3 +120,4 @@ this covers #814 to #828):
 | 2026-12-14 | upstream #800-#807 merged in last 48h, #808-#813 open | #806 ported | Web extension files load directly from Open VSX, rebranded; #808-#813 logged above and left until upstream merges settle, #813 not ported wholesale; Deploy Docs still blocked on the repo Pages setting, which is Darren's one-time call |
 | 2026-12-15 | upstream #813-#818 and #820 merged in last 48h, #821 open | #803 ported | Stale C/C++ pack test now names scripts/download-cpp.sh to rerun; #817 already in DarrenCode, #820 skipped as wheel hosting, #814 logged as a larger candidate, #805/#813/#818 blocked on the delete-journal storage shape; Deploy Docs and Lint now pass on main |
 | 2026-12-16 | upstream #801, #814-#828 seen | #801 ported | Renderer death note test no longer stubs a Thread-returning function (MockK hangs on JDK 25); the real note runs and renderer.log is asserted. Baseline cleared since 2026-12-14: pinned signing (PR #7), rename-fallout tests (PR #10), lint gate (PR #15), last unit failures (PR #19, merged 2026-12-16), Deploy Docs green on main |
+| 2026-12-17 | upstream #827, #828, #830 merged in last 48h, no open upstream PRs | #800 ported | Failed unit tests now print the full assertion message and cause in the CI log, and the unit test XML results plus HTML report upload as a 14-day artifact; #830 and #828 skipped as release process, #827 stays watch |
