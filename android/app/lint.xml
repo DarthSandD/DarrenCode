@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Wireless ADB pairing (libadb-android) talks TLS to this phone's own
+         adbd, whose certificate is self-signed by design; the library trust
+         manager is the pairing protocol, not general network trust. -->
+    <issue id="TrustAllX509TrustManager" severity="ignore" />
+</lint>
