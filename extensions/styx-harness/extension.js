@@ -79,9 +79,47 @@ function probeHttp(host, port, paths) {
     })();
 }
 
+
+const https = require('https');
+function parseVersion(v) { const m = String(v || '').match(/(\d+)\.(\d+)\.(\d+)/); return m ? m.slice(1).map(Number) : null; }
+function compareVersions(a, b) {
+    const x = parseVersion(a), y = parseVersion(b);
+    if (!x || !y) { return null; }
+    for (let i = 0; i < 3; i++) { if (x[i] !== y[i]) { return x[i] < y[i] ? -1 : 1; } }
+    return 0;
+}
+function updateCommand(pkg) { return 'npm install -g --prefix "$HOME/.local" ' + pkg + '@latest'; }
+function latestNpmVersion(context, pkg) {
+    const key = 'styxLatest:' + pkg;
+    const cached = context.globalState.get(key);
+    if (cached && Date.now() - cached.at < 6 * 3600000) { return Promise.resolve(cached.version); }
+    return new Promise((resolve) => {
+        const req = https.get('https://registry.npmjs.org/' + pkg + '/latest', { timeout: 3500 }, (res) => {
+            let body = '';
+            res.on('data', (c) => { if (body.length < 65536) { body += c; } });
+            res.on('end', () => {
+                let version = null;
+                try { version = JSON.parse(body).version || null; } catch (e) { version = null; }
+                if (version) { context.globalState.update(key, { version, at: Date.now() }); }
+                resolve(version || (cached && cached.version) || null);
+            });
+        });
+        req.once('timeout', () => { req.destroy(); resolve((cached && cached.version) || null); });
+        req.once('error', () => resolve((cached && cached.version) || null));
+    });
+}
+function runtimeStatus(installed, latest) {
+    if (!installed) { return 'missing'; }
+    if (!latest) { return 'unknown-latest'; }
+    const c = compareVersions(installed, latest);
+    return c === null ? 'unknown' : (c < 0 ? 'stale' : 'latest');
+}
+
 const VIEW_TYPE = 'styxHarness.panel';
 let planMode = false;
 let stream = [];
+let runtime = { installed: null, latest: null, status: 'checking', updating: false, error: '' };
+let runtimeContext = null;
 function cliPath() {
     const candidates = [path.join(os.homedir(), '.local', 'bin', 'styx'),
                         path.join(os.homedir(), '.styx', 'bin', 'styx')];
@@ -96,12 +134,55 @@ function state() {
     const cli = cliPath();
     return {
         status: cli ? { label: 'Agent ready', tone: 'ok' } : { label: 'CLI not installed', tone: 'down' },
-        cliInstalled: Boolean(cli), planMode, stream,
+        cliInstalled: Boolean(cli), planMode, stream, runtime,
         model: 'router default', provider: 'Styx Router',
         contextUsed: 0, contextCap: 200000, contextPct: 0, cost: null,
         sessions: [], checkpoints: 0, learning: learningState(),
         profiles: [], gateway: {}
     };
+}
+
+function installedVersion(cli) {
+    return new Promise((resolve) => {
+        if (!cli) { resolve(null); return; }
+        execFile(cli, ['--version'], { timeout: 10000 }, (err, stdout, stderr) => {
+            const m = String(stdout || stderr || '').match(/(\d+\.\d+\.\d+)/);
+            resolve(m ? m[1] : null);
+        });
+    });
+}
+async function refreshRuntime(provider, allowUpdate) {
+    if (!runtimeContext) { return runtime; }
+    const cli = cliPath();
+    const [installed, latest] = await Promise.all([
+        installedVersion(cli), latestNpmVersion(runtimeContext, 'styx-harness')]);
+    runtime = { installed, latest, status: runtimeStatus(installed, latest), updating: false, error: '' };
+    if (provider) { provider.push(); }
+    const auto = vscode.workspace.getConfiguration('styxHarness').get('autoUpdate', true);
+    if (allowUpdate && auto && (runtime.status === 'stale' || runtime.status === 'missing')) {
+        await updateRuntime(provider);
+    }
+    return runtime;
+}
+function updateRuntime(provider) {
+    if (runtime.updating) { return Promise.resolve(runtime); }
+    runtime = Object.assign({}, runtime, { updating: true, error: '' });
+    if (provider) { provider.push(); provider.append({ role: 'tool', tool: 'Styx update', summary: updateCommand('styx-harness') }); }
+    return new Promise((resolve) => {
+        execFile('sh', ['-lc', updateCommand('styx-harness')], { timeout: 600000, maxBuffer: 4194304 }, async (err, stdout, stderr) => {
+            if (err) {
+                runtime = Object.assign({}, runtime, { updating: false,
+                    error: String(stderr || err.message || 'update failed').slice(-600) });
+                if (provider) { provider.append({ role: 'agent', text: 'Styx update failed. The installed version is still ' +
+                    (runtime.installed || 'missing') + '; latest known is ' + (runtime.latest || 'unknown') + '. ' + runtime.error }); provider.push(); }
+                resolve(runtime); return;
+            }
+            await refreshRuntime(provider, false);
+            if (provider) { provider.append({ role: 'agent', text: 'Styx Harness is now ' + (runtime.installed || 'unknown') +
+                ' (latest known ' + (runtime.latest || 'unknown') + ').' }); }
+            resolve(runtime);
+        });
+    });
 }
 class HarnessViewProvider {
     constructor(context) { this.context = context; this.view = undefined; }
@@ -116,6 +197,7 @@ class HarnessViewProvider {
             state: state()
         });
         view.webview.onDidReceiveMessage((m) => this.onMessage(m));
+        refreshRuntime(this, true);
         view.onDidDispose(() => { this.view = undefined; });
     }
     push() { if (this.view) { this.view.webview.postMessage({ command: 'state', state: state() }); } }
@@ -124,7 +206,8 @@ class HarnessViewProvider {
         if (this.view) { this.view.webview.postMessage({ command: 'append', item }); }
     }
     onMessage(m) {
-        if (m.command === 'ready' || m.command === 'refresh') { this.push(); }
+        if (m.command === 'ready' || m.command === 'refresh') { refreshRuntime(this, true); }
+        else if (m.command === 'update-runtime') { updateRuntime(this); }
         else if (m.command === 'terminal') { openTerminal(); }
         else if (m.command === 'prompt') { this.runPrompt(String(m.text || '')); }
         else if (m.command === 'approve' || m.command === 'deny') {
@@ -135,7 +218,7 @@ class HarnessViewProvider {
                    () => this.push());
         } else if (m.command === 'rewind') { openTerminal('styx checkpoints list'); }
     }
-    runPrompt(text) {
+    async runPrompt(text) {
         const trimmed = text.trim();
         if (!trimmed) { return; }
         if (trimmed === '/plan') { planMode = true; this.push(); return; }
@@ -149,7 +232,9 @@ class HarnessViewProvider {
             openTerminal('styx ' + trimmed.slice(1));
             return;
         }
+        await refreshRuntime(this, true);
         const cli = cliPath();
+        if (runtime.status === 'stale') { this.append({ role: 'agent', text: 'Warning: Styx ' + runtime.installed + ' is older than latest ' + runtime.latest + '. Running the installed version because update did not complete.' }); }
         if (!cli) {
             this.append({ role: 'agent', text: 'The Styx harness CLI is not installed on this phone yet, so I cannot run that. ' +
                 'Install it, reopen this panel, and the same prompt runs for real. No fake reply from me.' });
@@ -158,7 +243,7 @@ class HarnessViewProvider {
         const folders = vscode.workspace.workspaceFolders || [];
         const cwd = folders.length ? folders[0].uri.fsPath : os.homedir();
         this.append({ role: 'tool', tool: 'styx run', summary: planMode ? 'plan mode' : 'exact approvals on' });
-        execFile(cli, ['run', '--task', trimmed, '--output-format', 'json'],
+        execFile(cli, ['run', '--task', 'Use installed skills from ~/.claude/skills and ~/.styx/skills. For coding work, read the styx and ponytail SKILL.md files first and follow them. Task: ' + trimmed, '--output-format', 'json'],
                  { cwd, timeout: 600000, maxBuffer: 4194304 }, (err, stdout, stderr) => {
             let text = '';
             try {
@@ -186,6 +271,7 @@ function openTerminal(command) {
         'echo "Styx harness CLI (styx) is not on PATH yet. Install it, then run: styx repl"'));
 }
 function activate(context) {
+    runtimeContext = context;
     const provider = new HarnessViewProvider(context);
     context.subscriptions.push(
         vscode.window.registerWebviewViewProvider(VIEW_TYPE, provider,
@@ -200,4 +286,4 @@ function activate(context) {
     );
 }
 function deactivate() {}
-module.exports = { activate, deactivate };
+module.exports = { activate, deactivate, _test: { compareVersions, runtimeStatus, updateCommand } };

@@ -67,6 +67,16 @@
           "title": "Styx Harness"
         }
       ]
+    },
+    "configuration": {
+      "title": "styxHarness",
+      "properties": {
+        "styxHarness.autoUpdate": {
+          "default": true,
+          "description": "Check npm on panel open and install the latest Styx runtime into ~/.local when stale or missing.",
+          "type": "boolean"
+        }
+      }
     }
   },
   "description": "Agent panel for the Styx coding harness: chat, tool cards, diff approvals, plan mode, learning.",
@@ -78,5 +88,5 @@
   "main": "./extension.js",
   "name": "darrencode-styx-harness",
   "publisher": "darrencode",
-  "version": "2.0.0"
+  "version": "2.1.0"
 }

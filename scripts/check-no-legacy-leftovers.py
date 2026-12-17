@@ -37,7 +37,7 @@ ALLOWLIST = {
     "android/app/src/test/kotlin/com/darrencode/setup/StartupDirGuardTest.kt",
     "android/app/src/test/kotlin/com/darrencode/setup/WriteLockSymlinkSerializationTest.kt",
     "android/app/src/main/assets/extensions/darrencode.darrencode-process-monitor-1.4.9/extension.js",
-    "android/app/src/main/assets/extensions/darrencode.darrencode-saf-bridge-1.12.9/extension.js",
+    "android/app/src/main/assets/extensions/darrencode.darrencode-saf-bridge-1.13.0/extension.js",
     "android/app/src/main/assets/extensions/darrencode.darrencode-serve-network-1.3.3/extension.js",
     "android/app/src/main/assets/extensions/darrencode.darrencode-welcome-1.10.1/extension.js",
     "android/app/src/main/kotlin/com/darrencode/setup/BundledExtensionPlanner.kt",

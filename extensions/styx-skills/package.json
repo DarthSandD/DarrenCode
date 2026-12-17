@@ -65,5 +65,5 @@
   "main": "./extension.js",
   "name": "darrencode-styx-skills",
   "publisher": "darrencode",
-  "version": "2.0.0"
+  "version": "2.1.0"
 }

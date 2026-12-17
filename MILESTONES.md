@@ -290,15 +290,15 @@ M6 (Release)   → Play Store release
      - ESLint, Prettier, Python, Tailwind CSS
    - [x] 10 custom DarrenCode extensions:
      - `darrencode.darrencode-welcome-1.10.1`, welcome tab with quick actions
-     - `darrencode.darrencode-saf-bridge-1.12.9`, SAF storage integration
+     - `darrencode.darrencode-saf-bridge-1.13.0`, SAF storage integration
      - `darrencode.darrencode-process-monitor-1.4.9`, phantom process monitoring
      - `darrencode.darrencode-serve-network-1.3.3`, serve a dev server on the LAN
      - `darrencode.darrencode-editor-menus-1.0.0`, Select All in the editor context menu, declared without code so Ctrl+A never waits on an extension host
      - `darrencode.darrencode-superhive-2.0.0`, StyxRoom and Drive sync in the editor side bar
-     - `darrencode.darrencode-styx-harness-2.0.0`, Styx Harness dashboard in the editor side bar
-     - `darrencode.darrencode-styx-router-2.0.0`, status, dashboard, and terminal for the Styx Router gateway this phone hosts
-     - `darrencode.darrencode-styx-skills-2.0.0`, lists the SKILL.md skills installed on this phone for your agents
-     - `darrencode.darrencode-styx-stack-1.0.0`, hub for the Styx parts in the editor side bar
+     - `darrencode.darrencode-styx-harness-2.1.0`, Styx Harness dashboard in the editor side bar
+     - `darrencode.darrencode-styx-router-2.1.0`, status, dashboard, and terminal for the Styx Router gateway this phone hosts
+     - `darrencode.darrencode-styx-skills-2.1.0`, lists the SKILL.md skills installed on this phone for your agents
+     - `darrencode.darrencode-styx-stack-1.1.0`, hub for the Styx parts in the editor side bar
    - [x] `extensions.json` manifest auto-generated on first run
 
 5. **First-run experience** (`SplashActivity.kt`, `FirstRunSetup.kt`)

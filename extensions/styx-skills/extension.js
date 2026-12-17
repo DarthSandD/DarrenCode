@@ -82,7 +82,7 @@ const VIEW_TYPE = 'styxSkills.library';
 function parseSkill(dir, name, scope) {
     const file = path.join(dir, name, 'SKILL.md');
     let text = '';
-    try { text = fs.readFileSync(file, 'utf8'); } catch (e) { return null; }
+    try { text = fs.readFileSync(file, 'utf8'); } catch (e) { return { name, scope, path: file, state: 'error', error: 'SKILL.md missing or unreadable', description: '', preview: '' }; }
     const fm = text.match(/^---\n([\s\S]*?)\n---/);
     const field = (key) => {
         if (!fm) { return ''; }
@@ -104,6 +104,7 @@ function parseSkill(dir, name, scope) {
 }
 function installedSkills() {
     const out = [];
+    const rootsSeen = [];
     const roots = [[path.join(os.homedir(), '.claude', 'skills'), 'personal'],
                    [path.join(os.homedir(), '.styx', 'skills'), 'styx']];
     for (const folder of vscode.workspace.workspaceFolders || []) {
@@ -111,20 +112,21 @@ function installedSkills() {
     }
     for (const [dir, scope] of roots) {
         let entries = [];
-        try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { continue; }
+        try { entries = fs.readdirSync(dir, { withFileTypes: true }); rootsSeen.push({ scope, path: dir, count: 0 }); } catch (e) { rootsSeen.push({ scope, path: dir, count: 0, error: 'not found' }); continue; }
         for (const entry of entries) {
             if (!entry.isDirectory()) { continue; }
             const skill = parseSkill(dir, entry.name, scope);
-            if (skill) { out.push(skill); }
+            if (skill) { out.push(skill); rootsSeen[rootsSeen.length - 1].count++; }
         }
     }
+    out.roots = rootsSeen;
     return out.sort((a, b) => a.name.localeCompare(b.name));
 }
 function state() {
     const skills = installedSkills();
     return {
         status: { label: skills.length + ' installed', tone: skills.length ? 'ok' : 'busy' },
-        skills, selectedSkill: null, learning: learningState()
+        skills, skillRoots: skills.roots || [], loadErrors: skills.filter((x) => x.state === 'error'), selectedSkill: null, learning: learningState()
     };
 }
 class SkillsViewProvider {
@@ -167,4 +169,4 @@ function activate(context) {
     );
 }
 function deactivate() {}
-module.exports = { activate, deactivate };
+module.exports = { activate, deactivate, _test: { parseSkill, installedSkills } };

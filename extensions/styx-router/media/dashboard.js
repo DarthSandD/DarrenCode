@@ -149,8 +149,21 @@
   }
 
   /* ---------- Styx Harness: Claude Code panel ---------- */
+  function runtimeHtml() {
+    var r = state.runtime || (state.router && state.router.runtime) || {};
+    if (!r.status) { return ''; }
+    var label = r.updating ? 'Updating Styx...' :
+      r.status === 'latest' ? 'Styx ' + (r.installed || '') + ' is latest' :
+      r.status === 'stale' ? 'Styx ' + (r.installed || 'unknown') + ' is stale. Latest is ' + (r.latest || 'unknown') + '.' :
+      r.status === 'missing' ? 'Styx runtime is not installed. Latest is ' + (r.latest || 'unknown') + '.' :
+      'Styx version: installed ' + (r.installed || 'unknown') + ', latest ' + (r.latest || 'unknown') + '.';
+    return notice('<b>' + esc(label) + '</b>' + (r.error ? ' ' + esc(r.error) : '') +
+      '<div class="btnrow"><button class="btn" data-act="update-runtime">Install / update latest</button>' +
+      '<button class="btn ghost" data-act="refresh">Recheck version</button></div>');
+  }
   function harnessChat() {
     var out = '';
+    out += runtimeHtml();
     if (!state.cliInstalled) {
       out += notice('<b>Styx harness CLI is not on PATH yet.</b> This panel is live, the agent behind it is not installed on this phone. Install the harness, then reopen this panel. Nothing here fakes a reply.');
     }
@@ -220,6 +233,8 @@
       '<div class="stat"><div class="v">' + counts.active + '</div><div class="k">active</div></div>' +
       '<div class="stat"><div class="v">' + counts.stale + '</div><div class="k">stale</div></div>' +
       '<div class="stat"><div class="v">' + counts.archived + '</div><div class="k">archived</div></div></div>';
+    (state.skillRoots || []).forEach(function (r) { out += notice('<b>' + esc(r.scope) + '</b> ' + esc(r.path) + ': ' + esc(r.count) + ' skill(s)' + (r.error ? ' (' + esc(r.error) + ')' : '')); });
+    (state.loadErrors || []).forEach(function (e) { out += notice('<b>Load error:</b> ' + esc(e.path) + ' - ' + esc(e.error || 'invalid skill')); });
     out += '<div class="search">' + ICONS.search + '<input id="q" type="search" placeholder="Search skills" value="' + esc(query) + '"></div>';
     if (!list.length) {
       out += '<div class="empty"><div class="big">' + (all.length ? 'No match' : 'No skills found yet') + '</div>' +
@@ -256,6 +271,7 @@
   function routerHtml() {
     var r = state.router || {};
     var out = '';
+    out += runtimeHtml();
     if (!r.running) {
       out += notice('<b>Router is not answering at ' + esc(r.url || '') + '.</b> It starts with the editor. If it stays down, this build may have no router bundle, or the server log names the failure.');
     }

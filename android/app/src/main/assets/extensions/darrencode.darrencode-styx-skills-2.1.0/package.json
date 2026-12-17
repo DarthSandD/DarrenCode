@@ -1,0 +1,69 @@
+{
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "darrencode.styxSkills.openLibrary",
+        "title": "Styx Skills: Open Skill Library"
+      },
+      {
+        "command": "darrencode.styxSkills.refresh",
+        "title": "Styx Skills: Recheck Installed Skills"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "darrencode.styxSkills.openLibrary"
+        },
+        {
+          "command": "darrencode.styxSkills.refresh"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "darrencode.styxSkills.openLibrary",
+          "group": "navigation",
+          "when": "view == styxSkills.library"
+        },
+        {
+          "command": "darrencode.styxSkills.refresh",
+          "group": "navigation",
+          "when": "view == styxSkills.library"
+        }
+      ]
+    },
+    "views": {
+      "styx-skills": [
+        {
+          "id": "styxSkills.library",
+          "name": "Styx Skills",
+          "type": "webview"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "icon": "media/styx-skills.svg",
+          "id": "styx-skills",
+          "title": "Styx Skills"
+        }
+      ]
+    }
+  },
+  "description": "Skill library dashboard: search, curator state, progressive disclosure.",
+  "displayName": "Styx Skills",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./extension.js",
+  "name": "darrencode-styx-skills",
+  "publisher": "darrencode",
+  "version": "2.1.0"
+}

@@ -12,6 +12,11 @@ class ShizukuSurvivalTest {
         assertTrue(c.any { it.contains("deviceidle whitelist +com.darrencode.debug") })
         assertTrue(c.all { !it.contains(";") && !it.contains("&&") })
     }
+    @Test fun statusLabelsAreHuman() {
+        assertTrue(ShizukuSurvival.statusLabel(ShizukuSurvival.Status.NOT_RUNNING).contains("not running"))
+        assertTrue(ShizukuSurvival.statusLabel(ShizukuSurvival.Status.NO_PERMISSION).contains("permission needed"))
+        assertEquals("ready", ShizukuSurvival.statusLabel(ShizukuSurvival.Status.READY))
+    }
     @Test fun adbFallbackPrefixesEveryCommand() {
         val lines = ShizukuSurvival.adbFallback("com.darrencode").lines()
         assertEquals(ShizukuSurvival.commands("com.darrencode").size, lines.size)
