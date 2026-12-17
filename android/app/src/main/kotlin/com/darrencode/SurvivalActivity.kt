@@ -1,7 +1,13 @@
 package com.darrencode
 
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import java.text.DateFormat
+import java.util.Date
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
@@ -31,6 +37,12 @@ class SurvivalActivity : AppCompatActivity() {
     private lateinit var shizukuText: TextView
     private lateinit var batteryText: TextView
     private lateinit var applyButton: Button
+    private lateinit var pairingText: TextView
+    private lateinit var lastReadyText: TextView
+    private val handler = Handler(Looper.getMainLooper())
+    private val poll = object : Runnable {
+        override fun run() { refresh(); handler.postDelayed(this, 2000) }
+    }
     private val permListener = Shizuku.OnRequestPermissionResultListener { _, _ -> refresh() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,6 +56,10 @@ class SurvivalActivity : AppCompatActivity() {
         shizukuText = findViewById(R.id.shizukuText)
         batteryText = findViewById(R.id.batteryText)
         applyButton = findViewById(R.id.applyButton)
+        pairingText = findViewById(R.id.pairingText)
+        lastReadyText = findViewById(R.id.lastReadyText)
+        findViewById<Button>(R.id.setupPairingButton).setOnClickListener { openDeveloperOptions() }
+        findViewById<Button>(R.id.openShizukuButton).setOnClickListener { openShizuku() }
         findViewById<TextView>(R.id.stepsText).text = listOf(
             getString(R.string.survival_oem_steps),
             ShizukuSurvival.adbFallback(packageName),
@@ -68,7 +84,27 @@ class SurvivalActivity : AppCompatActivity() {
         refresh()
     }
 
-    override fun onResume() { super.onResume(); refresh() }
+    override fun onResume() { super.onResume(); refresh(); handler.removeCallbacks(poll); handler.postDelayed(poll, 2000) }
+    override fun onPause() { handler.removeCallbacks(poll); super.onPause() }
+
+    private fun prefs() = getSharedPreferences("survival", MODE_PRIVATE)
+
+    private fun openDeveloperOptions() {
+        prefs().edit().putBoolean("setupStarted", true).apply()
+        for (action in ShizukuSurvival.developerOptionsActions()) {
+            try { startActivity(Intent(action)); refresh(); return }
+            catch (_: ActivityNotFoundException) { /* try fallback */ }
+            catch (_: Exception) { /* try fallback */ }
+        }
+        refresh()
+    }
+
+    private fun openShizuku() {
+        prefs().edit().putBoolean("setupStarted", true).apply()
+        val intent = packageManager.getLaunchIntentForPackage(ShizukuSurvival.SHIZUKU_PACKAGE)
+        if (intent != null) { try { startActivity(intent) } catch (_: Exception) {} }
+        refresh()
+    }
     override fun onDestroy() {
         try { Shizuku.removeRequestPermissionResultListener(permListener) } catch (_: Exception) {}
         super.onDestroy()
@@ -76,7 +112,16 @@ class SurvivalActivity : AppCompatActivity() {
 
     private fun refresh() {
         if (!::statusText.isInitialized) return
-        val ready = ShizukuSurvival.status() == ShizukuSurvival.Status.READY
+        val status = ShizukuSurvival.status()
+        val ready = status == ShizukuSurvival.Status.READY
+        if (ready) prefs().edit().putLong("lastReadyAt", System.currentTimeMillis()).apply()
+        val pairing = ShizukuSurvival.pairingState(
+            ShizukuSurvival.isInstalled(this), status, prefs().getBoolean("setupStarted", false))
+        pairingText.text = ShizukuSurvival.pairingLabel(pairing)
+        val last = prefs().getLong("lastReadyAt", 0L)
+        lastReadyText.text = if (last > 0) getString(R.string.survival_last_ready,
+            DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(last)))
+            else getString(R.string.survival_never_ready)
         statusText.text = getString(
             R.string.survival_status_format,
             getString(R.string.survival_subtitle),
@@ -84,7 +129,7 @@ class SurvivalActivity : AppCompatActivity() {
         )
         shizukuText.text = getString(
             R.string.survival_shizuku_format,
-            ShizukuSurvival.statusLabel(ShizukuSurvival.status()),
+            ShizukuSurvival.statusLabel(status),
         )
         batteryText.text = getString(
             R.string.survival_battery_format,

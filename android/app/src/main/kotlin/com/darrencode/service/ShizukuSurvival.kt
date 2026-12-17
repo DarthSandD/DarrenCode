@@ -20,6 +20,39 @@ object ShizukuSurvival {
 
     enum class Status { NOT_RUNNING, NO_PERMISSION, READY }
 
+    const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
+
+    /** What Darren sees at the top of Background survival. Pairing itself is
+     * between the Shizuku app and Android wireless debugging; DarrenCode can
+     * only observe the result: binder alive means Shizuku paired and started. */
+    enum class PairingState { SHIZUKU_NOT_INSTALLED, NOT_PAIRED, PAIRING_NEEDED, PAIRED_PERMISSION_NEEDED, PAIRED_READY }
+
+    fun pairingState(installed: Boolean, status: Status, setupStarted: Boolean): PairingState = when {
+        !installed -> PairingState.SHIZUKU_NOT_INSTALLED
+        status == Status.READY -> PairingState.PAIRED_READY
+        status == Status.NO_PERMISSION -> PairingState.PAIRED_PERMISSION_NEEDED
+        setupStarted -> PairingState.PAIRING_NEEDED
+        else -> PairingState.NOT_PAIRED
+    }
+
+    fun pairingLabel(state: PairingState): String = when (state) {
+        PairingState.SHIZUKU_NOT_INSTALLED -> "Not paired: Shizuku app is not installed"
+        PairingState.NOT_PAIRED -> "Not paired"
+        PairingState.PAIRING_NEEDED -> "Pairing needed: finish the steps below, this screen updates by itself"
+        PairingState.PAIRED_PERMISSION_NEEDED -> "Paired: Shizuku is running, permission needed"
+        PairingState.PAIRED_READY -> "Paired and ready"
+    }
+
+    /** Settings screens to try, in order, for the one-tap setup button. */
+    fun developerOptionsActions(): List<String> = listOf(
+        "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",
+        "android.settings.SETTINGS",
+    )
+
+    fun isInstalled(context: Context): Boolean = try {
+        context.packageManager.getPackageInfo(SHIZUKU_PACKAGE, 0); true
+    } catch (_: Exception) { false }
+
     fun status(): Status = try {
         when {
             !Shizuku.pingBinder() -> Status.NOT_RUNNING

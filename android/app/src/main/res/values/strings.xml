@@ -852,5 +852,11 @@
     <string translatable="false" name="survival_open_setup">Open setup</string>
     <string translatable="false" name="survival_later">Later</string>
     <string translatable="false" name="survival_oem_steps">OEM steps (general Android 16+): set DarrenCode battery to Unrestricted, allow autostart / background activity, remove from sleeping apps, lock it in Recents. Samsung: Never sleeping apps. Xiaomi: Autostart + No restrictions. Oppo/Vivo: Allow background activity + autostart. Pixel: Unrestricted battery. Developer Options alternative: enable Disable child process restrictions. ADB fallback (no Shizuku):</string>
+    <string translatable="false" name="survival_pairing_title">Shizuku pairing</string>
+    <string translatable="false" name="survival_setup_pairing">Set up Shizuku pairing</string>
+    <string translatable="false" name="survival_open_shizuku">Open Shizuku app</string>
+    <string translatable="false" name="survival_pairing_steps">1. Tap Set up Shizuku pairing. Developer Options opens.\n2. Turn on Wireless debugging, tap its name (not only the switch), then Pair device with pairing code. Keep the 6-digit code popup open.\n3. In the Shizuku app, under Start via Wireless debugging, tap Pairing first if you have not. Pull down the notification shade over the code popup, tap Enter pairing code on the Shizuku notification, type the 6 digits, send.\n4. Return to Shizuku and tap Start. Then come back here: this screen detects pairing by itself and shows Paired and ready.\nAndroid requires these taps: no app can turn on Developer Options or Wireless debugging, or read the pairing code, for you. If Developer Options does not open, enable it in Settings, About phone, tap Build number seven times.</string>
+    <string translatable="false" name="survival_last_ready">Last paired and ready: %1$s</string>
+    <string translatable="false" name="survival_never_ready">Not paired yet on this phone.</string>
     <string translatable="false" name="survival_honest_limit">Honest limit: without root/system app nothing is invisible to Android kill. This stack makes kills rare and recovery automatic.</string>
 </resources>

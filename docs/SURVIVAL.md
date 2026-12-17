@@ -19,3 +19,18 @@ Android kill. This is the layered stack, strongest first:
    Pixel Unrestricted. Lock DarrenCode in Recents.
 
 ![Survival architecture](diagrams/survival-architecture.svg)
+
+
+## Shizuku pairing setup
+
+Settings, search "Background survival". The top card shows pairing state in
+plain words and the last time Shizuku was paired and ready. Tap **Set up
+Shizuku pairing** to open Developer Options directly, turn on Wireless
+debugging, tap its name, then **Pair device with pairing code** and keep the
+6-digit popup open. In the Shizuku app tap **Pairing** under Start via
+Wireless debugging, pull down the notification shade over the popup, enter the
+code in the Shizuku notification, then tap **Start** in Shizuku. Return to
+DarrenCode: the screen polls the Shizuku binder every two seconds and flips to
+**Paired and ready** by itself. Pairing is between the Shizuku app and Android;
+DarrenCode cannot enable Developer Options or Wireless debugging, read the
+pairing code, or type it for you.

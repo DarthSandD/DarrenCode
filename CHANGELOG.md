@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Background survival now leads with Shizuku pairing status (Not paired / Pairing needed / Paired and ready, last paired time), a one-tap Set up Shizuku pairing button that opens Developer Options directly, an Open Shizuku app shortcut, guided wireless-debugging steps, and live auto-detection while the screen is open. Android still requires the user to enable Wireless debugging and type the 6-digit code into the Shizuku notification; no app can do those taps or read the code.
+
 - Survival stack: partial wake lock while serving, optional Shizuku boost (phantom-process monitor off, battery whitelist, background appops) with status screen, OEM guidance and ADB fallback. Works without Shizuku; no root.
 - User settings, keybindings and snippets are mirrored to real files under `~/.darrencode/User/`, so backup carries them, a restore reapplies them, and the terminal can read them. The editor's own store stays the source of truth while it holds settings; the files seed it when it is empty or after a restore.
 
