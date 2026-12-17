@@ -63,7 +63,7 @@ fun MainActivity.showAboutDialog() {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.about_title))
             .setMessage(getString(R.string.about_body, version, disclaimer))
-            .setPositiveButton("Background survival") { _, _ -> startActivity(Intent(this, SurvivalActivity::class.java)) }
+            .setPositiveButton(getString(R.string.survival_title)) { _, _ -> startActivity(Intent(this, SurvivalActivity::class.java)) }
             .setNeutralButton(getString(R.string.about_licenses)) { _, _ -> showLicensesDialog() }
             .setNegativeButton(getString(R.string.about_privacy_policy)) { _, _ ->
                 openInBrowser("https://github.com/DarthSandD/DarrenCode")
@@ -445,9 +445,9 @@ internal fun MainActivity.maybeShowSurvivalSetupPrompt() {
     prefs.edit { putBoolean("prompt_seen", true) }
     showWithReachableButtons(
         AlertDialog.Builder(this)
-            .setTitle("Background survival")
-            .setMessage("DarrenCode agents can be killed in the background. Set up Shizuku, wake lock, and unrestricted battery so long agent runs survive.")
-            .setPositiveButton("Open setup") { _, _ -> startActivity(Intent(this, SurvivalActivity::class.java)) }
-            .setNegativeButton("Later", null)
+            .setTitle(getString(R.string.survival_title))
+            .setMessage(getString(R.string.survival_prompt_message))
+            .setPositiveButton(getString(R.string.survival_open_setup)) { _, _ -> startActivity(Intent(this, SurvivalActivity::class.java)) }
+            .setNegativeButton(getString(R.string.survival_later), null)
     )
 }

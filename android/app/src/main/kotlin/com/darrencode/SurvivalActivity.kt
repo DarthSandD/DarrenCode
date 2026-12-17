@@ -23,13 +23,13 @@ class SurvivalActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 48, 48, 48) }
-        col.addView(TextView(this).apply { text = "Background survival"; textSize = 22f })
-        col.addView(TextView(this).apply { text = "Keep DarrenCode agents alive in the background with Shizuku."; textSize = 14f })
+        col.addView(TextView(this).apply { text = getString(R.string.survival_title); textSize = 22f })
+        col.addView(TextView(this).apply { text = getString(R.string.survival_subtitle); textSize = 14f })
         status = TextView(this).apply { textSize = 15f }
         col.addView(status)
         col.addView(Button(this).apply { text = getString(R.string.survival_request_shizuku); setOnClickListener { ShizukuSurvival.requestPermission() } })
         applyButton = Button(this).apply {
-            text = "Apply background boost"
+            text = getString(R.string.survival_apply_shizuku)
             setOnClickListener { thread { val codes = ShizukuSurvival.apply(this@SurvivalActivity); runOnUiThread { status.text = applyResult(codes) + System.lineSeparator() + statusText(); refresh() } } }
         }
         col.addView(applyButton)
@@ -56,7 +56,7 @@ class SurvivalActivity : AppCompatActivity() {
         if (::applyButton.isInitialized) {
             val ready = ShizukuSurvival.status() == ShizukuSurvival.Status.READY
             applyButton.isEnabled = ready
-            applyButton.text = if (ready) "Apply background boost" else "Apply background boost (Shizuku not ready)"
+            applyButton.text = getString(if (ready) R.string.survival_apply_shizuku else R.string.survival_apply_not_ready)
         }
     }
 }
