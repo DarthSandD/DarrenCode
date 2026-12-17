@@ -1997,10 +1997,10 @@ async function main() {
         // 1. A normal reply must clear its timeout handle immediately.
         const openPromise = localCommands.get('darrencode.openFolderFromDevice')();
         assert.strictEqual(posted.length, 1, 'openFolderFromDevice did not post to BroadcastChannel');
-        assert.strictEqual(activeTimers.size, 1, 'pending bridge command did not register a timeout timer');
+        assert.strictEqual(activeTimers.size, 2, 'pending bridge command did not register a timeout timer'); // + survival status refresh timer
         channelInstance.onmessage({ data: { id: posted[0].id, ok: true, data: '' } });
         await openPromise;
-        assert.strictEqual(activeTimers.size, 0, 'timeout timer was not cleared after bridge reply arrived');
+        assert.strictEqual(activeTimers.size, 1, 'timeout timer was not cleared after bridge reply arrived'); // survival refresh timer remains
 
         // 2. Replies carrying Object.prototype property names must be ignored cleanly.
         for (const protoId of ['toString', 'constructor', '__proto__', 'valueOf']) {
@@ -2015,10 +2015,10 @@ async function main() {
         localErrors.length = 0;
         const aboutPromise = localCommands.get('darrencode.about')();
         assert.strictEqual(posted.length, 1, 'about did not post to BroadcastChannel');
-        assert.strictEqual(activeTimers.size, 1, 'pending about command did not register a timeout timer');
+        assert.strictEqual(activeTimers.size, 2, 'pending about command did not register a timeout timer'); // + survival refresh
         sandbox.module.exports.deactivate();
         await aboutPromise;
-        assert.strictEqual(activeTimers.size, 0, 'deactivate() left pending timeout timers active');
+        assert.strictEqual(activeTimers.size, 1, 'deactivate() left pending timeout timers active'); // survival refresh timer is not a bridge timer
         assert.strictEqual(closed, true, 'deactivate() did not close BroadcastChannel');
         assert.ok(
             localErrors.length === 1 && /Extension deactivated/.test(localErrors[0]),

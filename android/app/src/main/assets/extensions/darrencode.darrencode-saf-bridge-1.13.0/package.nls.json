@@ -16,5 +16,8 @@
   "command.about": "DarrenCode: About",
   "command.copyBugReport": "DarrenCode: Copy Bug Report",
   "command.runFile": "DarrenCode: Run File",
-  "viewsWelcome.explorer.deviceFolder": "To work on a folder in your device's storage, such as one in Documents or Download, open it from the device so that the files other apps saved in it show as well.\n[Open Folder from Device](command:darrencode.openFolderFromDevice)"
+  "viewsWelcome.explorer.deviceFolder": "To work on a folder in your device's storage, such as one in Documents or Download, open it from the device so that the files other apps saved in it show as well.\n[Open Folder from Device](command:darrencode.openFolderFromDevice)",
+  "command.backgroundSurvival": "DarrenCode: Background Survival",
+  "configuration.title": "DarrenCode",
+  "configuration.backgroundSurvival.status": "Background survival with Shizuku. Current Shizuku status is shown in this field and refreshed when DarrenCode starts or regains focus. [Open Background survival setup](command:darrencode.backgroundSurvival)"
 }

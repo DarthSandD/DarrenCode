@@ -16,5 +16,8 @@
   "command.about": "DarrenCode: À propos",
   "command.copyBugReport": "DarrenCode: Copier le rapport de bogue",
   "command.runFile": "DarrenCode: Exécuter le fichier",
-  "viewsWelcome.explorer.deviceFolder": "Pour travailler sur un dossier du stockage de l'appareil, par exemple un dossier dans Documents ou Download, ouvrez-le depuis l'appareil afin que les fichiers que d'autres applications y ont enregistrés s'affichent aussi.\n[Ouvrir un dossier de l'appareil](command:darrencode.openFolderFromDevice)"
+  "viewsWelcome.explorer.deviceFolder": "Pour travailler sur un dossier du stockage de l'appareil, par exemple un dossier dans Documents ou Download, ouvrez-le depuis l'appareil afin que les fichiers que d'autres applications y ont enregistrés s'affichent aussi.\n[Ouvrir un dossier de l'appareil](command:darrencode.openFolderFromDevice)",
+  "command.backgroundSurvival": "DarrenCode: Background Survival",
+  "configuration.title": "DarrenCode",
+  "configuration.backgroundSurvival.status": "Background survival with Shizuku. Current Shizuku status is shown in this field and refreshed when DarrenCode starts or regains focus. [Open Background survival setup](command:darrencode.backgroundSurvival)"
 }

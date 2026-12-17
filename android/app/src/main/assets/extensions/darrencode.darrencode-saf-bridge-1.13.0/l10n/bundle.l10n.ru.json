@@ -90,5 +90,6 @@
   "{0}d ago": "{0} дн. назад",
   "{0}h ago": "{0} ч назад",
   "{0}m ago": "{0} мин назад",
-  "Failed to open Backup: {0}": "Failed to open Backup: {0}"
+  "Failed to open Backup: {0}": "Failed to open Backup: {0}",
+  "Failed to open Background survival: {0}": "Failed to open Background survival: {0}"
 }

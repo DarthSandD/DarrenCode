@@ -90,5 +90,6 @@
   "{0}d ago": "{0} gün önce",
   "{0}h ago": "{0} sa önce",
   "{0}m ago": "{0} dk önce",
-  "Failed to open Backup: {0}": "Failed to open Backup: {0}"
+  "Failed to open Backup: {0}": "Failed to open Backup: {0}",
+  "Failed to open Background survival: {0}": "Failed to open Background survival: {0}"
 }

@@ -16,5 +16,8 @@
   "command.about": "DarrenCode: 關於",
   "command.copyBugReport": "DarrenCode: 複製錯誤報告",
   "command.runFile": "DarrenCode: 執行檔案",
-  "viewsWelcome.explorer.deviceFolder": "若要處理裝置儲存空間中的資料夾（例如 Documents 或 Download 中的資料夾），請從裝置開啟，其他應用程式儲存在其中的檔案才會顯示。\n[開啟裝置上的資料夾](command:darrencode.openFolderFromDevice)"
+  "viewsWelcome.explorer.deviceFolder": "若要處理裝置儲存空間中的資料夾（例如 Documents 或 Download 中的資料夾），請從裝置開啟，其他應用程式儲存在其中的檔案才會顯示。\n[開啟裝置上的資料夾](command:darrencode.openFolderFromDevice)",
+  "command.backgroundSurvival": "DarrenCode: Background Survival",
+  "configuration.title": "DarrenCode",
+  "configuration.backgroundSurvival.status": "Background survival with Shizuku. Current Shizuku status is shown in this field and refreshed when DarrenCode starts or regains focus. [Open Background survival setup](command:darrencode.backgroundSurvival)"
 }

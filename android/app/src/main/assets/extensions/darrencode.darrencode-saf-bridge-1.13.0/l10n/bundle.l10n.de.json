@@ -90,5 +90,6 @@
   "{0}d ago": "vor {0} T.",
   "{0}h ago": "vor {0} Std.",
   "{0}m ago": "vor {0} Min.",
-  "Failed to open Backup: {0}": "Failed to open Backup: {0}"
+  "Failed to open Backup: {0}": "Failed to open Backup: {0}",
+  "Failed to open Background survival: {0}": "Failed to open Background survival: {0}"
 }

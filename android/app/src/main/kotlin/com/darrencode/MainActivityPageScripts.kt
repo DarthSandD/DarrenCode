@@ -3611,6 +3611,12 @@ internal fun MainActivity.injectBridgeRelay() {
                     } else if (d.cmd === 'openBackupSettings') {
                         AndroidBridge.openBackupSettings(token);
                         ch.postMessage({id: d.id, ok: true});
+                    } else if (d.cmd === 'openSurvivalSettings') {
+                        AndroidBridge.openSurvivalSettings(token);
+                        ch.postMessage({id: d.id, ok: true});
+                    } else if (d.cmd === 'getSurvivalStatus') {
+                        result = AndroidBridge.getSurvivalStatus(token);
+                        ch.postMessage({id: d.id, ok: true, data: result});
                     } else if (d.cmd === 'generateSshKey') {
                         result = AndroidBridge.generateSshKey(token, d.comment || '');
                         ch.postMessage({id: d.id, ok: true, data: result});

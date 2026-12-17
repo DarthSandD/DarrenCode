@@ -21,6 +21,7 @@
  * - darrencode.clearCaches          : Deletes cached data, reports bytes freed
  * - darrencode.manageToolchains     : Opens the Android Toolchains screen
  * - darrencode.backupSettings       : Opens the Android Backup screen
+ * - darrencode.backgroundSurvival   : Opens Background survival (Shizuku) settings
  * - darrencode.toggleExtraKeyRow    : Hides or shows the key row above the keyboard
  * - darrencode.uiScale              : Sets the size of the whole interface
  * - darrencode.about                : Opens the Android About dialog
@@ -592,6 +593,40 @@ function activate(context) {
         }
     );
 
+    // -- Background survival --
+
+    // Lives in Settings: the configuration row above shows the current
+    // Shizuku status and links here; the command also stands alone in the
+    // palette. Status refreshes on activation and when the window regains
+    // focus, which is the return path from the native setup screen.
+    async function refreshSurvivalStatus() {
+        try {
+            const status = await sendBridgeCommand('getSurvivalStatus');
+            if (typeof status === 'string' && status) {
+                await vscode.workspace.getConfiguration('darrencode.backgroundSurvival')
+                    .update('status', status, vscode.ConfigurationTarget.Global);
+            }
+        } catch (_) { /* Settings row keeps its last status. */ }
+    }
+    const survivalCmd = vscode.commands.registerCommand(
+        'darrencode.backgroundSurvival',
+        async () => {
+            try {
+                await sendBridgeCommand('openSurvivalSettings');
+            } catch (/** @type {*} */ err) {
+                vscode.window.showErrorMessage(
+                    vscode.l10n.t('Failed to open Background survival: {0}', err.message)
+                );
+            }
+        }
+    );
+    setTimeout(refreshSurvivalStatus, 5000);
+    if (typeof vscode.window.onDidChangeWindowState === 'function') {
+        context.subscriptions.push(
+            vscode.window.onDidChangeWindowState((e) => { if (e.focused) refreshSurvivalStatus(); })
+        );
+    }
+
     // -- Extra Key Row --
 
     // A hardware keyboard carries every key the row offers, and the row takes its
@@ -1050,6 +1085,7 @@ function activate(context) {
         clearCachesCmd,
         toolchainsCmd,
         backupCmd,
+        survivalCmd,
         toggleKeyRowCmd,
         uiScaleCmd,
         aboutCmd,

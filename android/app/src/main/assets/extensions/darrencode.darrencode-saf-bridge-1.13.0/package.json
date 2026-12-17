@@ -2,7 +2,7 @@
   "name": "darrencode-saf-bridge",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "1.12.9",
+  "version": "1.13.0",
   "publisher": "darrencode",
   "engines": {
     "vscode": "^1.96.0"
@@ -77,6 +77,10 @@
         "command": "darrencode.runFile",
         "title": "%command.runFile%",
         "icon": "$(play)"
+      },
+      {
+        "command": "darrencode.backgroundSurvival",
+        "title": "%command.backgroundSurvival%"
       }
     ],
     "menus": {
@@ -117,6 +121,17 @@
         "view": "explorer",
         "contents": "%viewsWelcome.explorer.deviceFolder%"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "%configuration.title%",
+      "properties": {
+        "darrencode.backgroundSurvival.status": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "markdownDescription": "%configuration.backgroundSurvival.status%"
+        }
+      }
+    }
   }
 }

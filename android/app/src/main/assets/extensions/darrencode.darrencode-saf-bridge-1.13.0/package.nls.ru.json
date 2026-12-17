@@ -16,5 +16,8 @@
   "command.about": "DarrenCode: О приложении",
   "command.copyBugReport": "DarrenCode: Скопировать отчёт об ошибке",
   "command.runFile": "DarrenCode: Запустить файл",
-  "viewsWelcome.explorer.deviceFolder": "Чтобы работать с папкой в памяти устройства, например с папкой внутри Documents или Download, откройте её с устройства, чтобы были видны и файлы, которые сохранили в ней другие приложения.\n[Открыть папку с устройства](command:darrencode.openFolderFromDevice)"
+  "viewsWelcome.explorer.deviceFolder": "Чтобы работать с папкой в памяти устройства, например с папкой внутри Documents или Download, откройте её с устройства, чтобы были видны и файлы, которые сохранили в ней другие приложения.\n[Открыть папку с устройства](command:darrencode.openFolderFromDevice)",
+  "command.backgroundSurvival": "DarrenCode: Background Survival",
+  "configuration.title": "DarrenCode",
+  "configuration.backgroundSurvival.status": "Background survival with Shizuku. Current Shizuku status is shown in this field and refreshed when DarrenCode starts or regains focus. [Open Background survival setup](command:darrencode.backgroundSurvival)"
 }

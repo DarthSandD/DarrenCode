@@ -90,5 +90,6 @@
   "{0}d ago": "před {0} d",
   "{0}h ago": "před {0} h",
   "{0}m ago": "před {0} min",
-  "Failed to open Backup: {0}": "Failed to open Backup: {0}"
+  "Failed to open Backup: {0}": "Failed to open Backup: {0}",
+  "Failed to open Background survival: {0}": "Failed to open Background survival: {0}"
 }

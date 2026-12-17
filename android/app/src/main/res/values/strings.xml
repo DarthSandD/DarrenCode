@@ -834,6 +834,17 @@
     <string name="shortcut_backup_long">Backup and restore</string>
     <string translatable="false" name="survival_request_shizuku">Request Shizuku permission</string>
     <string translatable="false" name="survival_apply_shizuku">Apply background boost</string>
+    <string translatable="false" name="survival_held">held</string>
+    <string translatable="false" name="survival_not_held">not held</string>
+    <string translatable="false" name="survival_yes">yes</string>
+    <string translatable="false" name="survival_no">no</string>
+    <string translatable="false" name="survival_status_format">%1$s\nWake lock: %2$s\nAfter reboot, open this screen and apply again.</string>
+    <string translatable="false" name="survival_shizuku_format">Shizuku: %1$s</string>
+    <string translatable="false" name="survival_battery_format">Battery unrestricted: %1$s</string>
+    <string translatable="false" name="survival_status_title">Status</string>
+    <string translatable="false" name="survival_shizuku_title">Shizuku</string>
+    <string translatable="false" name="survival_battery_title">Battery</string>
+    <string translatable="false" name="survival_steps_title">Phone steps</string>
     <string translatable="false" name="survival_title">Background survival</string>
     <string translatable="false" name="survival_subtitle">Keep DarrenCode agents alive in the background with Shizuku.</string>
     <string translatable="false" name="survival_apply_not_ready">Apply background boost (Shizuku not ready)</string>

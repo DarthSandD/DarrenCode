@@ -1318,6 +1318,27 @@ class AndroidBridge(
         context.startActivity(intent)
     }
 
+    // -- Background Survival Settings --
+
+    /** Opens the Background survival settings screen (Shizuku setup). */
+    @JavascriptInterface
+    fun openSurvivalSettings(authToken: String) {
+        if (!security.validateToken(authToken)) return
+        Logger.i(tag, "Opening background survival settings")
+        val intent = Intent(context, com.darrencode.SurvivalActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+    }
+
+    /** Current Shizuku status label for the Settings row summary. */
+    @JavascriptInterface
+    fun getSurvivalStatus(authToken: String): String {
+        if (!security.validateToken(authToken)) return ""
+        return com.darrencode.service.ShizukuSurvival.statusLabel(
+            com.darrencode.service.ShizukuSurvival.status()
+        )
+    }
+
     // -- Toolchain Management --
 
     /**

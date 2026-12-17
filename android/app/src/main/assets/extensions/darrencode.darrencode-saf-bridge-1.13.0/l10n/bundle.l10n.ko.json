@@ -90,5 +90,6 @@
   "{0}d ago": "{0}일 전",
   "{0}h ago": "{0}시간 전",
   "{0}m ago": "{0}분 전",
-  "Failed to open Backup: {0}": "Failed to open Backup: {0}"
+  "Failed to open Backup: {0}": "Failed to open Backup: {0}",
+  "Failed to open Background survival: {0}": "Failed to open Background survival: {0}"
 }

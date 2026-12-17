@@ -90,5 +90,6 @@
   "{0}d ago": "{0}g fa",
   "{0}h ago": "{0}h fa",
   "{0}m ago": "{0}m fa",
-  "Failed to open Backup: {0}": "Failed to open Backup: {0}"
+  "Failed to open Backup: {0}": "Failed to open Backup: {0}",
+  "Failed to open Background survival: {0}": "Failed to open Background survival: {0}"
 }

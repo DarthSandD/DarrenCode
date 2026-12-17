@@ -16,5 +16,8 @@
   "command.about": "DarrenCode: Hakkında",
   "command.copyBugReport": "DarrenCode: Hata raporunu kopyala",
   "command.runFile": "DarrenCode: Dosyayı çalıştır",
-  "viewsWelcome.explorer.deviceFolder": "Documents veya Download içindeki bir klasör gibi cihaz depolamasındaki bir klasörde çalışmak için, diğer uygulamaların oraya kaydettiği dosyaların da görünmesi amacıyla klasörü cihazdan açın.\n[Cihazdan klasör aç](command:darrencode.openFolderFromDevice)"
+  "viewsWelcome.explorer.deviceFolder": "Documents veya Download içindeki bir klasör gibi cihaz depolamasındaki bir klasörde çalışmak için, diğer uygulamaların oraya kaydettiği dosyaların da görünmesi amacıyla klasörü cihazdan açın.\n[Cihazdan klasör aç](command:darrencode.openFolderFromDevice)",
+  "command.backgroundSurvival": "DarrenCode: Background Survival",
+  "configuration.title": "DarrenCode",
+  "configuration.backgroundSurvival.status": "Background survival with Shizuku. Current Shizuku status is shown in this field and refreshed when DarrenCode starts or regains focus. [Open Background survival setup](command:darrencode.backgroundSurvival)"
 }
