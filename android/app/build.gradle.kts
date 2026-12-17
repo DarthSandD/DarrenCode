@@ -551,10 +551,10 @@ dependencies {
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
     // Built-in wireless ADB pairing client (Apache-2.0 option) + TLS + cert generation
-    implementation("com.github.MuntashirAkon:libadb-android:3.1.1") {
+    implementation(libs.libadb.android) {
         exclude(group = "org.bouncycastle", module = "bcprov-jdk15to18")
     }
-    implementation("org.conscrypt:conscrypt-android:2.5.3")
+    implementation(libs.conscrypt.android)
 
     // Unit Testing (JUnit 5, JVM only)
     testImplementation(libs.junit.jupiter)
