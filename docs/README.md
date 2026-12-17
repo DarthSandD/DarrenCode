@@ -19,7 +19,6 @@ Each of these carries `**Version**: 1.0-draft` and a `**Date**` line in its own 
 | 09 | [Development Guide](./09-DEVELOPMENT_GUIDE.md) | A pointer at where each build and contribution topic lives; the instructions are in `CONTRIBUTING.md` | Developers |
 | 10 | [Release Plan](./10-RELEASE_PLAN.md) | CI/CD, versioning, Play Store, rollout | DevOps, Project leads |
 | 11 | [Glossary](./11-GLOSSARY.md) | Terms, acronyms, technology definitions | Everyone |
-| 12 | [Implementation Plan](./12-IMPLEMENTATION_PLAN.md) | Week-by-week task breakdown, dependencies, checkpoints | Project leads, Developers |
 
 ### Unnumbered References
 
@@ -70,9 +69,7 @@ then names two things the reader must not carry away wrong, the source the serve
 which toolchains ship.
 
 Two things are deliberately kept as dated records under a banner, because a schedule and a pipeline
-sketch have no present-tense reading. 12 is the week-by-week plan as it stood when it was written;
-its banner names the build path it describes and points at `scripts/build-vscode-oss.sh` and
-`patches/` for what happens now. §2 of 10 is the CI/CD sketch; the note at its head points at
+sketch have no present-tense reading. Section 2 of 10 is the CI/CD sketch; the note at its head points at
 `CONTRIBUTING.md`, which carries the table of steps each workflow runs, and at
 `scripts/check-build-steps.py`, which `lint.yml` and `release.yml` run to fail a build whose
 scripts that table has lost. The rest of 10 is maintained, §5 in particular being checked

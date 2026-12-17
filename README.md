@@ -20,6 +20,7 @@
   <a href="#getting-started">Getting started</a> •
   <a href="#building-from-source">Build</a> •
   <a href="#documentation">Docs</a> •
+  <a href="#support">Support</a> •
   <a href="#license">License</a>
 </p>
 
@@ -179,6 +180,10 @@ Quick links:
 | [Glossary](docs/11-GLOSSARY.md)              | Terms and definitions                                      |
 | [Implementation Plan](docs/12-IMPLEMENTATION_PLAN.md) | Week-by-week task breakdown with dependencies       |
 | [Third-Party Attribution](NOTICE.md)          | Licenses for all bundled software                          |
+
+## Support
+
+DarrenCode is maintained by Darren Labs. Use [GitHub Issues](https://github.com/DarthSandD/DarrenCode/issues) for bugs and feature requests. For Darren Labs projects and contact routes, see [darrenlabs.pages.dev](https://darrenlabs.pages.dev/).
 
 ## Security
 
