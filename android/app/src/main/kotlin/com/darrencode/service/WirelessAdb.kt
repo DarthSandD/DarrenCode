@@ -4,21 +4,6 @@ import android.content.Context
 import android.os.Build
 import com.darrencode.util.Logger
 import io.github.muntashirakon.adb.AbsAdbConnectionManager
-import sun.security.x509.AlgorithmId
-import sun.security.x509.CertificateAlgorithmId
-import sun.security.x509.CertificateExtensions
-import sun.security.x509.CertificateIssuerName
-import sun.security.x509.CertificateSerialNumber
-import sun.security.x509.CertificateSubjectName
-import sun.security.x509.CertificateValidity
-import sun.security.x509.CertificateVersion
-import sun.security.x509.CertificateX509Key
-import sun.security.x509.KeyIdentifier
-import sun.security.x509.PrivateKeyUsageExtension
-import sun.security.x509.SubjectKeyIdentifierExtension
-import sun.security.x509.X500Name
-import sun.security.x509.X509CertImpl
-import sun.security.x509.X509CertInfo
 import java.io.File
 import java.security.KeyFactory
 import java.security.KeyPairGenerator
@@ -28,7 +13,13 @@ import java.security.cert.Certificate
 import java.security.cert.CertificateFactory
 import java.security.spec.PKCS8EncodedKeySpec
 import java.util.Date
-import java.util.Random
+import org.bouncycastle.asn1.x500.X500Name
+import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter
+import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder
+import org.bouncycastle.jce.provider.BouncyCastleProvider
+import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
+import java.math.BigInteger
+import java.security.Security
 
 /**
  * Built-in wireless ADB client (libadb-android, Apache-2.0 option): DarrenCode
@@ -92,24 +83,19 @@ object WirelessAdb {
     }
 
     private fun selfSigned(publicKey: java.security.PublicKey, privateKey: PrivateKey): Certificate {
-        val algorithm = "SHA512withRSA"
+        if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {
+            Security.addProvider(BouncyCastleProvider())
+        }
         val name = X500Name("CN=DarrenCode")
-        val extensions = CertificateExtensions()
-        extensions.set("SubjectKeyIdentifier",
-            SubjectKeyIdentifierExtension(KeyIdentifier(publicKey).identifier))
         val notBefore = Date()
         val notAfter = Date(System.currentTimeMillis() + 10L * 365 * 24 * 3600 * 1000)
-        extensions.set("PrivateKeyUsage", PrivateKeyUsageExtension(notBefore, notAfter))
-        val info = X509CertInfo()
-        info.set("version", CertificateVersion(2))
-        info.set("serialNumber", CertificateSerialNumber(Random().nextInt() and Int.MAX_VALUE))
-        info.set("algorithmID", CertificateAlgorithmId(AlgorithmId.get(algorithm)))
-        info.set("subject", CertificateSubjectName(name))
-        info.set("key", CertificateX509Key(publicKey))
-        info.set("validity", CertificateValidity(notBefore, notAfter))
-        info.set("issuer", CertificateIssuerName(name))
-        info.set("extensions", extensions)
-        return X509CertImpl(info).apply { sign(privateKey, algorithm) }
+        val builder = JcaX509v3CertificateBuilder(
+            name, BigInteger.valueOf(System.currentTimeMillis()), notBefore, notAfter, name, publicKey)
+        val signer = JcaContentSignerBuilder("SHA512withRSA")
+            .setProvider(BouncyCastleProvider.PROVIDER_NAME).build(privateKey)
+        return JcaX509CertificateConverter()
+            .setProvider(BouncyCastleProvider.PROVIDER_NAME)
+            .getCertificate(builder.build(signer))
     }
 
     fun isConnected(): Boolean = try { manager?.isConnected == true } catch (_: Exception) { false }
