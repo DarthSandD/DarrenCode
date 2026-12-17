@@ -550,6 +550,11 @@ dependencies {
     // Optional Shizuku survival boost (user-started, user-granted; app works without it)
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
+    // Built-in wireless ADB pairing client (Apache-2.0 option) + TLS + cert generation
+    implementation(libs.libadb.android) {
+        exclude(group = "org.bouncycastle", module = "bcprov-jdk15to18")
+    }
+    implementation(libs.conscrypt.android)
 
     // Unit Testing (JUnit 5, JVM only)
     testImplementation(libs.junit.jupiter)

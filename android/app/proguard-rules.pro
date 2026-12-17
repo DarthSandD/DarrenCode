@@ -51,3 +51,11 @@
 # that manifest components, @JavascriptInterface methods, DarrenCodeApp and app
 # Throwable subclasses survived R8 unrenamed and unstripped.
 -printseeds build/outputs/mapping/release/seeds.txt
+
+# Wireless ADB pairing (libadb-android + Conscrypt + BouncyCastle)
+-dontwarn com.android.org.conscrypt.**
+-dontwarn org.apache.harmony.**
+-dontwarn org.conscrypt.**
+-dontwarn org.bouncycastle.**
+-keep class io.github.muntashirakon.adb.** { *; }
+-keep class org.conscrypt.** { *; }
