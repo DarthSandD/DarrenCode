@@ -31,6 +31,28 @@ class ShizukuSurvivalTest {
         assertTrue(ShizukuSurvival.pairingLabel(ShizukuSurvival.PairingState.PAIRED_READY).contains("Paired"))
         assertTrue(ShizukuSurvival.pairingLabel(ShizukuSurvival.PairingState.NOT_PAIRED).contains("Not paired"))
     }
+    @Test fun detectionClassifyEveryState() {
+        // binder dead is not running, never Ready
+        assertEquals(ShizukuSurvival.Status.NOT_RUNNING, ShizukuSurvival.classify(true, false, false, null))
+        assertEquals(ShizukuSurvival.Status.NOT_RUNNING, ShizukuSurvival.classify(true, false, true, null))
+        // binder alive without permission is not "not running"
+        assertEquals(ShizukuSurvival.Status.NO_PERMISSION, ShizukuSurvival.classify(true, true, false, null))
+        assertEquals(ShizukuSurvival.Status.READY, ShizukuSurvival.classify(true, true, true, null))
+        // exact error surfaces instead of a false not-running
+        assertEquals(ShizukuSurvival.Status.DETECTION_FAILED, ShizukuSurvival.classify(true, false, false, "IllegalStateException: binder died"))
+        assertEquals(ShizukuSurvival.Status.DETECTION_FAILED, ShizukuSurvival.classify(false, false, false, "x"))
+    }
+    @Test fun staleStateRecoverySequence() {
+        // ready -> binder dies -> not running -> paired again -> permission -> ready
+        val seq = listOf(
+            ShizukuSurvival.classify(true, true, true, null),
+            ShizukuSurvival.classify(true, false, true, null),
+            ShizukuSurvival.classify(true, true, false, null),
+            ShizukuSurvival.classify(true, true, true, null),
+        )
+        assertEquals(listOf(ShizukuSurvival.Status.READY, ShizukuSurvival.Status.NOT_RUNNING,
+            ShizukuSurvival.Status.NO_PERMISSION, ShizukuSurvival.Status.READY), seq)
+    }
     @Test fun developerOptionsIntentFallbackOrder() {
         assertEquals(listOf("android.settings.APPLICATION_DEVELOPMENT_SETTINGS", "android.settings.SETTINGS"),
             ShizukuSurvival.developerOptionsActions())

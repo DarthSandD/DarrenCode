@@ -18,7 +18,7 @@ object ShizukuSurvival {
     private const val TAG = "ShizukuSurvival"
     const val REQUEST_CODE = 4101
 
-    enum class Status { NOT_RUNNING, NO_PERMISSION, READY }
+    enum class Status { NOT_RUNNING, NO_PERMISSION, READY, DETECTION_FAILED }
 
     const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
 
@@ -31,6 +31,7 @@ object ShizukuSurvival {
         !installed -> PairingState.SHIZUKU_NOT_INSTALLED
         status == Status.READY -> PairingState.PAIRED_READY
         status == Status.NO_PERMISSION -> PairingState.PAIRED_PERMISSION_NEEDED
+        status == Status.DETECTION_FAILED -> PairingState.PAIRING_NEEDED
         setupStarted -> PairingState.PAIRING_NEEDED
         else -> PairingState.NOT_PAIRED
     }
@@ -53,18 +54,52 @@ object ShizukuSurvival {
         context.packageManager.getPackageInfo(SHIZUKU_PACKAGE, 0); true
     } catch (_: Exception) { false }
 
+    /** One live detection snapshot. Never cached: every call re-pings the
+     * binder and re-checks permission, so a stale Ready cannot survive
+     * binder death and a missing permission cannot read as not running. */
+    data class Detection(
+        val installed: Boolean, val binderAlive: Boolean,
+        val permissionGranted: Boolean, val version: Int?,
+        val status: Status, val error: String?, val checkedAt: Long,
+    )
+
+    fun classify(installed: Boolean, binderAlive: Boolean, permissionGranted: Boolean, error: String?): Status = when {
+        error != null -> Status.DETECTION_FAILED
+        !binderAlive -> Status.NOT_RUNNING
+        !permissionGranted -> Status.NO_PERMISSION
+        else -> Status.READY
+    }
+
+    fun detect(context: Context): Detection {
+        val installed = isInstalled(context)
+        var binder = false; var permission = false; var version: Int? = null; var error: String? = null
+        try {
+            binder = Shizuku.pingBinder()
+            if (binder) {
+                permission = Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+                version = try { Shizuku.getVersion() } catch (_: Exception) { null }
+            }
+        } catch (e: Exception) {
+            error = "${e.javaClass.simpleName}: ${e.message ?: "unknown"}"
+            Logger.w(TAG, "Shizuku detection failed", e)
+        }
+        return Detection(installed, binder, permission, version,
+            classify(installed, binder, permission, error), error, System.currentTimeMillis())
+    }
+
     fun status(): Status = try {
         when {
             !Shizuku.pingBinder() -> Status.NOT_RUNNING
             Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED -> Status.NO_PERMISSION
             else -> Status.READY
         }
-    } catch (e: Exception) { Logger.w(TAG, "Shizuku status failed", e); Status.NOT_RUNNING }
+    } catch (e: Exception) { Logger.w(TAG, "Shizuku status failed", e); Status.DETECTION_FAILED }
 
     fun statusLabel(status: Status): String = when (status) {
         Status.NOT_RUNNING -> "not running. Start Shizuku first, then return here."
         Status.NO_PERMISSION -> "running, permission needed. Tap Request Shizuku permission."
         Status.READY -> "ready"
+        Status.DETECTION_FAILED -> "detection failed. Tap Refresh; diagnostics below show the exact error."
     }
 
     fun requestPermission() { try { Shizuku.requestPermission(REQUEST_CODE) } catch (e: Exception) { Logger.w(TAG, "requestPermission failed", e) } }

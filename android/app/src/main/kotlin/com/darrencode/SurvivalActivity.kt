@@ -44,6 +44,8 @@ class SurvivalActivity : AppCompatActivity() {
         override fun run() { refresh(); handler.postDelayed(this, 2000) }
     }
     private val permListener = Shizuku.OnRequestPermissionResultListener { _, _ -> refresh() }
+    private val binderReceived = Shizuku.OnBinderReceivedListener { runOnUiThread { refresh() } }
+    private val binderDead = Shizuku.OnBinderDeadListener { runOnUiThread { refresh() } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         drawBehindSystemBars()
@@ -80,7 +82,10 @@ class SurvivalActivity : AppCompatActivity() {
         findViewById<Button>(R.id.batteryButton).setOnClickListener {
             BatteryExemption.requestExemption(this@SurvivalActivity)
         }
+        findViewById<Button>(R.id.refreshButton).setOnClickListener { refresh() }
         try { Shizuku.addRequestPermissionResultListener(permListener) } catch (_: Exception) {}
+        try { Shizuku.addBinderReceivedListenerSticky(binderReceived) } catch (_: Exception) {}
+        try { Shizuku.addBinderDeadListener(binderDead) } catch (_: Exception) {}
         refresh()
     }
 
@@ -107,16 +112,24 @@ class SurvivalActivity : AppCompatActivity() {
     }
     override fun onDestroy() {
         try { Shizuku.removeRequestPermissionResultListener(permListener) } catch (_: Exception) {}
+        try { Shizuku.removeBinderReceivedListener(binderReceived) } catch (_: Exception) {}
+        try { Shizuku.removeBinderDeadListener(binderDead) } catch (_: Exception) {}
         super.onDestroy()
     }
 
     private fun refresh() {
         if (!::statusText.isInitialized) return
-        val status = ShizukuSurvival.status()
+        val detection = ShizukuSurvival.detect(this)
+        val status = detection.status
+        findViewById<TextView>(R.id.diagnosticsText).text =
+            "Diagnostics: Shizuku app installed ${yesNo(detection.installed)}, binder alive ${yesNo(detection.binderAlive)}, " +
+            "permission granted ${yesNo(detection.permissionGranted)}, Shizuku version ${detection.version?.toString() ?: "unknown"}, " +
+            "last checked ${DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(detection.checkedAt))}" +
+            (detection.error?.let { ", last error $it" } ?: "")
         val ready = status == ShizukuSurvival.Status.READY
         if (ready) prefs().edit().putLong("lastReadyAt", System.currentTimeMillis()).apply()
         val pairing = ShizukuSurvival.pairingState(
-            ShizukuSurvival.isInstalled(this), status, prefs().getBoolean("setupStarted", false))
+            detection.installed, status, prefs().getBoolean("setupStarted", false))
         pairingText.text = ShizukuSurvival.pairingLabel(pairing)
         val last = prefs().getLong("lastReadyAt", 0L)
         lastReadyText.text = if (last > 0) getString(R.string.survival_last_ready,
@@ -140,6 +153,8 @@ class SurvivalActivity : AppCompatActivity() {
             if (ready) R.string.survival_apply_shizuku else R.string.survival_apply_not_ready
         )
     }
+
+    private fun yesNo(v: Boolean) = if (v) "yes" else "no"
 
     private fun applyResult(codes: List<Int>): String {
         if (codes.isEmpty()) return "Background boost was not applied because Shizuku is not ready."

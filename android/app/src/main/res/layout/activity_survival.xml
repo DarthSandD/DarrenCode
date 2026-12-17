@@ -30,6 +30,13 @@
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="8dp" android:alpha="0.7" android:textColor="@color/colorOnSurface" android:textSize="12sp"
                         android:text="@string/survival_pairing_steps" />
+                    <TextView android:id="@+id/diagnosticsText" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:alpha="0.7" android:textColor="@color/colorOnSurface" android:textSize="12sp" />
+                    <Button android:id="@+id/refreshButton" style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end"
+                        android:minWidth="48dp" android:minHeight="48dp"
+                        android:paddingStart="12dp" android:paddingEnd="12dp" android:text="@string/survival_refresh"
+                        android:textAllCaps="false" android:textColor="@color/colorPrimaryText" android:textSize="14sp" />
                     <Button android:id="@+id/openShizukuButton" style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end"
                         android:layout_marginTop="4dp" android:minWidth="48dp" android:minHeight="48dp"
