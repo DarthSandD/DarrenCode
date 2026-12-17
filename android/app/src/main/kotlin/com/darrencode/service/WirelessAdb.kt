@@ -4,22 +4,14 @@ import android.content.Context
 import android.os.Build
 import com.darrencode.util.Logger
 import io.github.muntashirakon.adb.AbsAdbConnectionManager
-import java.io.File
-import java.security.KeyFactory
 import java.security.KeyPairGenerator
 import java.security.PrivateKey
-import java.security.SecureRandom
 import java.security.cert.Certificate
-import java.security.cert.CertificateFactory
-import java.security.spec.PKCS8EncodedKeySpec
 import java.util.Date
-import org.bouncycastle.asn1.x500.X500Name
-import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter
-import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder
-import org.bouncycastle.jce.provider.BouncyCastleProvider
-import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
-import java.math.BigInteger
-import java.security.Security
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import java.security.KeyStore
+import javax.security.auth.x500.X500Principal
 
 /**
  * Built-in wireless ADB client (libadb-android, Apache-2.0 option): DarrenCode
@@ -60,42 +52,27 @@ object WirelessAdb {
     @Synchronized
     private fun manager(context: Context): Manager {
         manager?.let { return it }
-        val dir = File(context.filesDir, "wireless-adb").apply { mkdirs() }
-        val keyFile = File(dir, "adb_key.pkcs8")
-        val certFile = File(dir, "adb_cert.der")
-        val key: PrivateKey
-        val cert: Certificate
-        if (keyFile.exists() && certFile.exists()) {
-            key = KeyFactory.getInstance("RSA")
-                .generatePrivate(PKCS8EncodedKeySpec(keyFile.readBytes()))
-            cert = CertificateFactory.getInstance("X.509")
-                .generateCertificate(certFile.inputStream())
-        } else {
-            val gen = KeyPairGenerator.getInstance("RSA")
-            gen.initialize(2048, SecureRandom.getInstance("SHA1PRNG"))
-            val pair = gen.generateKeyPair()
-            key = pair.private
-            cert = selfSigned(pair.public, key)
-            keyFile.writeBytes(key.encoded)
-            certFile.writeBytes(cert.encoded)
+        // Key stays in AndroidKeyStore (app-private, non-exportable); the
+        // self-signed certificate is generated with the key pair.
+        val alias = "darrencode-wireless-adb"
+        val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        if (!store.containsAlias(alias)) {
+            val notBefore = Date()
+            val notAfter = Date(System.currentTimeMillis() + 10L * 365 * 24 * 3600 * 1000)
+            val spec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN)
+                .setKeySize(2048)
+                .setCertificateSubject(X500Principal("CN=DarrenCode"))
+                .setCertificateSerialNumber(java.math.BigInteger.valueOf(System.currentTimeMillis()))
+                .setCertificateNotBefore(notBefore)
+                .setCertificateNotAfter(notAfter)
+                .setDigests(KeyProperties.DIGEST_SHA512, KeyProperties.DIGEST_SHA256)
+                .setSignaturePaddings(KeyProperties.SIGNATURE_PADDING_RSA_PKCS1)
+                .build()
+            KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_RSA, "AndroidKeyStore")
+                .apply { initialize(spec) }.generateKeyPair()
         }
-        return Manager(key, cert).also { manager = it }
-    }
-
-    private fun selfSigned(publicKey: java.security.PublicKey, privateKey: PrivateKey): Certificate {
-        if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {
-            Security.addProvider(BouncyCastleProvider())
-        }
-        val name = X500Name("CN=DarrenCode")
-        val notBefore = Date()
-        val notAfter = Date(System.currentTimeMillis() + 10L * 365 * 24 * 3600 * 1000)
-        val builder = JcaX509v3CertificateBuilder(
-            name, BigInteger.valueOf(System.currentTimeMillis()), notBefore, notAfter, name, publicKey)
-        val signer = JcaContentSignerBuilder("SHA512withRSA")
-            .setProvider(BouncyCastleProvider.PROVIDER_NAME).build(privateKey)
-        return JcaX509CertificateConverter()
-            .setProvider(BouncyCastleProvider.PROVIDER_NAME)
-            .getCertificate(builder.build(signer))
+        val entry = store.getEntry(alias, null) as KeyStore.PrivateKeyEntry
+        return Manager(entry.privateKey, entry.certificate).also { manager = it }
     }
 
     fun isConnected(): Boolean = try { manager?.isConnected == true } catch (_: Exception) { false }
