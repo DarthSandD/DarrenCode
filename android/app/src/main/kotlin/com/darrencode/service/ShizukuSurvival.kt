@@ -28,6 +28,12 @@ object ShizukuSurvival {
         }
     } catch (e: Exception) { Logger.w(TAG, "Shizuku status failed", e); Status.NOT_RUNNING }
 
+    fun statusLabel(status: Status): String = when (status) {
+        Status.NOT_RUNNING -> "not running. Start Shizuku first, then return here."
+        Status.NO_PERMISSION -> "running, permission needed. Tap Request Shizuku permission."
+        Status.READY -> "ready"
+    }
+
     fun requestPermission() { try { Shizuku.requestPermission(REQUEST_CODE) } catch (e: Exception) { Logger.w(TAG, "requestPermission failed", e) } }
 
     /** Pure command list, unit-tested. Package name is our own, never user input. */

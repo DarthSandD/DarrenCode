@@ -17,18 +17,22 @@ import kotlin.concurrent.thread
 @SuppressLint("SetTextI18n") // diagnostic status screen, values are state names/codes
 class SurvivalActivity : AppCompatActivity() {
     private lateinit var status: TextView
+    private lateinit var applyButton: Button
     private val permListener = Shizuku.OnRequestPermissionResultListener { _, _ -> refresh() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 48, 48, 48) }
+        col.addView(TextView(this).apply { text = "Background survival"; textSize = 22f })
+        col.addView(TextView(this).apply { text = "Keep DarrenCode agents alive in the background with Shizuku."; textSize = 14f })
         status = TextView(this).apply { textSize = 15f }
         col.addView(status)
         col.addView(Button(this).apply { text = getString(R.string.survival_request_shizuku); setOnClickListener { ShizukuSurvival.requestPermission() } })
-        col.addView(Button(this).apply {
-            text = getString(R.string.survival_apply_shizuku)
-            setOnClickListener { thread { val codes = ShizukuSurvival.apply(this@SurvivalActivity); runOnUiThread { status.text = getString(R.string.survival_applied, codes.toString()) + System.lineSeparator() + statusText() } } }
-        })
+        applyButton = Button(this).apply {
+            text = "Apply background boost"
+            setOnClickListener { thread { val codes = ShizukuSurvival.apply(this@SurvivalActivity); runOnUiThread { status.text = applyResult(codes) + System.lineSeparator() + statusText(); refresh() } } }
+        }
+        col.addView(applyButton)
         col.addView(Button(this).apply { text = getString(R.string.action_allow_unrestricted_battery); setOnClickListener { BatteryExemption.requestExemption(this@SurvivalActivity) } })
         col.addView(TextView(this).apply {
             textSize = 13f
@@ -40,6 +44,19 @@ class SurvivalActivity : AppCompatActivity() {
     }
     override fun onResume() { super.onResume(); refresh() }
     override fun onDestroy() { try { Shizuku.removeRequestPermissionResultListener(permListener) } catch (_: Exception) {}; super.onDestroy() }
-    private fun statusText() = "Wake lock held: ${SurvivalWakeLock.isHeld()}\nBattery unrestricted: ${BatteryExemption.isExempt(this)}\nShizuku: ${ShizukuSurvival.status()}"
-    private fun refresh() { if (::status.isInitialized) status.text = statusText() }
+    private fun shizukuLabel() = ShizukuSurvival.statusLabel(ShizukuSurvival.status())
+    private fun statusText() = "Shizuku: ${shizukuLabel()}\nWake lock: ${if (SurvivalWakeLock.isHeld()) "held" else "not held"}\nBattery unrestricted: ${if (BatteryExemption.isExempt(this)) "yes" else "no"}\nAfter reboot, open this screen and apply again. Force-stop and system kill cannot be fully prevented without root or system-app status."
+    private fun applyResult(codes: List<Int>): String {
+        if (codes.isEmpty()) return "Background boost was not applied because Shizuku is not ready."
+        val labels = listOf("Phantom-process monitor", "Phantom-process limit", "Battery whitelist", "Run in background", "Run any in background", "Start foreground")
+        return codes.mapIndexed { i, code -> "${labels.getOrElse(i) { "Command ${i + 1}" }}: ${if (code == 0) "done" else "failed ($code)"}" }.joinToString("\n")
+    }
+    private fun refresh() {
+        if (::status.isInitialized) status.text = statusText()
+        if (::applyButton.isInitialized) {
+            val ready = ShizukuSurvival.status() == ShizukuSurvival.Status.READY
+            applyButton.isEnabled = ready
+            applyButton.text = if (ready) "Apply background boost" else "Apply background boost (Shizuku not ready)"
+        }
+    }
 }

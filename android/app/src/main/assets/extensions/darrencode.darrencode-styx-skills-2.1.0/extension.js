@@ -78,100 +78,95 @@ function probeHttp(host, port, paths) {
     })();
 }
 
-const VIEW_TYPE = 'styxRouter.panel';
-function resolveLoopbackHost(value) {
-    if (value === '127.0.0.1' || value === 'localhost') { return '127.0.0.1'; }
-    if (value === '::1' || value === '[::1]') { return '[::1]'; }
-    return '127.0.0.1';
-}
-function routerAddress() {
-    const config = vscode.workspace.getConfiguration('styxRouter');
-    const port = Number(config.get('port'));
-    return { host: resolveLoopbackHost(config.get('host')),
-             port: Number.isInteger(port) && port >= 1 && port <= 65535 ? port : 20128 };
-}
-let lastTest = '';
-async function routerState() {
-    const { host, port } = routerAddress();
-    const url = 'http://' + host + ':' + port + '/';
-    const health = await probeHttp(host === '[::1]' ? '::1' : host, port, ['/health', '/']);
-    let models = [];
-    if (health.answered) {
-        const list = await probeHttp(host === '[::1]' ? '::1' : host, port, ['/v1/models']);
-        try {
-            const parsed = JSON.parse(list.body || '{}');
-            const rows = parsed.data || parsed.models || [];
-            models = rows.map((m) => typeof m === 'string' ? { id: m } :
-                { id: m.id || m.name || 'model', provider: m.owned_by || m.provider || '' });
-        } catch (e) { models = []; }
-    }
+const VIEW_TYPE = 'styxSkills.library';
+function parseSkill(dir, name, scope) {
+    const file = path.join(dir, name, 'SKILL.md');
+    let text = '';
+    try { text = fs.readFileSync(file, 'utf8'); } catch (e) { return { name, scope, path: file, state: 'error', error: 'SKILL.md missing or unreadable', description: '', preview: '' }; }
+    const fm = text.match(/^---\n([\s\S]*?)\n---/);
+    const field = (key) => {
+        if (!fm) { return ''; }
+        const m = fm[1].match(new RegExp('^' + key + ':\\s*(.+)$', 'm'));
+        return m ? m[1].trim().replace(/^["']|["']$/g, '') : '';
+    };
+    let mtime = 0;
+    try { mtime = fs.statSync(file).mtimeMs; } catch (e) { /* state stays active */ }
+    const ageDays = (Date.now() - mtime) / 86400000;
     return {
-        status: health.answered ? { label: 'Gateway live', tone: 'ok' } : { label: 'Gateway down', tone: 'down' },
-        router: {
-            running: health.answered, url, port,
-            note: health.answered ? vscode.l10n.t('Health check answered {0}', health.statusCode) : 'no answer',
-            models: models.length || null, providers: null,
-            modelList: models, testResult: lastTest
-        },
-        learning: learningState()
+        name: field('name') || name,
+        description: field('description'),
+        category: field('category'),
+        scope, path: file,
+        state: ageDays > 30 ? 'archived' : (ageDays > 14 ? 'stale' : 'active'),
+        lastUsed: mtime ? new Date(mtime).toISOString().slice(0, 10) : '',
+        preview: text.slice(0, 900)
     };
 }
-class RouterViewProvider {
-    constructor(context) { this.context = context; this.view = undefined; this.timer = undefined; }
+function installedSkills() {
+    const out = [];
+    const rootsSeen = [];
+    const roots = [[path.join(os.homedir(), '.claude', 'skills'), 'personal'],
+                   [path.join(os.homedir(), '.styx', 'skills'), 'styx']];
+    for (const folder of vscode.workspace.workspaceFolders || []) {
+        roots.push([path.join(folder.uri.fsPath, '.claude', 'skills'), 'workspace']);
+    }
+    for (const [dir, scope] of roots) {
+        let entries = [];
+        try { entries = fs.readdirSync(dir, { withFileTypes: true }); rootsSeen.push({ scope, path: dir, count: 0 }); } catch (e) { rootsSeen.push({ scope, path: dir, count: 0, error: 'not found' }); continue; }
+        for (const entry of entries) {
+            if (!entry.isDirectory()) { continue; }
+            const skill = parseSkill(dir, entry.name, scope);
+            if (skill) { out.push(skill); rootsSeen[rootsSeen.length - 1].count++; }
+        }
+    }
+    out.roots = rootsSeen;
+    return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+function state() {
+    const skills = installedSkills();
+    return {
+        status: { label: skills.length + ' installed', tone: skills.length ? 'ok' : 'busy' },
+        skills, skillRoots: skills.roots || [], loadErrors: skills.filter((x) => x.state === 'error'), selectedSkill: null, learning: learningState()
+    };
+}
+class SkillsViewProvider {
+    constructor(context) { this.context = context; this.view = undefined; }
     resolveWebviewView(view) {
         this.view = view;
         view.webview.options = dashboardOptions(this.context);
         view.webview.html = dashboardHtml(this.context, view.webview, {
-            app: 'router', heading: 'Styx Router',
-            subtitle: 'Local model gateway for every agent',
-            tabs: [{ id: 'main', label: 'Gateway' }, { id: 'learning', label: 'Learning' }],
-            state: { status: { label: 'Checking', tone: 'busy' }, router: {}, learning: learningState() }
+            app: 'skills', heading: 'Styx Skills',
+            subtitle: 'Skill library with curator state',
+            tabs: [{ id: 'library', label: 'Library' }, { id: 'learning', label: 'Learning' }],
+            state: state()
         });
-        view.webview.onDidReceiveMessage(async (m) => {
+        view.webview.onDidReceiveMessage((m) => {
             if (m.command === 'ready' || m.command === 'refresh') { this.push(); }
-            else if (m.command === 'open') {
-                const { host, port } = routerAddress();
-                vscode.env.openExternal(vscode.Uri.parse('http://' + host + ':' + port + '/'));
-            } else if (m.command === 'terminal') {
-                const t = vscode.window.createTerminal({ name: 'Styx Router' });
-                t.show(); t.sendText('echo "Styx Router dashboard: http://127.0.0.1:' + routerAddress().port + '/"');
-            } else if (m.command === 'route-test') {
-                const started = Date.now();
-                const { host, port } = routerAddress();
-                const r = await probeHttp(host === '[::1]' ? '::1' : host, port, ['/v1/models']);
-                lastTest = r.answered
-                    ? 'GET /v1/models answered ' + r.statusCode + ' in ' + (Date.now() - started) + ' ms. Gateway routing layer is live; provider calls happen in the dashboard or your tools.'
-                    : 'No answer from the gateway. Route test cannot run until it is up.';
-                this.push();
+            else if (m.command === 'terminal') {
+                const t = vscode.window.createTerminal({ name: 'Styx Skills' });
+                t.show(); t.sendText('ls -1 ~/.claude/skills 2>/dev/null || echo "No ~/.claude/skills directory yet."');
+            } else if (m.command === 'skill-open-file') {
+                const skill = installedSkills()[Number(m.index || 0)];
+                if (skill) {
+                    vscode.workspace.openTextDocument(skill.path).then((doc) =>
+                        vscode.window.showTextDocument(doc));
+                }
             }
         });
-        view.onDidChangeVisibility(() => {
-            if (view.visible) { this.push(); this.startTimer(); } else { this.stopTimer(); }
-        });
-        view.onDidDispose(() => { this.view = undefined; this.stopTimer(); });
-        this.push(); this.startTimer();
+        view.onDidChangeVisibility(() => { if (view.visible) { this.push(); } });
+        view.onDidDispose(() => { this.view = undefined; });
     }
-    startTimer() { this.stopTimer(); this.timer = setInterval(() => this.push(), 30000); }
-    stopTimer() { if (this.timer) { clearInterval(this.timer); this.timer = undefined; } }
-    async push() {
-        if (!this.view) { return; }
-        const s = await routerState();
-        if (this.view) { this.view.webview.postMessage({ command: 'state', state: s }); }
-    }
+    push() { if (this.view) { this.view.webview.postMessage({ command: 'state', state: state() }); } }
 }
 function activate(context) {
-    const provider = new RouterViewProvider(context);
+    const provider = new SkillsViewProvider(context);
     context.subscriptions.push(
         vscode.window.registerWebviewViewProvider(VIEW_TYPE, provider,
             { webviewOptions: { retainContextWhenHidden: true } }),
-        vscode.commands.registerCommand('darrencode.styxRouter.openDashboard', () =>
-            vscode.commands.executeCommand('styxRouter.panel.focus')),
-        vscode.commands.registerCommand('darrencode.styxRouter.refresh', () => provider.push()),
-        vscode.commands.registerCommand('darrencode.styxRouter.openTerminal', () => {
-            const t = vscode.window.createTerminal({ name: 'Styx Router' });
-            t.show(); t.sendText('echo "Styx Router: http://127.0.0.1:' + routerAddress().port + '/"');
-        })
+        vscode.commands.registerCommand('darrencode.styxSkills.openLibrary', () =>
+            vscode.commands.executeCommand('styxSkills.library.focus')),
+        vscode.commands.registerCommand('darrencode.styxSkills.refresh', () => provider.push())
     );
 }
 function deactivate() {}
-module.exports = { activate, deactivate };
+module.exports = { activate, deactivate, _test: { parseSkill, installedSkills } };

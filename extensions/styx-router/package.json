@@ -33,6 +33,11 @@
           "maximum": 65535,
           "minimum": 1,
           "type": "number"
+        },
+        "styxRouter.autoUpdate": {
+          "default": true,
+          "description": "Check npm on panel open and install the latest Styx runtime into ~/.local when stale or missing.",
+          "type": "boolean"
         }
       },
       "title": "Styx Router"
@@ -95,5 +100,5 @@
   "main": "./extension.js",
   "name": "darrencode-styx-router",
   "publisher": "darrencode",
-  "version": "2.0.0"
+  "version": "2.1.0"
 }

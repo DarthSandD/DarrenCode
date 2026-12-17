@@ -9,15 +9,15 @@
     "commands": [
       {
         "command": "darrencode.styxHarness.openPanel",
-        "title": "%command.styxHarness.openPanel%"
+        "title": "Styx Harness: Open Agent Panel"
       },
       {
         "command": "darrencode.styxHarness.newSession",
-        "title": "%command.styxHarness.newSession%"
+        "title": "Styx Harness: New Session"
       },
       {
         "command": "darrencode.styxHarness.openTerminal",
-        "title": "%command.styxHarness.openTerminal%"
+        "title": "Styx Harness: Open Terminal"
       }
     ],
     "menus": {
@@ -54,7 +54,7 @@
       "styx-harness": [
         {
           "id": "styxHarness.panel",
-          "name": "%view.name%",
+          "name": "Styx Harness",
           "type": "webview"
         }
       ]
@@ -64,13 +64,23 @@
         {
           "icon": "media/styx-harness.svg",
           "id": "styx-harness",
-          "title": "%activitybar.title%"
+          "title": "Styx Harness"
         }
       ]
+    },
+    "configuration": {
+      "title": "styxHarness",
+      "properties": {
+        "styxHarness.autoUpdate": {
+          "default": true,
+          "description": "Check npm on panel open and install the latest Styx runtime into ~/.local when stale or missing.",
+          "type": "boolean"
+        }
+      }
     }
   },
-  "description": "%description%",
-  "displayName": "%displayName%",
+  "description": "Agent panel for the Styx coding harness: chat, tool cards, diff approvals, plan mode, learning.",
+  "displayName": "Styx Harness",
   "engines": {
     "vscode": "^1.96.0"
   },
@@ -78,5 +88,5 @@
   "main": "./extension.js",
   "name": "darrencode-styx-harness",
   "publisher": "darrencode",
-  "version": "2.0.0"
+  "version": "2.1.0"
 }

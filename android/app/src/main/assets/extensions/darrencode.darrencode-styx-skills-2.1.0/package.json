@@ -9,11 +9,11 @@
     "commands": [
       {
         "command": "darrencode.styxSkills.openLibrary",
-        "title": "%command.styxSkills.openLibrary%"
+        "title": "Styx Skills: Open Skill Library"
       },
       {
         "command": "darrencode.styxSkills.refresh",
-        "title": "%command.styxSkills.refresh%"
+        "title": "Styx Skills: Recheck Installed Skills"
       }
     ],
     "menus": {
@@ -42,7 +42,7 @@
       "styx-skills": [
         {
           "id": "styxSkills.library",
-          "name": "%view.name%",
+          "name": "Styx Skills",
           "type": "webview"
         }
       ]
@@ -52,18 +52,18 @@
         {
           "icon": "media/styx-skills.svg",
           "id": "styx-skills",
-          "title": "%activitybar.title%"
+          "title": "Styx Skills"
         }
       ]
     }
   },
-  "description": "%description%",
-  "displayName": "%displayName%",
+  "description": "Skill library dashboard: search, curator state, progressive disclosure.",
+  "displayName": "Styx Skills",
   "engines": {
     "vscode": "^1.96.0"
   },
   "main": "./extension.js",
   "name": "darrencode-styx-skills",
   "publisher": "darrencode",
-  "version": "2.0.0"
+  "version": "2.1.0"
 }

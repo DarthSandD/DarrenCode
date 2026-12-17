@@ -1169,6 +1169,7 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         // MainThreadWatch is installed by now and a stat on every resume is
         // not what it exists to catch. A terminal opened before this finishes
         // is opened against the old state; the next one is not.
+        window.decorView.postDelayed({ maybeShowSurvivalSetupPrompt() }, 1500)
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 FirstRunSetup(applicationContext).ensureExecPreload()

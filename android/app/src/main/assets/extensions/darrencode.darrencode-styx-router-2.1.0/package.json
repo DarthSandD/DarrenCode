@@ -9,15 +9,15 @@
     "commands": [
       {
         "command": "darrencode.styxRouter.openDashboard",
-        "title": "%command.styxRouter.openDashboard%"
+        "title": "Styx Router: Open Gateway Panel"
       },
       {
         "command": "darrencode.styxRouter.refresh",
-        "title": "%command.styxRouter.refresh%"
+        "title": "Styx Router: Recheck Status"
       },
       {
         "command": "darrencode.styxRouter.openTerminal",
-        "title": "%command.styxRouter.openTerminal%"
+        "title": "Styx Router: Open Terminal"
       }
     ],
     "configuration": {
@@ -33,6 +33,11 @@
           "maximum": 65535,
           "minimum": 1,
           "type": "number"
+        },
+        "styxRouter.autoUpdate": {
+          "default": true,
+          "description": "Check npm on panel open and install the latest Styx runtime into ~/.local when stale or missing.",
+          "type": "boolean"
         }
       },
       "title": "Styx Router"
@@ -71,7 +76,7 @@
       "styx-router": [
         {
           "id": "styxRouter.panel",
-          "name": "%view.name%",
+          "name": "Styx Router",
           "type": "webview"
         }
       ]
@@ -81,13 +86,13 @@
         {
           "icon": "media/styx-router.svg",
           "id": "styx-router",
-          "title": "%activitybar.title%"
+          "title": "Styx Router"
         }
       ]
     }
   },
-  "description": "%description%",
-  "displayName": "%displayName%",
+  "description": "Gateway dashboard: health, models, route test for the Styx Router this phone hosts.",
+  "displayName": "Styx Router",
   "engines": {
     "vscode": "^1.96.0"
   },
@@ -95,5 +100,5 @@
   "main": "./extension.js",
   "name": "darrencode-styx-router",
   "publisher": "darrencode",
-  "version": "2.0.0"
+  "version": "2.1.0"
 }

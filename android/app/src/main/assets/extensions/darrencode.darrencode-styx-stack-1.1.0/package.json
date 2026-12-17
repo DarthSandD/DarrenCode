@@ -9,11 +9,11 @@
     "commands": [
       {
         "command": "darrencode.styxStack.openHub",
-        "title": "%command.styxStack.openHub%"
+        "title": "StyxStack: Open Stack Hub"
       },
       {
         "command": "darrencode.styxStack.refresh",
-        "title": "%command.styxStack.refresh%"
+        "title": "StyxStack: Recheck Stack Health"
       }
     ],
     "menus": {
@@ -42,7 +42,7 @@
       "styx-stack": [
         {
           "id": "styxStack.hub",
-          "name": "%view.name%",
+          "name": "StyxStack",
           "type": "webview"
         }
       ]
@@ -52,18 +52,18 @@
         {
           "icon": "media/styx-stack.svg",
           "id": "styx-stack",
-          "title": "%activitybar.title%"
+          "title": "StyxStack"
         }
       ]
     }
   },
-  "description": "%description%",
-  "displayName": "%displayName%",
+  "description": "Hub for the whole Styx stack: Router, Room, Harness, Skills, with live health and one-tap launch.",
+  "displayName": "StyxStack",
   "engines": {
     "vscode": "^1.96.0"
   },
   "main": "./extension.js",
   "name": "darrencode-styx-stack",
   "publisher": "darrencode",
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

@@ -16,6 +16,8 @@ import com.darrencode.util.AppNotices
 import com.darrencode.util.CrashReporter
 import com.darrencode.util.StorageManager
 import com.darrencode.util.WebViewVersion
+import com.darrencode.service.BatteryExemption
+import com.darrencode.service.ShizukuSurvival
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.LinearLayoutCompat
 import androidx.lifecycle.lifecycleScope
@@ -61,7 +63,7 @@ fun MainActivity.showAboutDialog() {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.about_title))
             .setMessage(getString(R.string.about_body, version, disclaimer))
-            .setPositiveButton(getString(R.string.dialog_ok), null)
+            .setPositiveButton("Background survival") { _, _ -> startActivity(Intent(this, SurvivalActivity::class.java)) }
             .setNeutralButton(getString(R.string.about_licenses)) { _, _ -> showLicensesDialog() }
             .setNegativeButton(getString(R.string.about_privacy_policy)) { _, _ ->
                 openInBrowser("https://github.com/DarthSandD/DarrenCode")
@@ -431,4 +433,21 @@ internal fun MainActivity.openStoreListing(packageName: String) {
         }
     }
     Logger.w(tag, "No app can show the store page of $packageName")
+}
+
+
+/** One visible setup prompt until Darren opens or dismisses it. */
+internal fun MainActivity.maybeShowSurvivalSetupPrompt() {
+    if (isFinishing || isDestroyed || isBlockingNoticeShowing()) return
+    val prefs = getSharedPreferences("darrencode_survival", android.content.Context.MODE_PRIVATE)
+    if (prefs.getBoolean("prompt_seen", false)) return
+    if (ShizukuSurvival.status() == ShizukuSurvival.Status.READY && BatteryExemption.isExempt(this)) return
+    prefs.edit { putBoolean("prompt_seen", true) }
+    showWithReachableButtons(
+        AlertDialog.Builder(this)
+            .setTitle("Background survival")
+            .setMessage("DarrenCode agents can be killed in the background. Set up Shizuku, wake lock, and unrestricted battery so long agent runs survive.")
+            .setPositiveButton("Open setup") { _, _ -> startActivity(Intent(this, SurvivalActivity::class.java)) }
+            .setNegativeButton("Later", null)
+    )
 }

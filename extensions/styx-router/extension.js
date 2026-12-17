@@ -78,6 +78,42 @@ function probeHttp(host, port, paths) {
     })();
 }
 
+
+const https = require('https');
+function parseVersion(v) { const m = String(v || '').match(/(\d+)\.(\d+)\.(\d+)/); return m ? m.slice(1).map(Number) : null; }
+function compareVersions(a, b) {
+    const x = parseVersion(a), y = parseVersion(b);
+    if (!x || !y) { return null; }
+    for (let i = 0; i < 3; i++) { if (x[i] !== y[i]) { return x[i] < y[i] ? -1 : 1; } }
+    return 0;
+}
+function updateCommand(pkg) { return 'npm install -g --prefix "$HOME/.local" ' + pkg + '@latest'; }
+function latestNpmVersion(context, pkg) {
+    const key = 'styxLatest:' + pkg;
+    const cached = context.globalState.get(key);
+    if (cached && Date.now() - cached.at < 6 * 3600000) { return Promise.resolve(cached.version); }
+    return new Promise((resolve) => {
+        const req = https.get('https://registry.npmjs.org/' + pkg + '/latest', { timeout: 3500 }, (res) => {
+            let body = '';
+            res.on('data', (c) => { if (body.length < 65536) { body += c; } });
+            res.on('end', () => {
+                let version = null;
+                try { version = JSON.parse(body).version || null; } catch (e) { version = null; }
+                if (version) { context.globalState.update(key, { version, at: Date.now() }); }
+                resolve(version || (cached && cached.version) || null);
+            });
+        });
+        req.once('timeout', () => { req.destroy(); resolve((cached && cached.version) || null); });
+        req.once('error', () => resolve((cached && cached.version) || null));
+    });
+}
+function runtimeStatus(installed, latest) {
+    if (!installed) { return 'missing'; }
+    if (!latest) { return 'unknown-latest'; }
+    const c = compareVersions(installed, latest);
+    return c === null ? 'unknown' : (c < 0 ? 'stale' : 'latest');
+}
+
 const VIEW_TYPE = 'styxRouter.panel';
 function resolveLoopbackHost(value) {
     if (value === '127.0.0.1' || value === 'localhost') { return '127.0.0.1'; }
@@ -91,10 +127,16 @@ function routerAddress() {
              port: Number.isInteger(port) && port >= 1 && port <= 65535 ? port : 20128 };
 }
 let lastTest = '';
+let runtime = { installed: null, latest: null, status: 'checking', updating: false, error: '' };
+let runtimeContext = null;
 async function routerState() {
     const { host, port } = routerAddress();
     const url = 'http://' + host + ':' + port + '/';
     const health = await probeHttp(host === '[::1]' ? '::1' : host, port, ['/health', '/']);
+    const versionProbe = health.answered ? await probeHttp(host === '[::1]' ? '::1' : host, port, ['/api/version']) : { answered: false };
+    try { const v = JSON.parse(versionProbe.body || '{}'); runtime.installed = v.version || v.current || runtime.installed; } catch (e) { /* older router */ }
+    if (runtimeContext) { runtime.latest = await latestNpmVersion(runtimeContext, 'styx-router'); }
+    runtime.status = runtimeStatus(runtime.installed, runtime.latest);
     let models = [];
     if (health.answered) {
         const list = await probeHttp(host === '[::1]' ? '::1' : host, port, ['/v1/models']);
@@ -111,7 +153,7 @@ async function routerState() {
             running: health.answered, url, port,
             note: health.answered ? vscode.l10n.t('Health check answered {0}', health.statusCode) : 'no answer',
             models: models.length || null, providers: null,
-            modelList: models, testResult: lastTest
+            modelList: models, testResult: lastTest, runtime
         },
         learning: learningState()
     };
@@ -135,6 +177,10 @@ class RouterViewProvider {
             } else if (m.command === 'terminal') {
                 const t = vscode.window.createTerminal({ name: 'Styx Router' });
                 t.show(); t.sendText('echo "Styx Router dashboard: http://127.0.0.1:' + routerAddress().port + '/"');
+            } else if (m.command === 'update-runtime') {
+                const t = vscode.window.createTerminal({ name: 'Styx Router update' });
+                t.show();
+                t.sendText(updateCommand('styx-router') + ' && echo "Installed latest Styx Router. Restart the router to run it; the running router was not killed."');
             } else if (m.command === 'route-test') {
                 const started = Date.now();
                 const { host, port } = routerAddress();
@@ -160,6 +206,7 @@ class RouterViewProvider {
     }
 }
 function activate(context) {
+    runtimeContext = context;
     const provider = new RouterViewProvider(context);
     context.subscriptions.push(
         vscode.window.registerWebviewViewProvider(VIEW_TYPE, provider,
@@ -174,4 +221,4 @@ function activate(context) {
     );
 }
 function deactivate() {}
-module.exports = { activate, deactivate };
+module.exports = { activate, deactivate, _test: { compareVersions, runtimeStatus, updateCommand } };
