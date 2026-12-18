@@ -42,6 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Background survival is a persistent setting, not a one-time setup: it is in the bottom-left status bar indicator menu ("DarrenCode: Background Survival") alongside Settings search, the command palette and About. Dismissing the first-run prompt no longer hides it.
+- Open Developer Options now says where it landed. If Developer Options is not enabled it opens About phone and says to tap Build number seven times; otherwise it tries the Developer Options screen and the Settings app's own component before falling back to main Settings with guidance. Open Shizuku likewise reports when Shizuku is not installed instead of doing nothing.
+- Wireless ADB pairing no longer needs the 6-digit code typed by hand: opt-in "Auto-read the pairing code for me" in Background survival reads only the Android Settings pairing dialog (accessibility service scoped to the Settings package), pairs with the code and endpoint on screen, never stores or logs the code, and turns itself off after one attempt. Android still requires your taps to enable Wireless debugging and open the pairing dialog.
+
 - Bundled `zip` and `unzip` now load on device: `libbz2.so.1.0` ships with the terminal tools instead of arriving later with Python.
 
 - Claude Code's Bash tool, MCP servers and hooks now get the terminal's exec interceptor, so a `#!` script or a program built in the workspace runs for the agent the way it runs in a terminal.

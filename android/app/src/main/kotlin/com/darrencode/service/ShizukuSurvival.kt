@@ -44,6 +44,34 @@ object ShizukuSurvival {
         PairingState.PAIRED_READY -> "Paired and ready"
     }
 
+    /**
+     * One step of the Open Developer Options chain. The old button fired the
+     * development-settings action and silently fell through to the main
+     * Settings screen when it failed, which on a phone where Developer
+     * Options was not enabled yet looked like the button did nothing at
+     * all. The chain now checks whether Developer Options is enabled
+     * first, tries the direct screen and the Settings app's own component,
+     * and every landing that is not Developer Options itself says so.
+     */
+    enum class DeveloperOptionsStep {
+        /** Developer Options not enabled: About phone, tap Build number. */
+        ABOUT_PHONE,
+        /** The public action for the Developer Options screen. */
+        DEVELOPMENT_SETTINGS,
+        /** The Settings app's own Developer Options component (Samsung). */
+        DEVELOPMENT_COMPONENT,
+        /** Main Settings, with guidance: near the bottom. */
+        SETTINGS_HOME,
+    }
+
+    fun developerOptionsPlan(developerOptionsEnabled: Boolean): List<DeveloperOptionsStep> =
+        if (!developerOptionsEnabled) listOf(DeveloperOptionsStep.ABOUT_PHONE)
+        else listOf(
+            DeveloperOptionsStep.DEVELOPMENT_SETTINGS,
+            DeveloperOptionsStep.DEVELOPMENT_COMPONENT,
+            DeveloperOptionsStep.SETTINGS_HOME,
+        )
+
     /** Settings screens to try, in order, for the one-tap setup button. */
     fun developerOptionsActions(): List<String> = listOf(
         "android.settings.APPLICATION_DEVELOPMENT_SETTINGS",

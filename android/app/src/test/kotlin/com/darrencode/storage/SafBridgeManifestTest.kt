@@ -145,4 +145,19 @@ class SafBridgeManifestTest {
             "the empty Explorer no longer links to Open Folder from Device; found $explorer",
         )
     }
+
+    @Test
+    fun `the remote indicator menu keeps a persistent way into Background survival`() {
+        val entries = manifest().getJSONObject("contributes")
+            .getJSONObject("menus")
+            .getJSONArray("statusBar/remoteIndicator")
+        val commands = (0 until entries.length())
+            .map { entries.getJSONObject(it).getString("command") }
+        assertTrue(
+            "darrencode.backgroundSurvival" in commands,
+            "Background survival pairing breaks after every reboot, so it cannot " +
+                "live only behind a one-time prompt and the About dialog; the remote " +
+                "indicator is the tap-reachable menu. Found $commands",
+        )
+    }
 }

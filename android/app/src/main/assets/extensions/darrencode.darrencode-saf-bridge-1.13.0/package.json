@@ -111,6 +111,10 @@
           "group": "remote_20_darrencode_keys"
         },
         {
+          "command": "darrencode.backgroundSurvival",
+          "group": "remote_80_darrencode_survival"
+        },
+        {
           "command": "darrencode.about",
           "group": "remote_90_darrencode_about"
         }

@@ -848,7 +848,7 @@
     <string translatable="false" name="survival_title">Background survival</string>
     <string translatable="false" name="survival_subtitle">Keep DarrenCode agents alive in the background with Shizuku.</string>
     <string translatable="false" name="survival_apply_not_ready">Apply background boost (Shizuku not ready)</string>
-    <string translatable="false" name="survival_prompt_message">DarrenCode agents can be killed in the background. Set up Shizuku, wake lock, and unrestricted battery so long agent runs survive.</string>
+    <string translatable="false" name="survival_prompt_message">DarrenCode agents can be killed in the background. Set up Shizuku, wake lock, and unrestricted battery so long agent runs survive. This screen stays reachable any time: tap the bottom-left status bar indicator and choose DarrenCode: Background Survival, or search Settings for Background survival.</string>
     <string translatable="false" name="survival_open_setup">Open setup</string>
     <string translatable="false" name="survival_later">Later</string>
     <string translatable="false" name="survival_oem_steps">OEM steps (general Android 16+): set DarrenCode battery to Unrestricted, allow autostart / background activity, remove from sleeping apps, lock it in Recents. Samsung: Never sleeping apps. Xiaomi: Autostart + No restrictions. Oppo/Vivo: Allow background activity + autostart. Pixel: Unrestricted battery. Developer Options alternative: enable Disable child process restrictions. ADB fallback (no Shizuku):</string>
@@ -871,6 +871,20 @@
     <string translatable="false" name="survival_adb_pair">Pair wireless ADB</string>
     <string translatable="false" name="survival_adb_connect_apply">Connect and apply ADB boost</string>
     <string translatable="false" name="survival_open_dev_options">Open Developer Options</string>
+    <string translatable="false" name="survival_dev_options_not_enabled">Developer Options is not enabled yet. Opening About phone: tap Build number seven times, then come back and tap Open Developer Options again.</string>
+    <string translatable="false" name="survival_dev_options_fallback">Could not open Developer Options directly. Opening Settings: Developer options is near the bottom, under About phone.</string>
+    <string translatable="false" name="survival_dev_options_failed">Could not open Settings at all. Open Settings yourself, then Developer options, then Wireless debugging.</string>
+    <string translatable="false" name="survival_shizuku_not_installed">Shizuku app is not installed, so there is nothing to open. The built-in Wireless ADB above needs no Shizuku.</string>
+    <string translatable="false" name="survival_shizuku_open_failed">Could not open the Shizuku app. Open it yourself from your app list.</string>
+    <string translatable="false" name="survival_auto_pair_title">Auto-read pairing code</string>
+    <string translatable="false" name="survival_auto_pair_service_desc">Reads only the Android Settings wireless-debugging pairing dialog, pairs DarrenCode with the code on screen, then turns itself off. It cannot see any other app.</string>
+    <string translatable="false" name="survival_auto_pair_button">Auto-read the pairing code for me</string>
+    <string translatable="false" name="survival_auto_pair_consent">DarrenCode will read the pairing code from the Android Settings wireless-debugging dialog so you do not type it.\n\nIt can only see the Settings app, only acts on the pairing dialog, never stores or logs the code, and turns itself off after one pairing attempt.\n\nNext: turn on DarrenCode in Accessibility settings, come back, tap Open Developer Options, turn on Wireless debugging, tap its name, then Pair device with pairing code. Pairing happens by itself.</string>
+    <string translatable="false" name="survival_auto_pair_open_accessibility">Turn it on</string>
+    <string translatable="false" name="survival_auto_pair_on">Auto-read is on: open the pairing dialog in Developer Options and pairing happens by itself.</string>
+    <string translatable="false" name="survival_auto_pair_off">Auto-read is off. Turn it on and DarrenCode reads the pairing code from the Settings dialog instead of you typing it.</string>
+    <string translatable="false" name="survival_auto_pair_ok">DarrenCode paired with Wireless debugging. Auto-read turned itself off.</string>
+    <string translatable="false" name="survival_auto_pair_failed">Auto pairing failed. Auto-read turned itself off; type the code here instead, or turn auto-read on again.</string>
     <string translatable="false" name="survival_shizuku_optional">Shizuku (optional boost only)</string>
     <string translatable="false" name="survival_unknown">unknown</string>
     <string translatable="false" name="survival_adb_paired_ok">Wireless ADB paired.</string>

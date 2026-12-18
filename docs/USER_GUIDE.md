@@ -271,6 +271,34 @@ settings into. Key defaults:
 
 To edit settings as JSON, use the Command Palette: `Preferences: Open User Settings (JSON)`.
 
+### Background Survival
+
+Android can kill DarrenCode's agent and terminal processes in the background.
+**Background survival** is the persistent screen for the countermeasures:
+wake lock, unrestricted battery, and the phantom-process boost applied over
+built-in Wireless ADB (Shizuku optional). Pairing does not survive a reboot,
+so the screen is always reachable, never a one-time setup: tap the
+bottom-left status bar indicator and choose **DarrenCode: Background
+Survival**, search Settings for "Background survival", run the same command
+from the Command Palette, or use the button in About.
+
+**Open Developer Options** on that screen opens Developer Options directly.
+If Developer Options is not enabled yet, it opens About phone and tells you
+to tap Build number seven times first.
+
+Pairing without typing the code: tap **Auto-read the pairing code for me**,
+read the consent explanation, and turn DarrenCode on in Accessibility
+settings. Then tap **Open Developer Options**, turn on **Wireless
+debugging**, tap its name, and tap **Pair device with pairing code**.
+DarrenCode reads the 6-digit code and the IP address and port from that
+Settings dialog, pairs by itself, and turns the auto-read service off. The
+service can only see the Settings app, only acts on the pairing dialog, and
+never stores or logs the code. Android still requires your own taps to
+enable Wireless debugging and open the pairing dialog; no app may do those
+for you. Typing the code by hand on the same screen still works.
+
+After a reboot, open Background survival again and re-apply the boost.
+
 ### Text Size
 
 **DarrenCode: UI Scale**, in the Command Palette, sets the size of the whole interface: the side bar, tabs, menus, status bar, panels and editor together. It offers 100%, 110%, 125% and 150%, but only the sizes that keep the page at least 320 CSS pixels wide, so most phones go up to 110% or 125% and tablets to 150%. The room is checked against the screen when you choose a size and when the page loads, not when the window is resized, so entering split-screen at a large size can leave the page narrower than that until you choose a smaller one. The side bar closing by itself on a small screen goes by the screen's size and does not follow this size; set `darrencode.layout.autoHideSideBar` to `on` to have it close at any size. The size is kept when the window reloads and when the app restarts. A size that does not take effect on your device is put back to 100%, and the command says so when you pick it.
