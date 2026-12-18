@@ -82,7 +82,7 @@ class PairingAccessibilityService : AccessibilityService() {
     private fun discoverPairingEndpoint(): Pair<String, Int>? {
         val nsd = getSystemService(NsdManager::class.java) ?: return null
         val latch = java.util.concurrent.CountDownLatch(1)
-        @Volatile var found: Pair<String, Int>? = null
+        val found = java.util.concurrent.atomic.AtomicReference<Pair<String, Int>?>(null)
         val listener = object : NsdManager.DiscoveryListener {
             override fun onDiscoveryStarted(t: String) {}
             override fun onDiscoveryStopped(t: String) {}
@@ -93,7 +93,7 @@ class PairingAccessibilityService : AccessibilityService() {
                 nsd.resolveService(info, object : NsdManager.ResolveListener {
                     override fun onResolveFailed(i: NsdServiceInfo, e: Int) {}
                     override fun onServiceResolved(i: NsdServiceInfo) {
-                        i.host?.hostAddress?.let { found = it to i.port }
+                        i.host?.hostAddress?.let { found.set(it to i.port) }
                         latch.countDown()
                     }
                 })
@@ -102,7 +102,7 @@ class PairingAccessibilityService : AccessibilityService() {
         return try {
             nsd.discoverServices("_adb-tls-pairing._tcp", NsdManager.PROTOCOL_DNS_SD, listener)
             latch.await(10, java.util.concurrent.TimeUnit.SECONDS)
-            found
+            found.get()
         } catch (e: Exception) {
             Logger.w(TAG, "pairing mDNS discovery failed", e); null
         } finally {
