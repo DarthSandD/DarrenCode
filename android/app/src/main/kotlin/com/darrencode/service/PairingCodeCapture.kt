@@ -29,7 +29,7 @@ object PairingCodeParser {
 
     private val codePattern = Regex("""(?<!\d)(\d{6})(?!\d)""")
     private val endpointPattern =
-        Regex("""(?<!\d)(\d{1,3}(?:\.\d{1,3}){3}):(\d{1,5})(?!\d)""")
+        Regex("""(?<!\d)(\d{1,3}(?:\.\d{1,3}){3}):(\d{1,6})(?!\d)""")
 
     /**
      * Parse the visible texts of one Settings window. Returns null unless a

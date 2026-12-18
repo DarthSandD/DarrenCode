@@ -22,8 +22,8 @@ import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.provider.Settings
 import android.widget.EditText
-import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import com.darrencode.util.AppNotices
 import com.darrencode.util.drawBehindSystemBars
 import com.darrencode.util.padForSystemBars
 import com.google.android.material.appbar.MaterialToolbar
@@ -181,7 +181,7 @@ class SurvivalActivity : AppCompatActivity() {
         refresh()
     }
 
-    private fun toast(res: Int) = Toast.makeText(this, res, Toast.LENGTH_LONG).show()
+    private fun toast(res: Int) = AppNotices.showNotice(this, res)
 
     /**
      * Opt-in auto-read: explain the scope first, then hand Darren to the

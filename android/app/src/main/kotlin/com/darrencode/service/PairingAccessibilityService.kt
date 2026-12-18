@@ -7,9 +7,9 @@ import android.net.nsd.NsdServiceInfo
 import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
-import android.widget.Toast
 import com.darrencode.R
 import androidx.core.content.edit
+import com.darrencode.util.AppNotices
 import com.darrencode.util.Logger
 import kotlin.concurrent.thread
 
@@ -70,11 +70,10 @@ class PairingAccessibilityService : AccessibilityService() {
         }
         Logger.i(TAG, "auto pairing ${if (ok) "succeeded" else "failed"}; service disabling itself")
         android.os.Handler(mainLooper).post {
-            Toast.makeText(
+            AppNotices.showNotice(
                 this,
-                getString(if (ok) R.string.survival_auto_pair_ok else R.string.survival_auto_pair_failed),
-                Toast.LENGTH_LONG,
-            ).show()
+                if (ok) R.string.survival_auto_pair_ok else R.string.survival_auto_pair_failed,
+            )
             // One pairing, then off. Re-pairing is Darren's tap again.
             disableSelf()
         }
