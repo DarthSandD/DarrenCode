@@ -69,4 +69,17 @@ class ShizukuSurvivalTest {
         assertEquals(ShizukuSurvival.commands("com.darrencode").size, lines.size)
         assertTrue(lines.all { it.startsWith("adb shell ") })
     }
+
+    @Test fun developerOptionsPlanWhenNotEnabled() {
+        // Not enabled: About phone (Build number) is the only honest landing.
+        assertEquals(listOf(ShizukuSurvival.DeveloperOptionsStep.ABOUT_PHONE),
+            ShizukuSurvival.developerOptionsPlan(false))
+    }
+    @Test fun developerOptionsPlanFallbackOrder() {
+        assertEquals(listOf(
+            ShizukuSurvival.DeveloperOptionsStep.DEVELOPMENT_SETTINGS,
+            ShizukuSurvival.DeveloperOptionsStep.DEVELOPMENT_COMPONENT,
+            ShizukuSurvival.DeveloperOptionsStep.SETTINGS_HOME,
+        ), ShizukuSurvival.developerOptionsPlan(true))
+    }
 }
