@@ -103,6 +103,17 @@ Upstream PRs seen 2026-12-17 (merged in the last 48 hours):
 | #828 | chore: prepare v1.14.0 | Skip: upstream release prep |
 | #827 | fix: Copilot WebView root, restart lifecycle, setup derived files | Watch: merged upstream, still large and Copilot-pack shaped; the restart-readiness part may fit later, split out first |
 
+Upstream PRs seen 2026-12-18 (merged in the last 48 hours, no open
+upstream PRs):
+
+| PR | Subject | Call |
+| --- | --- | --- |
+| #835 | chore: refresh the device run record | Skip: upstream release process |
+| #834 | ci: pin republished server-1.150.0 tarball | Skip for now: tied to the 1.150.0 upgrade; DarrenCode is still on 1.141.2 |
+| #833 | build: premise and stylesheet gates, pin build tools by digest, reshape three patches | Watch: server build gates for the 1.150.0 tree; revisit with that upgrade, not as a daily port |
+| #832 | fix: harden device folders, server lifecycle, unit test timeouts, shipped documentation | Watch: 96-file bundle; the server token fail-closed and keep-origin-across-restart pieces are candidates once split out |
+| #831 | fix: verify a resumed setup, keep VSIX installs, ease updates on a full phone | Partly ported 2026-12-18: the .bashrc piece only, a user's own `npm`/`npx` function is no longer overridden by the appended block. The digest resume, VSIX preservation, symlink and free-space pieces stay watch; setup code has diverged |
+
 ## Skip list
 
 | PR | Subject | Reason |
@@ -121,3 +132,4 @@ Upstream PRs seen 2026-12-17 (merged in the last 48 hours):
 | 2026-12-15 | upstream #813-#818 and #820 merged in last 48h, #821 open | #803 ported | Stale C/C++ pack test now names scripts/download-cpp.sh to rerun; #817 already in DarrenCode, #820 skipped as wheel hosting, #814 logged as a larger candidate, #805/#813/#818 blocked on the delete-journal storage shape; Deploy Docs and Lint now pass on main |
 | 2026-12-16 | upstream #801, #814-#828 seen | #801 ported | Renderer death note test no longer stubs a Thread-returning function (MockK hangs on JDK 25); the real note runs and renderer.log is asserted. Baseline cleared since 2026-12-14: pinned signing (PR #7), rename-fallout tests (PR #10), lint gate (PR #15), last unit failures (PR #19, merged 2026-12-16), Deploy Docs green on main |
 | 2026-12-17 | upstream #827, #828, #830 merged in last 48h, no open upstream PRs | #800 ported | Failed unit tests now print the full assertion message and cause in the CI log; the matching upload of unit test XML results plus HTML report as a 14-day artifact could not be pushed because the GitHub integration has no workflow-file permission (403 on .github/workflows/build.yml), so that half stays open for Darren; #830 and #828 skipped as release process, #827 stays watch |
+| 2026-12-18 | upstream #831-#835 merged in last 48h, no open upstream PRs | #831 partly ported | A user-defined `npm`/`npx` function in .bashrc is counted against the stock block headers and left alone instead of being overridden by the appended block, mirroring the pip guard; #835 skipped as release process, #834 and #833 tied to the 1.150.0 server upgrade DarrenCode has not taken, #832 logged as watch |
