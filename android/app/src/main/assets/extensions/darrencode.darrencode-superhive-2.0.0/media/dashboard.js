@@ -15,20 +15,9 @@
   var tab = (boot.tabs && boot.tabs[0] && boot.tabs[0].id) || 'main';
   var query = '';
   var stream = (state.stream || []).slice();
-  /* Theme: auto follows the editor body class (vscode-dark, vscode-light,
-     vscode-high-contrast). A manual choice sets data-theme on body and
-     overrides the editor until cycled back to auto. It persists in
-     webview state so it survives the panel being hidden or reloaded. */
-  var saved = (vscode && vscode.getState) ? (vscode.getState() || {}) : {};
-  var theme = saved.theme || 'auto';
-  function applyTheme() {
-    if (theme === 'auto') { document.body.removeAttribute('data-theme'); }
-    else { document.body.setAttribute('data-theme', theme); }
-    if (vscode && vscode.setState) {
-      var next = {}; for (var k in saved) { next[k] = saved[k]; }
-      next.theme = theme; saved = next; vscode.setState(next);
-    }
-  }
+  /* Theme: colours are --vscode-* theme variables in dashboard.css,
+     so the panel follows every editor theme and repaints live when it
+     changes. No manual toggle, no stored theme choice. */
 
   function post(msg) { if (vscode) { vscode.postMessage(msg); } }
   function esc(s) {
@@ -431,7 +420,6 @@
       '<div class="mast-date">' + dateLine + '</div></div>' +
       '<div class="mast-sub"><span class="sub">DarrenCode, the crossing ledger</span>' +
       '<span class="mast-actions">' + (tally ? '<span class="tally" aria-hidden="true">' + tally + '</span>' : '') +
-      '<button class="themebtn" id="themebtn" aria-label="Theme: ' + theme + '. Activate to change.">Theme <b>' + theme + '</b></button>' +
       '<button class="iconbtn" data-act="refresh" aria-label="Refresh">' + ICONS.refresh + '</button></span></div>' +
       '<div class="double-rule"></div></header>' +
       (tabs.length > 1 ? '<nav class="tabs" aria-label="Styx panels">' + tabs.map(function (t) {
@@ -450,14 +438,6 @@
     if (sc && app === 'harness' && tab === 'chat') { sc.scrollTop = sc.scrollHeight; }
   }
   function bind() {
-    var tb = document.getElementById('themebtn');
-    if (tb) {
-      tb.addEventListener('click', function () {
-        theme = theme === 'auto' ? 'dark' : (theme === 'dark' ? 'light' : 'auto');
-        applyTheme();
-        render();
-      });
-    }
     document.querySelectorAll('[data-tab]').forEach(function (b) {
       b.addEventListener('click', function () { tab = b.getAttribute('data-tab'); render(); });
     });
@@ -529,7 +509,6 @@
       tab = m.tab; render();
     }
   });
-  applyTheme();
   render();
   post({ command: 'ready' });
 })();
