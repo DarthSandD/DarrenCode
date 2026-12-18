@@ -687,8 +687,15 @@ internal fun FirstRunSetup.createNpmWrappersImpl() {
         // [npmBlockMarker], not `npm()`, and the difference is what lets this
         // block ever change again: every install that already has the pair
         // matches `npm()`, so that guard froze whatever the release which
-        // first wrote the file happened to say.
-        if (!content.contains(npmBlockMarker)) {
+        // first wrote the file happened to say. Every block this app has
+        // written opens with a line starting with [NPM_BLOCK_HEADER] and
+        // defines one `npm` and one `npx`, so a definition beyond that count
+        // is the user's, and appending after it would replace it, since bash
+        // takes the last definition. The pip guard below counts the same way.
+        val ourNpmBlocks = content.lineSequence().count { it.startsWith(NPM_BLOCK_HEADER) }
+        val theirOwnNpm = NPM_DEFINITION.findAll(content).count() > ourNpmBlocks ||
+            NPX_DEFINITION.findAll(content).count() > ourNpmBlocks
+        if (!content.contains(npmBlockMarker) && !theirOwnNpm) {
             additions.append(npmBashFunctions())
             added += "npm/npx"
         }
@@ -1520,6 +1527,22 @@ internal fun FirstRunSetup.ensureStartupDirGuardImpl() {
  * the two shorter ones the first releases wrote.
  */
 private val npmBlockMarker = "__darrencode_symlink_note"
+
+
+/** The comment prefix every npm/npx block this app has written opens with. */
+private const val NPM_BLOCK_HEADER = "# npm/npx"
+
+/**
+ * An `npm` definition at the start of a line, whoever wrote it, in every
+ * spelling bash accepts: `npm()`, `npm ()`, `function npm {` and
+ * `function npm()`. Counted against [NPM_BLOCK_HEADER] lines the way
+ * [PIP_DEFINITION] is counted against its header, so a user's own `npm`
+ * is not overridden by the block appended after it.
+ */
+private val NPM_DEFINITION = Regex("""(?m)^\s*(?:function\s+npm(?=[\s({]|$)|npm\s*\(\s*\))""")
+
+/** The same for `npx`, which every npm/npx block this app writes also defines. */
+private val NPX_DEFINITION = Regex("""(?m)^\s*(?:function\s+npx(?=[\s({]|$)|npx\s*\(\s*\))""")
 
 /**
  * Marks the `hive` block, the same way [npmBlockMarker] marks npm's: the helper
