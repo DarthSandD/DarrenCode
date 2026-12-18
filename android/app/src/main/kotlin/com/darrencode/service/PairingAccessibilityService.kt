@@ -9,6 +9,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
 import com.darrencode.R
+import androidx.core.content.edit
 import com.darrencode.util.Logger
 import kotlin.concurrent.thread
 
@@ -64,8 +65,9 @@ class PairingAccessibilityService : AccessibilityService() {
             else discoverPairingEndpoint()
         val ok = endpoint != null &&
             WirelessAdb.pair(this, endpoint.first, endpoint.second, info.code)
-        getSharedPreferences("survival", MODE_PRIVATE).edit()
-            .putBoolean("adbPaired", ok).putBoolean("adbFailed", !ok).apply()
+        getSharedPreferences("survival", MODE_PRIVATE).edit {
+            putBoolean("adbPaired", ok); putBoolean("adbFailed", !ok)
+        }
         Logger.i(TAG, "auto pairing ${if (ok) "succeeded" else "failed"}; service disabling itself")
         android.os.Handler(mainLooper).post {
             Toast.makeText(
