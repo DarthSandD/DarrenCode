@@ -8,10 +8,9 @@
    Colour has jobs: rust acts, olive is live, ochre waits on a decision,
    brick destroys or reports down. Every text role passes WCAG AA on both
    paper and sheet, in both modes (ratios in docs/design).
-   Theme: follows the editor through the VS Code webview body class
-   (vscode-dark, vscode-light, vscode-high-contrast). A manual toggle in
-   the masthead sets data-theme on body and overrides the editor until it
-   is cycled back to auto. The choice persists in webview state. */
+   Theme: every colour is a --vscode-* theme variable, so the panels
+   follow every DarrenCode theme and repaint live when it changes.
+   There is no manual toggle; the editor theme is the one source. */
 @font-face{font-family:"Newsreader";font-style:normal;font-weight:400 700;
   font-display:swap;src:url(fonts/newsreader-400.woff2) format("woff2")}
 @font-face{font-family:"Newsreader";font-style:italic;font-weight:400 700;
@@ -24,46 +23,43 @@
   font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2")}
 @font-face{font-family:"Barlow";font-style:normal;font-weight:700;
   font-display:swap;src:url(fonts/barlow-700.woff2) format("woff2")}
-/* Palette tokens: light ledger and its dark counterpart. Semantic roles
-   below only ever reference these, so a theme is one remapping. */
+/* Palette tokens: every colour role is the editor theme's own colour.
+   VS Code injects --vscode-* variables into every webview and re-injects
+   them when the theme changes, so the panels follow every DarrenCode
+   theme (Dark Modern, light, high contrast, any installed theme) and
+   repaint live with no reload and no manual toggle. The Ferryman hex
+   values survive only as fallbacks for a page VS Code never themed.
+   Colour jobs stay Ferryman: the link/accent colour acts, green is
+   live, yellow waits on a decision, red destroys or reports down. */
 :root{
-  --l-paper:#F4EFE6; --l-sheet:#FBF8F1; --l-sheet2:#EFE7D8;
-  --l-ink:#1C1917; --l-ink2:#44403C; --l-muted:#6B6259;
-  --l-rust:#9A451F; --l-on-rust:#FBF8F1; --l-olive:#5A6B3A;
-  --l-ochre:#8A5A12; --l-brick:#9E2B25;
-  --l-rule:#D8CDBB; --l-rule-dark:#B9AB93;
-  --l-add:#E4E8D2; --l-del:#F0DCD2;
-  --d-paper:#1B1712; --d-sheet:#241E17; --d-sheet2:#2E261D;
-  --d-ink:#F0E7D8; --d-ink2:#D8CBB6; --d-muted:#B3A48D;
-  --d-rust:#E08A5A; --d-on-rust:#241105; --d-olive:#A9BC7A;
-  --d-ochre:#D9A84E; --d-brick:#E88A7D;
-  --d-rule:#3D3428; --d-rule-dark:#57493A; --d-rule-hc:#8A7A63;
-  --d-add:#2E3620; --d-del:#3D2620;
+  --paper:var(--vscode-sideBar-background,var(--vscode-editor-background,#F4EFE6));
+  --sheet:var(--vscode-editor-background,#FBF8F1);
+  --sheet2:var(--vscode-list-hoverBackground,var(--vscode-input-background,#EFE7D8));
+  --ink:var(--vscode-foreground,#1C1917);
+  --ink2:var(--vscode-foreground,#44403C);
+  --muted:var(--vscode-descriptionForeground,#6B6259);
+  --rust:var(--vscode-textLink-foreground,#9A451F);
+  --rust-fill:var(--vscode-button-background,#9A451F);
+  --on-rust:var(--vscode-button-foreground,#FBF8F1);
+  --olive:var(--vscode-charts-green,var(--vscode-gitDecoration-addedResourceForeground,#5A6B3A));
+  --ochre:var(--vscode-editorWarning-foreground,var(--vscode-charts-yellow,#8A5A12));
+  --brick:var(--vscode-errorForeground,var(--vscode-editorError-foreground,#9E2B25));
+  --rule:var(--vscode-sideBar-border,var(--vscode-panel-border,#D8CDBB));
+  --rule-dark:var(--vscode-input-border,var(--vscode-panel-border,#B9AB93));
+  --add:var(--vscode-diffEditor-insertedTextBackground,#E4E8D2);
+  --del:var(--vscode-diffEditor-removedTextBackground,#F0DCD2);
+  --focus:var(--vscode-focusBorder,#9A451F);
   --serif:"Newsreader",Georgia,"Times New Roman",serif;
-  --sans:"Barlow",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,"DejaVu Sans Mono",monospace;
+  --sans:var(--vscode-font-family,"Barlow",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif);
+  --mono:var(--vscode-editor-font-family,ui-monospace,"SF Mono","Cascadia Code",Consolas,"DejaVu Sans Mono",monospace);
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px;
   --r:5px;
 }
-:root,body[data-theme="light"]{
-  --paper:var(--l-paper); --sheet:var(--l-sheet); --sheet2:var(--l-sheet2);
-  --ink:var(--l-ink); --ink2:var(--l-ink2); --muted:var(--l-muted);
-  --rust:var(--l-rust); --on-rust:var(--l-on-rust); --olive:var(--l-olive);
-  --ochre:var(--l-ochre); --brick:var(--l-brick);
-  --rule:var(--l-rule); --rule-dark:var(--l-rule-dark);
-  --add:var(--l-add); --del:var(--l-del);
+/* High contrast themes get the theme's own contrast border for rules. */
+body.vscode-high-contrast,body.vscode-high-contrast-light{
+  --rule:var(--vscode-contrastBorder,var(--rule-dark));
+  --rule-dark:var(--vscode-contrastActiveBorder,var(--vscode-contrastBorder,var(--ink)));
 }
-/* Dark Ferryman: warm ink paper, not navy and not an inversion. The same
-   ledger after dark, lamplight on the page. */
-body.vscode-dark,body.vscode-high-contrast,body[data-theme="dark"]{
-  --paper:var(--d-paper); --sheet:var(--d-sheet); --sheet2:var(--d-sheet2);
-  --ink:var(--d-ink); --ink2:var(--d-ink2); --muted:var(--d-muted);
-  --rust:var(--d-rust); --on-rust:var(--d-on-rust); --olive:var(--d-olive);
-  --ochre:var(--d-ochre); --brick:var(--d-brick);
-  --rule:var(--d-rule); --rule-dark:var(--d-rule-dark);
-  --add:var(--d-add); --del:var(--d-del);
-}
-body.vscode-high-contrast{--rule:var(--d-rule-dark);--rule-dark:var(--d-rule-hc)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow-x:clip}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
@@ -72,7 +68,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   transition:transform 160ms ease-out,opacity 160ms ease-out}
 button:active{transform:scale(.98)}
 input,textarea,select{font:inherit;color:var(--ink)}
-:focus-visible{outline:2px solid var(--rust);outline-offset:2px;border-radius:3px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
 ::-webkit-scrollbar{width:0;height:0}
 .app{display:flex;flex-direction:column;height:100dvh;max-width:880px;margin:0 auto;
   background:var(--paper);animation:fade 160ms ease-out}
@@ -92,9 +88,6 @@ input,textarea,select{font:inherit;color:var(--ink)}
 .double-rule{border-top:2.5px solid var(--ink);margin-top:var(--s3)}
 .double-rule:after{content:"";display:block;border-top:1px solid var(--ink);margin-top:2.5px}
 .mast-actions{display:flex;align-items:center;gap:var(--s1)}
-.themebtn{min-height:44px;min-width:44px;padding:0 6px;font-size:13px;font-weight:600;
-  color:var(--muted);white-space:nowrap}
-.themebtn b{color:var(--rust);font-weight:600}
 .iconbtn{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;
   border-radius:var(--r)}
 .iconbtn svg{width:18px;height:18px;stroke:var(--muted)}
@@ -168,7 +161,7 @@ button.row:active{opacity:.65}
   font-size:15px;border:1.5px solid var(--rule-dark);background:transparent;
   color:var(--ink)}
 .btn svg{width:17px;height:17px;flex:none}
-.btn.primary{background:var(--rust);border-color:var(--rust);color:var(--on-rust)}
+.btn.primary{background:var(--rust-fill);border-color:var(--rust-fill);color:var(--on-rust)}
 .btn.ghost{border-color:transparent;color:var(--rust);padding-left:6px;padding-right:6px}
 .btn.danger{border-color:var(--brick);color:var(--brick)}
 .btn:disabled{border-color:var(--rule);background:transparent;color:var(--muted);

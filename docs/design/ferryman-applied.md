@@ -53,12 +53,22 @@ Dark text #241105 on rust is 6.87:1. Ink on diff tints: 10.29:1 added,
 
 ## Theme behaviour
 
-Panels follow the editor through the VS Code webview body class:
-`vscode-light`, `vscode-dark`, and `vscode-high-contrast` (dark palette
-with stronger rules). A Theme button in the masthead cycles auto, dark,
-light. A manual choice sets `data-theme` on the body, overrides the
-editor, and persists in webview state (`getState` and `setState`) until
-cycled back to auto. The button is a 44px target with a text label.
+Every colour role is a VS Code theme variable (`--vscode-*`), which the
+editor injects into each webview and re-injects when the theme changes.
+The panels therefore follow every DarrenCode theme, Dark Modern, light,
+high contrast and any installed theme, and repaint live with no reload.
+Paper is the sidebar background, sheet the editor background, ink the
+foreground, the acting colour the theme link and button colours, live
+the chart green, decision the warning colour, destructive the error
+colour, rules the sidebar and panel borders, focus the focus border,
+diff tints the diff editor backgrounds. High contrast themes use their
+contrast border for rules. Body and mono type follow the editor font
+settings; Newsreader stays the display face. The Ferryman hex values
+above survive only as fallbacks inside the variable calls, for a page
+VS Code never themed, and `scripts/test-styx-panels.js` refuses hex
+anywhere else. There is no manual theme toggle: the editor theme is
+the one source. The layout, ledger identity and colour jobs are
+unchanged; the colours themselves are now the theme's own.
 
 ## Fonts
 

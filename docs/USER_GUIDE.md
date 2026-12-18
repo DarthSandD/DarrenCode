@@ -647,6 +647,11 @@ DarrenCode uses the [Open VSX](https://open-vsx.org) extension registry. This is
 
 Extensions are downloaded from Open VSX and persist across app restarts.
 
+The built-in Styx panels (Harness, Router, Skills, Stack and SuperHive)
+follow your editor theme: change the colour theme and the panels repaint
+in that theme's colours straight away, with no separate panel theme
+setting to keep in step.
+
 ### Installing from a VSIX File
 
 Run **Extensions: Install from VSIX...** from the Command Palette

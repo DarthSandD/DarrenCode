@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The Styx panels (Harness, Router, Skills, Stack and SuperHive) now take every colour from the active editor theme, so they follow Dark Modern, light, high contrast and any installed theme and repaint live when the theme changes. The manual Theme toggle in the panel masthead is gone; the editor theme is the one source. Body and mono type follow the editor font settings.
+
 - Color picker now opens on swatch click or tap by default (`editor.colorDecoratorsActivatedOn: "click"`) instead of on hover, and uses a compact layout on narrow or short viewports.
 - Toolchain launcher shortcut publication now uses the platform `ShortcutManager`, `ShortcutInfo`, and `Icon` APIs directly, removing AndroidX compat `BitmapFactory.decodeStream` calls flagged by Play Console.
 - `.venv` is left out of device folder sync like `venv`; one an earlier version copied there stays untouched.
