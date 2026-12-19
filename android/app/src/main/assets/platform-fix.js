@@ -368,7 +368,10 @@ if (process.platform === 'android') {
     // same terms as an absolute start there with the setting off.
     if (!path.isAbsolute(file)) {
       if (file.indexOf('/') < 0 || cwd === null) return null;
-      file = path.resolve(cwd, file);
+      // From the canonical directory: the kernel follows a link in the
+      // working directory before it takes `..`, so resolving as text names
+      // a file beside the link instead of the one the call runs.
+      file = path.resolve(canonicalPath(cwd), file);
       if (fromGemini(file) && !engineTurnedOn()) return null;
     }
     var real = declaredFile(file);
@@ -399,7 +402,7 @@ if (process.platform === 'android') {
         // `env ~/.gemini/bin/agy` names the engine as the program: left as
         // written with the setting off, as a direct start there is.
         if (rest1[0].indexOf('/') >= 0 && cwd !== null &&
-            fromGemini(path.resolve(cwd, rest1[0])) && !engineTurnedOn()) return null;
+            fromGemini(path.resolve(canonicalPath(cwd), rest1[0])) && !engineTurnedOn()) return null;
         return routed(rest1[0], rest1.slice(1).concat([file], args));
       }
       // A script outside ~/.gemini that names a program inside it as its
@@ -459,8 +462,9 @@ if (process.platform === 'android') {
     var from = (options && options.env) || process.env;
     var dirs = typeof from.PATH === 'string' ? from.PATH.split(':') : [];
     var resolved = null;
+    var base = canonicalPath(cwd);
     for (var i = 0; i < dirs.length && !resolved; i++) {
-      var candidate = path.resolve(cwd, dirs[i] || '.', file);
+      var candidate = path.resolve(base, dirs[i] || '.', file);
       try {
         if (fs.statSync(candidate).isFile()) resolved = candidate;
       } catch (e) { /* not in this directory */ }
@@ -544,8 +548,9 @@ if (process.platform === 'android') {
   // same way. Only what the call spells out can be seen: a program that is told what to run (`sh -c` written as
   // a program and its arguments, an interpreter, `env` or `nohup` in front of the linker, `fork` given the linker as its `execPath`, which
   // child_process starts through a reference of its own), a name the shell builds from a variable, a pattern or
-  // an escape it expands itself (`$'\x36'`), and a path that goes through a link and then back up with `..` (read as
-  // text, where the kernel follows the link first) are beyond this. Neither is a fence against code in the
+  // an escape it expands itself (`$'\x36'`) are beyond this. A working directory spelled through a link is read
+  // from its canonical path, as the kernel runs the call, so `../.gemini/bin/agy` from a link into a folder
+  // beside ~/.gemini still names the engine. Neither is a fence against code in the
   // extension host, which could copy the engine anywhere; it holds back what an extension that means no harm
   // starts on its own.
   //
@@ -736,13 +741,14 @@ if (process.platform === 'android') {
     var root = gemini && path.isAbsolute(gemini) ? geminiRoot() : null;
     if (root === null) return null;
     if (cwd === null) return gemini;
+    var base = canonicalPath(cwd);
     var spelled = false;
     var namedOnly = null;
     for (var i = 0; i < words.length; i++) {
       var word = String(words[i]);
       if (shell) word = word.replace(/["'\\]/g, '').replace(/^(?:~|\$\{HOME\}|\$HOME)(?=\/|$)/, HOME);
       if (!word) continue;
-      var full = path.resolve(cwd, word);
+      var full = path.resolve(base, word);
       if (within(root, full)) {
         // A word that exists there is what the call reaches; one that only
         // spells a path there (within, as written) is kept as the answer
@@ -755,8 +761,8 @@ if (process.platform === 'android') {
     }
     var env = (options && options.env) || process.env;
     var dirs = typeof env.PATH === 'string' ? env.PATH.split(':') : [];
-    var searched = dirs.some(function (dir) { return dir !== '' && within(root, path.resolve(cwd, dir)); });
-    return namedOnly || (spelled || searched || within(root, cwd) ? gemini : null);
+    var searched = dirs.some(function (dir) { return dir !== '' && within(root, path.resolve(base, dir)); });
+    return namedOnly || (spelled || searched || within(root, base) ? gemini : null);
   }
 
   var WEBVIEW_ORIGIN = 'https://*.vscode-cdn.net';
@@ -1260,7 +1266,7 @@ if (process.platform === 'android') {
     var firstArg = isLinker && Array.isArray(rest[0]) && rest[0].length > 0 ? rest[0][0] : null;
     var linked = firstArg !== null && firstArg !== '' && firstArg.charAt(0) !== '-';
     if (linked) {
-      file = cwd === null ? firstArg : path.resolve(cwd, firstArg);
+      file = cwd === null ? firstArg : path.resolve(canonicalPath(cwd), firstArg);
       rest = [rest[0].slice(1)].concat(rest.slice(1));
     }
     // A program named from a directory that cannot be read as a path may be in ~/.gemini.

@@ -114,6 +114,19 @@ upstream PRs):
 | #832 | fix: harden device folders, server lifecycle, unit test timeouts, shipped documentation | Watch: 96-file bundle; the server token fail-closed and keep-origin-across-restart pieces are candidates once split out |
 | #831 | fix: verify a resumed setup, keep VSIX installs, ease updates on a full phone | Partly ported 2026-12-18: the .bashrc piece only, a user's own `npm`/`npx` function is no longer overridden by the appended block. The digest resume, VSIX preservation, symlink and free-space pieces stay watch; setup code has diverged |
 
+Upstream PRs seen 2026-12-19 (merged in the last 48 hours, no open
+upstream PRs; #831 to #835 were logged on 2026-12-18):
+
+| PR | Subject | Call |
+| --- | --- | --- |
+| #842 | fix: harden WebView routing, lifecycle recovery, SAF receipts, setup, and release gates | Watch: 60-plus-file bundle; the argv getter freezing and hub note permission pieces are candidates once split out |
+| #841 | chore: refresh the device run record | Skip: upstream release process |
+| #840 | fix: harden SAF sync, service shutdown, setup I/O, and CI checks | Watch: large bundle across diverged storage and service code; port pieces only after splitting |
+| #839 | chore: refresh the device run record | Skip: upstream release process |
+| #838 | fix: harden extension setup, service tokens, SAF sync, and build checks | Watch: large bundle; the fail-closed retired-extension sweep is a candidate once split out |
+| #837 | chore: pin republished server-1.150.0 and refresh device run record | Skip for now: tied to the 1.150.0 upgrade; DarrenCode is still on 1.141.2 |
+| #836 | fix: harden runtime resolution, setup, SAF sync, service tokens, and build checks | Partly ported 2026-12-19: the canonical working directory piece only, so a relative program, PATH candidate, or ~/.gemini name read from a symlinked cwd resolves where the kernel runs it. Empty PATH segments already searched the cwd in the bare-name path. The setup, SAF, and service token pieces stay watch |
+
 ## Skip list
 
 | PR | Subject | Reason |
@@ -133,3 +146,4 @@ upstream PRs):
 | 2026-12-16 | upstream #801, #814-#828 seen | #801 ported | Renderer death note test no longer stubs a Thread-returning function (MockK hangs on JDK 25); the real note runs and renderer.log is asserted. Baseline cleared since 2026-12-14: pinned signing (PR #7), rename-fallout tests (PR #10), lint gate (PR #15), last unit failures (PR #19, merged 2026-12-16), Deploy Docs green on main |
 | 2026-12-17 | upstream #827, #828, #830 merged in last 48h, no open upstream PRs | #800 ported | Failed unit tests now print the full assertion message and cause in the CI log; the matching upload of unit test XML results plus HTML report as a 14-day artifact could not be pushed because the GitHub integration has no workflow-file permission (403 on .github/workflows/build.yml), so that half stays open for Darren; #830 and #828 skipped as release process, #827 stays watch |
 | 2026-12-18 | upstream #831-#835 merged in last 48h, no open upstream PRs | #831 partly ported | A user-defined `npm`/`npx` function in .bashrc is counted against the stock block headers and left alone instead of being overridden by the appended block, mirroring the pip guard; #835 skipped as release process, #834 and #833 tied to the 1.150.0 server upgrade DarrenCode has not taken, #832 logged as watch |
+| 2026-12-19 | upstream #836-#842 merged in last 48h, no open upstream PRs | #836 partly ported | A relative declared program, a bare-name PATH candidate, a `linker64` relative program, and a ~/.gemini name are now read from the canonical working directory, so a symlinked cwd with `..` resolves where the kernel runs the call instead of beside the link; #841 and #839 skipped as release process, #837 tied to the 1.150.0 server upgrade, #838, #840, and #842 logged as watch bundles |
