@@ -228,6 +228,11 @@ jobs:
       - name: Check the privacy policy matches the permissions that ship
         run: python3 scripts/check-permission-claims.py
 
+      # The pairing accessibility helper is what installers scrutinise, so
+      # its scope is held narrow by a check, not by memory.
+      - name: Check the pairing accessibility service stays least-scope
+        run: python3 scripts/check-accessibility-scope.py
+
       # Beside `Run lint` rather than inside it, and the pairing is the point:
       # lint's own HardcodedText detector reads layouts and nothing else, so a
       # message raised from Kotlin has never been anyone's to catch. Reads the

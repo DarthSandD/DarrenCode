@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Version 1.11.1 (versionCode 26). The pairing accessibility helper drops an unused view-id flag, and a CI check now holds its scope to the Settings app only with no extra capabilities, so the declaration installers scrutinise stays as narrow as the feature allows. The user guide documents the Play Protect, Auto Blocker and restricted-settings steps for direct APK installs.
+
 - The Styx panels (Harness, Router, Skills, Stack and SuperHive) now take every colour from the active editor theme, so they follow Dark Modern, light, high contrast and any installed theme and repaint live when the theme changes. The manual Theme toggle in the panel masthead is gone; the editor theme is the one source. Body and mono type follow the editor font settings.
 
 - Color picker now opens on swatch click or tap by default (`editor.colorDecoratorsActivatedOn: "click"`) instead of on hover, and uses a compact layout on narrow or short viewports.
