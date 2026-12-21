@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Version 1.11.1 (versionCode 26). The pairing accessibility helper drops an unused view-id flag, and a CI check now holds its scope to the Settings app only with no extra capabilities, so the declaration installers scrutinise stays as narrow as the feature allows. The user guide documents the Play Protect, Auto Blocker and restricted-settings steps for direct APK installs.
+- Version 1.11.2 (versionCode 27). The auto-read pairing accessibility helper is removed: Play Protect hard-blocked the sideloaded APK that declared it ("App blocked to protect your device", no Install anyway), and least-flag scoping did not help because the declaration itself triggers the block. Pairing is manual in-app code entry: DarrenCode finds the pairing service over mDNS and shows the endpoint, you type or paste the 6-digit code, and a CI check now refuses an accessibility service, notification listener or sensitive-data permission returning without an explicit decision.
 
 - The Styx panels (Harness, Router, Skills, Stack and SuperHive) now take every colour from the active editor theme, so they follow Dark Modern, light, high contrast and any installed theme and repaint live when the theme changes. The manual Theme toggle in the panel masthead is gone; the editor theme is the one source. Body and mono type follow the editor font settings.
 
@@ -48,7 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Background survival is a persistent setting, not a one-time setup: it is in the bottom-left status bar indicator menu ("DarrenCode: Background Survival") alongside Settings search, the command palette and About. Dismissing the first-run prompt no longer hides it.
 - Open Developer Options now says where it landed. If Developer Options is not enabled it opens About phone and says to tap Build number seven times; otherwise it tries the Developer Options screen and the Settings app's own component before falling back to main Settings with guidance. Open Shizuku likewise reports when Shizuku is not installed instead of doing nothing.
-- Wireless ADB pairing no longer needs the 6-digit code typed by hand: opt-in "Auto-read the pairing code for me" in Background survival reads only the Android Settings pairing dialog (accessibility service scoped to the Settings package), pairs with the code and endpoint on screen, never stores or logs the code, and turns itself off after one attempt. Android still requires your taps to enable Wireless debugging and open the pairing dialog.
+- Wireless ADB pairing is in-app: Background survival finds the pairing service over mDNS, shows the endpoint, and pairs with the 6-digit code you type or paste into DarrenCode itself, never storing or logging it. Android still requires your taps to enable Wireless debugging and open the pairing dialog.
 
 - Bundled `zip` and `unzip` now load on device: `libbz2.so.1.0` ships with the terminal tools instead of arriving later with Python.
 

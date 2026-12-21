@@ -876,15 +876,10 @@
     <string translatable="false" name="survival_dev_options_failed">Could not open Settings at all. Open Settings yourself, then Developer options, then Wireless debugging.</string>
     <string translatable="false" name="survival_shizuku_not_installed">Shizuku app is not installed, so there is nothing to open. The built-in Wireless ADB above needs no Shizuku.</string>
     <string translatable="false" name="survival_shizuku_open_failed">Could not open the Shizuku app. Open it yourself from your app list.</string>
-    <string translatable="false" name="survival_auto_pair_title">Auto-read pairing code</string>
-    <string translatable="false" name="survival_auto_pair_service_desc">Reads only the Android Settings wireless-debugging pairing dialog, pairs DarrenCode with the code on screen, then turns itself off. It cannot see any other app.</string>
-    <string translatable="false" name="survival_auto_pair_button">Auto-read the pairing code for me</string>
-    <string translatable="false" name="survival_auto_pair_consent">DarrenCode will read the pairing code from the Android Settings wireless-debugging dialog so you do not type it.\n\nIt can only see the Settings app, only acts on the pairing dialog, never stores or logs the code, and turns itself off after one pairing attempt.\n\nNext: turn on DarrenCode in Accessibility settings, come back, tap Open Developer Options, turn on Wireless debugging, tap its name, then Pair device with pairing code. Pairing happens by itself.</string>
-    <string translatable="false" name="survival_auto_pair_open_accessibility">Turn it on</string>
-    <string translatable="false" name="survival_auto_pair_on">Auto-read is on: open the pairing dialog in Developer Options and pairing happens by itself.</string>
-    <string translatable="false" name="survival_auto_pair_off">Auto-read is off. Turn it on and DarrenCode reads the pairing code from the Settings dialog instead of you typing it.</string>
-    <string translatable="false" name="survival_auto_pair_ok">DarrenCode paired with Wireless debugging. Auto-read turned itself off.</string>
-    <string translatable="false" name="survival_auto_pair_failed">Auto pairing failed. Auto-read turned itself off; type the code here instead, or turn auto-read on again.</string>
+    <string translatable="false" name="survival_pairing_endpoint_searching">Looking for the pairing service on this phone. Open the pairing popup in Wireless debugging and it appears here by itself.</string>
+    <string translatable="false" name="survival_pairing_endpoint_found">Pairing service found at %1$s:%2$d. Type the 6-digit code from the popup, or paste it, then tap Pair wireless ADB.</string>
+    <string translatable="false" name="survival_paste_code">Paste code</string>
+    <string translatable="false" name="survival_paste_no_code">No 6-digit code on the clipboard. Type the code from the pairing popup instead.</string>
     <string translatable="false" name="survival_shizuku_optional">Shizuku (optional boost only)</string>
     <string translatable="false" name="survival_unknown">unknown</string>
     <string translatable="false" name="survival_adb_paired_ok">Wireless ADB paired.</string>

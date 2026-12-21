@@ -66,6 +66,14 @@ class PairingCodeParserTest {
         assertNull(info?.port)
     }
 
+    @Test fun extractCodeFromPastedText() {
+        assertEquals("123456", PairingCodeParser.extractCode("123456"))
+        assertEquals("123456", PairingCodeParser.extractCode("code: 123456 "))
+        assertNull(PairingCodeParser.extractCode("192.168.1.20:371234"))
+        assertNull(PairingCodeParser.extractCode("no code here"))
+        assertNull(PairingCodeParser.extractCode("12345"))
+    }
+
     @Test fun redactNeverContainsTheCode() {
         val info = PairingCodeParser.parse(listOf(
             "Pair with device", "123456", "192.168.1.20:37123",

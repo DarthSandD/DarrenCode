@@ -26,22 +26,17 @@ A practical guide to using DarrenCode, the full VS Code IDE running natively on 
 
 1. **Install**. Download from the [Play Store](https://play.google.com/store/apps/details?id=com.darrencode) or [GitHub Releases](https://github.com/DarthSandD/DarrenCode/releases). The core download is roughly 210 MB (the APK on GitHub Releases is 219 MB), and you need about 800 MB free for the extraction that follows.
 
-Installing the APK directly (outside the Play Store) can draw an installer
-warning, and that is Android working as designed, not a broken file.
-DarrenCode declares an optional accessibility helper for auto-read pairing
-(see Background Survival), and Play Protect and Samsung Auto Blocker warn
-on sideloaded apps that declare one. The helper is scoped to the Settings
-app only, is off until you turn it on, and turns itself off after one
-pairing attempt. If Play Protect blocks the install, tap **More details**,
-then **Install anyway**. If Samsung Auto Blocker blocks it, turn Auto
-Blocker off in **Settings > Security and privacy**, install, then turn it
-back on. After installing, turning the helper on can also hit Android's
-restricted-settings gate for sideloaded apps: try the toggle once, then
-**Settings > Apps > DarrenCode > ⋮ > Allow restricted settings**, then
-return to Accessibility and turn it on. Also check the downloaded file is
-complete before installing: a partial download of a file this size fails
-with a plain "App not installed", so re-download on Wi-Fi if the size
-looks short, and keep a couple of GB free for the update.
+Installing the APK directly (outside the Play Store) can draw a standard
+installer warning. DarrenCode declares no accessibility service and no
+sensitive-data permission: an earlier auto-read pairing helper that did
+was hard-blocked by Play Protect with no Install anyway, so it was
+removed and pairing is manual in-app code entry (see Background
+Survival). If Samsung Auto Blocker blocks the install, turn Auto Blocker
+off in **Settings > Security and privacy**, install, then turn it back
+on. Also check the downloaded file is complete before installing: a
+partial download of a file this size fails with a plain "App not
+installed", so re-download on Wi-Fi if the size looks short, and keep a
+couple of GB free for the update.
 2. **Binary extraction**. On first launch, DarrenCode extracts bundled tools (Node.js, Python, Git, Bash, and others) to internal storage. About 603 MB of files are unpacked, one file at a time behind a progress bar, so allow minutes rather than seconds on a slower device. They occupy more than that on disk, because the filesystem allocates every file and directory in whole blocks, and setup counts that allocation and adds a small margin: the ~800 MB above is what it insists on having free before it will start. It happens on the first launch and again after every app update or reinstall, because extraction follows the installed package's version and update timestamp rather than only what is already unpacked. An update needs far less free space than a fresh install (the app credits what it already holds, so roughly 230 MB for a complete tree rather than 800 MB), but it does re-copy the files and it does take minutes. A first run that is interrupted and retried with the same installed package is the one case that does not start over: files already the right size are left alone.
 3. **Language Picker**. A prompt asks "What do you code in?" with options for Ruby, Java and C/C++. It comes back at each launch until you answer it with Continue or Skip (a Continue that chose something counts once its downloads have ended, so if the app ends before they finish, the picker comes back at the next launch), and your answer is not final: touch and hold the app icon and pick **Manage toolchains** to add or remove them later. Whatever you select downloads there on the setup screen, one at a time; a download that fails is skipped and the rest continue. Skip goes straight to the editor.
 4. **Ready**. The VS Code editor loads with terminal, file explorer, and all bundled tools available immediately.
@@ -303,16 +298,15 @@ from the Command Palette, or use the button in About.
 If Developer Options is not enabled yet, it opens About phone and tells you
 to tap Build number seven times first.
 
-Pairing without typing the code: tap **Auto-read the pairing code for me**,
-read the consent explanation, and turn DarrenCode on in Accessibility
-settings. Then tap **Open Developer Options**, turn on **Wireless
+Pairing: tap **Open Developer Options**, turn on **Wireless
 debugging**, tap its name, and tap **Pair device with pairing code**.
-DarrenCode reads the 6-digit code and the IP address and port from that
-Settings dialog, pairs by itself, and turns the auto-read service off. The
-service can only see the Settings app, only acts on the pairing dialog, and
-never stores or logs the code. Android still requires your own taps to
-enable Wireless debugging and open the pairing dialog; no app may do those
-for you. Typing the code by hand on the same screen still works.
+Keep that popup open, return to Background survival, and type the
+6-digit code into DarrenCode itself (or copy it and tap **Paste code**),
+then tap **Pair wireless ADB**. DarrenCode finds the pairing service
+(IP address and port) by itself over mDNS and shows it on the screen;
+only the code is yours to enter. There is no auto-read: reading the
+Settings dialog would need an accessibility service, and Play Protect
+hard-blocks sideloaded apps that declare one, with no Install anyway.
 
 After a reboot, open Background survival again and re-apply the boost.
 
