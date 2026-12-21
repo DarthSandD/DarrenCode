@@ -23,7 +23,7 @@ body:
     attributes:
       label: DarrenCode Version
       description: '"DarrenCode: About" in the Command Palette shows it, and so does Android Settings > Apps > DarrenCode.'
-      placeholder: 1.11.1
+      placeholder: 1.11.2
     validations:
       required: true
   - type: input
