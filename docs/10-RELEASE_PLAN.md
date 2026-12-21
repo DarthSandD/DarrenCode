@@ -174,6 +174,8 @@ was uploaded and burned.
 ```kotlin
 versionCode = 25
 versionName = "1.11.0"
+versionCode = 27
+versionName = "1.11.2"
 ```
 
 This document described an encoded scheme, `major * 1_000_000 + minor * 10_000 +
