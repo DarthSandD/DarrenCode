@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
- * The quick actions page: the last page of the key row, six keys that each send
+ * The quick actions page: the last page of the key row, seven keys that each send
  * one workbench shortcut with modifiers of their own.
  *
  * What a key does on a device is not reachable from here, and this says so
@@ -31,10 +31,10 @@ import java.io.File
  * The bindings were read from the 1.139.1 workbench's registrations: F1 is the
  * secondary binding of Show All Commands (Ctrl+Shift+P is its primary), Ctrl+P
  * is Go to File, Ctrl+` Toggle Terminal, Ctrl+B Toggle Primary Side Bar, Ctrl+J
- * Toggle Panel and Ctrl+S Save, and none sits behind a `when` clause. The codes
- * below are the DOM values its scan code table maps to its own key codes: F1 is
- * 112 for KeyCode 59, KeyP 80 for 46, Backquote 192 for 91, KeyB 66 for 32, KeyJ
- * 74 for 40 and KeyS 83 for 49.
+ * Toggle Panel, Ctrl+S Save and Ctrl+Z Undo, and none sits behind a `when`
+ * clause. The codes below are the DOM values its scan code table maps to its
+ * own key codes: F1 is 112 for KeyCode 59, KeyP 80 for 46, Backquote 192 for
+ * 91, KeyB 66 for 32, KeyJ 74 for 40, KeyS 83 for 49 and KeyZ 90 for 56.
  */
 class QuickActionsPageTest {
 
@@ -54,6 +54,7 @@ class QuickActionsPageTest {
         Shortcut("^B", "b", KeyModifiers(ctrl = true), "KeyB", 66),
         Shortcut("^J", "j", KeyModifiers(ctrl = true), "KeyJ", 74),
         Shortcut("^S", "s", KeyModifiers(ctrl = true), "KeyS", 83),
+        Shortcut("^Z", "z", KeyModifiers(ctrl = true), "KeyZ", 90),
     )
 
     private fun quickPage(): KeyPage = KeyPages.defaults.last()
@@ -84,7 +85,7 @@ class QuickActionsPageTest {
         }
 
         @Test
-        fun `the six keys, in order, with the shortcut each one stands for`() {
+        fun `the seven keys, in order, with the shortcut each one stands for`() {
             val found = shortcuts(quickPage()).map { button ->
                 button.label to Triple(button.value, button.fixedModifiers, button.alternates)
             }
@@ -121,7 +122,7 @@ class QuickActionsPageTest {
             // The control: a scan that stopped matching would report every key named.
             assertEquals(
                 expected.map { it.label }, declared.map { it.first },
-                "the scan did not find the six shortcut declarations, so its verdict is worth nothing",
+                "the scan did not find the seven shortcut declarations, so its verdict is worth nothing",
             )
             assertEquals(declared.size, declared.map { it.second }.toSet().size, "two keys share a description")
 
@@ -263,12 +264,27 @@ class QuickActionsPageTest {
                     assertEquals(
                         "document.body", dispatchedAt(js),
                         "'${button.label}' is dispatched at the focused element, where the terminal " +
-                            "takes Ctrl+B and Ctrl+S for the shell. It reads:\n$js",
+                            "takes Ctrl+B, Ctrl+S and Ctrl+Z for the shell. It reads:\n$js",
                     )
-                    assertFalse(
-                        js.contains("document.activeElement"),
-                        "'${button.label}' still names the focused element. It reads:\n$js",
-                    )
+                    if (button.value == "z") {
+                        // Undo is the one shortcut that names the focused element, to
+                        // blur it: a focused terminal or Find input would take the
+                        // undo itself. The behavioral cases are in
+                        // scripts/test-modifier-release.js.
+                        assertTrue(
+                            js.contains("active.blur()") &&
+                                js.contains(".editor-instance .monaco-editor") &&
+                                js.contains("!active.closest('.find-widget')"),
+                            "'^Z' must blur a non-editor activeElement, such as the terminal's " +
+                                "helper textarea, when a visible editor exists so the undo " +
+                                "reaches the editor. It reads:\n$js",
+                        )
+                    } else {
+                        assertFalse(
+                            js.contains("document.activeElement"),
+                            "'${button.label}' still names the focused element. It reads:\n$js",
+                        )
+                    }
                 }
             }
         }
@@ -325,11 +341,12 @@ class QuickActionsPageTest {
     @Nested
     inner class OnANarrowPhone {
 
-        private val widths = listOf(288, 320, 360, 393, 411, 448, 600)
+        private val singlePageWidths = listOf(336, 360, 393, 411, 448, 600)
+        private val splitWidths = listOf(288, 320)
 
         @Test
-        fun `the page is one page of its own at every width a phone has`() {
-            for (widthDp in widths) {
+        fun `the page is one page of its own from 336dp up and splits evenly below`() {
+            for (widthDp in singlePageWidths) {
                 val pages = KeyPages.forSmallestWidthDp(widthDp)
                 assertEquals(
                     quickPage(), pages.last(),
@@ -344,18 +361,43 @@ class QuickActionsPageTest {
             }
         }
 
-        @Test
-        fun `the keys before it page as they did, and the dots count one more`() {
-            // The pages the user has always had: five at 411dp and wider, six at
-            // 360dp and seven at 320dp, as the user guide says. The quick actions
-            // are the one page added to each, so six, seven and eight in all.
-            val before = mapOf(411 to 5, 448 to 5, 600 to 5, 360 to 6, 320 to 7)
-            for ((widthDp, count) in before) {
+            for (widthDp in splitWidths) {
                 val pages = KeyPages.forSmallestWidthDp(widthDp)
-                assertEquals(count, pages.size - 1, "at ${widthDp}dp the keys before the quick actions")
+                val quickPages = pages.takeLast(2)
+                assertEquals(
+                    quickPage().items,
+                    quickPages.flatMap { it.items },
+                    "at ${widthDp}dp the trailing quick action pages lost or reordered shortcuts",
+                )
+                assertEquals(
+                    listOf(4, 3),
+                    quickPages.map { it.items.size },
+                    "at ${widthDp}dp seven quick actions must split evenly as 4 and 3 " +
+                        "rather than stranding 1 key",
+                )
+                for ((index, page) in pages.dropLast(2).withIndex()) {
+                    assertEquals(
+                        emptyList<KeyItem.Button>(), shortcuts(page),
+                        "at ${widthDp}dp page ${index + 1} holds a shortcut beside other keys",
+                    )
+                }
+            }
+        }
+
+        @Test
+        fun `the keys before it page as they did, and the dots count the quick action pages`() {
+            // The pages before the quick actions stay five at 411dp and wider, six
+            // at 360dp and seven at 320dp, as the user guide says. The quick
+            // actions add one page at 360dp and wider and two balanced pages,
+            // 4 and 3, at 320dp, so six, seven and nine in all.
+            val before = mapOf(411 to (5 to 1), 448 to (5 to 1), 600 to (5 to 1), 360 to (6 to 1), 320 to (7 to 2))
+            for ((widthDp, counts) in before) {
+                val (beforeCount, quickCount) = counts
+                val pages = KeyPages.forSmallestWidthDp(widthDp)
+                assertEquals(beforeCount, pages.size - quickCount, "at ${widthDp}dp the keys before the quick actions")
                 assertEquals(
                     KeyPages.defaults.dropLast(1).flatMap { it.items },
-                    pages.dropLast(1).flatMap { it.items },
+                    pages.dropLast(quickCount).flatMap { it.items },
                     "at ${widthDp}dp the keys before the quick actions were moved or lost",
                 )
             }
@@ -365,7 +407,7 @@ class QuickActionsPageTest {
         fun `the page counts are the ones the documents state`() {
             assertEquals(6, KeyPages.forSmallestWidthDp(411).size)
             assertEquals(7, KeyPages.forSmallestWidthDp(360).size)
-            assertEquals(8, KeyPages.forSmallestWidthDp(320).size)
+            assertEquals(9, KeyPages.forSmallestWidthDp(320).size)
         }
     }
 
