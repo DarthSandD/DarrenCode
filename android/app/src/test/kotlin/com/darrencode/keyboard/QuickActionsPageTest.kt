@@ -359,8 +359,6 @@ class QuickActionsPageTest {
                     )
                 }
             }
-        }
-
             for (widthDp in splitWidths) {
                 val pages = KeyPages.forSmallestWidthDp(widthDp)
                 val quickPages = pages.takeLast(2)
