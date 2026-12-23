@@ -492,7 +492,7 @@ checked += 3;
     const relative = { cwd: geminiHome, stdio: ['ignore', 'pipe', 'pipe'] };
     assert.deepStrictEqual(
         spawnedUnder(['./script.sh', TOOL_ARGS, relative]),
-        ['sh', [SCRIPT, ...TOOL_ARGS], { ...relative, env: routedEnv(SCRIPT) }],
+        ['sh', [fs.realpathSync(SCRIPT), ...TOOL_ARGS], { ...relative, env: routedEnv(fs.realpathSync(SCRIPT)) }],
         'a relative declared script was not started through its interpreter with the interceptor',
     );
     const geminiScript = put(path.join(geminiHome, '.gemini/bin/hook.sh'), '#!/bin/sh\nexit 0\n');
@@ -515,6 +515,39 @@ checked += 3;
         'a script naming the ~/.gemini engine through env was routed past the gate',
     );
     checked += 4;
+}
+// A working directory spelled through a link is read where the kernel runs
+// the call: the link is followed before `..` is taken, so `../script.sh`
+// from a link into a folder beside the script names that script, and
+// `../.gemini/bin/agy` names the engine. Read as text, both resolved beside
+// the link instead: the script was left unrouted, a bare start naming
+// ~/.gemini that way was given the interceptor, and the engine start was
+// not seen as one.
+{
+    const geminiHome = path.join(REAL_DATA, 'files/home');
+    const tools = path.join(geminiHome, 'tools');
+    fs.mkdirSync(tools, { recursive: true });
+    const toolsLink = path.join(tmp, 'tools-cwd-link');
+    fs.symlinkSync(tools, toolsLink);
+    const canonicalScript = fs.realpathSync(SCRIPT);
+    const linked = { cwd: toolsLink, stdio: ['ignore', 'pipe', 'pipe'] };
+    assert.deepStrictEqual(
+        spawnedUnder(['../script.sh', TOOL_ARGS, linked]),
+        ['sh', [canonicalScript, ...TOOL_ARGS], { ...linked, env: routedEnv(canonicalScript) }],
+        'a relative declared script from a symlinked working directory was not routed',
+    );
+    const canonicalEngine = fs.realpathSync(ENGINE);
+    assert.deepStrictEqual(
+        spawnedUnder([BIONIC_LINKER, ['../.gemini/bin/agy', '--hub'], linked], { home: geminiHome }),
+        [canonicalEngine, ['--hub'], linked],
+        'setting off, the engine named through a symlinked working directory was started through the linker',
+    );
+    const reaching = ['node', ['../.gemini/server.js'], { cwd: toolsLink, env: { PATH: path.join(tmp, 'bare-bin') } }];
+    assert.deepStrictEqual(
+        spawnedUnder(reaching, { home: geminiHome }), reaching,
+        'a bare start naming ~/.gemini through a symlinked working directory was given the interceptor',
+    );
+    checked += 3;
 }
 // Node takes null or undefined for the argument list and reads the options after it. A call written that way
 // has to keep its options (cwd, env, stdio), which a rewrite that took the empty slot for them dropped or threw on.
@@ -1689,7 +1722,7 @@ const OFF_BIN = path.join(OFF_HOME, '.gemini/bin');
 for (const [how, call, expected] of [
     ['spawn', [BIONIC_LINKER, [OFF_ENGINE, ...HUB_ARGS], SPAWN_OPTIONS], [OFF_ENGINE, HUB_ARGS, SPAWN_OPTIONS]],
     ['spawn', ['linker64', [OFF_ENGINE, '--remote-control']], [OFF_ENGINE, ['--remote-control']]],
-    ['spawn', [BIONIC_LINKER, ['./agy', '--hub'], { cwd: OFF_BIN }], [OFF_ENGINE, ['--hub'], { cwd: OFF_BIN }]],
+    ['spawn', [BIONIC_LINKER, ['./agy', '--hub'], { cwd: OFF_BIN }], [fs.realpathSync(OFF_ENGINE), ['--hub'], { cwd: OFF_BIN }]],
     ['spawnSync', [BIONIC_LINKER, [OFF_ENGINE, ...HUB_ARGS], SPAWN_OPTIONS], [OFF_ENGINE, HUB_ARGS, SPAWN_OPTIONS]],
     ['execFile', [BIONIC_LINKER, [OFF_ENGINE, '--hub'], CALLBACK], [OFF_ENGINE, ['--hub'], null]],
     ['promisified', [BIONIC_LINKER, [OFF_ENGINE, '--hub'], VERSION_OPTIONS], [OFF_ENGINE, ['--hub'], VERSION_OPTIONS]],
@@ -1698,7 +1731,7 @@ for (const [how, call, expected] of [
     // gate must coerce rest[0][0] as well instead of treating only typeof === 'string' as linked.
     ['spawn', [BIONIC_LINKER, [bytes(OFF_ENGINE), ...HUB_ARGS], SPAWN_OPTIONS], [OFF_ENGINE, HUB_ARGS, SPAWN_OPTIONS]],
     ['spawn', [BIONIC_LINKER, [{ '@toString': OFF_ENGINE }, '--hub'], SPAWN_OPTIONS], [OFF_ENGINE, ['--hub'], SPAWN_OPTIONS]],
-    ['spawn', [BIONIC_LINKER, [bytes('./agy'), '--hub'], { cwd: OFF_BIN }], [OFF_ENGINE, ['--hub'], { cwd: OFF_BIN }]],
+    ['spawn', [BIONIC_LINKER, [bytes('./agy'), '--hub'], { cwd: OFF_BIN }], [fs.realpathSync(OFF_ENGINE), ['--hub'], { cwd: OFF_BIN }]],
     ['spawnSync', ['linker64', [bytes(OFF_ENGINE), '--remote-control']], [OFF_ENGINE, ['--remote-control']]],
     // Non-string argv entries must be frozen into plain strings once so a stateful toString() cannot
     // present a benign value during gate checks and mutate to the engine or a disallowed flag at exec.
@@ -1785,9 +1818,9 @@ checked++;
     const FILES = path.join(REAL_DATA, 'files');
     const FROM_FILES = path.relative(FILES, OFF_ENGINE);
     for (const [how, call, expected, cwd] of [
-        ['execSync', ['linker64 ./agy --hub', { cwd: bytes(OFF_BIN) }], ['execFileSync', OFF_ENGINE, [], { cwd: asBuffer(OFF_BIN), shell: false }]],
-        ['spawnSync', ['linker64', ['./agy', '--hub'], { cwd: bytes(OFF_BIN) }], ['spawnSync', OFF_ENGINE, ['--hub'], { cwd: asBuffer(OFF_BIN) }]],
-        ['execFileSync', ['linker64', ['./agy', '--hub'], { cwd: bytes(OFF_BIN) }], ['execFileSync', OFF_ENGINE, ['--hub'], { cwd: asBuffer(OFF_BIN) }]],
+        ['execSync', ['linker64 ./agy --hub', { cwd: bytes(OFF_BIN) }], ['execFileSync', fs.realpathSync(OFF_ENGINE), [], { cwd: asBuffer(OFF_BIN), shell: false }]],
+        ['spawnSync', ['linker64', ['./agy', '--hub'], { cwd: bytes(OFF_BIN) }], ['spawnSync', fs.realpathSync(OFF_ENGINE), ['--hub'], { cwd: asBuffer(OFF_BIN) }]],
+        ['execFileSync', ['linker64', ['./agy', '--hub'], { cwd: bytes(OFF_BIN) }], ['execFileSync', fs.realpathSync(OFF_ENGINE), ['--hub'], { cwd: asBuffer(OFF_BIN) }]],
         ['spawn', ['linker64', [FROM_FILES, '--hub'], { cwd: bytes('/') }], ['spawn', path.join(fs.realpathSync(FILES), FROM_FILES), ['--hub'], { cwd: asBuffer('/') }], FILES],
         ['exec', ['linker64 ./agy --hub', { cwd: bytes('/') }, CALLBACK], ['execFile', path.join(fs.realpathSync(OFF_BIN), 'agy'), [], { cwd: asBuffer('/'), shell: false }, null], OFF_BIN],
         // Asynchronous, so not where the Buffer points: ./agy is not the engine here.
