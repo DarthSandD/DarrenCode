@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The key row's quick actions page gains `^Z`, one tap for Undo in the editor. It works with the terminal focused too: the terminal is blurred first when a visible editor is open, so the undo lands in the editor and Ctrl+Z is never typed into the shell. On a narrow 320dp window the seven quick actions split evenly across two pages, four and three, instead of stranding one key alone.
+
 ### Fixed
 
 - Copying from the terminal no longer fails silently when the WebView refuses the clipboard write (lost user activation across a menu or an async handler): a rejected `writeText` now falls back to Android's clipboard through the same token-validated bridge paste already used, instead of the hidden-textarea copy that failed and stole focus from the terminal. A copy the bridge refuses still surfaces as the original error.

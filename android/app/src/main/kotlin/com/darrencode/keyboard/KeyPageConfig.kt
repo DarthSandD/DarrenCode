@@ -118,24 +118,28 @@ object KeyPages {
      * bindings, as the 1.139.1 workbench registers them and none of them behind
      * a `when` clause: F1 (Show All Commands, which Ctrl+Shift+P also runs),
      * Ctrl+P (Go to File), Ctrl+` (Toggle Terminal), Ctrl+B (Toggle Primary
-     * Side Bar), Ctrl+J (Toggle Panel) and Ctrl+S (Save).
+     * Side Bar), Ctrl+J (Toggle Panel), Ctrl+S (Save) and Ctrl+Z (Undo).
      *
      * The label is the shortcut, `^P` for Ctrl+P as a terminal's menus write
      * it, so it is a key legend like every other label here and is not
      * translated. What a screen reader speaks is the command.
      *
-     * Six keys and not eight, and the width decides it. Six claim six shares of
-     * the row, which clears the 48dp touch target down to 288dp, narrower than
-     * any phone, so this page is never split. Eight need 384dp: on a 360dp
-     * phone they would pack as seven and one, a lone key on a page of its own.
+     * Seven keys claim seven shares of the row, clearing the 48dp touch target
+     * down to 336dp, so every 360dp phone and wider keeps them on a single
+     * page. Narrower windows, such as 320dp, split them evenly across two
+     * pages, 4 and 3, via [packEvenly] rather than stranding a single key
+     * alone on a page of its own.
      *
      * They are dispatched at the page's body and not at the focused element,
      * for the terminal's sake. It hands the workbench only the commands on its
      * skip list and sends every other key to the shell: F1, Ctrl+P, Ctrl+` and
-     * Ctrl+J are on the list, Ctrl+B and Ctrl+S are not, and a terminal reads
-     * the second as XOFF. At the body no widget sees the key, and the
-     * workbench's listener on the window resolves it in its root context, so
-     * all six run with the terminal focused. A Ctrl latched on page 1 and a
+     * Ctrl+J are on the list, Ctrl+B, Ctrl+S and Ctrl+Z are not, and a
+     * terminal reads Ctrl+S as XOFF and Ctrl+Z as SIGTSTP. At the body no
+     * widget sees the key, and the workbench's listener on the window resolves
+     * it in its root context, so all seven act on the editor even with the
+     * terminal focused. Undo needs one more step, in [KeyInjector]: a focused
+     * terminal or Find input is blurred first when a visible editor is open,
+     * or the workbench undoes in that input instead of the editor. A Ctrl latched on page 1 and a
      * letter from the soft keyboard go to the focused element, and reach the
      * shell there. Read from the 1.139.1 workbench's key handling and not yet
      * run on a device.
@@ -152,6 +156,8 @@ object KeyPages {
         KeyItem.Button("^J", "j", R.string.key_desc_quick_panel,
             fixedModifiers = KeyModifiers(ctrl = true)),
         KeyItem.Button("^S", "s", R.string.key_desc_quick_save,
+            fixedModifiers = KeyModifiers(ctrl = true)),
+        KeyItem.Button("^Z", "z", R.string.key_desc_quick_undo,
             fixedModifiers = KeyModifiers(ctrl = true)),
     ))
 
@@ -295,8 +301,9 @@ object KeyPages {
      * which is packed on its own and put after the rest. Poured into the same
      * run it would be cut where the function keys end, and on a 360dp phone
      * Command Palette and Go to File would sit on a page with F12 and PgDn:
-     * a page of shortcuts that is no longer a page. Packed alone, six keys fit
-     * one page at every width from 288dp, which is every phone.
+     * a page of shortcuts that is no longer a page. Packed alone, seven keys
+     * fit one page at every width from 336dp, which is every 360dp phone and
+     * wider, and split evenly, 4 and 3, on narrower 320dp windows.
      */
     fun forSmallestWidthDp(smallestWidthDp: Int): List<KeyPage> {
         // A width that cannot belong to a device is no information, not an
@@ -322,7 +329,32 @@ object KeyPages {
             return defaults
         }
         val flowing = defaults.filter { it !== quickActions }.flatMap { it.items }
-        return pack(flowing, maxTenths) + pack(quickActions.items, maxTenths)
+        return pack(flowing, maxTenths) + packEvenly(quickActions.items, maxTenths)
+    }
+
+    /**
+     * Equal-weight [items] in order on the fewest pages that keep each under
+     * [maxTenths], distributed evenly so a narrow screen does not strand a
+     * single shortcut key alone on the final page. Mixed weights fall back to
+     * [pack], whose greedy fill is the only packing that respects them.
+     */
+    private fun packEvenly(items: List<KeyItem>, maxTenths: Int): List<KeyPage> {
+        if (items.isEmpty()) return emptyList()
+        if (items.sumOf { it.weightTenths() } <= maxTenths) return listOf(KeyPage(items))
+        val itemWeight = items.first().weightTenths()
+        if (items.any { it.weightTenths() != itemWeight }) return pack(items, maxTenths)
+        val maxPerPage = (maxTenths / itemWeight).coerceAtLeast(1)
+        val pageCount = (items.size + maxPerPage - 1) / maxPerPage
+        val baseSize = items.size / pageCount
+        val extra = items.size % pageCount
+        val packed = mutableListOf<KeyPage>()
+        var index = 0
+        for (page in 0 until pageCount) {
+            val count = baseSize + if (page < extra) 1 else 0
+            packed.add(KeyPage(items.subList(index, index + count)))
+            index += count
+        }
+        return packed
     }
 
     /** [items] in order, on as few pages as keep each under [maxTenths]. */
