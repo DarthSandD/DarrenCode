@@ -175,6 +175,27 @@ class EngineConsentRestoreTest {
         assertEquals("{}\r" + " ".repeat("// no line break".length), commentsBlanked("{}\r// no line break"))
     }
 
+    /**
+     * A line comment also ends at U+2028 and U+2029, as it does in VS Code's JSONC scanner.
+     * Ended only at CR or LF, a separator inside a comment hid the setting after it from this
+     * reader while VS Code read that setting as on, so a restore left the engine's consent
+     * standing. The comment before the root brace is stepped over the same way.
+     */
+    @Test
+    fun `a line comment ends at a unicode line or paragraph separator`() {
+        for (sep in listOf("\u2028", "\u2029")) {
+            val bare = "{\n// a comment$sep\"$key\": true\n}\n"
+            assertEquals("{\n// a comment$sep\"$key\": false\n}\n", withEngineConsentWithdrawn(bare))
+            assertEquals(
+                "{\n" + " ".repeat("// a comment".length) + "$sep\"$key\": true\n}\n",
+                commentsBlanked(bare),
+            )
+
+            val headed = "// a header$sep{\n\"$key\": true\n}\n"
+            assertEquals("// a header$sep{\n\"$key\": false\n}\n", withEngineConsentWithdrawn(headed))
+        }
+    }
+
     @Test
     fun `blanking comments keeps the length and the line breaks, and strings whole`() {
         val text = "{ // it's a comment\n \"a\": \"http://x/*y*/\", /* two\nlines */ \"b\": 1 }"

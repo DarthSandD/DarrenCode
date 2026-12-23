@@ -127,6 +127,16 @@ upstream PRs; #831 to #835 were logged on 2026-12-18):
 | #837 | chore: pin republished server-1.150.0 and refresh device run record | Skip for now: tied to the 1.150.0 upgrade; DarrenCode is still on 1.141.2 |
 | #836 | fix: harden runtime resolution, setup, SAF sync, service tokens, and build checks | Partly ported 2026-12-19: the canonical working directory piece only, so a relative program, PATH candidate, or ~/.gemini name read from a symlinked cwd resolves where the kernel runs it. Empty PATH segments already searched the cwd in the bare-name path. The setup, SAF, and service token pieces stay watch |
 
+Upstream PRs seen 2026-12-20 (merged in the last 48 hours, no open
+upstream PRs; #836 to #842 were logged on 2026-12-19):
+
+| PR | Subject | Call |
+| --- | --- | --- |
+| #847 | chore: record minified device run for v1.14.1 | Skip: upstream release process |
+| #845 | chore: refresh the device run record and packages | Skip: upstream release process |
+| #844 | chore: prepare v1.14.1 | Skip: upstream release prep |
+| #843 | fix: harden WebView isolation, server ownership, SAF sync, relay freezing, and CI gates | Partly ported 2026-12-20: the JSONC line comment piece only, a `//` comment now ends at U+2028 and U+2029 as VS Code's scanner ends it, in both the comment blanker and the root brace search. The WebView, server ownership, SAF, relay, toolchain, and CI gate pieces stay watch; the raw newline and Unicode whitespace scanner pieces and the tsserver memory layouts stay watch too, DarrenCode has no tsserver cap scanner to apply them to |
+
 ## Skip list
 
 | PR | Subject | Reason |
@@ -147,3 +157,4 @@ upstream PRs; #831 to #835 were logged on 2026-12-18):
 | 2026-12-17 | upstream #827, #828, #830 merged in last 48h, no open upstream PRs | #800 ported | Failed unit tests now print the full assertion message and cause in the CI log; the matching upload of unit test XML results plus HTML report as a 14-day artifact could not be pushed because the GitHub integration has no workflow-file permission (403 on .github/workflows/build.yml), so that half stays open for Darren; #830 and #828 skipped as release process, #827 stays watch |
 | 2026-12-18 | upstream #831-#835 merged in last 48h, no open upstream PRs | #831 partly ported | A user-defined `npm`/`npx` function in .bashrc is counted against the stock block headers and left alone instead of being overridden by the appended block, mirroring the pip guard; #835 skipped as release process, #834 and #833 tied to the 1.150.0 server upgrade DarrenCode has not taken, #832 logged as watch |
 | 2026-12-19 | upstream #836-#842 merged in last 48h, no open upstream PRs | #836 partly ported | A relative declared program, a bare-name PATH candidate, a `linker64` relative program, and a ~/.gemini name are now read from the canonical working directory, so a symlinked cwd with `..` resolves where the kernel runs the call instead of beside the link; #841 and #839 skipped as release process, #837 tied to the 1.150.0 server upgrade, #838, #840, and #842 logged as watch bundles |
+| 2026-12-20 | upstream #843-#847 merged in last 48h, no open upstream PRs | #843 partly ported | A `//` comment in a settings file now ends at U+2028 and U+2029 as well as CR and LF, matching VS Code's JSONC scanner, so a separator inside a comment no longer hides the setting after it from the migrator or the engine consent restore; #844, #845, and #847 skipped as release process, the rest of #843 logged as watch |
