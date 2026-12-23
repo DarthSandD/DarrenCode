@@ -97,6 +97,12 @@
           "when": "resourceLangId =~ /^(javascript|typescript|ruby|java|c|cpp|shellscript)$/ && resourceExtname =~ /^\\.(js|mjs|cjs|ts|mts|cts|rb|java|c|cc|cpp|cxx|c\\+\\+|sh|bash)$/ && resourceScheme =~ /^(file|vscode-remote)$/ && !isInDiffEditor && shellExecutionSupported"
         }
       ],
+      "activityBar/manage": [
+        {
+          "command": "darrencode.backgroundSurvival",
+          "group": "2_configuration@2.5"
+        }
+      ],
       "statusBar/remoteIndicator": [
         {
           "command": "darrencode.openFolderFromDevice",
