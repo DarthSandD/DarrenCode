@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Background Survival has its own entry in the gear (Manage) menu section list, directly after Settings, beside Profiles, Extensions, Keyboard Shortcuts, Snippets, Tasks, Themes and Layout Density. A workbench patch exposes that menu to extensions as `activityBar/manage`; the status-bar, Command Palette and About routes remain.
+
+### Added
+
 - The key row's quick actions page gains `^Z`, one tap for Undo in the editor. It works with the terminal focused too: the terminal is blurred first when a visible editor is open, so the undo lands in the editor and Ctrl+Z is never typed into the shell. On a narrow 320dp window the seven quick actions split evenly across two pages, four and three, instead of stranding one key alone.
 
 ### Fixed

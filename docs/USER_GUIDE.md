@@ -289,10 +289,12 @@ Android can kill DarrenCode's agent and terminal processes in the background.
 **Background survival** is the persistent screen for the countermeasures:
 wake lock, unrestricted battery, and the phantom-process boost applied over
 built-in Wireless ADB (Shizuku optional). Pairing does not survive a reboot,
-so the screen is always reachable, never a one-time setup: tap the
-bottom-left status bar indicator and choose **DarrenCode: Background
-Survival**, search Settings for "Background survival", run the same command
-from the Command Palette, or use the button in About.
+so the screen is always reachable, never a one-time setup: tap the gear
+(Manage) at the foot of the activity bar and choose **Background
+Survival**, its own entry in that section list directly after Settings;
+or tap the bottom-left status bar indicator and choose **DarrenCode:
+Background Survival**, search Settings for "Background survival", run the
+same command from the Command Palette, or use the button in About.
 
 **Open Developer Options** on that screen opens Developer Options directly.
 If Developer Options is not enabled yet, it opens About phone and tells you

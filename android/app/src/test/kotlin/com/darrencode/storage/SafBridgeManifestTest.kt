@@ -160,4 +160,25 @@ class SafBridgeManifestTest {
                 "indicator is the tap-reachable menu. Found $commands",
         )
     }
+
+    @Test
+    fun `the gear manage menu keeps its own Background survival setting`() {
+        val entries = manifest().getJSONObject("contributes")
+            .getJSONObject("menus")
+            .getJSONArray("activityBar/manage")
+        val survival = (0 until entries.length())
+            .map { entries.getJSONObject(it) }
+            .filter { it.getString("command") == "darrencode.backgroundSurvival" }
+        assertEquals(
+            1, survival.size,
+            "Background survival must have its own entry in the gear/manage " +
+                "section list beside Settings, not only the remote indicator; " +
+                "found ${survival.size} entries",
+        )
+        assertEquals(
+            "2_configuration@2.5", survival.single().getString("group"),
+            "Background survival sits directly after Settings (order 2) in " +
+                "the gear menu configuration group",
+        )
+    }
 }
