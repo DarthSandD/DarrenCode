@@ -615,7 +615,12 @@ tasks.withType<Test> {
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
         showExceptions = true
         showCauses = true
-        showStackTraces = false
+        // Entry point only: a failed assertion with no message keeps the
+        // test method and source line in the CI log, without printing the
+        // whole stack for every failure.
+        showStackTraces = true
+        stackTraceFilters =
+            setOf(org.gradle.api.tasks.testing.logging.TestStackTraceFilter.ENTRY_POINT)
     }
 
     // This build script is a genuine input to the unit tests, because one of
