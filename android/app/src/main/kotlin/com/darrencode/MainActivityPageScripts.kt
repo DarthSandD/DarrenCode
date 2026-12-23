@@ -76,7 +76,7 @@ internal fun MainActivity.injectBridgeToken() {
         injectFullScreenShim()
         // Route window.open() through AndroidBridge.
         injectWindowOpenOverride()
-        // Answers a paste out of Android's clipboard, which the WebView will not
+        // Answers a paste, and a refused copy, out of Android's clipboard
         injectClipboardReadFallback()
         // Keeps a downloaded blob readable long enough to be saved, and names it
         injectDownloadCapture()
@@ -3204,13 +3204,20 @@ internal fun MainActivity.injectWindowOpenOverride() {
 }
 
 /**
- * Answers the workbench's clipboard READ out of Android's clipboard.
+ * Answers the workbench's clipboard READ, and a refused clipboard WRITE,
+ * out of Android's clipboard.
  *
- * Copy works and paste does not, and the asymmetry is the WebView's: it
- * grants the page `clipboard-write` and refuses `clipboard-read`. There is
- * no site-permission UI in a WebView to grant it in, and
- * `WebChromeClient.onPermissionRequest` has no clipboard resource to grant
- * even if there were, so nothing the user can do makes the read succeed.
+ * Paste does not work and copy usually does, and the asymmetry is the
+ * WebView's: it grants the page `clipboard-write` and refuses
+ * `clipboard-read`. There is no site-permission UI in a WebView to grant it
+ * in, and `WebChromeClient.onPermissionRequest` has no clipboard resource to
+ * grant even if there were, so nothing the user can do makes the read
+ * succeed. The write grant is not unconditional either: `writeText` rejects
+ * with `NotAllowedError` when transient user activation is lost across a
+ * menu or an async handler, which is exactly the shape of terminal Copy
+ * Selection and copy-on-selection, and the workbench's own fallback for a
+ * rejected write is a hidden-textarea `execCommand('copy')` that fails in
+ * the WebView and steals focus from the terminal on the way.
  *
  * What the workbench does with the rejection is the visible half. Its one
  * `IClipboardService.readText` catches it and raises a STICKY notification
@@ -3218,11 +3225,11 @@ internal fun MainActivity.injectWindowOpenOverride() {
  * promise only settles when they dismiss it, resolving the empty string. So
  * every paste costs a modal that cannot be acted on and pastes nothing.
  *
- * [ClipboardBridge.readFromClipboard] has been able to answer this the whole
- * time. It is token-validated, it declines to open a `content://` URI through
- * our own ContentResolver, and it is unit-tested. It simply had no caller in
- * the page: the only hits outside the built tree were the bridge itself and
- * its test. This is that caller.
+ * [ClipboardBridge.readFromClipboard] has been able to answer the read the
+ * whole time, and [ClipboardBridge.copyToClipboard] the write. Both are
+ * token-validated and unit-tested; the read also declines to open a
+ * `content://` URI through our own ContentResolver. This is their caller in
+ * the page.
  *
  * On the prototype rather than on `navigator.clipboard`, because the call
  * site resolves the method off the ACTIVE window's navigator on every paste
@@ -3232,53 +3239,93 @@ internal fun MainActivity.injectWindowOpenOverride() {
  * of.
  *
  * Injected after load, which is soon enough and provably so: nothing captures
- * `readText` at bundle-evaluation time. The one thing read that early is a
- * capability probe that tests the method for truthiness to decide whether to
- * register the terminal's paste command, and a wrapper is still a function,
- * so the probe answers the same either way.
+ * `readText` or `writeText` at bundle-evaluation time. The one thing read
+ * that early is a capability probe that tests the method for truthiness to
+ * decide whether to register the terminal's paste command, and a wrapper is
+ * still a function, so the probe answers the same either way.
  *
- * The original is tried FIRST and this only answers its rejection. A WebView
- * that one day grants the permission then keeps its own answer, and the
- * fallback costs a rejected promise per paste until it does.
+ * The original is tried FIRST and this only answers its rejection, or a
+ * synchronous throw. A WebView that one day grants the permission then keeps
+ * its own answer, and the fallback costs a rejected promise per paste until
+ * it does.
  *
- * A null answer is the empty string, not an error: the bridge returns null
- * for a clipboard holding no text, and pasting nothing is the correct outcome
- * there. A missing bridge or a missing token rethrows instead, so a genuine
- * failure still reaches the user as the error it is rather than as a paste
- * that silently did nothing.
+ * A null read answer is the empty string, not an error: the bridge returns
+ * null for a clipboard holding no text, and pasting nothing is the correct
+ * outcome there. A write needs an explicit argument, coerced with `String()`
+ * as the platform method coerces it, and a `false` from the bridge rethrows
+ * the original rejection. A missing bridge or a missing token rethrows in
+ * both paths, so a genuine failure still reaches the user as the error it is
+ * rather than as a paste or a copy that silently did nothing.
  *
  * Fixes the editor, the terminal, the command palette and every extension's
- * `vscode.env.clipboard.readText()` at once: all of them are that one service.
+ * `vscode.env.clipboard.readText()` and `writeText()` at once: all of them
+ * are that one service.
  */
 internal fun MainActivity.injectClipboardReadFallback() {
     webView?.evaluateJavascript(
         """
         (function() {
             if (window.__darrencodeClipboardPatched) return;
-            function fallback(reason) {
+            function readFallback(reason) {
                 var t = (window.__darrencode || {}).authToken;
-                if (!t || typeof AndroidBridge === 'undefined') { throw reason; }
+                if (!t || typeof AndroidBridge === 'undefined' ||
+                        typeof AndroidBridge.readFromClipboard !== 'function') {
+                    throw reason;
+                }
                 var text = AndroidBridge.readFromClipboard(t);
                 return (text === null || text === undefined) ? '' : text;
             }
-            function wrap(orig) {
+            function writeFallback(hasArg, text, reason) {
+                var t = (window.__darrencode || {}).authToken;
+                if (!hasArg || !t || typeof AndroidBridge === 'undefined' ||
+                        typeof AndroidBridge.copyToClipboard !== 'function') {
+                    throw reason;
+                }
+                if (!AndroidBridge.copyToClipboard(t, String(text))) { throw reason; }
+            }
+            function wrapRead(orig) {
                 return function() {
                     var self = this, args = arguments;
                     try {
-                        return Promise.resolve(orig.apply(self, args)).catch(fallback);
+                        return Promise.resolve(orig.apply(self, args)).catch(readFallback);
                     } catch (e) {
-                        return Promise.reject(e).catch(fallback);
+                        return Promise.reject(e).catch(readFallback);
+                    }
+                };
+            }
+            function wrapWrite(orig) {
+                return function() {
+                    var self = this, args = arguments;
+                    var hasArg = args.length > 0;
+                    var arg0 = args[0];
+                    var onRejected = function(reason) {
+                        return writeFallback(hasArg, arg0, reason);
+                    };
+                    try {
+                        return Promise.resolve(orig.apply(self, args)).catch(onRejected);
+                    } catch (e) {
+                        return Promise.reject(e).catch(onRejected);
                     }
                 };
             }
             var proto = window.Clipboard && window.Clipboard.prototype;
+            var clip = typeof navigator !== 'undefined' && navigator && navigator.clipboard;
+            var patched = false;
             if (proto && typeof proto.readText === 'function') {
-                proto.readText = wrap(proto.readText);
-            } else if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
-                navigator.clipboard.readText = wrap(navigator.clipboard.readText.bind(navigator.clipboard));
-            } else {
-                return;
+                proto.readText = wrapRead(proto.readText);
+                patched = true;
+            } else if (clip && typeof clip.readText === 'function') {
+                clip.readText = wrapRead(clip.readText.bind(clip));
+                patched = true;
             }
+            if (proto && typeof proto.writeText === 'function') {
+                proto.writeText = wrapWrite(proto.writeText);
+                patched = true;
+            } else if (clip && typeof clip.writeText === 'function') {
+                clip.writeText = wrapWrite(clip.writeText.bind(clip));
+                patched = true;
+            }
+            if (!patched) return;
             window.__darrencodeClipboardPatched = true;
         })();
         """.trimIndent(),

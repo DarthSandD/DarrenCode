@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Copying from the terminal no longer fails silently when the WebView refuses the clipboard write (lost user activation across a menu or an async handler): a rejected `writeText` now falls back to Android's clipboard through the same token-validated bridge paste already used, instead of the hidden-textarea copy that failed and stole focus from the terminal. A copy the bridge refuses still surfaces as the original error.
+
 ### Added
 
 - Background survival now leads with Shizuku pairing status (Not paired / Pairing needed / Paired and ready, last paired time), a one-tap Set up Shizuku pairing button that opens Developer Options directly, an Open Shizuku app shortcut, guided wireless-debugging steps, and live auto-detection while the screen is open. Android still requires the user to enable Wireless debugging and type the 6-digit code into the Shizuku notification; no app can do those taps or read the code.

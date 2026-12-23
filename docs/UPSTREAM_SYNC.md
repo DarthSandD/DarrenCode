@@ -137,6 +137,26 @@ upstream PRs; #836 to #842 were logged on 2026-12-19):
 | #844 | chore: prepare v1.14.1 | Skip: upstream release prep |
 | #843 | fix: harden WebView isolation, server ownership, SAF sync, relay freezing, and CI gates | Partly ported 2026-12-20: the JSONC line comment piece only, a `//` comment now ends at U+2028 and U+2029 as VS Code's scanner ends it, in both the comment blanker and the root brace search. The WebView, server ownership, SAF, relay, toolchain, and CI gate pieces stay watch; the raw newline and Unicode whitespace scanner pieces and the tsserver memory layouts stay watch too, DarrenCode has no tsserver cap scanner to apply them to |
 
+Upstream PRs seen 2026-12-21 (merged in the last 48 hours, no open
+upstream PRs; #843 to #847 were logged on 2026-12-20):
+
+| PR | Subject | Call |
+| --- | --- | --- |
+| #862 | chore: record minified device run for v1.14.2 | Skip: upstream release process |
+| #861 | chore: prepare v1.14.2 | Skip: upstream release prep |
+| #860 | fix: name GitHub Release downloads with release version | Skip: upstream release process |
+| #859 | fix: ignore non-actionable Play asset pack states after install | Skip: DarrenCode has no Play asset delivery; toolchain packs arrive on demand |
+| #858 | fix: harden wheelhouse ELF/ABI checks, native builder isolation, release runbook | Skip: wheel hosting and release process |
+| #857 | fix: route quick-action Undo from terminal, add arrow repeat, fix row repacking | Watch: the Undo routing only matters with #854, and the orphan-page packing and arrow hold-to-repeat are candidates once split out |
+| #855 | feat: expand Python 3.14 wheelhouse | Skip: wheel hosting |
+| #854 | feat: add Undo (^Z) button to Extra Key Row quick actions | Watch: port with the #857 terminal routing fix or not at all; alone it would ship the terminal-focus bug #857 then fixed |
+| #853 | feat: terminal clipboard fallback, arrow key layout, C/C++ run flags, mobile tips | Partly ported 2026-12-21: the clipboard write piece only, a rejected `writeText` now falls back to Android's clipboard through the token-validated bridge, with the behavioral suite and wiring test rebranded. The arrow layout, run flags, and mobile tips pieces stay watch; each is its own change |
+| #852 | ci: bump the actions-patch group | Skip: DarrenCode has its own dependabot |
+| #851 | ci: skip native symbols upload when reusing an existing Play bundle | Skip: upstream Play release process |
+| #850 | ci: avoid SIGPIPE reading Gradle version in play-upload | Skip: upstream Play release process |
+| #849 | ci: reuse SHA-256 verified existing Google Play bundles | Skip: upstream Play release process |
+| #848 | ci: automate Google Play draft uploads | Skip: upstream Play release process |
+
 ## Skip list
 
 | PR | Subject | Reason |
@@ -158,3 +178,4 @@ upstream PRs; #836 to #842 were logged on 2026-12-19):
 | 2026-12-18 | upstream #831-#835 merged in last 48h, no open upstream PRs | #831 partly ported | A user-defined `npm`/`npx` function in .bashrc is counted against the stock block headers and left alone instead of being overridden by the appended block, mirroring the pip guard; #835 skipped as release process, #834 and #833 tied to the 1.150.0 server upgrade DarrenCode has not taken, #832 logged as watch |
 | 2026-12-19 | upstream #836-#842 merged in last 48h, no open upstream PRs | #836 partly ported | A relative declared program, a bare-name PATH candidate, a `linker64` relative program, and a ~/.gemini name are now read from the canonical working directory, so a symlinked cwd with `..` resolves where the kernel runs the call instead of beside the link; #841 and #839 skipped as release process, #837 tied to the 1.150.0 server upgrade, #838, #840, and #842 logged as watch bundles |
 | 2026-12-20 | upstream #843-#847 merged in last 48h, no open upstream PRs | #843 partly ported | A `//` comment in a settings file now ends at U+2028 and U+2029 as well as CR and LF, matching VS Code's JSONC scanner, so a separator inside a comment no longer hides the setting after it from the migrator or the engine consent restore; #844, #845, and #847 skipped as release process, the rest of #843 logged as watch |
+| 2026-12-21 | upstream #848-#862 merged in last 48h, no open upstream PRs | #853 partly ported | A rejected clipboard `writeText` (lost user activation across a menu or async handler, the shape of terminal Copy Selection) now falls back to Android's clipboard through the token-validated bridge instead of the hidden-textarea copy that failed and stole terminal focus; the behavioral suite runs from a wiring test because the integration cannot edit workflow files. #854 and #857 logged as watch together, #855 and #858 skipped as wheel hosting, the rest release and Play process |
