@@ -1,10 +1,10 @@
 package com.darrencode.service
 
 /**
- * Reads the wireless-debugging pairing dialog Android Settings shows, so
- * Darren does not have to memorise the 6-digit code and type it back into
- * DarrenCode. Used only by [PairingAccessibilityService], which Darren turns
- * on himself for one pairing and which turns itself off afterwards.
+ * Helpers for the wireless-debugging pairing code Darren types or pastes
+ * into DarrenCode himself. There is deliberately no accessibility service
+ * reading the Settings dialog: Play Protect hard-blocks sideloaded apps
+ * that declare one, with no Install anyway, so the app would not install.
  *
  * The code is a credential for as long as the dialog is open: it is held in
  * memory only, never written to preferences, never logged, and [redact]
@@ -55,6 +55,13 @@ object PairingCodeParser {
         host.split(".").let { parts ->
             parts.size == 4 && parts.all { (it.toIntOrNull() ?: -1) in 0..255 }
         }
+
+    /**
+     * Extract a standalone 6-digit code from text Darren pasted. Endpoints
+     * are stripped first so a port is never read as a code.
+     */
+    fun extractCode(text: String): String? =
+        codePattern.find(endpointPattern.replace(text, " "))?.groupValues?.get(1)
 
     /** For logs and results: the code never appears, only that one was read. */
     fun redact(info: PairingInfo?): String =

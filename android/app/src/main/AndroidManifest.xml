@@ -273,20 +273,6 @@
         </receiver>
 
             <activity android:name=".SurvivalActivity" android:exported="false" android:label="Survival" />
-        <!-- Opt-in one-pairing helper: reads only the Android Settings
-             wireless-debugging pairing dialog (package-scoped in
-             res/xml/pairing_accessibility.xml), pairs, then disables
-             itself. Off until the user turns it on in Background survival. -->
-        <service android:name=".service.PairingAccessibilityService"
-            android:exported="true"
-            android:label="@string/survival_auto_pair_title"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data android:name="android.accessibilityservice"
-                android:resource="@xml/pairing_accessibility" />
-        </service>
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"
