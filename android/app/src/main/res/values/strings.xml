@@ -883,6 +883,13 @@
     <string translatable="false" name="survival_paste_no_code">No 6-digit code on the clipboard. Type the code from the pairing popup instead.</string>
     <string translatable="false" name="survival_shizuku_optional">Shizuku (optional boost only)</string>
     <string translatable="false" name="survival_unknown">unknown</string>
+    <string translatable="false" name="survival_adb_pair_short">Pair</string>
+    <string translatable="false" name="survival_link_dev_options">Developer Options</string>
+    <string translatable="false" name="survival_link_shizuku">Shizuku</string>
+    <string translatable="false" name="survival_link_battery">Battery</string>
+    <string translatable="false" name="survival_protected">Protected</string>
+    <string translatable="false" name="survival_not_protected">Not protected</string>
+    <string translatable="false" name="survival_battery_failed">Could not open battery settings. Open Settings, Apps, DarrenCode, Battery, and choose Unrestricted.</string>
     <string translatable="false" name="survival_adb_paired_ok">Wireless ADB paired.</string>
     <string translatable="false" name="survival_adb_pair_failed">Wireless ADB pairing failed. Keep the pairing popup open, check the 6-digit code, and try again.</string>
     <string translatable="false" name="survival_adb_connect_failed">Wireless ADB connect failed. Turn on Wireless debugging, pair first, then try again.</string>
