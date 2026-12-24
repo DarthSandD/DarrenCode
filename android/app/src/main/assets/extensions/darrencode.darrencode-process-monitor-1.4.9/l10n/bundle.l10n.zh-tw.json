@@ -14,7 +14,7 @@
   "Show Details": "顯示詳細資料",
   "Storage available: {0} MB": "可用儲存空間：{0} MB",
   "Storage: {0} MB free ({1}% used)": "儲存空間：{0} MB 可用（已使用 {1}%）",
-  "Storage: {0} MB free ({1}% used) ⚠ LOW": "儲存空間：{0} MB 可用（已使用 {1}%）⚠ 空間不足",
+  "Storage: {0} MB free ({1}% used) $(warning) LOW": "儲存空間：{0} MB 可用（已使用 {1}%）$(warning) 空間不足",
   "The Antigravity engine could not be turned on: {0}": "無法開啟 Antigravity 引擎：{0}",
   "The setting Antigravity: Run Engine shows as on, but DarrenCode reads it as off in {0}, so the Google Antigravity engine stays off. DarrenCode reads nothing from that file when it has an error VS Code works around, such as a missing comma, when it is larger than 1 MiB, or when its nesting is more than 64 levels deep. Correct the file, then reload the window.": "設定 Antigravity: Run Engine 顯示為開啟，但 DarrenCode 從 {0} 讀到的是關閉，所以 Google Antigravity 引擎仍保持關閉。如果這個檔案包含 VS Code 會略過的錯誤（例如缺少逗號）、大於 1 MiB，或巢狀超過 64 層，DarrenCode 不會從中讀取任何內容。請修正該檔案，然後重新載入視窗。",
   "Too many phantom processes; Android may start killing them. The live count is in the status bar.": "幽靈處理程序過多，Android 可能會開始強制終止它們。即時數量顯示在狀態列中。",
