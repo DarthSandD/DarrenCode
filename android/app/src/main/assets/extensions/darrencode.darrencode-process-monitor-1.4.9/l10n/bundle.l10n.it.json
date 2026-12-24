@@ -14,7 +14,7 @@
   "Show Details": "Mostra dettagli",
   "Storage available: {0} MB": "Spazio disponibile: {0} MB",
   "Storage: {0} MB free ({1}% used)": "Spazio: {0} MB liberi ({1}% usato)",
-  "Storage: {0} MB free ({1}% used) ⚠ LOW": "Spazio: {0} MB liberi ({1}% usato) ⚠ BASSO",
+  "Storage: {0} MB free ({1}% used) $(warning) LOW": "Spazio: {0} MB liberi ({1}% usato) $(warning) BASSO",
   "The Antigravity engine could not be turned on: {0}": "Impossibile attivare il motore di Antigravity: {0}",
   "The setting Antigravity: Run Engine shows as on, but DarrenCode reads it as off in {0}, so the Google Antigravity engine stays off. DarrenCode reads nothing from that file when it has an error VS Code works around, such as a missing comma, when it is larger than 1 MiB, or when its nesting is more than 64 levels deep. Correct the file, then reload the window.": "L'impostazione Antigravity: Run Engine risulta attiva, ma DarrenCode la legge come disattivata in {0}, quindi il motore di Google Antigravity resta spento. DarrenCode non legge nulla da quel file se contiene un errore che VS Code aggira, come una virgola mancante, se supera 1 MiB o se ha più di 64 livelli di annidamento. Correggi il file, poi ricarica la finestra.",
   "Too many phantom processes; Android may start killing them. The live count is in the status bar.": "Troppi processi fantasma; Android potrebbe iniziare a terminarli. Il conteggio in tempo reale è nella barra di stato.",

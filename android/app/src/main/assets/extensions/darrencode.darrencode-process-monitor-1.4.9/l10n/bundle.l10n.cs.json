@@ -14,7 +14,7 @@
   "Show Details": "Zobrazit podrobnosti",
   "Storage available: {0} MB": "Volné úložiště: {0} MB",
   "Storage: {0} MB free ({1}% used)": "Úložiště: {0} MB volných (využito {1} %)",
-  "Storage: {0} MB free ({1}% used) ⚠ LOW": "Úložiště: {0} MB volných (využito {1} %) ⚠ MÁLO",
+  "Storage: {0} MB free ({1}% used) $(warning) LOW": "Úložiště: {0} MB volných (využito {1} %) $(warning) MÁLO",
   "The Antigravity engine could not be turned on: {0}": "Jádro Antigravity se nepodařilo zapnout: {0}",
   "The setting Antigravity: Run Engine shows as on, but DarrenCode reads it as off in {0}, so the Google Antigravity engine stays off. DarrenCode reads nothing from that file when it has an error VS Code works around, such as a missing comma, when it is larger than 1 MiB, or when its nesting is more than 64 levels deep. Correct the file, then reload the window.": "Nastavení Antigravity: Run Engine je zobrazeno jako zapnuté, ale DarrenCode ho v souboru {0} čte jako vypnuté, takže jádro Google Antigravity zůstává vypnuté. DarrenCode z tohoto souboru nic nepřečte, pokud obsahuje chybu, kterou VS Code obejde, například chybějící čárku, pokud je větší než 1 MiB nebo pokud má vnoření hlubší než 64 úrovní. Opravte soubor a pak znovu načtěte okno.",
   "Too many phantom processes; Android may start killing them. The live count is in the status bar.": "Příliš mnoho fantomových procesů; Android je může začít ukončovat. Aktuální počet je ve stavovém řádku.",

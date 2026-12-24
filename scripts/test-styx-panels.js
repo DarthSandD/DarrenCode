@@ -72,13 +72,31 @@ for (const file of cssCopies) {
   assert.ok(!css.includes('data-theme'), file + ' has no manual theme override');
   // Native match: Styx reads as DarrenCode (Dark Modern default), not a
   // separate editorial product. No serif display face may return.
-  assert.ok(!/Newsreader|Georgia|serif;/.test(css.replace(/sans-serif/g, '')),
-    file + ' uses the editor UI font, no serif display face');
-  assert.ok(css.includes('--serif:var(--vscode-font-family'),
-    file + ' display type follows the editor UI font');
+  assert.ok(!/Newsreader|Barlow|Georgia|serif/.test(css.replace(/sans-serif/g, '')),
+    file + ' uses the editor UI font, no serif or bundled display face');
+  assert.ok(!css.includes('@font-face') && !css.includes('woff2'),
+    file + ' bundles no webfont');
+  assert.ok(!/font-family:(?!var\(--)/.test(css),
+    file + ' every font-family goes through a --vscode-* token');
+  assert.ok(css.includes('--sans:var(--vscode-font-family') &&
+    css.includes('--mono:var(--vscode-editor-font-family'),
+    file + ' UI and code type follow the editor fonts');
+  assert.ok(css.includes('font-size:13px') && !/font-size:(1[7-9]|2\d)(\.\d+)?px/.test(css),
+    file + ' stays on the 13px native UI scale');
+  for (const v of ['--vscode-input-background', '--vscode-input-border',
+      '--vscode-input-placeholderForeground', '--vscode-tab-activeForeground',
+      '--vscode-list-hoverBackground', '--vscode-button-secondaryBackground']) {
+    assert.ok(css.includes('var(' + v), file + ' uses ' + v);
+  }
+  assert.ok(!/masthead|wordmark|tally|double-rule/.test(css),
+    file + ' has no editorial masthead or ledger residuals');
+  assert.ok(!fs.existsSync(path.join(path.dirname(file), 'fonts')),
+    file + ' ships no bundled font directory');
   const js = fs.readFileSync(file.replace(/dashboard\.css$/, 'dashboard.js'), 'utf8');
   assert.ok(!js.includes('themebtn') && !js.includes('data-theme'),
     file + ' dashboard.js has no theme toggle');
+  assert.ok(!/masthead|wordmark|tally|ledger|Newsreader|Barlow/.test(js),
+    file + ' dashboard.js has no editorial residuals');
 }
 const stackIcon = fs.readFileSync(
   path.join(root, 'extensions/styx-stack/media/styx-stack.svg'), 'utf8');
