@@ -175,6 +175,14 @@ upstream PRs; upstream head is unchanged since 2026-12-21, and #854 to
 | #863 | ci: upload R8 mapping.txt to Google Play alongside AAB and native symbols | Skip: upstream Play release process, as logged on 2026-12-22. No other upstream PR merged in the last 48 hours and none is open |
 | #808 | build: keep source lines in unit test failures | Partly ported 2026-12-23 from the watch list logged on 2026-12-14: the entry-point stack trace piece only, so a failed assertion with no message keeps its test method and source line in the CI log. The asset pack input tracking and workflow report retention pieces stay watch; the workflow half cannot be pushed by the GitHub integration |
 
+Upstream PRs seen 2026-12-24 (no open upstream PRs, none merged in the
+last 48 hours; upstream head unchanged since 2026-12-21, and #854 to
+#863 were logged on 2026-12-21 to 2026-12-23):
+
+| PR | Subject | Call |
+| --- | --- | --- |
+| none | No new upstream PRs or commits since 2026-12-21 | Nothing to port. Daily PR refreshes the Styx runtime pin record instead: npm latest unchanged (harness 0.14.0, router 0.1.2, room 0.1.0), repo versions and commits updated to current mains, not claimed installed until published |
+
 ## Skip list
 
 | PR | Subject | Reason |
@@ -199,3 +207,4 @@ upstream PRs; upstream head is unchanged since 2026-12-21, and #854 to
 | 2026-12-21 | upstream #848-#862 merged in last 48h, no open upstream PRs | #853 partly ported | A rejected clipboard `writeText` (lost user activation across a menu or async handler, the shape of terminal Copy Selection) now falls back to Android's clipboard through the token-validated bridge instead of the hidden-textarea copy that failed and stole terminal focus; the behavioral suite runs from a wiring test because the integration cannot edit workflow files. #854 and #857 logged as watch together, #855 and #858 skipped as wheel hosting, the rest release and Play process |
 | 2026-12-22 | upstream #854, #857, #863 merged in last 48h, no open upstream PRs | #854 and #857 partly ported | The quick actions page gains ^Z Undo, packed evenly so a 320dp window splits seven keys 4 and 3 instead of stranding one, and a focused terminal or Find input is blurred before dispatch when a visible editor is open so the undo reaches the editor and never the shell; #857 arrow repeat has no separate arrow buttons in DarrenCode and its repacking fixes stay watch, #863 skipped as Play release process |
 | 2026-12-23 | upstream head unchanged since 2026-12-21, #863 only in last 48h, no open upstream PRs | #808 partly ported | Unit test failures now keep the entry-point stack trace, so a failed assertion with no message still names its test method and source line in the CI log instead of only the exception type; #863 skipped as Play release process as logged on 2026-12-22, and the rest of #808 (asset pack inputs, workflow report retention) stays watch |
+| 2026-12-24 | upstream head unchanged since 2026-12-21, no open upstream PRs, none merged in last 48h | none ported | Nothing new to port; daily PR refreshes styx-runtime.json checked date and repo versions/commits, npm latest unchanged and still the installable latest |
