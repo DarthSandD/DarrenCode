@@ -78,3 +78,13 @@ Open Font License 1.1 texts beside them (`OFL-Newsreader.txt`,
 `OFL-Barlow.txt`). The webview CSP gained `font-src` for the extension
 media origin so the bundled faces load. Georgia and system sans remain
 the fallbacks. Mono figures use the system mono stack.
+
+
+## Native match, 2026-12-24
+
+Darren asked that Styx look like part of DarrenCode under its default
+theme rather than a different kind of thing. The serif display face,
+ledger masthead and editorial density are retired: panels use the
+editor UI font at VS Code density, single hairline rules, and theme
+colours throughout (Dark Modern by default, every other theme still
+followed live). A panel test refuses a serif display face returning.

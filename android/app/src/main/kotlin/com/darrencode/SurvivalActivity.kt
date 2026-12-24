@@ -2,6 +2,7 @@ package com.darrencode
 
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
+import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Bundle
 import androidx.core.content.edit
@@ -16,13 +17,12 @@ import androidx.appcompat.app.AppCompatActivity
 import com.darrencode.service.BatteryExemption
 import com.darrencode.service.ShizukuSurvival
 import com.darrencode.service.SurvivalWakeLock
-import com.darrencode.service.PairingAccessibilityService
+import com.darrencode.service.PairingCodeParser
 import com.darrencode.service.WirelessAdb
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.provider.Settings
 import android.widget.EditText
-import androidx.appcompat.app.AlertDialog
 import com.darrencode.util.AppNotices
 import com.darrencode.util.drawBehindSystemBars
 import com.darrencode.util.padForSystemBars
@@ -105,7 +105,7 @@ class SurvivalActivity : AppCompatActivity() {
         findViewById<Button>(R.id.childOffButton).setOnClickListener {
             prefs().edit { putString(KEY_CHILD, CHILD_OFF) }; refresh() }
         findViewById<Button>(R.id.adbPairButton).setOnClickListener { pairAdb() }
-        findViewById<Button>(R.id.autoPairButton).setOnClickListener { offerAutoPair() }
+        findViewById<Button>(R.id.pasteCodeButton).setOnClickListener { pasteCode() }
         findViewById<Button>(R.id.adbApplyButton).setOnClickListener { connectApplyAdb() }
         discoverPairingService()
         try { Shizuku.addRequestPermissionResultListener(permListener) } catch (_: Exception) {}
@@ -141,7 +141,7 @@ class SurvivalActivity : AppCompatActivity() {
                     Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
                 ShizukuSurvival.DeveloperOptionsStep.DEVELOPMENT_COMPONENT ->
                     Intent().setClassName(
-                        PairingAccessibilityService.SETTINGS_PACKAGE,
+                        "com.android.settings",
                         "com.android.settings.Settings\$DevelopmentSettingsActivity",
                     )
                 ShizukuSurvival.DeveloperOptionsStep.SETTINGS_HOME ->
@@ -183,30 +183,6 @@ class SurvivalActivity : AppCompatActivity() {
 
     private fun toast(res: Int) = AppNotices.showNotice(this, res)
 
-    /**
-     * Opt-in auto-read: explain the scope first, then hand Darren to the
-     * system Accessibility settings where he turns it on himself. The
-     * service reads only the Settings pairing dialog, pairs, and turns
-     * itself off (PairingAccessibilityService).
-     */
-    private fun offerAutoPair() {
-        if (PairingAccessibilityService.isEnabled(this)) {
-            toast(R.string.survival_auto_pair_on); openDeveloperOptions(); return
-        }
-        AlertDialog.Builder(this)
-            .setTitle(R.string.survival_auto_pair_title)
-            .setMessage(R.string.survival_auto_pair_consent)
-            .setPositiveButton(R.string.survival_auto_pair_open_accessibility) { _, _ ->
-                try {
-                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                } catch (_: Exception) {
-                    toast(R.string.survival_dev_options_failed)
-                }
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
     override fun onDestroy() {
         try { Shizuku.removeRequestPermissionResultListener(permListener) } catch (_: Exception) {}
         try { Shizuku.removeBinderReceivedListener(binderReceived) } catch (_: Exception) {}
@@ -254,9 +230,10 @@ class SurvivalActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.adbText).text = WirelessAdb.adbLabel(
             WirelessAdb.adbState(prefs().getBoolean(KEY_ADB_PAIRED, false),
                 WirelessAdb.isConnected(), prefs().getBoolean(KEY_ADB_FAILED, false)))
-        findViewById<TextView>(R.id.autoPairText).text = getString(
-            if (PairingAccessibilityService.isEnabled(this)) R.string.survival_auto_pair_on
-            else R.string.survival_auto_pair_off)
+        findViewById<TextView>(R.id.pairingEndpointText).text =
+            if (pairingHost != null && pairingPort > 0)
+                getString(R.string.survival_pairing_endpoint_found, pairingHost, pairingPort)
+            else getString(R.string.survival_pairing_endpoint_searching)
         applyButton.isEnabled = ready
         applyButton.text = getString(
             if (ready) R.string.survival_apply_shizuku else R.string.survival_apply_not_ready
@@ -282,11 +259,22 @@ class SurvivalActivity : AppCompatActivity() {
                             override fun onServiceResolved(i: NsdServiceInfo) {
                                 pairingHost = i.host?.hostAddress
                                 pairingPort = i.port
+                                runOnUiThread { refresh() }
                             }
                         })
                     }
                 })
         } catch (_: Exception) { /* manual code entry still shown; pair reports error */ }
+    }
+
+    /** Paste assist: fill the code field from the clipboard when it holds one. */
+    private fun pasteCode() {
+        val clip = getSystemService(ClipboardManager::class.java)
+            ?.primaryClip?.takeIf { it.itemCount > 0 }
+            ?.getItemAt(0)?.coerceToText(this)?.toString()
+        val code = clip?.let { PairingCodeParser.extractCode(it) }
+        if (code == null) { toast(R.string.survival_paste_no_code); return }
+        findViewById<EditText>(R.id.adbCodeInput).setText(code)
     }
 
     private fun pairAdb() {

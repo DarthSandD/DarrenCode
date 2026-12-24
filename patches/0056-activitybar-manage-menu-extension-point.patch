@@ -1,0 +1,31 @@
+Expose the manage (gear) menu to extensions as activityBar/manage.
+
+The gear menu at the foot of the activity bar (Command Palette, Profiles,
+Settings, Extensions, Keyboard Shortcuts, Snippets, Tasks, Themes, Layout
+Density) is MenuId.GlobalActivity, which upstream does not offer as an
+extension menu point. DarrenCode's Background survival is a setting a user
+revisits after every reboot, so it belongs in that section list beside
+Settings, not only behind the status-bar remote indicator.
+
+This adds one apiMenus entry mapping activityBar/manage to GlobalActivity,
+the same shape as statusBar/remoteIndicator. The bundled saf-bridge
+extension contributes darrencode.backgroundSurvival there at
+2_configuration@2.5, directly after Settings (order 2).
+
+diff --git a/src/vs/workbench/services/actions/common/menusExtensionPoint.ts b/src/vs/workbench/services/actions/common/menusExtensionPoint.ts
+index e6c222d..e41c7f3 100644
+--- a/src/vs/workbench/services/actions/common/menusExtensionPoint.ts
++++ b/src/vs/workbench/services/actions/common/menusExtensionPoint.ts
+@@ -226,6 +226,12 @@ const apiMenus: IAPIMenu[] = [
+ 		description: localize('menus.artifactContext', "The Source Control artifact context menu"),
+ 		proposed: 'contribSourceControlArtifactMenu'
+ 	},
++	{
++		key: 'activityBar/manage',
++		id: MenuId.GlobalActivity,
++		description: localize('menus.activityBarManage', "The manage (gear) menu at the foot of the activity bar"),
++		supportsSubmenus: false
++	},
+ 	{
+ 		key: 'statusBar/remoteIndicator',
+ 		id: MenuId.StatusBarRemoteIndicatorMenu,

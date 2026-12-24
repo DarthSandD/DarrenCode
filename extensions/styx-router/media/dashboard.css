@@ -1,28 +1,12 @@
-/* Hallmark · genre: editorial · app screen · Ferryman direction for Styx,
-   chosen by Darren 2026-12-12, dark counterpart same day.
-   The crossing ledger: warm bone paper, serif display, ruled entries with
-   margin labels, entry numbers only where sequence is real, state as a
-   plain word with a square marker, composer as a hairline bottom sheet.
-   Taken: Claude warm editorial calm, Things 3 restraint, Linear type
-   discipline. Refused: dark navy, pills, badges, icon tiles, gradients.
-   Colour has jobs: rust acts, olive is live, ochre waits on a decision,
-   brick destroys or reports down. Every text role passes WCAG AA on both
-   paper and sheet, in both modes (ratios in docs/design).
+/* Styx panels read as native DarrenCode: the editor's own UI font,
+   density and theme colours (Dark Modern by default), no separate
+   editorial display face or ledger masthead. State is a plain word
+   with a square marker; composer is a hairline bottom sheet.
+   Colour has jobs: accent acts, green is live, yellow waits on a
+   decision, red destroys or reports down.
    Theme: every colour is a --vscode-* theme variable, so the panels
    follow every DarrenCode theme and repaint live when it changes.
    There is no manual toggle; the editor theme is the one source. */
-@font-face{font-family:"Newsreader";font-style:normal;font-weight:400 700;
-  font-display:swap;src:url(fonts/newsreader-400.woff2) format("woff2")}
-@font-face{font-family:"Newsreader";font-style:italic;font-weight:400 700;
-  font-display:swap;src:url(fonts/newsreader-400-italic.woff2) format("woff2")}
-@font-face{font-family:"Barlow";font-style:normal;font-weight:400;
-  font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}
-@font-face{font-family:"Barlow";font-style:normal;font-weight:500;
-  font-display:swap;src:url(fonts/barlow-500.woff2) format("woff2")}
-@font-face{font-family:"Barlow";font-style:normal;font-weight:600;
-  font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2")}
-@font-face{font-family:"Barlow";font-style:normal;font-weight:700;
-  font-display:swap;src:url(fonts/barlow-700.woff2) format("woff2")}
 /* Palette tokens: every colour role is the editor theme's own colour.
    VS Code injects --vscode-* variables into every webview and re-injects
    them when the theme changes, so the panels follow every DarrenCode
@@ -32,25 +16,25 @@
    Colour jobs stay Ferryman: the link/accent colour acts, green is
    live, yellow waits on a decision, red destroys or reports down. */
 :root{
-  --paper:var(--vscode-sideBar-background,var(--vscode-editor-background,#F4EFE6));
-  --sheet:var(--vscode-editor-background,#FBF8F1);
-  --sheet2:var(--vscode-list-hoverBackground,var(--vscode-input-background,#EFE7D8));
-  --ink:var(--vscode-foreground,#1C1917);
-  --ink2:var(--vscode-foreground,#44403C);
-  --muted:var(--vscode-descriptionForeground,#6B6259);
-  --rust:var(--vscode-textLink-foreground,#9A451F);
-  --rust-fill:var(--vscode-button-background,#9A451F);
-  --on-rust:var(--vscode-button-foreground,#FBF8F1);
-  --olive:var(--vscode-charts-green,var(--vscode-gitDecoration-addedResourceForeground,#5A6B3A));
-  --ochre:var(--vscode-editorWarning-foreground,var(--vscode-charts-yellow,#8A5A12));
-  --brick:var(--vscode-errorForeground,var(--vscode-editorError-foreground,#9E2B25));
-  --rule:var(--vscode-sideBar-border,var(--vscode-panel-border,#D8CDBB));
-  --rule-dark:var(--vscode-input-border,var(--vscode-panel-border,#B9AB93));
+  --paper:var(--vscode-sideBar-background,var(--vscode-editor-background,#181818));
+  --sheet:var(--vscode-editor-background,#1F1F1F);
+  --sheet2:var(--vscode-list-hoverBackground,var(--vscode-input-background,#313131));
+  --ink:var(--vscode-foreground,#CCCCCC);
+  --ink2:var(--vscode-descriptionForeground,#9D9D9D);
+  --muted:var(--vscode-descriptionForeground,#9D9D9D);
+  --rust:var(--vscode-textLink-foreground,#4DAAFC);
+  --rust-fill:var(--vscode-button-background,#0078D4);
+  --on-rust:var(--vscode-button-foreground,#FFFFFF);
+  --olive:var(--vscode-charts-green,var(--vscode-gitDecoration-addedResourceForeground,#89D185));
+  --ochre:var(--vscode-editorWarning-foreground,var(--vscode-charts-yellow,#CCA700));
+  --brick:var(--vscode-errorForeground,var(--vscode-editorError-foreground,#F48771));
+  --rule:var(--vscode-sideBar-border,var(--vscode-panel-border,#2B2B2B));
+  --rule-dark:var(--vscode-input-border,var(--vscode-panel-border,#3C3C3C));
   --add:var(--vscode-diffEditor-insertedTextBackground,#E4E8D2);
   --del:var(--vscode-diffEditor-removedTextBackground,#F0DCD2);
-  --focus:var(--vscode-focusBorder,#9A451F);
-  --serif:"Newsreader",Georgia,"Times New Roman",serif;
-  --sans:var(--vscode-font-family,"Barlow",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif);
+  --focus:var(--vscode-focusBorder,#0078D4);
+  --serif:var(--vscode-font-family,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif);
+  --sans:var(--vscode-font-family,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif);
   --mono:var(--vscode-editor-font-family,ui-monospace,"SF Mono","Cascadia Code",Consolas,"DejaVu Sans Mono",monospace);
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px;
   --r:5px;
@@ -63,12 +47,12 @@ body.vscode-high-contrast,body.vscode-high-contrast-light{
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow-x:clip}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
-  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  font-size:13.5px;line-height:1.45;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;
   transition:transform 160ms ease-out,opacity 160ms ease-out}
 button:active{transform:scale(.98)}
 input,textarea,select{font:inherit;color:var(--ink)}
-:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+:focus-visible{outline:1px solid var(--focus);outline-offset:-1px;border-radius:3px}
 ::-webkit-scrollbar{width:0;height:0}
 .app{display:flex;flex-direction:column;height:100dvh;max-width:880px;margin:0 auto;
   background:var(--paper);animation:fade 160ms ease-out}
@@ -77,7 +61,7 @@ input,textarea,select{font:inherit;color:var(--ink)}
 /* masthead: wordmark, date, tally, double rule */
 .masthead{padding:12px var(--s6) 0}
 .mast{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3)}
-.wordmark{font-family:var(--serif);font-size:23px;font-weight:700;line-height:1.1}
+.wordmark{font-family:var(--sans);font-size:15px;font-weight:600;line-height:1.25}
 .wordmark span{color:var(--rust)}
 .mast-date{font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
 .mast-sub{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);
@@ -85,8 +69,7 @@ input,textarea,select{font:inherit;color:var(--ink)}
 .mast-sub .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tally{font-family:var(--mono);font-size:13px;color:var(--rust);
   white-space:nowrap}
-.double-rule{border-top:2.5px solid var(--ink);margin-top:var(--s3)}
-.double-rule:after{content:"";display:block;border-top:1px solid var(--ink);margin-top:2.5px}
+.double-rule{border-top:1px solid var(--rule);margin-top:var(--s3)}
 .mast-actions{display:flex;align-items:center;gap:var(--s1)}
 .iconbtn{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;
   border-radius:var(--r)}
@@ -115,23 +98,23 @@ input,textarea,select{font:inherit;color:var(--ink)}
   -webkit-overflow-scrolling:touch}
 .title-row{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s3);
   margin-top:var(--s3)}
-h1{font-family:var(--serif);font-size:33px;line-height:1.02;font-weight:700;margin:0;
+h1{font-family:var(--sans);font-size:20px;line-height:1.2;font-weight:600;margin:0;
   text-wrap:balance;overflow-wrap:break-word}
-.lede{font-family:var(--serif);font-size:15.5px;line-height:1.38;color:var(--ink2);
+.lede{font-family:var(--sans);font-size:13.5px;line-height:1.45;color:var(--ink2);
   margin:6px 0 0;max-width:560px}
 .section{margin-top:var(--s6)}
 .section>h3{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);
-  font-family:var(--serif);font-size:19px;font-weight:700;margin:0;
-  border-bottom:1.5px solid var(--ink);padding-bottom:5px}
+  font-family:var(--sans);font-size:15px;font-weight:600;margin:0;
+  border-bottom:1px solid var(--rule);padding-bottom:5px}
 .section>h3 span{font-family:var(--sans);font-size:13px;font-weight:400;color:var(--muted);
   white-space:nowrap}
 .note{color:var(--ink2);margin:0;font-size:14px;line-height:1.5}
-.foot-note{font-family:var(--serif);font-style:italic;font-size:14.5px;color:var(--ink2);
+.foot-note{font-family:var(--sans);font-size:12.5px;color:var(--ink2);
   line-height:1.4;margin-top:var(--s4);border-left:3px solid var(--rust);
   padding-left:13px}
 
 /* summary strip: ruled figures, no card */
-.grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--ink);
+.grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule);
   border-bottom:1px solid var(--rule);padding:var(--s3) 0;margin-top:var(--s5)}
 .stat{padding:0 var(--s3);min-width:0}
 .stat:first-child{padding-left:0}
@@ -146,7 +129,7 @@ h1{font-family:var(--serif);font-size:33px;line-height:1.02;font-weight:700;marg
 .row:last-child{border-bottom:0}
 button.row:active{opacity:.65}
 .row .grow{flex:1;min-width:0}
-.row .name{font-family:var(--serif);font-weight:600;font-size:17px;line-height:1.25;
+.row .name{font-family:var(--sans);font-weight:600;font-size:14px;line-height:1.25;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .desc{font-size:13.5px;color:var(--muted);display:-webkit-box;
   -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -157,9 +140,12 @@ button.row:active{opacity:.65}
 .staterow{display:flex;gap:var(--s4);flex-wrap:wrap;margin-top:var(--s3)}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  min-height:48px;padding:10px 18px;border-radius:var(--r);font-weight:600;
-  font-size:15px;border:1.5px solid var(--rule-dark);background:transparent;
-  color:var(--ink)}
+  min-height:44px;padding:8px 14px;border-radius:4px;font-weight:600;
+  font-size:13px;border:1px solid var(--vscode-button-border,transparent);
+  background:var(--vscode-button-secondaryBackground,#313131);
+  color:var(--vscode-button-secondaryForeground,#CCCCCC)}
+.btn:hover{background:var(--vscode-button-secondaryHoverBackground,#3C3C3C)}
+.btn.primary:hover{background:var(--vscode-button-hoverBackground,#026EC1)}
 .btn svg{width:17px;height:17px;flex:none}
 .btn.primary{background:var(--rust-fill);border-color:var(--rust-fill);color:var(--on-rust)}
 .btn.ghost{border-color:transparent;color:var(--rust);padding-left:6px;padding-right:6px}
@@ -186,17 +172,17 @@ button.row:active{opacity:.65}
   border-bottom:1.5px solid var(--rule-dark);min-height:52px;margin-top:var(--s4)}
 .search svg{width:17px;height:17px;stroke:var(--muted);flex:0 0 17px}
 .search input{flex:1;background:none;border:0;outline:0;font-size:15.5px;min-width:0;
-  padding:0;font-family:var(--serif)}
+  padding:0;font-family:var(--sans)}
 .search input::placeholder{color:var(--muted)}
 .empty{padding:var(--s5) 0;color:var(--ink2);font-size:14px;line-height:1.5}
-.empty .big{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--ink);
+.empty .big{font-family:var(--sans);font-size:15px;font-weight:600;color:var(--ink);
   margin-bottom:var(--s1)}
 .notice{border-left:3px solid var(--ochre);background:var(--sheet);
   border-top:1px solid var(--rule);border-right:1px solid var(--rule);
   border-bottom:1px solid var(--rule);border-radius:var(--r);
   padding:var(--s3) var(--s4);color:var(--ink2);font-size:14px;margin-top:var(--s5)}
 .notice b{color:var(--ink)}
-code{font-family:var(--mono);font-size:12.5px;color:var(--rust);word-break:break-all}
+code{font-family:var(--mono);font-size:12.5px;color:var(--ink);word-break:break-all}
 pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--sheet2);
   border-radius:var(--r);padding:var(--s3);overflow-x:auto;margin:var(--s3) 0;
   white-space:pre;color:var(--ink)}
@@ -219,7 +205,7 @@ pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--sh
 .margin b{display:block;font-family:var(--sans);font-size:13px;color:var(--ink);
   font-weight:600}
 .margin .num{font-family:var(--mono);font-size:12px;color:var(--muted)}
-.prose{font-family:var(--serif);font-size:16px;line-height:1.42;color:var(--ink);
+.prose{font-family:var(--sans);font-size:13.5px;line-height:1.5;color:var(--ink);
   overflow-wrap:break-word;white-space:pre-wrap}
 .inset{background:var(--sheet);border:1px solid var(--rule);
   border-left:3px solid var(--ink);border-radius:var(--r);
@@ -242,7 +228,7 @@ pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--sh
 
 /* status figures above the composer, ruled like the manifest */
 .statusline{display:grid;grid-template-columns:1.25fr 1.1fr .75fr .6fr;
-  border-top:1.5px solid var(--ink);padding-top:var(--s2);margin:0 var(--s6)}
+  border-top:1px solid var(--rule);padding-top:var(--s2);margin:0 var(--s6)}
 .statusline div{min-width:0;padding-right:var(--s2)}
 .statusline div+div{border-left:1px solid var(--rule);padding-left:13px}
 .statusline label{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap}
@@ -265,12 +251,12 @@ pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--sh
 .slashmenu span{color:var(--muted);font-size:13.5px}
 .inputrow{display:flex;gap:var(--s3);align-items:flex-end}
 .inputrow textarea{flex:1;line-height:1.45;background:none;border:0;padding:10px 0;
-  font-family:var(--serif);font-size:16.5px;resize:none;outline:0;max-height:120px;
+  font-family:var(--sans);font-size:13.5px;resize:none;outline:0;max-height:120px;
   min-height:44px}
 .inputrow textarea::placeholder{color:var(--muted)}
-.sendbtn{width:48px;height:48px;flex:0 0 48px;border-radius:var(--r);
-  background:var(--ink);display:grid;place-items:center}
-.sendbtn svg{width:19px;height:19px;stroke:var(--paper)}
+.sendbtn{width:44px;height:44px;flex:0 0 44px;border-radius:4px;
+  background:var(--rust-fill);display:grid;place-items:center}
+.sendbtn svg{width:18px;height:18px;stroke:var(--on-rust)}
 .sendbtn:disabled{background:var(--sheet2);cursor:not-allowed}
 .sendbtn:disabled svg{stroke:var(--muted)}
 .composer small{display:block;margin-top:7px;font-size:12.5px;color:var(--muted)}
@@ -297,13 +283,13 @@ pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--sh
 .stackcard:last-child{border-bottom:0}
 .stackcard:active{opacity:.65}
 .stackcard .grow{min-width:0}
-.stackcard .name{font-family:var(--serif);font-weight:600;font-size:18px;line-height:1.25}
+.stackcard .name{font-family:var(--sans);font-weight:600;font-size:14.5px;line-height:1.25}
 .stackcard .desc{color:var(--muted);font-size:13.5px;display:-webkit-box;
   -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tally-row{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);
   margin-top:var(--s4);background:var(--sheet);border:1px solid var(--rule);
   border-radius:var(--r);padding:11px 15px}
-.tally-row b{font-family:var(--serif);font-size:16.5px}
+.tally-row b{font-family:var(--sans);font-size:14px}
 .tally-row p{font-size:13px;color:var(--muted);margin:2px 0 0}
 .tally-marks{font-family:var(--mono);font-size:17px;color:var(--rust);
   white-space:nowrap}
@@ -313,13 +299,12 @@ pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--sh
 .inboxitem:last-child{border-bottom:0}
 .inboxitem .num{font-family:var(--mono);font-size:12px;color:var(--muted);
   padding-top:4px}
-.inboxitem .head{font-family:var(--serif);font-size:16px;line-height:1.4}
+.inboxitem .head{font-family:var(--sans);font-size:13.5px;line-height:1.4}
 .hero{padding:var(--s4) 0 0}
-.hero h2{font-family:var(--serif);text-wrap:balance;margin:0 0 var(--s1);font-size:24px;
-  font-weight:700;line-height:1.2;overflow-wrap:break-word}
-.hero p{margin:0;color:var(--ink2);font-family:var(--serif);font-size:15.5px;
+.hero h2{font-family:var(--sans);text-wrap:balance;margin:0 0 var(--s1);font-size:17px;font-weight:600;line-height:1.2;overflow-wrap:break-word}
+.hero p{margin:0;color:var(--ink2);font-family:var(--sans);font-size:13.5px;
   line-height:1.45}
-@media(max-width:380px){h1{font-size:30px}.entry{grid-template-columns:44px 1fr;gap:10px}
+@media(max-width:380px){h1{font-size:18px}.entry{grid-template-columns:44px 1fr;gap:10px}
   .stat .v{font-size:15px}.tabs{gap:var(--s5)}}
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}

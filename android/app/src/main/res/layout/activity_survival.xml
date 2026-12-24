@@ -57,12 +57,12 @@
                         android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end"
                         android:minHeight="48dp" android:text="@string/survival_adb_pair" android:textAllCaps="false"
                         android:textColor="@color/colorPrimaryText" android:textSize="14sp" />
-                    <TextView android:id="@+id/autoPairText" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    <TextView android:id="@+id/pairingEndpointText" android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="8dp" android:alpha="0.7" android:textColor="@color/colorOnSurface" android:textSize="12sp"
-                        android:text="@string/survival_auto_pair_off" />
-                    <Button android:id="@+id/autoPairButton" style="@style/Widget.Material3.Button.TextButton"
+                        android:text="@string/survival_pairing_endpoint_searching" />
+                    <Button android:id="@+id/pasteCodeButton" style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end"
-                        android:minHeight="48dp" android:text="@string/survival_auto_pair_button" android:textAllCaps="false"
+                        android:minHeight="48dp" android:text="@string/survival_paste_code" android:textAllCaps="false"
                         android:textColor="@color/colorPrimaryText" android:textSize="14sp" />
                     <Button android:id="@+id/adbApplyButton" android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:backgroundTint="@color/colorPrimary" android:minHeight="48dp"
