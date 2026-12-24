@@ -70,6 +70,12 @@ for (const file of cssCopies) {
     }
   }
   assert.ok(!css.includes('data-theme'), file + ' has no manual theme override');
+  // Native match: Styx reads as DarrenCode (Dark Modern default), not a
+  // separate editorial product. No serif display face may return.
+  assert.ok(!/Newsreader|Georgia|serif;/.test(css.replace(/sans-serif/g, '')),
+    file + ' uses the editor UI font, no serif display face');
+  assert.ok(css.includes('--serif:var(--vscode-font-family'),
+    file + ' display type follows the editor UI font');
   const js = fs.readFileSync(file.replace(/dashboard\.css$/, 'dashboard.js'), 'utf8');
   assert.ok(!js.includes('themebtn') && !js.includes('data-theme'),
     file + ' dashboard.js has no theme toggle');

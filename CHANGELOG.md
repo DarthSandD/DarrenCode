@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Version 1.12.0 (versionCode 29), the stable consolidation: Background Survival in the gear menu, manual in-app pairing with no accessibility service, and Styx panels that read as native DarrenCode under the default Dark Modern theme (editor UI font and density, no separate editorial display face) while still following every other theme.
+
 ### Added
 
 - Background Survival has its own entry in the gear (Manage) menu section list, directly after Settings, beside Profiles, Extensions, Keyboard Shortcuts, Snippets, Tasks, Themes and Layout Density. A workbench patch exposes that menu to extensions as `activityBar/manage`; the status-bar, Command Palette and About routes remain.
