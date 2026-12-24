@@ -4,25 +4,23 @@ import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.Intent
-import android.os.Bundle
-import androidx.core.content.edit
-import android.os.Handler
-import android.os.Looper
-import java.text.DateFormat
-import java.util.Date
-import android.view.View
-import android.widget.Button
-import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
-import com.darrencode.service.BatteryExemption
-import com.darrencode.service.ShizukuSurvival
-import com.darrencode.service.SurvivalWakeLock
-import com.darrencode.service.PairingCodeParser
-import com.darrencode.service.WirelessAdb
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
+import android.view.View
+import android.widget.Button
 import android.widget.EditText
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
+import com.darrencode.service.BatteryExemption
+import com.darrencode.service.PairingCodeParser
+import com.darrencode.service.ShizukuSurvival
+import com.darrencode.service.SurvivalFlow
+import com.darrencode.service.WirelessAdb
 import com.darrencode.util.AppNotices
 import com.darrencode.util.drawBehindSystemBars
 import com.darrencode.util.padForSystemBars
@@ -31,31 +29,27 @@ import rikka.shizuku.Shizuku
 import kotlin.concurrent.thread
 
 /**
- * Background survival settings, in the app's own native design: the same
- * toolbar and cards as BackupActivity and ToolchainActivity.
+ * Minimal Background Survival: one status line, one primary button that
+ * does the next correct step, one compact pairing row, three small links.
+ * No wizard. State -> next step lives in [SurvivalFlow] and is unit-tested.
  *
- * Routes in, all persistent: the bottom-left status bar indicator menu
- * ("DarrenCode: Background Survival"), Settings search "Background
- * survival" (the `darrencode.backgroundSurvival` command the bundled
- * SAF-bridge extension sends through the relay to
- * `AndroidBridge.openSurvivalSettings`), the command palette, and the
- * About dialog. The one-time setup prompt is only a first-run hint;
- * dismissing it never hides this screen.
+ * Routes in, all persistent: gear (Manage) menu, bottom-left status bar
+ * indicator, Settings search, command palette, About dialog.
  */
 @SuppressLint("SetTextI18n") // status values are state names/codes
 class SurvivalActivity : AppCompatActivity() {
     private companion object {
-        const val KEY_CHILD = "childRestrictions"
-        const val CHILD_ON = "on"; const val CHILD_OFF = "off"; const val CHILD_UNKNOWN = "unknown"
-        const val KEY_ADB_PAIRED = "adbPaired"; const val KEY_ADB_FAILED = "adbFailed"
+        const val KEY_ADB_PAIRED = "adbPaired"
+        const val KEY_ADB_FAILED = "adbFailed"
+        const val KEY_BOOST_APPLIED = "boostApplied"
     }
+
     private lateinit var statusText: TextView
+    private lateinit var reasonText: TextView
     private lateinit var resultText: TextView
-    private lateinit var shizukuText: TextView
-    private lateinit var batteryText: TextView
-    private lateinit var applyButton: Button
-    private lateinit var pairingText: TextView
-    private lateinit var lastReadyText: TextView
+    private lateinit var primaryButton: Button
+    private lateinit var pairingRow: View
+    private var decision: SurvivalFlow.Decision? = null
     private val handler = Handler(Looper.getMainLooper())
     private val poll = object : Runnable {
         override fun run() { refresh(); handler.postDelayed(this, 2000) }
@@ -64,6 +58,9 @@ class SurvivalActivity : AppCompatActivity() {
     private val binderReceived = Shizuku.OnBinderReceivedListener { runOnUiThread { refresh() } }
     private val binderDead = Shizuku.OnBinderDeadListener { runOnUiThread { refresh() } }
 
+    @Volatile private var pairingHost: String? = null
+    @Volatile private var pairingPort: Int = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         drawBehindSystemBars()
         super.onCreate(savedInstanceState)
@@ -71,42 +68,16 @@ class SurvivalActivity : AppCompatActivity() {
         findViewById<View>(R.id.survivalRoot).padForSystemBars()
         findViewById<MaterialToolbar>(R.id.toolbar).setNavigationOnClickListener { finish() }
         statusText = findViewById(R.id.statusText)
+        reasonText = findViewById(R.id.reasonText)
         resultText = findViewById(R.id.resultText)
-        shizukuText = findViewById(R.id.shizukuText)
-        batteryText = findViewById(R.id.batteryText)
-        applyButton = findViewById(R.id.applyButton)
-        pairingText = findViewById(R.id.pairingText)
-        lastReadyText = findViewById(R.id.lastReadyText)
-        findViewById<Button>(R.id.setupPairingButton).setOnClickListener { openDeveloperOptions() }
-        findViewById<Button>(R.id.openShizukuButton).setOnClickListener { openShizuku() }
-        findViewById<TextView>(R.id.stepsText).text = listOf(
-            getString(R.string.survival_oem_steps),
-            ShizukuSurvival.adbFallback(packageName),
-            getString(R.string.survival_honest_limit),
-        ).joinToString(System.lineSeparator())
-        findViewById<Button>(R.id.requestButton).setOnClickListener {
-            ShizukuSurvival.requestPermission()
-        }
-        applyButton.setOnClickListener {
-            thread {
-                val codes = ShizukuSurvival.apply(this@SurvivalActivity)
-                runOnUiThread {
-                    resultText.text = applyResult(codes)
-                    refresh()
-                }
-            }
-        }
-        findViewById<Button>(R.id.batteryButton).setOnClickListener {
-            BatteryExemption.requestExemption(this@SurvivalActivity)
-        }
-        findViewById<Button>(R.id.refreshButton).setOnClickListener { refresh() }
-        findViewById<Button>(R.id.childOnButton).setOnClickListener {
-            prefs().edit { putString(KEY_CHILD, CHILD_ON) }; refresh() }
-        findViewById<Button>(R.id.childOffButton).setOnClickListener {
-            prefs().edit { putString(KEY_CHILD, CHILD_OFF) }; refresh() }
+        primaryButton = findViewById(R.id.primaryButton)
+        pairingRow = findViewById(R.id.pairingRow)
+        primaryButton.setOnClickListener { onPrimary() }
         findViewById<Button>(R.id.adbPairButton).setOnClickListener { pairAdb() }
         findViewById<Button>(R.id.pasteCodeButton).setOnClickListener { pasteCode() }
-        findViewById<Button>(R.id.adbApplyButton).setOnClickListener { connectApplyAdb() }
+        findViewById<Button>(R.id.devOptionsLink).setOnClickListener { openDeveloperOptions() }
+        findViewById<Button>(R.id.shizukuLink).setOnClickListener { openShizuku() }
+        findViewById<Button>(R.id.batteryLink).setOnClickListener { requestBattery() }
         discoverPairingService()
         try { Shizuku.addRequestPermissionResultListener(permListener) } catch (_: Exception) {}
         try { Shizuku.addBinderReceivedListenerSticky(binderReceived) } catch (_: Exception) {}
@@ -114,19 +85,82 @@ class SurvivalActivity : AppCompatActivity() {
         refresh()
     }
 
-    override fun onResume() { super.onResume(); refresh(); handler.removeCallbacks(poll); handler.postDelayed(poll, 2000) }
+    override fun onResume() {
+        super.onResume(); refresh()
+        handler.removeCallbacks(poll); handler.postDelayed(poll, 2000)
+    }
+
     override fun onPause() { handler.removeCallbacks(poll); super.onPause() }
 
+    override fun onDestroy() {
+        try { Shizuku.removeRequestPermissionResultListener(permListener) } catch (_: Exception) {}
+        try { Shizuku.removeBinderReceivedListener(binderReceived) } catch (_: Exception) {}
+        try { Shizuku.removeBinderDeadListener(binderDead) } catch (_: Exception) {}
+        super.onDestroy()
+    }
+
     private fun prefs() = getSharedPreferences("survival", MODE_PRIVATE)
+    private fun toast(res: Int) = AppNotices.showNotice(this, res)
+
+    private fun refresh() {
+        if (!::statusText.isInitialized) return
+        val d = SurvivalFlow.decide(SurvivalFlow.State(
+            boostApplied = prefs().getBoolean(KEY_BOOST_APPLIED, false),
+            batteryExempt = BatteryExemption.isExempt(this),
+            adbPaired = prefs().getBoolean(KEY_ADB_PAIRED, false),
+            adbConnected = WirelessAdb.isConnected(),
+            pairingEndpointFound = pairingHost != null && pairingPort > 0,
+            shizukuStatus = ShizukuSurvival.detect(this).status,
+        ))
+        decision = d
+        statusText.text = getString(
+            if (d.protected) R.string.survival_protected else R.string.survival_not_protected)
+        reasonText.text = d.reason
+        primaryButton.text = d.primaryLabel
+        primaryButton.isEnabled = d.primary != SurvivalFlow.PrimaryAction.DONE
+        // Pairing row only while pairing is the missing step.
+        pairingRow.visibility = if (
+            d.primary == SurvivalFlow.PrimaryAction.ENTER_PAIRING_CODE ||
+            d.primary == SurvivalFlow.PrimaryAction.OPEN_DEVELOPER_OPTIONS
+        ) View.VISIBLE else View.GONE
+    }
+
+    private fun onPrimary() {
+        when (decision?.primary) {
+            SurvivalFlow.PrimaryAction.DONE, null -> refresh()
+            SurvivalFlow.PrimaryAction.REQUEST_BATTERY -> requestBattery()
+            SurvivalFlow.PrimaryAction.CONNECT_APPLY_ADB -> connectApplyAdb()
+            SurvivalFlow.PrimaryAction.ENTER_PAIRING_CODE -> pairAdb()
+            SurvivalFlow.PrimaryAction.APPLY_SHIZUKU -> applyShizuku()
+            SurvivalFlow.PrimaryAction.REQUEST_SHIZUKU_PERMISSION -> {
+                ShizukuSurvival.requestPermission(); refresh()
+            }
+            SurvivalFlow.PrimaryAction.OPEN_DEVELOPER_OPTIONS -> openDeveloperOptions()
+        }
+    }
+
+    private fun requestBattery() {
+        if (!BatteryExemption.requestExemption(this)) {
+            toast(R.string.survival_battery_failed)
+            resultText.text = getString(R.string.survival_battery_failed)
+        }
+        refresh()
+    }
+
+    private fun applyShizuku() {
+        thread {
+            val codes = ShizukuSurvival.apply(this@SurvivalActivity)
+            val ok = codes.isNotEmpty() && codes.all { it == 0 }
+            if (ok) prefs().edit { putBoolean(KEY_BOOST_APPLIED, true) }
+            runOnUiThread { resultText.text = applyResult(codes); refresh() }
+        }
+    }
 
     /**
-     * Open Developer Options, saying plainly where Darren landed. The old
-     * version fired one action and silently fell through to main Settings
-     * on failure, so on his phone the button looked dead. Now: if Developer
-     * Options is not enabled, say so and open About phone (Build number);
-     * else try the public action, then the Settings app's own component,
-     * then main Settings with guidance. Total failure is a toast, never
-     * silence.
+     * Open Developer Options, saying plainly where Darren landed. Chain:
+     * not enabled -> About phone (Build number); else public action, then
+     * the Settings app's own component (Samsung), then main Settings with
+     * guidance. Total failure is a toast, never silence.
      */
     private fun openDeveloperOptions() {
         prefs().edit { putBoolean("setupStarted", true) }
@@ -181,68 +215,6 @@ class SurvivalActivity : AppCompatActivity() {
         refresh()
     }
 
-    private fun toast(res: Int) = AppNotices.showNotice(this, res)
-
-    override fun onDestroy() {
-        try { Shizuku.removeRequestPermissionResultListener(permListener) } catch (_: Exception) {}
-        try { Shizuku.removeBinderReceivedListener(binderReceived) } catch (_: Exception) {}
-        try { Shizuku.removeBinderDeadListener(binderDead) } catch (_: Exception) {}
-        super.onDestroy()
-    }
-
-    private fun refresh() {
-        if (!::statusText.isInitialized) return
-        val detection = ShizukuSurvival.detect(this)
-        val status = detection.status
-        findViewById<TextView>(R.id.diagnosticsText).text = getString(
-            R.string.survival_diagnostics_format, yesNo(detection.installed), yesNo(detection.binderAlive),
-            yesNo(detection.permissionGranted), detection.version?.toString() ?: getString(R.string.survival_unknown),
-            DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(detection.checkedAt)),
-            detection.error?.let { getString(R.string.survival_diagnostics_error, it) } ?: "")
-        val ready = status == ShizukuSurvival.Status.READY
-        if (ready) prefs().edit { putLong("lastReadyAt", System.currentTimeMillis()) }
-        val pairing = ShizukuSurvival.pairingState(
-            detection.installed, status, prefs().getBoolean("setupStarted", false))
-        pairingText.text = ShizukuSurvival.pairingLabel(pairing)
-        val last = prefs().getLong("lastReadyAt", 0L)
-        lastReadyText.text = if (last > 0) getString(R.string.survival_last_ready,
-            DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(last)))
-            else getString(R.string.survival_never_ready)
-        statusText.text = getString(
-            R.string.survival_status_format,
-            getString(R.string.survival_subtitle),
-            getString(if (SurvivalWakeLock.isHeld()) R.string.survival_held else R.string.survival_not_held),
-        )
-        shizukuText.text = getString(
-            R.string.survival_shizuku_format,
-            ShizukuSurvival.statusLabel(status),
-        )
-        batteryText.text = getString(
-            R.string.survival_battery_format,
-            getString(if (BatteryExemption.isExempt(this)) R.string.survival_yes else R.string.survival_no),
-        )
-        val child = prefs().getString(KEY_CHILD, CHILD_UNKNOWN)
-        findViewById<TextView>(R.id.childText).text = getString(when (child) {
-            CHILD_ON -> R.string.survival_child_on
-            CHILD_OFF -> R.string.survival_child_off
-            else -> R.string.survival_child_unknown
-        })
-        findViewById<TextView>(R.id.adbText).text = WirelessAdb.adbLabel(
-            WirelessAdb.adbState(prefs().getBoolean(KEY_ADB_PAIRED, false),
-                WirelessAdb.isConnected(), prefs().getBoolean(KEY_ADB_FAILED, false)))
-        findViewById<TextView>(R.id.pairingEndpointText).text =
-            if (pairingHost != null && pairingPort > 0)
-                getString(R.string.survival_pairing_endpoint_found, pairingHost, pairingPort)
-            else getString(R.string.survival_pairing_endpoint_searching)
-        applyButton.isEnabled = ready
-        applyButton.text = getString(
-            if (ready) R.string.survival_apply_shizuku else R.string.survival_apply_not_ready
-        )
-    }
-
-    @Volatile private var pairingHost: String? = null
-    @Volatile private var pairingPort: Int = 0
-
     private fun discoverPairingService() {
         try {
             val nsd = getSystemService(NsdManager::class.java) ?: return
@@ -264,10 +236,9 @@ class SurvivalActivity : AppCompatActivity() {
                         })
                     }
                 })
-        } catch (_: Exception) { /* manual code entry still shown; pair reports error */ }
+        } catch (_: Exception) { /* pairing row reports the failure on tap */ }
     }
 
-    /** Paste assist: fill the code field from the clipboard when it holds one. */
     private fun pasteCode() {
         val clip = getSystemService(ClipboardManager::class.java)
             ?.primaryClip?.takeIf { it.itemCount > 0 }
@@ -277,16 +248,24 @@ class SurvivalActivity : AppCompatActivity() {
         findViewById<EditText>(R.id.adbCodeInput).setText(code)
     }
 
+    /** Pair, then connect and apply automatically: no second tap. */
     private fun pairAdb() {
         val code = findViewById<EditText>(R.id.adbCodeInput).text.toString().trim()
         val host = pairingHost; val port = pairingPort
+        if (code.length != 6 || host == null || port <= 0) {
+            resultText.text = getString(R.string.survival_adb_pair_failed)
+            toast(R.string.survival_adb_pair_failed)
+            refresh(); return
+        }
         thread {
-            val ok = code.length == 6 && host != null && port > 0 &&
-                WirelessAdb.pair(this@SurvivalActivity, host, port, code)
+            val ok = WirelessAdb.pair(this@SurvivalActivity, host, port, code)
             prefs().edit { putBoolean(KEY_ADB_PAIRED, ok); putBoolean(KEY_ADB_FAILED, !ok) }
             runOnUiThread {
-                resultText.text = getString(if (ok) R.string.survival_adb_paired_ok else R.string.survival_adb_pair_failed)
-                refresh()
+                if (ok) connectApplyAdb()
+                else {
+                    resultText.text = getString(R.string.survival_adb_pair_failed)
+                    refresh()
+                }
             }
         }
     }
@@ -295,7 +274,11 @@ class SurvivalActivity : AppCompatActivity() {
         thread {
             val connected = WirelessAdb.connect(this@SurvivalActivity)
             val codes = if (connected) WirelessAdb.applyBoost(this@SurvivalActivity) else emptyList()
-            prefs().edit { putBoolean(KEY_ADB_FAILED, !connected) }
+            val ok = connected && codes.isNotEmpty() && codes.all { it == 0 }
+            prefs().edit {
+                putBoolean(KEY_ADB_FAILED, !connected)
+                if (ok) putBoolean(KEY_BOOST_APPLIED, true)
+            }
             runOnUiThread {
                 resultText.text = if (connected) applyResult(codes)
                     else getString(R.string.survival_adb_connect_failed)
@@ -304,10 +287,8 @@ class SurvivalActivity : AppCompatActivity() {
         }
     }
 
-    private fun yesNo(v: Boolean) = if (v) "yes" else "no"
-
     private fun applyResult(codes: List<Int>): String {
-        if (codes.isEmpty()) return "Background boost was not applied because Shizuku is not ready."
+        if (codes.isEmpty()) return "Background boost was not applied. Check the status above and tap the main button again."
         val labels = listOf(
             "Phantom-process monitor", "Phantom-process limit", "Battery whitelist",
             "Run in background", "Run any in background", "Start foreground",

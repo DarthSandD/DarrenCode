@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Background survival settings, same native tokens as activity_backup.xml:
-     MaterialToolbar, MaterialCards 8dp/no elevation/surface, 14dp padding,
-     16sp bold titles, 12sp descriptions at 0.7 alpha, Material3 text buttons,
-     primary filled action. One app, one settings design. -->
+<!-- Minimal Background Survival: one card, one status line, one primary
+     button, one compact pairing row, three small secondary links.
+     Same native tokens as the other DarrenCode settings screens
+     (surface #252526, text #CCCCCC, 8dp card, no elevation). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/survivalRoot" android:layout_width="match_parent" android:layout_height="match_parent"
@@ -14,157 +14,52 @@
         app:title="@string/survival_title" app:titleTextColor="@color/colorOnSurface" />
     <ScrollView android:layout_width="match_parent" android:layout_height="match_parent"
         android:clipToPadding="false" android:padding="12dp">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-                        <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="6dp"
-                app:cardBackgroundColor="@color/colorSurface" app:cardCornerRadius="8dp" app:cardElevation="0dp"
-                app:strokeColor="@android:color/transparent" app:strokeWidth="0dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="vertical" android:padding="14dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:text="@string/survival_child_title" android:textColor="@color/colorOnSurface" android:textSize="16sp" android:textStyle="bold" />
-                    <TextView android:id="@+id/childText" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp" android:textColor="@color/colorOnSurface" android:textSize="14sp" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                        <Button android:id="@+id/childOnButton" style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp"
-                            android:text="@string/survival_child_confirm_on" android:textAllCaps="false"
-                            android:textColor="@color/colorPrimaryText" android:textSize="14sp" />
-                        <Button android:id="@+id/childOffButton" style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp"
-                            android:text="@string/survival_child_confirm_off" android:textAllCaps="false"
-                            android:textColor="@color/colorPrimaryText" android:textSize="14sp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="6dp"
-                app:cardBackgroundColor="@color/colorSurface" app:cardCornerRadius="8dp" app:cardElevation="0dp"
-                app:strokeColor="@android:color/transparent" app:strokeWidth="0dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="vertical" android:padding="14dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:text="@string/survival_adb_title" android:textColor="@color/colorOnSurface" android:textSize="16sp" android:textStyle="bold" />
-                    <TextView android:id="@+id/adbText" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp" android:textColor="@color/colorOnSurface" android:textSize="18sp" android:textStyle="bold" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp" android:alpha="0.7" android:textColor="@color/colorOnSurface" android:textSize="12sp"
-                        android:text="@string/survival_adb_steps" />
-                    <EditText android:id="@+id/adbCodeInput" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp" android:hint="@string/survival_adb_code_hint"
-                        android:autofillHints="oneTimeCode" android:inputType="number" android:maxLength="6" android:textColor="@color/colorOnSurface" android:textSize="16sp" />
-                    <Button android:id="@+id/adbPairButton" style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end"
-                        android:minHeight="48dp" android:text="@string/survival_adb_pair" android:textAllCaps="false"
-                        android:textColor="@color/colorPrimaryText" android:textSize="14sp" />
-                    <TextView android:id="@+id/pairingEndpointText" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp" android:alpha="0.7" android:textColor="@color/colorOnSurface" android:textSize="12sp"
-                        android:text="@string/survival_pairing_endpoint_searching" />
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="6dp"
+            app:cardBackgroundColor="@color/colorSurface" app:cardCornerRadius="8dp" app:cardElevation="0dp"
+            app:strokeColor="@android:color/transparent" app:strokeWidth="0dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="14dp">
+                <TextView android:id="@+id/statusText" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textColor="@color/colorOnSurface" android:textSize="18sp" android:textStyle="bold" />
+                <TextView android:id="@+id/reasonText" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:alpha="0.7" android:textColor="@color/colorOnSurface" android:textSize="13sp" />
+                <Button android:id="@+id/primaryButton" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:backgroundTint="@color/colorPrimary" android:minHeight="48dp"
+                    android:textAllCaps="false" android:textColor="@color/colorOnPrimary" android:textSize="15sp" />
+                <LinearLayout android:id="@+id/pairingRow" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+                    <EditText android:id="@+id/adbCodeInput" android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:autofillHints="oneTimeCode"
+                        android:hint="@string/survival_adb_code_hint" android:inputType="number"
+                        android:maxLength="6" android:textColor="@color/colorOnSurface" android:textSize="16sp" />
                     <Button android:id="@+id/pasteCodeButton" style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end"
-                        android:minHeight="48dp" android:text="@string/survival_paste_code" android:textAllCaps="false"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp"
+                        android:text="@string/survival_paste_code" android:textAllCaps="false"
                         android:textColor="@color/colorPrimaryText" android:textSize="14sp" />
-                    <Button android:id="@+id/adbApplyButton" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:backgroundTint="@color/colorPrimary" android:minHeight="48dp"
-                        android:text="@string/survival_adb_connect_apply" android:textAllCaps="false"
-                        android:textColor="@color/colorOnPrimary" android:textSize="16sp" />
+                    <Button android:id="@+id/adbPairButton" style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp"
+                        android:text="@string/survival_adb_pair_short" android:textAllCaps="false"
+                        android:textColor="@color/colorPrimaryText" android:textSize="14sp" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-<com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="6dp"
-                app:cardBackgroundColor="@color/colorSurface" app:cardCornerRadius="8dp" app:cardElevation="0dp"
-                app:strokeColor="@android:color/transparent" app:strokeWidth="0dp">
+                <TextView android:id="@+id/resultText" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:alpha="0.7" android:textColor="@color/colorOnSurface" android:textSize="12sp" />
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="vertical" android:padding="14dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:text="@string/survival_shizuku_optional" android:textColor="@color/colorOnSurface" android:textSize="16sp" android:textStyle="bold" />
-                    <TextView android:id="@+id/pairingText" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp" android:textColor="@color/colorOnSurface" android:textSize="18sp" android:textStyle="bold" />
-                    <TextView android:id="@+id/lastReadyText" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp" android:alpha="0.7" android:textColor="@color/colorOnSurface" android:textSize="12sp" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp" android:alpha="0.7" android:textColor="@color/colorOnSurface" android:textSize="12sp"
-                        android:text="@string/survival_pairing_steps" />
-                    <TextView android:id="@+id/diagnosticsText" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp" android:alpha="0.7" android:textColor="@color/colorOnSurface" android:textSize="12sp" />
-                    <Button android:id="@+id/refreshButton" style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end"
-                        android:minWidth="48dp" android:minHeight="48dp"
-                        android:paddingStart="12dp" android:paddingEnd="12dp" android:text="@string/survival_refresh"
-                        android:textAllCaps="false" android:textColor="@color/colorPrimaryText" android:textSize="14sp" />
-                    <Button android:id="@+id/openShizukuButton" style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end"
-                        android:layout_marginTop="4dp" android:minWidth="48dp" android:minHeight="48dp"
-                        android:paddingStart="12dp" android:paddingEnd="12dp" android:text="@string/survival_open_shizuku"
-                        android:textAllCaps="false" android:textColor="@color/colorPrimaryText" android:textSize="14sp" />
+                    android:layout_marginTop="4dp" android:orientation="horizontal">
+                    <Button android:id="@+id/devOptionsLink" style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp"
+                        android:paddingStart="0dp" android:paddingEnd="12dp" android:text="@string/survival_link_dev_options" android:textAllCaps="false"
+                        android:textColor="@color/colorPrimaryText" android:textSize="13sp" />
+                    <Button android:id="@+id/shizukuLink" style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp"
+                        android:text="@string/survival_link_shizuku" android:textAllCaps="false"
+                        android:textColor="@color/colorPrimaryText" android:textSize="13sp" />
+                    <Button android:id="@+id/batteryLink" style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp"
+                        android:text="@string/survival_link_battery" android:textAllCaps="false"
+                        android:textColor="@color/colorPrimaryText" android:textSize="13sp" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-            <Button android:id="@+id/setupPairingButton" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_margin="6dp" android:backgroundTint="@color/colorPrimary" android:minHeight="48dp"
-                android:text="@string/survival_open_dev_options" android:textAllCaps="false" android:textColor="@color/colorOnPrimary" android:textSize="16sp" />
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="6dp"
-                app:cardBackgroundColor="@color/colorSurface" app:cardCornerRadius="8dp" app:cardElevation="0dp"
-                app:strokeColor="@android:color/transparent" app:strokeWidth="0dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="vertical" android:padding="14dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:text="@string/survival_status_title" android:textColor="@color/colorOnSurface" android:textSize="16sp" android:textStyle="bold" />
-                    <TextView android:id="@+id/statusText" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp" android:alpha="0.7" android:textColor="@color/colorOnSurface" android:textSize="12sp" android:text="@string/survival_subtitle" />
-                    <TextView android:id="@+id/resultText" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp" android:alpha="0.7" android:textColor="@color/colorOnSurface" android:textSize="12sp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-            <Button android:id="@+id/applyButton" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_margin="6dp" android:backgroundTint="@color/colorPrimary" android:minHeight="48dp"
-                android:text="@string/survival_apply_shizuku" android:textAllCaps="false" android:textColor="@color/colorOnPrimary" android:textSize="16sp" />
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="6dp"
-                app:cardBackgroundColor="@color/colorSurface" app:cardCornerRadius="8dp" app:cardElevation="0dp"
-                app:strokeColor="@android:color/transparent" app:strokeWidth="0dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="vertical" android:padding="14dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:text="@string/survival_shizuku_title" android:textColor="@color/colorOnSurface" android:textSize="16sp" android:textStyle="bold" />
-                    <TextView android:id="@+id/shizukuText" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp" android:alpha="0.7" android:textColor="@color/colorOnSurface" android:textSize="12sp" />
-                    <Button android:id="@+id/requestButton" style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end"
-                        android:layout_marginTop="4dp" android:minWidth="48dp" android:minHeight="48dp"
-                        android:paddingStart="12dp" android:paddingEnd="12dp" android:text="@string/survival_request_shizuku"
-                        android:textAllCaps="false" android:textColor="@color/colorPrimaryText" android:textSize="14sp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="6dp"
-                app:cardBackgroundColor="@color/colorSurface" app:cardCornerRadius="8dp" app:cardElevation="0dp"
-                app:strokeColor="@android:color/transparent" app:strokeWidth="0dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="vertical" android:padding="14dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:text="@string/survival_battery_title" android:textColor="@color/colorOnSurface" android:textSize="16sp" android:textStyle="bold" />
-                    <TextView android:id="@+id/batteryText" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp" android:alpha="0.7" android:textColor="@color/colorOnSurface" android:textSize="12sp" />
-                    <Button android:id="@+id/batteryButton" style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end"
-                        android:layout_marginTop="4dp" android:minWidth="48dp" android:minHeight="48dp"
-                        android:paddingStart="12dp" android:paddingEnd="12dp" android:text="@string/action_allow_unrestricted_battery"
-                        android:textAllCaps="false" android:textColor="@color/colorPrimaryText" android:textSize="14sp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="6dp"
-                app:cardBackgroundColor="@color/colorSurface" app:cardCornerRadius="8dp" app:cardElevation="0dp"
-                app:strokeColor="@android:color/transparent" app:strokeWidth="0dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="vertical" android:padding="14dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:text="@string/survival_steps_title" android:textColor="@color/colorOnSurface" android:textSize="16sp" android:textStyle="bold" />
-                    <TextView android:id="@+id/stepsText" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp" android:alpha="0.7" android:textColor="@color/colorOnSurface" android:textSize="12sp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-        </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
     </ScrollView>
 </LinearLayout>

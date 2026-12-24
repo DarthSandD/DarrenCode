@@ -833,58 +833,25 @@
     <string name="backup_offer_fresh">Start fresh</string>
     <string name="shortcut_backup_short">Backup</string>
     <string name="shortcut_backup_long">Backup and restore</string>
-    <string translatable="false" name="survival_request_shizuku">Request Shizuku permission</string>
-    <string translatable="false" name="survival_apply_shizuku">Apply background boost</string>
-    <string translatable="false" name="survival_held">held</string>
-    <string translatable="false" name="survival_not_held">not held</string>
-    <string translatable="false" name="survival_yes">yes</string>
-    <string translatable="false" name="survival_no">no</string>
-    <string translatable="false" name="survival_status_format">%1$s\nWake lock: %2$s\nAfter reboot, open this screen and apply again.</string>
-    <string translatable="false" name="survival_shizuku_format">Shizuku: %1$s</string>
-    <string translatable="false" name="survival_battery_format">Battery unrestricted: %1$s</string>
-    <string translatable="false" name="survival_status_title">Status</string>
-    <string translatable="false" name="survival_shizuku_title">Shizuku</string>
-    <string translatable="false" name="survival_battery_title">Battery</string>
-    <string translatable="false" name="survival_steps_title">Phone steps</string>
     <string translatable="false" name="survival_title">Background survival</string>
-    <string translatable="false" name="survival_subtitle">Keep DarrenCode agents alive in the background with Shizuku.</string>
-    <string translatable="false" name="survival_apply_not_ready">Apply background boost (Shizuku not ready)</string>
     <string translatable="false" name="survival_prompt_message">DarrenCode agents can be killed in the background. Set up Shizuku, wake lock, and unrestricted battery so long agent runs survive. This screen stays reachable any time: tap the bottom-left status bar indicator and choose DarrenCode: Background Survival, or search Settings for Background survival.</string>
     <string translatable="false" name="survival_open_setup">Open setup</string>
     <string translatable="false" name="survival_later">Later</string>
-    <string translatable="false" name="survival_oem_steps">OEM steps (general Android 16+): set DarrenCode battery to Unrestricted, allow autostart / background activity, remove from sleeping apps, lock it in Recents. Samsung: Never sleeping apps. Xiaomi: Autostart + No restrictions. Oppo/Vivo: Allow background activity + autostart. Pixel: Unrestricted battery. Developer Options alternative: enable Disable child process restrictions. ADB fallback (no Shizuku):</string>
-    <string translatable="false" name="survival_open_shizuku">Open Shizuku app</string>
-    <string translatable="false" name="survival_pairing_steps">1. Tap Set up Shizuku pairing. Developer Options opens.\n2. Turn on Wireless debugging, tap its name (not only the switch), then Pair device with pairing code. Keep the 6-digit code popup open.\n3. In the Shizuku app, under Start via Wireless debugging, tap Pairing first if you have not. Pull down the notification shade over the code popup, tap Enter pairing code on the Shizuku notification, type the 6 digits, send.\n4. Return to Shizuku and tap Start. Then come back here: this screen detects pairing by itself and shows Paired and ready.\nAndroid requires these taps: no app can turn on Developer Options or Wireless debugging, or read the pairing code, for you. If Developer Options does not open, enable it in Settings, About phone, tap Build number seven times.</string>
-    <string translatable="false" name="survival_last_ready">Last paired and ready: %1$s</string>
-    <string translatable="false" name="survival_never_ready">Not paired yet on this phone.</string>
-    <string translatable="false" name="survival_refresh">Refresh</string>
-    <string translatable="false" name="survival_diagnostics_format">Diagnostics: Shizuku app installed %1$s, binder alive %2$s, permission granted %3$s, Shizuku version %4$s, last checked %5$s%6$s</string>
-    <string translatable="false" name="survival_diagnostics_error">, last error %1$s</string>
-    <string translatable="false" name="survival_child_title">Child-process restrictions</string>
-    <string translatable="false" name="survival_child_unknown">Child-process restrictions: unknown. In Developer Options turn on Disable child process restrictions, then confirm here.</string>
-    <string translatable="false" name="survival_child_on">Child-process restrictions: disabled (you confirmed)</string>
-    <string translatable="false" name="survival_child_off">Child-process restrictions: still on (you confirmed)</string>
-    <string translatable="false" name="survival_child_confirm_on">I turned it on</string>
-    <string translatable="false" name="survival_child_confirm_off">Not yet</string>
-    <string translatable="false" name="survival_adb_title">Wireless ADB (built in)</string>
-    <string translatable="false" name="survival_adb_steps">No Shizuku needed. Tap Open Developer Options, turn on Wireless debugging, tap its name, then Pair device with pairing code. Keep the popup open, return here, type the 6-digit code, tap Pair wireless ADB. DarrenCode finds the pairing service by itself. Then tap Connect and apply ADB boost.</string>
     <string translatable="false" name="survival_adb_code_hint">6-digit pairing code</string>
-    <string translatable="false" name="survival_adb_pair">Pair wireless ADB</string>
-    <string translatable="false" name="survival_adb_connect_apply">Connect and apply ADB boost</string>
-    <string translatable="false" name="survival_open_dev_options">Open Developer Options</string>
     <string translatable="false" name="survival_dev_options_not_enabled">Developer Options is not enabled yet. Opening About phone: tap Build number seven times, then come back and tap Open Developer Options again.</string>
     <string translatable="false" name="survival_dev_options_fallback">Could not open Developer Options directly. Opening Settings: Developer options is near the bottom, under About phone.</string>
     <string translatable="false" name="survival_dev_options_failed">Could not open Settings at all. Open Settings yourself, then Developer options, then Wireless debugging.</string>
     <string translatable="false" name="survival_shizuku_not_installed">Shizuku app is not installed, so there is nothing to open. The built-in Wireless ADB above needs no Shizuku.</string>
     <string translatable="false" name="survival_shizuku_open_failed">Could not open the Shizuku app. Open it yourself from your app list.</string>
-    <string translatable="false" name="survival_pairing_endpoint_searching">Looking for the pairing service on this phone. Open the pairing popup in Wireless debugging and it appears here by itself.</string>
-    <string translatable="false" name="survival_pairing_endpoint_found">Pairing service found at %1$s:%2$d. Type the 6-digit code from the popup, or paste it, then tap Pair wireless ADB.</string>
     <string translatable="false" name="survival_paste_code">Paste code</string>
     <string translatable="false" name="survival_paste_no_code">No 6-digit code on the clipboard. Type the code from the pairing popup instead.</string>
-    <string translatable="false" name="survival_shizuku_optional">Shizuku (optional boost only)</string>
-    <string translatable="false" name="survival_unknown">unknown</string>
-    <string translatable="false" name="survival_adb_paired_ok">Wireless ADB paired.</string>
+    <string translatable="false" name="survival_adb_pair_short">Pair</string>
+    <string translatable="false" name="survival_link_dev_options">Developer Options</string>
+    <string translatable="false" name="survival_link_shizuku">Shizuku</string>
+    <string translatable="false" name="survival_link_battery">Battery</string>
+    <string translatable="false" name="survival_protected">Protected</string>
+    <string translatable="false" name="survival_not_protected">Not protected</string>
+    <string translatable="false" name="survival_battery_failed">Could not open battery settings. Open Settings, Apps, DarrenCode, Battery, and choose Unrestricted.</string>
     <string translatable="false" name="survival_adb_pair_failed">Wireless ADB pairing failed. Keep the pairing popup open, check the 6-digit code, and try again.</string>
     <string translatable="false" name="survival_adb_connect_failed">Wireless ADB connect failed. Turn on Wireless debugging, pair first, then try again.</string>
-    <string translatable="false" name="survival_honest_limit">Honest limit: without root/system app nothing is invisible to Android kill. This stack makes kills rare and recovery automatic.</string>
 </resources>
