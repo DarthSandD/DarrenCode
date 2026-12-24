@@ -14,7 +14,7 @@
   "Show Details": "세부 정보 보기",
   "Storage available: {0} MB": "사용 가능한 저장 공간: {0} MB",
   "Storage: {0} MB free ({1}% used)": "저장 공간: {0} MB 남음({1}% 사용 중)",
-  "Storage: {0} MB free ({1}% used) ⚠ LOW": "저장 공간: {0} MB 남음({1}% 사용 중) ⚠ 부족",
+  "Storage: {0} MB free ({1}% used) $(warning) LOW": "저장 공간: {0} MB 남음({1}% 사용 중) $(warning) 부족",
   "The Antigravity engine could not be turned on: {0}": "Antigravity 엔진을 켤 수 없습니다: {0}",
   "The setting Antigravity: Run Engine shows as on, but DarrenCode reads it as off in {0}, so the Google Antigravity engine stays off. DarrenCode reads nothing from that file when it has an error VS Code works around, such as a missing comma, when it is larger than 1 MiB, or when its nesting is more than 64 levels deep. Correct the file, then reload the window.": "Antigravity: Run Engine 설정이 켜짐으로 표시되지만 DarrenCode는 {0}에서 이 설정을 꺼짐으로 읽으므로 Google Antigravity 엔진은 꺼진 상태로 유지됩니다. 이 파일에 VS Code가 우회하는 오류(예: 빠진 쉼표)가 있거나, 파일이 1MiB보다 크거나, 중첩이 64단계보다 깊으면 DarrenCode는 이 파일에서 아무것도 읽지 않습니다. 파일을 수정한 다음 창을 다시 로드하세요.",
   "Too many phantom processes; Android may start killing them. The live count is in the status bar.": "팬텀 프로세스가 너무 많습니다. Android가 프로세스를 강제 종료하기 시작할 수 있습니다. 실시간 개수는 상태 표시줄에 표시됩니다.",

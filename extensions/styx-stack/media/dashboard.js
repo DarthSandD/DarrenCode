@@ -1,6 +1,6 @@
 'use strict';
-/* Styx dashboard shell, Ferryman direction: the crossing ledger.
-   One design language for every Styx panel, light and dark.
+/* Styx dashboard shell: native VS Code webview UI (13px editor font,
+   theme colours, hairlines), one design language for every panel.
    Claude Code side: chat stream, tool entries, diff approvals, plan
    banner, slash palette, status line, session history.
    Hermes side: memory caps, inbox provenance, journey, curator chips,
@@ -338,20 +338,15 @@
   function stackHtml() {
     var parts = state.parts || [];
     var live = parts.filter(function (p) { return p.tone === 'ok'; }).length;
-    var out = '<div class="section"><h3>Manifest<span>' + live + ' of ' + parts.length + ' answering</span></h3><div>';
+    var out = '<div class="section"><h3>Stack<span>' + live + ' of ' + parts.length + ' answering</span></h3><div>';
     out += parts.map(function (p) {
       return '<button class="stackcard" data-act="launch" data-target="' + esc(p.id) + '">' +
         '<div class="grow"><div class="name">' + esc(p.name) + '</div><div class="desc">' + esc(p.desc) + '</div></div>' +
         chip(p.label, p.tone === 'ok' ? 'olive' : p.tone === 'down' ? 'brick' : 'ochre') +
         '<span class="chev">Open<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span></button>';
     }).join('');
-    var marks = '';
-    for (var i = 0; i < parts.length; i++) {
-      marks += (i ? ' ' : '') + (i < live ? '|' : '<span class="dim">|</span>');
-    }
-    out += '</div><div class="tally-row"><div><b>' + live + ' of ' + parts.length + ' live</b>' +
-      '<p>The ferryman counts before he pushes off.</p></div>' +
-      '<div class="tally-marks" aria-hidden="true">' + marks + '</div></div></div>' +
+    out += '</div><div class="summary-row"><div><b>' + live + ' of ' + parts.length + ' live</b>' +
+      '<p>Parts answering on this phone.</p></div></div></div>' +
       '<div class="section"><h3>On this phone</h3>' + kv([
       ['Router endpoint', '127.0.0.1:20128'],
       ['Room endpoint', '127.0.0.1:8787'],
@@ -408,7 +403,7 @@
     chat: 'One crossing at a time. The plan is written down before anything moves.',
     sessions: 'Every run, written down. Replayable, with its cost.',
     learning: 'What Styx remembers, and what is still waiting for your word.',
-    profiles: 'Separate memories, skills, and sessions. One gateway ledger.',
+    profiles: 'Separate memories, skills, and sessions behind one gateway.',
     library: 'Instructions Styx will follow, held to the same standard as code.',
     main: null
   };
@@ -422,22 +417,12 @@
   }
   function render() {
     var tabs = boot.tabs || [];
-    var now = new Date();
-    var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    var dateLine = days[now.getDay()] + ' ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
-    var inboxCount = ((state.learning || {}).inbox || []).length;
-    var tally = '';
-    for (var i = 0; i < Math.min(inboxCount, 12); i++) { tally += (i ? ' ' : '') + '|'; }
     var lede = LEDES[tab] || boot.subtitle || '';
     document.getElementById('root').innerHTML =
-      '<div class="app"><header class="masthead">' +
-      '<div class="mast"><div class="wordmark">Styx<span>.</span></div>' +
-      '<div class="mast-date">' + dateLine + '</div></div>' +
-      '<div class="mast-sub"><span class="sub">DarrenCode, the crossing ledger</span>' +
-      '<span class="mast-actions">' + (tally ? '<span class="tally" aria-hidden="true">' + tally + '</span>' : '') +
-      '<button class="iconbtn" data-act="refresh" aria-label="Refresh">' + ICONS.refresh + '</button></span></div>' +
-      '<div class="double-rule"></div></header>' +
+      '<div class="app"><header class="panel-header">' +
+      '<div class="header-row"><div class="panel-title">Styx</div>' +
+      '<span class="header-actions">' +
+      '<button class="iconbtn" data-act="refresh" aria-label="Refresh">' + ICONS.refresh + '</button></span></div></header>' +
       (tabs.length > 1 ? '<nav class="tabs" aria-label="Styx panels">' + tabs.map(function (t) {
         return '<button class="tab' + (t.id === tab ? ' active' : '') + '" data-tab="' + esc(t.id) + '"' +
           (t.id === tab ? ' aria-current="page"' : '') + '>' + esc(t.label) + '</button>';

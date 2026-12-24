@@ -256,7 +256,7 @@ function updateStatusBar(snapshot) {
                     ? Math.max(0, Math.min(100, Math.round(((totalMB - availableMB) / totalMB) * 100)))
                     : 0;
                 const storageLine = availableMB < 200
-                    ? vscode.l10n.t('Storage: {0} MB free ({1}% used) ⚠ LOW', availableMB, usedPercent)
+                    ? vscode.l10n.t('Storage: {0} MB free ({1}% used) $(warning) LOW', availableMB, usedPercent)
                     : vscode.l10n.t('Storage: {0} MB free ({1}% used)', availableMB, usedPercent);
                 storageInfo = `\n${storageLine}`;
             }

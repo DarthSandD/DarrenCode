@@ -14,7 +14,7 @@
   "Show Details": "詳細を表示",
   "Storage available: {0} MB": "利用可能なストレージ: {0} MB",
   "Storage: {0} MB free ({1}% used)": "ストレージ: 空き {0} MB ({1}% 使用中)",
-  "Storage: {0} MB free ({1}% used) ⚠ LOW": "ストレージ: 空き {0} MB ({1}% 使用中) ⚠ 残量不足",
+  "Storage: {0} MB free ({1}% used) $(warning) LOW": "ストレージ: 空き {0} MB ({1}% 使用中) $(warning) 残量不足",
   "The Antigravity engine could not be turned on: {0}": "Antigravity エンジンをオンにできませんでした: {0}",
   "The setting Antigravity: Run Engine shows as on, but DarrenCode reads it as off in {0}, so the Google Antigravity engine stays off. DarrenCode reads nothing from that file when it has an error VS Code works around, such as a missing comma, when it is larger than 1 MiB, or when its nesting is more than 64 levels deep. Correct the file, then reload the window.": "設定 Antigravity: Run Engine はオンと表示されていますが、DarrenCode は {0} でこの設定をオフとして読み取るため、Google Antigravity のエンジンはオフのままです。このファイルに VS Code が回避するエラー (カンマの抜けなど) がある場合、ファイルが 1 MiB を超える場合、または入れ子が 64 階層を超える場合、DarrenCode はこのファイルから何も読み取りません。ファイルを修正してから、ウィンドウを再読み込みしてください。",
   "Too many phantom processes; Android may start killing them. The live count is in the status bar.": "ファントムプロセスが多すぎます。Android がプロセスを強制終了し始める可能性があります。現在の数はステータスバーで確認できます。",
