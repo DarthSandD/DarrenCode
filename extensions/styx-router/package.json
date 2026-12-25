@@ -18,6 +18,18 @@
       {
         "command": "darrencode.styxRouter.openTerminal",
         "title": "Styx Router: Open Terminal"
+      },
+      {
+        "command": "darrencode.styxRouter.changeModel",
+        "title": "Styx Router: Change Claude Code Model"
+      },
+      {
+        "command": "darrencode.styxRouter.testConnection",
+        "title": "Styx Router: Test Connection"
+      },
+      {
+        "command": "darrencode.styxRouter.updateAll",
+        "title": "Styx Router: Update All Styx Products"
       }
     ],
     "configuration": {
@@ -36,7 +48,7 @@
         },
         "styxRouter.autoUpdate": {
           "default": true,
-          "description": "Check npm on panel open and install the latest Styx runtime into ~/.local when stale or missing.",
+          "description": "Check npm for the latest Styx product versions when the panel opens. Installing an update is always your tap on Update all.",
           "type": "boolean"
         }
       },
@@ -52,6 +64,15 @@
         },
         {
           "command": "darrencode.styxRouter.openTerminal"
+        },
+        {
+          "command": "darrencode.styxRouter.changeModel"
+        },
+        {
+          "command": "darrencode.styxRouter.testConnection"
+        },
+        {
+          "command": "darrencode.styxRouter.updateAll"
         }
       ],
       "view/title": [

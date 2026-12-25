@@ -102,5 +102,197 @@ const stackIcon = fs.readFileSync(
   path.join(root, 'extensions/styx-stack/media/styx-stack.svg'), 'utf8');
 assert.ok(stackIcon.includes('currentColor') && !/#[0-9a-fA-F]{3,8}\b/.test(stackIcon),
   'styx-stack icon follows the activity bar theme colour');
+
+/* Claude Code settings merge: only model + env.ANTHROPIC_BASE_URL may
+   change. The dummy token and every other field must survive byte for
+   byte as parsed values, a .bak must hold the previous file, invalid
+   JSON must be refused untouched, and a missing file is created
+   minimal. The token value is never asserted into output. */
+const router = require(path.join(__dirname, '..', 'extensions', 'styx-router', 'extension.js'));
+{
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'styx-settings-'));
+  const dir = path.join(home, '.claude');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'settings.json');
+  const before = {
+    model: 'old-model',
+    env: { ANTHROPIC_BASE_URL: 'http://127.0.0.1:20128', ANTHROPIC_AUTH_TOKEN: 'dummy-token-value' },
+    permissions: { allow: ['Bash(ls)'] },
+    modelOverrides: { 'old-model': 'x' },
+    effortLevel: 'high'
+  };
+  fs.writeFileSync(file, JSON.stringify(before, null, 2) + '\n');
+  const read = router._test.readClaudeSettings(home);
+  assert.strictEqual(read.model, 'old-model');
+  assert.ok(!JSON.stringify(read).includes('dummy-token-value'),
+    'readClaudeSettings never surfaces the token');
+  const applied = router._test.applyClaudeModel(home, 'new-model', 'http://127.0.0.1:20128');
+  assert.strictEqual(applied.ok, true, applied.error);
+  const after = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.strictEqual(after.model, 'new-model');
+  assert.strictEqual(after.env.ANTHROPIC_BASE_URL, 'http://127.0.0.1:20128');
+  assert.strictEqual(after.env.ANTHROPIC_AUTH_TOKEN, 'dummy-token-value', 'token preserved');
+  assert.deepStrictEqual(after.permissions, before.permissions, 'permissions preserved');
+  assert.deepStrictEqual(after.modelOverrides, before.modelOverrides, 'modelOverrides preserved');
+  assert.strictEqual(after.effortLevel, 'high', 'effort preserved');
+  assert.strictEqual(fs.readFileSync(file + '.bak', 'utf8'),
+    JSON.stringify(before, null, 2) + '\n', '.bak holds the previous file');
+  assert.ok(!fs.readdirSync(dir).some((n) => n.includes('.tmp-')), 'no temp file left behind');
+
+  // Invalid JSON: refused, file and .bak untouched.
+  fs.writeFileSync(file, '{not json');
+  const bakBefore = fs.readFileSync(file + '.bak', 'utf8');
+  const refused = router._test.applyClaudeModel(home, 'new-model', 'http://127.0.0.1:20128');
+  assert.strictEqual(refused.ok, false);
+  assert.strictEqual(fs.readFileSync(file, 'utf8'), '{not json', 'invalid JSON never overwritten');
+  assert.strictEqual(fs.readFileSync(file + '.bak', 'utf8'), bakBefore, '.bak untouched on refusal');
+  assert.strictEqual(router._test.readClaudeSettings(home).valid, false);
+
+  // Missing file: created with model + base URL only.
+  const home2 = fs.mkdtempSync(path.join(os.tmpdir(), 'styx-settings-new-'));
+  const created = router._test.applyClaudeModel(home2, 'm1', 'http://127.0.0.1:20128');
+  assert.strictEqual(created.ok, true, created.error);
+  assert.strictEqual(created.created, true);
+  assert.deepStrictEqual(
+    JSON.parse(fs.readFileSync(path.join(home2, '.claude', 'settings.json'), 'utf8')),
+    { model: 'm1', env: { ANTHROPIC_BASE_URL: 'http://127.0.0.1:20128' } });
+  assert.strictEqual(router._test.applyClaudeModel(home2, 'bad model', 'x').ok, false,
+    'model id with spaces refused');
+  assert.deepStrictEqual(router._test.parseModelList('{"data":[{"id":"a","owned_by":"p"}]}'),
+    [{ id: 'a', provider: 'p' }]);
+  assert.strictEqual(router._test.parseModelList('junk'), null, 'junk model list is null, not a crash');
+  console.log('claude settings merge checks passed');
+}
+
+/* Native identity guards: no marketing subtitle or lede, no custom
+   stat grid, no type above the 13px native scale, and every dashboard
+   copy (5 extensions + 5 APK assets) byte-identical, js and css. */
+{
+  const jsCopies = cssCopies.map((f) => f.replace(/dashboard\.css$/, 'dashboard.js'));
+  assert.strictEqual(cssCopies.length, 10, 'ten dashboard copies guarded');
+  const firstJs = fs.readFileSync(jsCopies[0], 'utf8');
+  for (const file of jsCopies) {
+    assert.strictEqual(fs.readFileSync(file, 'utf8'), firstJs, file + ' matches the shared dashboard.js');
+  }
+  assert.ok(!/subtitle|lede|class="grid"|class="stat"/.test(firstJs),
+    'dashboard.js has no marketing subtitle, lede, or stat grid');
+  assert.ok(!/font-size:(1[4-9]|2\d)(\.\d+)?px/.test(firstCss),
+    'dashboard.css has no type above 13px');
+  assert.ok(!/\.lede\{|\.grid\{|\.stat[ {.]/ .test(firstCss),
+    'dashboard.css has no lede or stat-grid rules');
+  for (const name of ['styx-harness', 'styx-router', 'styx-skills', 'styx-stack', 'superhive']) {
+    const ext = fs.readFileSync(path.join(root, 'extensions', name, 'extension.js'), 'utf8');
+    assert.ok(!ext.includes('subtitle:'), name + ' panel boots with no marketing subtitle');
+  }
+  for (const needle of ['Claude Code', 'Styx products', 'Change\\u2026', 'Update all',
+                        'Restart router', 'bundled with DarrenCode', 'test-connection',
+                        'change-model', 'update-all', 'recheck-products']) {
+    assert.ok(firstJs.includes(needle), 'dashboard.js renders ' + needle);
+  }
+  const server = fs.readFileSync(
+    path.join(root, 'android/app/src/main/assets/server.js'), 'utf8');
+  assert.ok(server.includes("localStyxInstallDir('styx-router'") &&
+            server.includes("localStyxInstallDir('styxroom'"),
+    'server.js prefers updated ~/.local installs over the bundles');
+  console.log('native identity guard checks passed (10 dashboard copies identical)');
+}
+
+/* Update state machine with mock npm: success verifies, failure and
+   wrong-version roll back, other products continue, bundled/latest/
+   registry-unknown products are never installed. */
+async function updateMachineChecks() {
+  const base = [
+    { id: 'router', name: 'Styx Router', pkg: 'styx-router', installed: '0.1.2', latest: '0.2.1', latestLive: true },
+    { id: 'harness', name: 'Styx Harness', pkg: 'styx-harness', installed: '0.14.0', latest: '0.14.0', latestLive: true },
+    { id: 'room', name: 'Styx Room', pkg: 'styxroom', installed: '0.1.0', latest: '0.1.3', latestLive: true },
+    { id: 'skills', name: 'Styx Skills', pkg: null, bundled: true, installed: null, latest: null, latestLive: false },
+    { id: 'stack', name: 'Styx Stack', pkg: null, bundled: true, installed: null, latest: null, latestLive: false }
+  ];
+  // Success path.
+  {
+    const installed = { 'styx-router': '0.1.2', 'styxroom': '0.1.0' };
+    const calls = [];
+    const out = await router._test.runProductUpdates(base, {
+      install: async (pkg, version) => { calls.push(pkg + '@' + version); installed[pkg] = version; return { ok: true }; },
+      readInstalled: async (pkg) => installed[pkg] || null
+    });
+    assert.deepStrictEqual(calls, ['styx-router@0.2.1', 'styxroom@0.1.3'],
+      'only stale npm products install, in order');
+    assert.strictEqual(out[0].phase, 'done');
+    assert.strictEqual(out[0].installed, '0.2.1');
+    assert.strictEqual(out[2].phase, 'done');
+    assert.strictEqual(out[1].phase, 'idle', 'latest product untouched');
+    assert.strictEqual(out[3].phase, 'idle', 'bundled product untouched');
+  }
+  // Install failure rolls back; the next product still runs.
+  {
+    const installed = { 'styx-router': '0.1.2', 'styxroom': '0.1.0' };
+    const calls = [];
+    const out = await router._test.runProductUpdates(base, {
+      install: async (pkg, version) => {
+        calls.push(pkg + '@' + version);
+        if (pkg === 'styx-router' && version === '0.2.1') { return { ok: false, error: 'npm exited 1' }; }
+        installed[pkg] = version; return { ok: true };
+      },
+      readInstalled: async (pkg) => installed[pkg] || null
+    });
+    assert.deepStrictEqual(calls, ['styx-router@0.2.1', 'styx-router@0.1.2', 'styxroom@0.1.3'],
+      'failure rolls back to the previous version, then continues');
+    assert.strictEqual(out[0].phase, 'failed');
+    assert.ok(out[0].detail.includes('rolled back to 0.1.2'), out[0].detail);
+    assert.strictEqual(out[2].phase, 'done', 'other products continue after a failure');
+  }
+  // Wrong version after install is a failure and rolls back.
+  {
+    const installed = { 'styx-router': '0.1.2', 'styxroom': '0.1.0' };
+    const out = await router._test.runProductUpdates(base, {
+      install: async (pkg, version) => {
+        installed[pkg] = (pkg === 'styx-router' && version === '0.2.1') ? '0.2.0' : version;
+        return { ok: true };
+      },
+      readInstalled: async (pkg) => installed[pkg] || null
+    });
+    assert.strictEqual(out[0].phase, 'failed');
+    assert.ok(out[0].detail.includes('rolled back to 0.1.2'), out[0].detail);
+    assert.strictEqual(installed['styx-router'], '0.1.2');
+  }
+  // Registry unknown: nothing installs, however stale the pin looks.
+  {
+    const offline = base.map((p) => Object.assign({}, p, { latestLive: false }));
+    let calls = 0;
+    const out = await router._test.runProductUpdates(offline, {
+      install: async () => { calls++; return { ok: true }; },
+      readInstalled: async () => null
+    });
+    assert.strictEqual(calls, 0, 'no live registry answer, no install');
+    assert.ok(out.every((p) => p.phase === 'idle'));
+  }
+  // Missing product installs; a failed first install has no rollback.
+  {
+    const missing = [Object.assign({}, base[0], { installed: null })];
+    const out = await router._test.runProductUpdates(missing, {
+      install: async () => ({ ok: false, error: 'npm exited 1' }),
+      readInstalled: async () => null
+    });
+    assert.strictEqual(out[0].phase, 'failed');
+    assert.ok(out[0].detail.includes('nothing to roll back'), out[0].detail);
+  }
+  assert.strictEqual(router._test.compareVersions('0.2.1', '0.10.0'), -1, 'numeric version compare');
+  console.log('update state machine checks passed');
+}
+
+/* Live registry lookup, only when asked: CI lint stays offline. Run
+   with STYX_LIVE_REGISTRY=1 to prove the three npm products resolve. */
+async function liveRegistryChecks() {
+  if (!process.env.STYX_LIVE_REGISTRY) { return; }
+  for (const pkg of ['styx-router', 'styx-harness', 'styxroom']) {
+    const latest = await router._test.latestNpmVersion(null, pkg, true);
+    assert.strictEqual(latest.live, true, pkg + ' registry answered live');
+    assert.ok(/^\d+\.\d+\.\d+$/.test(latest.version), pkg + ' latest is a version: ' + latest.version);
+    console.log('live registry: ' + pkg + '@' + latest.version);
+  }
+}
+
 console.log('styx theme checks passed (' + cssCopies.length + ' dashboard copies)');
-console.log('styx panel checks passed');
+(async () => { await updateMachineChecks(); await liveRegistryChecks();
+  console.log('styx panel checks passed'); })().catch((e) => { console.error(e); process.exit(1); });

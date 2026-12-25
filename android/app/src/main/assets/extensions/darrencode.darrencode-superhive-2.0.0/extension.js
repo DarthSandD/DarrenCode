@@ -878,7 +878,6 @@ class RoomViewProvider {
     html(webview) {
         return dashboardHtml(this.context, webview, {
             app: 'room', heading: 'StyxRoom',
-            subtitle: 'Agent room with shared graph memory',
             tabs: [{ id: 'main', label: 'Room' }, { id: 'learning', label: 'Learning' }],
             state: this.dashboardState()
         });

@@ -1,3 +1,10 @@
 {
-  "Health check answered {0}": "Health check answered {0}"
+  "Health check answered {0}": "Health check answered {0}",
+  "The router returned no model list, so there is nothing to pick from yet.": "The router returned no model list, so there is nothing to pick from yet.",
+  "Pick a model for Claude Code": "Pick a model for Claude Code",
+  "Model id the router serves": "Model id the router serves",
+  "model-id": "model-id",
+  "Enter a model id with no spaces.": "Enter a model id with no spaces.",
+  "Restart router": "Restart router",
+  "Later": "Later"
 }
