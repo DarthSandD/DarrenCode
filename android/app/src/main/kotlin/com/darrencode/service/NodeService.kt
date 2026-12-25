@@ -115,7 +115,9 @@ class NodeService : Service() {
      * purpose, unlike the alarm heartbeat: if this process is gone there is
      * no lock left to scope.
      */
-    private val wakeHandler = Handler(Looper.getMainLooper())
+    // Nullable and created on first start: tests construct this service
+    // without running field initializers, and stop paths must not NPE.
+    private var wakeHandler: Handler? = null
     private val wakeHeartbeat = object : Runnable {
         override fun run() {
             if (!isServiceRunning) return
@@ -125,7 +127,7 @@ class NodeService : Service() {
                 this@NodeService,
                 WakeLockScope.isActiveWork(PhantomBudget.countOwnDescendants(), servingRecently),
             )
-            wakeHandler.postDelayed(this, WAKE_HEARTBEAT_MS)
+            wakeHandler?.postDelayed(this, WAKE_HEARTBEAT_MS)
         }
     }
 
@@ -279,8 +281,9 @@ class NodeService : Service() {
                 // a watchdog that dies with the process it watches cannot
                 // be the thing that brings that process back.
                 ServerKeepAlive.scheduleHeartbeat(this)
-                wakeHandler.removeCallbacks(wakeHeartbeat)
-                wakeHandler.postDelayed(wakeHeartbeat, WAKE_HEARTBEAT_MS)
+                val handler = wakeHandler ?: Handler(Looper.getMainLooper()).also { wakeHandler = it }
+                handler.removeCallbacks(wakeHeartbeat)
+                handler.postDelayed(wakeHeartbeat, WAKE_HEARTBEAT_MS)
                 // A stop still ending the last server would have this start refused as one
                 // already running; [stopEnded] launches it once that stop is over.
                 if (!stopInFlight) launchServer()
@@ -405,7 +408,7 @@ class NodeService : Service() {
         // killed and report it ready. Nothing observes that today, because this
         // instance dies with the service, but the two teardown paths disagreeing
         // is how the next reader learns the wrong order.
-        wakeHandler.removeCallbacks(wakeHeartbeat)
+        wakeHandler?.removeCallbacks(wakeHeartbeat)
         SurvivalWakeLock.release()
         serviceScope.cancel()
         processManager.stopServer()
@@ -680,7 +683,7 @@ class NodeService : Service() {
      * activity does can re-enter.
      */
     private fun shutdown() {
-        wakeHandler.removeCallbacks(wakeHeartbeat)
+        wakeHandler?.removeCallbacks(wakeHeartbeat)
         SurvivalWakeLock.release()
         Logger.i(tag, "Stop requested from the notification")
         isServiceRunning = false
@@ -1426,7 +1429,7 @@ class NodeService : Service() {
      * the cancel lands on something other than its own caller.
      */
     private fun stopServingRecoverably() {
-        wakeHandler.removeCallbacks(wakeHeartbeat)
+        wakeHandler?.removeCallbacks(wakeHeartbeat)
         SurvivalWakeLock.release()
         isServiceRunning = false
         isRunning = false
