@@ -5,7 +5,7 @@ Gate for calling a DarrenCode build stable. Every box checked with live evidence
 ## Code
 - [ ] Zero open PRs intended for the release; superseded PRs closed with reason.
 - [ ] Main CI fully green: Lint, Build Debug APK, R8/Shrinker, Unit Tests, codeoss.
-- [ ] Upstream VSCodroid delta checked; good changes ported, skips logged in UPSTREAM_SYNC.md.
+- [ ] Upstream upstream delta checked; good changes ported, skips logged in UPSTREAM_SYNC.md.
 - [ ] Styx pins match latest published npm; extension UI native theme/font guard passes.
 
 ## Installer
