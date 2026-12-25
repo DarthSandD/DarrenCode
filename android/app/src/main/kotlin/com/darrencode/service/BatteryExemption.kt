@@ -24,10 +24,10 @@ import com.darrencode.util.Logger
  * the card keeps offering it. What this file owns is asking correctly, and
  * answering the one question the service asks of it.
  *
- * Samsung's own list is outside this file's reach. There is no public intent
- * for Device care's "Never sleeping apps", so on a Samsung device the user
- * still has to add DarrenCode there by hand. The exemption here is the
- * platform half; the Samsung half is a line in the docs, not a call.
+ * Samsung's own list is outside this file's reach: Device care's "Never
+ * sleeping apps" is reached through Samsung's deep link in
+ * [SamsungNeverSleeping], and the user still adds DarrenCode there by hand.
+ * The exemption here is the platform half.
  */
 object BatteryExemption {
     private const val TAG = "BatteryExemption"

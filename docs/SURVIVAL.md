@@ -51,3 +51,70 @@ pairing code, or type it for you.
 
 Shizuku is an optional boost only, never a blocker. Root or device-owner is
 documented as the extreme option and is not implemented.
+
+## What the card watches now
+
+- **Samsung Never sleeping apps**: on Samsung phones the card shows a
+  "Never sleeping apps" link that opens Samsung's own list through its
+  official deep link (action
+  `com.samsung.android.sm.ACTION_OPEN_CHECKABLE_LISTACTIVITY`, package
+  `com.samsung.android.lool`, extra `activity_type=2`). Add DarrenCode
+  there once; it is then exempt from Samsung's automatic sleeping and
+  deep-sleeping control. If the deep link is unavailable the link falls
+  back to battery settings, then this app's settings page, and says so.
+- **Phantom budget**: while the boost is off, the card counts DarrenCode's
+  own child processes (from `/proc`) and warns at 24 and again at 30,
+  before Android's ~32 phantom-process limit starts killing agents.
+- **Boost-lost detection**: the boost writes a global setting and a
+  `device_config` value that a reboot or Play services sync can reset.
+  When a shell channel is already up (connected wireless ADB or Shizuku),
+  the card reads both values back; if they were reset it says "Boost was
+  reset (reboot/system sync). Tap once to re-apply." and the primary
+  button is the same one-tap apply. The optional
+  `device_config set_sync_disabled_for_tests persistent` would stop the
+  resets but also blocks other remote config, so it is not applied.
+- **Wake lock scoping**: the partial wake lock is held while agent or
+  terminal children exist (or the server only just came up) and for
+  15 minutes after the last active moment; a minute heartbeat renews it,
+  re-acquires it if the system dropped it, and releases it once idle with
+  no child beyond the server. Long agent runs keep children alive, so
+  they are never frozen mid-run; an idle editor no longer holds the CPU
+  all night.
+- **Revive server**: if a server should be serving but the service behind
+  it is gone (and the boost is applied), the primary button becomes
+  "Revive server" and restarts it through the normal foreground-service
+  start.
+
+## Platform rules this relies on
+
+- Android 14+: every foreground service needs a declared type and matching
+  permission. DarrenCode uses `specialUse` with
+  `FOREGROUND_SERVICE_SPECIAL_USE` and the subtype justification property.
+- Android 15: `dataSync` and `mediaProcessing` foreground services are
+  capped at 6 hours per 24 hours in the background and must stop on
+  timeout; `specialUse` has no such timeout, which is why a local dev
+  server belongs there. BOOT_COMPLETED receivers cannot launch certain
+  types (dataSync, camera, mediaPlayback, phoneCall, mediaProjection,
+  microphone); `specialUse` is not in that list.
+- Android 16: jobs started from a foreground service obey JobScheduler
+  runtime quotas and `setImportantWhileForeground()` is a no-op, so
+  keep-alive here rests on the foreground service plus exact alarms, not
+  WorkManager quotas. Exact-alarm delivery and BOOT_COMPLETED are named
+  exemptions to the Android 12+ background foreground-service start ban.
+- Phantom processes: Android 12+ kills child processes past a system-wide
+  limit of about 32. Android 14+ Developer Options has "Disable child
+  process restrictions", which persists across reboot; turning Developer
+  Options off re-enables killing. The ADB/Shizuku route is
+  `settings put global settings_enable_monitor_phantom_procs false` plus
+  `device_config put activity_manager max_phantom_processes 2147483647`.
+- Samsung One UI puts unused apps to sleep (about 3 days) and deep sleep
+  (about 16 days); Never sleeping apps are exempt from that automatic
+  control. Per-app Battery = Unrestricted and the Recents "Keep open" lock
+  help as well.
+
+Sources: developer.android.com/develop/background-work/services/fgs/timeout,
+developer.android.com/develop/background-work/services/fgs/changes,
+developer.android.com/reference/kotlin/android/content/pm/ServiceInfo,
+developer.samsung.com/mobile/app-management.html, dontkillmyapp.com/samsung,
+github.com/sabamdarif/termux-desktop (disable-phantom-process-killing),
+docs.andronix.app/troubleshooting/signal-9.

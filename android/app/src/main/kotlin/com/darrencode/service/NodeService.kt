@@ -7,7 +7,9 @@ import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Binder
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -105,6 +107,27 @@ class NodeService : Service() {
      */
     private var isServiceRunning = false
     private var launchJob: Job? = null
+
+    /**
+     * Minute heartbeat for the scoped wake lock: renews it while agent or
+     * terminal children exist, re-acquires it if the system dropped it, and
+     * lets it go after an idle stretch (see [WakeLockScope]). In-process on
+     * purpose, unlike the alarm heartbeat: if this process is gone there is
+     * no lock left to scope.
+     */
+    private val wakeHandler = Handler(Looper.getMainLooper())
+    private val wakeHeartbeat = object : Runnable {
+        override fun run() {
+            if (!isServiceRunning) return
+            val servingRecently =
+                SystemClock.elapsedRealtime() - lastReadyAt < WakeLockScope.IDLE_RELEASE_MS
+            SurvivalWakeLock.renewIfActive(
+                this@NodeService,
+                WakeLockScope.isActiveWork(PhantomBudget.countOwnDescendants(), servingRecently),
+            )
+            wakeHandler.postDelayed(this, WAKE_HEARTBEAT_MS)
+        }
+    }
 
     /**
      * Which run of the server this is, counted from the service's point of view.
@@ -256,6 +279,8 @@ class NodeService : Service() {
                 // a watchdog that dies with the process it watches cannot
                 // be the thing that brings that process back.
                 ServerKeepAlive.scheduleHeartbeat(this)
+                wakeHandler.removeCallbacks(wakeHeartbeat)
+                wakeHandler.postDelayed(wakeHeartbeat, WAKE_HEARTBEAT_MS)
                 // A stop still ending the last server would have this start refused as one
                 // already running; [stopEnded] launches it once that stop is over.
                 if (!stopInFlight) launchServer()
@@ -380,6 +405,7 @@ class NodeService : Service() {
         // killed and report it ready. Nothing observes that today, because this
         // instance dies with the service, but the two teardown paths disagreeing
         // is how the next reader learns the wrong order.
+        wakeHandler.removeCallbacks(wakeHeartbeat)
         SurvivalWakeLock.release()
         serviceScope.cancel()
         processManager.stopServer()
@@ -654,6 +680,7 @@ class NodeService : Service() {
      * activity does can re-enter.
      */
     private fun shutdown() {
+        wakeHandler.removeCallbacks(wakeHeartbeat)
         SurvivalWakeLock.release()
         Logger.i(tag, "Stop requested from the notification")
         isServiceRunning = false
@@ -1399,6 +1426,8 @@ class NodeService : Service() {
      * the cancel lands on something other than its own caller.
      */
     private fun stopServingRecoverably() {
+        wakeHandler.removeCallbacks(wakeHeartbeat)
+        SurvivalWakeLock.release()
         isServiceRunning = false
         isRunning = false
         // This run is over too, for the same reason [shutdown] says so.
@@ -1687,6 +1716,9 @@ class NodeService : Service() {
         const val TOPIC_SLOW_START = "server_slow_start"
     }
 }
+
+/** How often the scoped wake lock is renewed or let go while serving. */
+internal const val WAKE_HEARTBEAT_MS = 60_000L
 
 /** Maximum number of automatic restart attempts before giving up. */
 internal const val MAX_RESTARTS = 5

@@ -854,4 +854,9 @@
     <string translatable="false" name="survival_battery_failed">Could not open battery settings. Open Settings, Apps, DarrenCode, Battery, and choose Unrestricted.</string>
     <string translatable="false" name="survival_adb_pair_failed">Wireless ADB pairing failed. Keep the pairing popup open, check the 6-digit code, and try again.</string>
     <string translatable="false" name="survival_adb_connect_failed">Wireless ADB connect failed. Turn on Wireless debugging, pair first, then try again.</string>
+    <string translatable="false" name="survival_link_never_sleeping">Never sleeping apps</string>
+    <string translatable="false" name="survival_samsung_fallback">Could not open Samsung\'s Never sleeping apps list directly. Add DarrenCode under Battery, then Background usage limits, then Never sleeping apps.</string>
+    <string translatable="false" name="survival_samsung_failed">Could not open Samsung settings. Open Settings, Battery, Background usage limits, Never sleeping apps, and add DarrenCode.</string>
+    <string translatable="false" name="survival_revive_started">Reviving the server. Give it a few seconds, then reopen the editor.</string>
+    <string translatable="false" name="survival_revive_failed">Could not revive the server from here. Open DarrenCode from the launcher to start it again.</string>
 </resources>

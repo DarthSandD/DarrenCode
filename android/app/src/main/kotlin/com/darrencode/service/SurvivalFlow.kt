@@ -25,6 +25,8 @@ object SurvivalFlow {
         REQUEST_SHIZUKU_PERMISSION,
         /** Nothing paired yet: open Developer Options to start pairing. */
         OPEN_DEVELOPER_OPTIONS,
+        /** Boost done but the server that should be serving is dead. */
+        REVIVE_SERVER,
     }
 
     data class State(
@@ -34,6 +36,12 @@ object SurvivalFlow {
         val adbConnected: Boolean,
         val pairingEndpointFound: Boolean,
         val shizukuStatus: ShizukuSurvival.Status,
+        /** Own descendant processes, for the phantom budget warning. */
+        val phantomCount: Int = 0,
+        /** A probe read the boost values back reset (reboot/system sync). */
+        val boostLost: Boolean = false,
+        /** A server should be serving but the service behind it is gone. */
+        val serverDead: Boolean = false,
     )
 
     data class Decision(
@@ -43,7 +51,31 @@ object SurvivalFlow {
         val primaryLabel: String,
     )
 
-    fun decide(state: State): Decision = when {
+    fun decide(state: State): Decision {
+        // A dead server outranks everything once the boost is in: reviving
+        // is the one tap that matters, battery included. Before the boost,
+        // the pairing path stays primary and the restart chains own revival.
+        if (state.serverDead && state.boostApplied) {
+            return Decision(
+                protected = false,
+                reason = "The server should be running but is not. Tap to bring it back.",
+                primary = PrimaryAction.REVIVE_SERVER,
+                primaryLabel = "Revive server",
+            )
+        }
+        val base = decideNextStep(state)
+        val reason = when {
+            state.boostLost && !state.boostApplied ->
+                "Boost was reset (reboot/system sync). Tap once to re-apply."
+            else -> base.reason
+        }
+        val warning = PhantomBudget.warning(state.phantomCount, state.boostApplied)
+        return base.copy(
+            reason = if (warning == null) reason else "$reason $warning",
+        )
+    }
+
+    private fun decideNextStep(state: State): Decision = when {
         state.boostApplied && state.batteryExempt -> Decision(
             protected = true,
             reason = "Boost applied and battery unrestricted. Agents keep running in the background.",
