@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-25
+
+### Added
+
+- Styx Router panel: Claude Code model picker with test connection, and one-tap updates for all Styx products with rollback.
+- Backup & Restore in the gear menu beside Background Survival, with a minimalist one-card screen.
+- Background Survival: Samsung Never-sleeping link, phantom-process budget warnings, scoped wake lock, boost-lost re-apply, dead-server Revive.
+- Release checklist and live wheelhouse download verification; wheelhouse URLs repaired.
+
 ## [1.12.0] - 2026-12-24
 
 ### Changed
