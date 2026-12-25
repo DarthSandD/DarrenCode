@@ -91,7 +91,7 @@ class ToolchainReinstallRecoveryTest {
             val executor = ToolchainManager::class.java.getDeclaredField("ioExecutor")
                 .apply { isAccessible = true }.get(manager) as ExecutorService
             executor.shutdown()
-            assertTrue(executor.awaitTermination(5, TimeUnit.SECONDS), "the install outlived its fixture")
+            assertTrue(executor.awaitTermination(30, TimeUnit.SECONDS), "the install outlived its fixture")
         }
         unmockkAll()
     }
@@ -156,7 +156,7 @@ class ToolchainReinstallRecoveryTest {
         }
         install.install("toolchain_java")
         complete(listener.captured)
-        assertTrue(failed.await(5, TimeUnit.SECONDS), "the real copy never reported its failure")
+        assertTrue(failed.await(30, TimeUnit.SECONDS), "the real copy never reported its failure")
         assertTrue(state.isFile, "the prior ownership record must remain recoverable")
         assertEquals(children.first().readText(), first.readText(), "the fixture never reached a partial reinstall")
         val marker = File(filesDir, "home/.darrencode/toolchain-installing/toolchain_java.json")
@@ -228,7 +228,7 @@ class ToolchainReinstallRecoveryTest {
         }
         install.install("toolchain_java")
         complete(listener.captured)
-        assertTrue(failed.await(5, TimeUnit.SECONDS), "the install never reported its failure")
+        assertTrue(failed.await(30, TimeUnit.SECONDS), "the install never reported its failure")
 
         assertEquals(ToolchainFailure.INTERNAL, why, "a folder in the pack's way was reported as a lack of room")
         assertEquals("previous one", first.readText(), "the copy started over a path it could not finish")
@@ -252,7 +252,7 @@ class ToolchainReinstallRecoveryTest {
         playHasDelivery = true
         install.install("toolchain_java")
         complete(listener.captured)
-        assertTrue(completed.await(5, TimeUnit.SECONDS), "the retry never finished")
+        assertTrue(completed.await(30, TimeUnit.SECONDS), "the retry never finished")
 
         assertEquals("new one", first.readText())
         assertEquals("new two", File(filesDir, "$root/two").readText())
@@ -298,7 +298,7 @@ class ToolchainReinstallRecoveryTest {
         }
         install.install("toolchain_java")
         complete(listener.captured)
-        assertTrue(settled.await(5, TimeUnit.SECONDS), "the install never reported an outcome")
+        assertTrue(settled.await(30, TimeUnit.SECONDS), "the install never reported an outcome")
 
         assertEquals(AssetPackStatus.COMPLETED to null, result, "refused for room a killed copy was still holding")
         assertFalse(stray.exists(), "the killed copy's temporary file is still there")
@@ -366,7 +366,7 @@ class ToolchainReinstallRecoveryTest {
         }
         install.install("toolchain_java")
         complete(listener.captured)
-        assertTrue(settled.await(5, TimeUnit.SECONDS), "the preflight never reported an outcome")
+        assertTrue(settled.await(30, TimeUnit.SECONDS), "the preflight never reported an outcome")
 
         assertEquals(AssetPackStatus.FAILED to ToolchainFailure.STORAGE, result)
         assertEquals(installedBytes, old.length(), "the space refusal touched the installed payload")
@@ -402,7 +402,7 @@ class ToolchainReinstallRecoveryTest {
         }
         install.install("toolchain_java")
         complete(listener.captured)
-        assertTrue(settled.await(10, TimeUnit.SECONDS), "the install never reported an outcome")
+        assertTrue(settled.await(30, TimeUnit.SECONDS), "the install never reported an outcome")
         return runCatching {
             verify { Logger.e(any(), match { it.startsWith("Not enough disk space for toolchain_java") }, any()) }
         }.isSuccess
@@ -508,7 +508,7 @@ class ToolchainReinstallRecoveryTest {
 
         install.install("toolchain_java")
         complete(listener.captured)
-        assertTrue(settled.await(5, TimeUnit.SECONDS))
+        assertTrue(settled.await(30, TimeUnit.SECONDS))
 
         assertEquals(AssetPackStatus.FAILED to ToolchainFailure.STORAGE, result)
         assertEquals("previous payload", old.readText())

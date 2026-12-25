@@ -814,6 +814,12 @@ jobs:
       - name: Check the wheelhouse matches the bundled Python
         run: python3 scripts/check-wheelhouse-abi.py
 
+      # Every pinned wheel URL must resolve before a release ships: pip on
+      # device depends on these assets. Termux pool pins rotate and the
+      # wheels release must exist; a dead URL here is a release blocker.
+      - name: Check every wheelhouse URL resolves
+        run: python3 scripts/check-wheelhouse-live.py
+
       - name: Verify assets
         run: |
           echo "=== Assets ==="
