@@ -281,9 +281,13 @@ class NodeService : Service() {
                 // a watchdog that dies with the process it watches cannot
                 // be the thing that brings that process back.
                 ServerKeepAlive.scheduleHeartbeat(this)
-                val handler = wakeHandler ?: Handler(Looper.getMainLooper()).also { wakeHandler = it }
-                handler.removeCallbacks(wakeHeartbeat)
-                handler.postDelayed(wakeHeartbeat, WAKE_HEARTBEAT_MS)
+                // runCatching: unit tests run the original onStartCommand on a
+                // mockable jar where Looper is a stub; no heartbeat there.
+                val handler = wakeHandler
+                    ?: runCatching { Handler(Looper.getMainLooper()) }.getOrNull()
+                        .also { wakeHandler = it }
+                handler?.removeCallbacks(wakeHeartbeat)
+                handler?.postDelayed(wakeHeartbeat, WAKE_HEARTBEAT_MS)
                 // A stop still ending the last server would have this start refused as one
                 // already running; [stopEnded] launches it once that stop is over.
                 if (!stopInFlight) launchServer()
