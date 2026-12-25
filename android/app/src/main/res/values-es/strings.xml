@@ -744,8 +744,9 @@
     <!-- Backup settings. Plain words, no internal state: this screen is
          where a person decides where their settings and memory go. -->
     <string name="backup_title">Copia de seguridad</string>
+    <string name="backup_advanced_show">Avanzado</string>
+    <string name="backup_advanced_hide">Ocultar avanzado</string>
     <string name="backup_navigate_up">Volver al editor</string>
-    <string name="backup_last_title">Última copia</string>
     <string name="backup_last_none">Todavía no hay copia. Tus ajustes y tu memoria viven solo en este teléfono.</string>
     <plurals name="backup_last_done">
         <item quantity="one">%1$s, a %2$s. %3$d archivos, %4$s.</item>
@@ -813,8 +814,6 @@
     <string name="backup_failed">La copia no terminó. %s</string>
     <string name="backup_partial">Copia guardada en %1$s, pero no en todas partes. %2$s</string>
     <string name="backup_secrets_note">Los secretos nunca se incluyen. Las claves SSH, los tokens y las contraseñas se quedan en este teléfono, y los ajustes que parecen secretos se eliminan antes de escribir la copia.</string>
-    <string name="backup_restore_title">Restaurar</string>
-    <string name="backup_restore_desc">Recupera ajustes y memoria desde una copia. Los archivos que la restauración reemplaza se guardan en una carpeta de reversión dentro de la app.</string>
     <string name="backup_restore_folder">Restaurar desde carpeta</string>
     <string name="backup_restore_drive">Restaurar desde Drive</string>
     <string name="backup_restore_none">Todavía no se encontró ninguna copia en esa carpeta.</string>

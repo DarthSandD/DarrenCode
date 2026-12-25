@@ -755,8 +755,9 @@
     <!-- Backup settings. Plain words, no internal state: this screen is
          where a person decides where their settings and memory go. -->
     <string name="backup_title">Kopia zapasowa</string>
+    <string name="backup_advanced_show">Zaawansowane</string>
+    <string name="backup_advanced_hide">Ukryj zaawansowane</string>
     <string name="backup_navigate_up">Wróć do edytora</string>
-    <string name="backup_last_title">Ostatnia kopia</string>
     <string name="backup_last_none">Brak kopii. Twoje ustawienia i pamięć żyją tylko na tym telefonie.</string>
     <plurals name="backup_last_done">
         <item quantity="one">%1$s, do %2$s. %3$d plików, %4$s.</item>
@@ -827,8 +828,6 @@
     <string name="backup_failed">Kopia nie została ukończona. %s</string>
     <string name="backup_partial">Zapisano kopię w %1$s, ale nie wszędzie. %2$s</string>
     <string name="backup_secrets_note">Sekrety nigdy nie są dołączane. Klucze SSH, tokeny i hasła zostają na tym telefonie, a ustawienia wyglądające na sekrety są usuwane przed zapisaniem kopii.</string>
-    <string name="backup_restore_title">Przywróć</string>
-    <string name="backup_restore_desc">Przywraca ustawienia i pamięć z kopii. Pliki zastąpione podczas przywracania są zachowywane w folderze wycofania wewnątrz aplikacji.</string>
     <string name="backup_restore_folder">Przywróć z folderu</string>
     <string name="backup_restore_drive">Przywróć z Drive</string>
     <string name="backup_restore_none">Nie znaleziono jeszcze kopii w tym folderze.</string>

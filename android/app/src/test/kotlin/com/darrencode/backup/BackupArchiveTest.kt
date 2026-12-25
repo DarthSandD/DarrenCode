@@ -73,6 +73,45 @@ class BackupArchiveTest {
     }
 
     @Test
+    fun `full round trip backup wipe restore returns identical files`(
+        @TempDir home: File,
+        @TempDir target: File,
+    ) {
+        populatedHome(home)
+        // A secret sitting beside allowed files must not travel.
+        write(home, ".claude/settings.local.json", "{\"token\": \"do-not-back-up\"}")
+        val (manifest, bytes) = BackupArchive.createBytes(home, "1.12.0", createdAt)
+        val inspection = BackupArchive.inspectBytes(bytes)
+        assertTrue(inspection.verified, inspection.problems.toString())
+        assertTrue(inspection.entries.values.none { "do-not-back-up" in it.toString(Charsets.UTF_8) })
+
+        // Wipe: restore into an empty home, as after a reinstall.
+        val result = BackupArchive.restore(
+            target, inspection, force = false, nowMillis = createdAt + 60_000,
+        )
+        assertEquals(manifest.files.size, result.restored)
+        for (entry in manifest.files) {
+            assertEquals(
+                File(home, entry.path).readText(),
+                File(target, entry.path).readText(),
+                "restored ${entry.path} differs from the original",
+            )
+        }
+        // Settings, keybindings, snippets and the extension list all return.
+        assertTrue(File(target, ".darrencode/User/settings.json").isFile)
+        assertTrue(File(target, ".darrencode/User/keybindings.json").isFile)
+        assertTrue(File(target, ".darrencode/User/snippets/kotlin.json").isFile)
+        assertEquals(
+            listOf(
+                "darrencode.darrencode-saf-bridge-1.12.8",
+                "publisher.some-extension-1.0.0",
+            ),
+            inspection.manifest.extensions,
+        )
+        assertFalse(File(target, ".claude/settings.local.json").exists())
+    }
+
+    @Test
     fun `secrets inside allowed directories are excluded and named`(@TempDir home: File) {
         populatedHome(home)
         write(home, ".ssh/id_rsa", "PRIVATE KEY")

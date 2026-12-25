@@ -722,8 +722,9 @@
     <!-- Backup settings. Plain words, no internal state: this screen is
          where a person decides where their settings and memory go. -->
     <string name="backup_title">备份</string>
+    <string name="backup_advanced_show">高级</string>
+    <string name="backup_advanced_hide">隐藏高级</string>
     <string name="backup_navigate_up">返回编辑器</string>
-    <string name="backup_last_title">上次备份</string>
     <string name="backup_last_none">还没有备份。你的设置和记忆只存在这部手机上。</string>
     <plurals name="backup_last_done">
         <item quantity="other">%1$s，到 %2$s。%3$d 个文件，%4$s。</item>
@@ -785,8 +786,6 @@
     <string name="backup_failed">备份未完成。%s</string>
     <string name="backup_partial">已备份到 %1$s，但不是所有位置。%2$s</string>
     <string name="backup_secrets_note">秘密信息绝不会包含在内。SSH 密钥、令牌和密码留在手机上，看似秘密的设置会在写入备份前移除。</string>
-    <string name="backup_restore_title">恢复</string>
-    <string name="backup_restore_desc">从备份中恢复设置和记忆。恢复所替换的文件会保存在应用内的回滚文件夹中。</string>
     <string name="backup_restore_folder">从文件夹恢复</string>
     <string name="backup_restore_drive">从 Drive 恢复</string>
     <string name="backup_restore_none">该文件夹中尚未找到备份。</string>

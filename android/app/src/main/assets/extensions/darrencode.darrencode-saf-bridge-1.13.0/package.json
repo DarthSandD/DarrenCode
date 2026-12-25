@@ -101,6 +101,10 @@
         {
           "command": "darrencode.backgroundSurvival",
           "group": "2_configuration@2.5"
+        },
+        {
+          "command": "darrencode.backupSettings",
+          "group": "2_configuration@2.6"
         }
       ],
       "statusBar/remoteIndicator": [
