@@ -646,7 +646,7 @@ The audio-capture module (`resources/audio-capture/arm64-linux/audio-capture.nod
 | pandas 3.0.5 | Termux User Repository | BSD-3-Clause, with vendored UltraJSON, klib, pyperclip and others | pandas' own inside the wheel; the vendored components' in `pandas-3.0.5-THIRD-PARTY-NOTICES.txt` beside it on the release, taken from pandas' source distribution |
 | pydantic-core 2.41.5 | Termux User Repository | MIT, with statically linked Rust crates | Inside the wheel, as upstream ships it: its licence and a CycloneDX SBOM |
 | psutil 7.2.2 | Termux (`python-psutil`), repacked into a wheel | BSD-3-Clause | Inside the wheel |
-| cryptography 50.0.2 | Termux (`python-cryptography`), repacked into a wheel | Apache-2.0 OR BSD-3-Clause, with statically linked Rust crates; it links the OpenSSL the app bundles | Inside the wheel: the three licence files PyPI's wheel of this version carries, and a CycloneDX SBOM of the crates |
+| cryptography 51.0.1 | Termux (`python-cryptography`), repacked into a wheel | Apache-2.0 OR BSD-3-Clause, with statically linked Rust crates; it links the OpenSSL the app bundles | Inside the wheel: the three licence files PyPI's wheel of this version carries, and a CycloneDX SBOM of the crates |
 | cffi 2.1.1 | DarrenCode (`scripts/build-cffi-wheel.py`), compiled from cffi's source distribution on PyPI; it links the libffi the app bundles | MIT-0 | Inside the wheel |
 
 ## Termux Project Attribution
