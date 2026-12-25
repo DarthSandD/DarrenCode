@@ -5,7 +5,6 @@ import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.Intent
 import android.net.nsd.NsdManager
-import android.net.Uri
 import android.net.nsd.NsdServiceInfo
 import android.os.Build
 import android.os.Bundle
@@ -19,6 +18,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import androidx.core.net.toUri
 import com.darrencode.service.BatteryExemption
 import com.darrencode.service.BoostProbe
 import com.darrencode.service.NodeService
@@ -233,7 +233,7 @@ class SurvivalActivity : AppCompatActivity() {
                     BatteryExemption.settingsIntent(this)
                 SamsungNeverSleeping.Step.APP_SETTINGS ->
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                        .setData(Uri.parse("package:$packageName"))
+                        .setData("package:$packageName".toUri())
             }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             if (intent.resolveActivity(packageManager) == null) continue
             try {
