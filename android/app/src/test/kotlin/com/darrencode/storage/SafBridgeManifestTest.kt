@@ -181,4 +181,25 @@ class SafBridgeManifestTest {
                 "the gear menu configuration group",
         )
     }
+
+    @Test
+    fun `the gear manage menu keeps Backup and Restore beside Background survival`() {
+        val entries = manifest().getJSONObject("contributes")
+            .getJSONObject("menus")
+            .getJSONArray("activityBar/manage")
+        val backup = (0 until entries.length())
+            .map { entries.getJSONObject(it) }
+            .filter { it.getString("command") == "darrencode.backupSettings" }
+        assertEquals(
+            1, backup.size,
+            "Backup and Restore must have its own entry in the gear/manage " +
+                "section beside Background survival, not only the command " +
+                "palette; found ${backup.size} entries",
+        )
+        assertEquals(
+            "2_configuration@2.6", backup.single().getString("group"),
+            "Backup and Restore sits directly after Background survival " +
+                "(2_configuration@2.5) in the gear menu configuration group",
+        )
+    }
 }

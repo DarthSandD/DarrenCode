@@ -723,7 +723,6 @@
          where a person decides where their settings and memory go. -->
     <string name="backup_title">備份</string>
     <string name="backup_navigate_up">返回編輯器</string>
-    <string name="backup_last_title">上次備份</string>
     <string name="backup_last_none">還沒有備份。你的設定和記憶只存在這部手機上。</string>
     <plurals name="backup_last_done">
         <item quantity="other">%1$s，到 %2$s。%3$d 個檔案，%4$s。</item>
@@ -785,8 +784,6 @@
     <string name="backup_failed">備份未完成。%s</string>
     <string name="backup_partial">已備份到 %1$s，但不是所有位置。%2$s</string>
     <string name="backup_secrets_note">秘密資訊絕不會包含在內。SSH 金鑰、權杖和密碼留在手機上，看似秘密的設定會在寫入備份前移除。</string>
-    <string name="backup_restore_title">還原</string>
-    <string name="backup_restore_desc">從備份中還原設定和記憶。還原所取代的檔案會保存在應用程式內的回復資料夾中。</string>
     <string name="backup_restore_folder">從資料夾還原</string>
     <string name="backup_restore_drive">從 Drive 還原</string>
     <string name="backup_restore_none">該資料夾中尚未找到備份。</string>

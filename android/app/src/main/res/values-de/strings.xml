@@ -734,7 +734,6 @@
          where a person decides where their settings and memory go. -->
     <string name="backup_title">Sicherung</string>
     <string name="backup_navigate_up">Zurück zum Editor</string>
-    <string name="backup_last_title">Letzte Sicherung</string>
     <string name="backup_last_none">Noch keine Sicherung. Ihre Einstellungen und Ihr Speicher liegen nur auf diesem Telefon.</string>
     <plurals name="backup_last_done">
         <item quantity="one">%1$s, nach %2$s. %3$d Dateien, %4$s.</item>
@@ -799,8 +798,6 @@
     <string name="backup_failed">Sicherung nicht abgeschlossen. %s</string>
     <string name="backup_partial">Gesichert nach %1$s, aber nicht überallhin. %2$s</string>
     <string name="backup_secrets_note">Geheimnisse werden nie aufgenommen. SSH-Schlüssel, Token und Passwörter bleiben auf diesem Telefon, und geheim aussehende Einstellungen werden entfernt, bevor die Sicherung geschrieben wird.</string>
-    <string name="backup_restore_title">Wiederherstellen</string>
-    <string name="backup_restore_desc">Einstellungen und Speicher aus einer Sicherung zurückholen. Dateien, die die Wiederherstellung ersetzt, werden in einem Rollback-Ordner in der App aufbewahrt.</string>
     <string name="backup_restore_folder">Aus Ordner wiederherstellen</string>
     <string name="backup_restore_drive">Aus Drive wiederherstellen</string>
     <string name="backup_restore_none">Noch keine Sicherung in diesem Ordner gefunden.</string>

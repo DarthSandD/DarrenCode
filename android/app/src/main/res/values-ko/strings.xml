@@ -723,7 +723,6 @@
          where a person decides where their settings and memory go. -->
     <string name="backup_title">백업</string>
     <string name="backup_navigate_up">편집기로 돌아가기</string>
-    <string name="backup_last_title">마지막 백업</string>
     <string name="backup_last_none">아직 백업이 없습니다. 설정과 메모리는 이 전화 안에만 있습니다.</string>
     <plurals name="backup_last_done">
         <item quantity="other">%1$s, %2$s(으)로. 파일 %3$d개, %4$s.</item>
@@ -785,8 +784,6 @@
     <string name="backup_failed">백업이 끝나지 않았습니다. %s</string>
     <string name="backup_partial">%1$s에 백업했지만 모든 곳은 아닙니다. %2$s</string>
     <string name="backup_secrets_note">비밀은 절대 포함되지 않습니다. SSH 키, 토큰, 비밀번호는 이 전화에 남고, 비밀처럼 보이는 설정은 백업이 기록되기 전에 제거됩니다.</string>
-    <string name="backup_restore_title">복원</string>
-    <string name="backup_restore_desc">백업에서 설정과 메모리를 되돌립니다. 복원이 교체하는 파일은 앱 안의 롤백 폴더에 보관됩니다.</string>
     <string name="backup_restore_folder">폴더에서 복원</string>
     <string name="backup_restore_drive">Drive에서 복원</string>
     <string name="backup_restore_none">이 폴더에서 아직 백업을 찾지 못했습니다.</string>

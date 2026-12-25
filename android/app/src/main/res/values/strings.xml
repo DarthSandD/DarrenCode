@@ -732,9 +732,10 @@
 
     <!-- Backup settings. Plain words, no internal state: this screen is
          where a person decides where their settings and memory go. -->
-    <string name="backup_title">Backup</string>
+    <string name="backup_title">Backup and Restore</string>
+    <string name="backup_advanced_show">Advanced</string>
+    <string name="backup_advanced_hide">Hide advanced</string>
     <string name="backup_navigate_up">Back to the editor</string>
-    <string name="backup_last_title">Last backup</string>
     <string name="backup_last_none">No backup yet. Your settings and memory live only on this phone.</string>
     <plurals name="backup_last_done">
         <item quantity="one">%1$s, to %2$s. %3$d file, %4$s.</item>
@@ -799,8 +800,6 @@
     <string name="backup_failed">Backup did not finish. %s</string>
     <string name="backup_partial">Backed up to %1$s, but not everywhere. %2$s</string>
     <string name="backup_secrets_note">Secrets are never included. SSH keys, tokens and passwords stay on this phone, and secret-looking settings are removed before the backup is written.</string>
-    <string name="backup_restore_title">Restore</string>
-    <string name="backup_restore_desc">Bring settings and memory back from a backup. Files the restore replaces are kept in a rollback folder inside the app.</string>
     <string name="backup_restore_folder">Restore from folder</string>
     <string name="backup_restore_drive">Restore from Drive</string>
     <string name="backup_restore_none">No backup found in that folder yet.</string>

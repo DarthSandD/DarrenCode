@@ -745,7 +745,6 @@
          where a person decides where their settings and memory go. -->
     <string name="backup_title">Sauvegarde</string>
     <string name="backup_navigate_up">Retour à l\'éditeur</string>
-    <string name="backup_last_title">Dernière sauvegarde</string>
     <string name="backup_last_none">Aucune sauvegarde pour le moment. Vos réglages et votre mémoire vivent uniquement sur ce téléphone.</string>
     <plurals name="backup_last_done">
         <item quantity="one">%1$s, vers %2$s. %3$d fichiers, %4$s.</item>
@@ -813,8 +812,6 @@
     <string name="backup_failed">La sauvegarde ne s\'est pas terminée. %s</string>
     <string name="backup_partial">Sauvegardé vers %1$s, mais pas partout. %2$s</string>
     <string name="backup_secrets_note">Les secrets ne sont jamais inclus. Les clés SSH, les jetons et les mots de passe restent sur ce téléphone, et les réglages qui ressemblent à des secrets sont retirés avant l\'écriture de la sauvegarde.</string>
-    <string name="backup_restore_title">Restaurer</string>
-    <string name="backup_restore_desc">Récupérez réglages et mémoire depuis une sauvegarde. Les fichiers remplacés par la restauration sont gardés dans un dossier de retour en arrière dans l\'app.</string>
     <string name="backup_restore_folder">Restaurer depuis un dossier</string>
     <string name="backup_restore_drive">Restaurer depuis Drive</string>
     <string name="backup_restore_none">Aucune sauvegarde trouvée dans ce dossier pour le moment.</string>

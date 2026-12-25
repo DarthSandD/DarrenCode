@@ -8,10 +8,13 @@ after a reinstall, an update, or a downgrade. It never restores silently.
 ## Where it lives in the app
 
 Backup lives in the DarrenCode Android app's native settings, in the app's own
-design. That screen holds the destination choice (local, cloud, or both), the
-schedule, a Backup now button, a Restore button, and the last-backup status
-(when, where, how big, whether it succeeded). The first-launch restore offer
-is a native screen too.
+design. It has its own entry in the gear/manage menu, directly after
+Background Survival, and stays reachable from the command palette. The screen
+is minimalist, like Background Survival: one card with the last-backup status
+(when, where, how big, whether it succeeded), a Back up now button, and
+Restore links. Destination, schedule, retention, folder, Drive sign-in and
+passphrase encryption sit behind an Advanced toggle. The first-launch restore
+offer is a native screen too.
 
 Boundary, stated plainly: Ferryman is the Styx harness design language only.
 Ferryman tokens, fonts, and copy are not applied to native app screens, and

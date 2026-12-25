@@ -734,7 +734,6 @@
          where a person decides where their settings and memory go. -->
     <string name="backup_title">Yedek</string>
     <string name="backup_navigate_up">Düzenleyiciye dön</string>
-    <string name="backup_last_title">Son yedek</string>
     <string name="backup_last_none">Henüz yedek yok. Ayarlarınız ve belleğiniz yalnızca bu telefonda yaşıyor.</string>
     <plurals name="backup_last_done">
         <item quantity="one">%1$s, %2$s konumuna. %3$d dosya, %4$s.</item>
@@ -799,8 +798,6 @@
     <string name="backup_failed">Yedek tamamlanmadı. %s</string>
     <string name="backup_partial">%1$s konumuna yedeklendi ama her yere değil. %2$s</string>
     <string name="backup_secrets_note">Gizli bilgiler asla dahil edilmez. SSH anahtarları, belirteçler ve parolalar bu telefonda kalır, gizli görünen ayarlar yedek yazılmadan önce kaldırılır.</string>
-    <string name="backup_restore_title">Geri yükle</string>
-    <string name="backup_restore_desc">Ayarları ve belleği bir yedekten geri getirir. Geri yüklemenin değiştirdiği dosyalar uygulama içindeki bir geri alma klasöründe saklanır.</string>
     <string name="backup_restore_folder">Klasörden geri yükle</string>
     <string name="backup_restore_drive">Drive\'dan geri yükle</string>
     <string name="backup_restore_none">Bu klasörde henüz yedek bulunamadı.</string>

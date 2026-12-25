@@ -72,6 +72,19 @@ class BackupActivity : AppCompatActivity() {
 
         findViewById<MaterialToolbar>(R.id.toolbar).setNavigationOnClickListener { finish() }
 
+        // Minimal first screen, same shape as Background Survival: status,
+        // Back up now, Restore links. Destination, schedule, retention,
+        // folder, Drive and encryption live behind Advanced.
+        val advancedSection = findViewById<View>(R.id.advancedSection)
+        val advancedToggle = findViewById<Button>(R.id.advancedToggleButton)
+        advancedToggle.setOnClickListener {
+            val show = advancedSection.visibility != View.VISIBLE
+            advancedSection.visibility = if (show) View.VISIBLE else View.GONE
+            advancedToggle.setText(
+                if (show) R.string.backup_advanced_hide else R.string.backup_advanced_show
+            )
+        }
+
         val destinationGroup = findViewById<RadioGroup>(R.id.destinationGroup)
         destinationGroup.check(
             when (settings.destination) {

@@ -723,7 +723,6 @@
          where a person decides where their settings and memory go. -->
     <string name="backup_title">バックアップ</string>
     <string name="backup_navigate_up">エディタに戻る</string>
-    <string name="backup_last_title">最後のバックアップ</string>
     <string name="backup_last_none">まだバックアップがありません。設定とメモリはこの電話の中だけにあります。</string>
     <plurals name="backup_last_done">
         <item quantity="other">%1$s、%2$s へ。%3$d ファイル、%4$s。</item>
@@ -785,8 +784,6 @@
     <string name="backup_failed">バックアップが完了しませんでした。%s</string>
     <string name="backup_partial">%1$s にバックアップしましたが、すべてではありません。%2$s</string>
     <string name="backup_secrets_note">秘密情報は決して含まれません。SSH キー、トークン、パスワードはこの電話に残り、秘密らしく見える設定はバックアップが書かれる前に取り除かれます。</string>
-    <string name="backup_restore_title">復元</string>
-    <string name="backup_restore_desc">バックアップから設定とメモリを戻します。復元で置き換えられるファイルは、アプリ内のロールバックフォルダに保管されます。</string>
     <string name="backup_restore_folder">フォルダから復元</string>
     <string name="backup_restore_drive">Drive から復元</string>
     <string name="backup_restore_none">このフォルダにはまだバックアップが見つかりません。</string>

@@ -756,7 +756,6 @@
          where a person decides where their settings and memory go. -->
     <string name="backup_title">Резервная копия</string>
     <string name="backup_navigate_up">Назад в редактор</string>
-    <string name="backup_last_title">Последняя копия</string>
     <string name="backup_last_none">Копий пока нет. Ваши настройки и память живут только на этом телефоне.</string>
     <plurals name="backup_last_done">
         <item quantity="one">%1$s, в %2$s. %3$d файлов, %4$s.</item>
@@ -827,8 +826,6 @@
     <string name="backup_failed">Копия не завершена. %s</string>
     <string name="backup_partial">Копия сохранена в %1$s, но не везде. %2$s</string>
     <string name="backup_secrets_note">Секреты никогда не включаются. Ключи SSH, токены и пароли остаются на этом телефоне, а настройки, похожие на секреты, удаляются перед записью копии.</string>
-    <string name="backup_restore_title">Восстановить</string>
-    <string name="backup_restore_desc">Вернуть настройки и память из копии. Файлы, которые восстановление заменяет, хранятся в папке отката внутри приложения.</string>
     <string name="backup_restore_folder">Восстановить из папки</string>
     <string name="backup_restore_drive">Восстановить из Drive</string>
     <string name="backup_restore_none">В этой папке копий пока не найдено.</string>
