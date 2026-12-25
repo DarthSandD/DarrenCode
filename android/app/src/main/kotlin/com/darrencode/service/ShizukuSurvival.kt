@@ -149,17 +149,29 @@ object ShizukuSurvival {
     fun apply(context: Context): List<Int> {
         if (status() != Status.READY) return emptyList()
         return commands(context.packageName).map { cmd ->
-            try {
-                // newProcess is private in Shizuku API 13; reflection is the
-                // documented community route for shell commands. Failure is
-                // caught and reported, never fatal.
-                val m = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
-                m.isAccessible = true
-                val proc = m.invoke(null, arrayOf("sh", "-c", cmd), null, null) as Process
-                val code = proc.waitFor()
-                Logger.i(TAG, "shizuku [$code] $cmd")
-                code
-            } catch (e: Exception) { Logger.w(TAG, "shizuku command failed: $cmd", e); -1 }
+            val code = runShell(cmd)?.first ?: -1
+            Logger.i(TAG, "shizuku [$code] $cmd")
+            code
         }
     }
+
+    /** One read-only shell command's stdout, or null when Shizuku is not
+     * ready or the command failed. Used by the boost-lost probe. */
+    fun shell(command: String): String? {
+        if (status() != Status.READY) return null
+        return runShell(command)?.second
+    }
+
+    /** Exit code to stdout, or null on failure. Output is drained before
+     * waiting so a chatty command cannot deadlock on a full pipe. */
+    private fun runShell(cmd: String): Pair<Int, String>? = try {
+        // newProcess is private in Shizuku API 13; reflection is the
+        // documented community route for shell commands. Failure is
+        // caught and reported, never fatal.
+        val m = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
+        m.isAccessible = true
+        val proc = m.invoke(null, arrayOf("sh", "-c", cmd), null, null) as Process
+        val out = proc.inputStream.bufferedReader().use { it.readText() }
+        proc.waitFor() to out
+    } catch (e: Exception) { Logger.w(TAG, "shizuku command failed: $cmd", e); null }
 }

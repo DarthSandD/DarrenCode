@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -15,9 +16,16 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import androidx.core.net.toUri
 import com.darrencode.service.BatteryExemption
+import com.darrencode.service.BoostProbe
+import com.darrencode.service.NodeService
 import com.darrencode.service.PairingCodeParser
+import com.darrencode.service.PhantomBudget
+import com.darrencode.service.SamsungNeverSleeping
+import com.darrencode.service.ServerKeepAlive
 import com.darrencode.service.ShizukuSurvival
 import com.darrencode.service.SurvivalFlow
 import com.darrencode.service.WirelessAdb
@@ -60,6 +68,9 @@ class SurvivalActivity : AppCompatActivity() {
 
     @Volatile private var pairingHost: String? = null
     @Volatile private var pairingPort: Int = 0
+    @Volatile private var boostLost: Boolean = false
+    @Volatile private var probingBoost: Boolean = false
+    private var lastBoostProbeAt: Long = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         drawBehindSystemBars()
@@ -78,6 +89,12 @@ class SurvivalActivity : AppCompatActivity() {
         findViewById<Button>(R.id.devOptionsLink).setOnClickListener { openDeveloperOptions() }
         findViewById<Button>(R.id.shizukuLink).setOnClickListener { openShizuku() }
         findViewById<Button>(R.id.batteryLink).setOnClickListener { requestBattery() }
+        findViewById<Button>(R.id.samsungLink).apply {
+            visibility = if (SamsungNeverSleeping.isSamsung(Build.MANUFACTURER)) {
+                View.VISIBLE
+            } else View.GONE
+            setOnClickListener { openNeverSleeping() }
+        }
         discoverPairingService()
         try { Shizuku.addRequestPermissionResultListener(permListener) } catch (_: Exception) {}
         try { Shizuku.addBinderReceivedListenerSticky(binderReceived) } catch (_: Exception) {}
@@ -111,6 +128,9 @@ class SurvivalActivity : AppCompatActivity() {
             adbConnected = WirelessAdb.isConnected(),
             pairingEndpointFound = pairingHost != null && pairingPort > 0,
             shizukuStatus = ShizukuSurvival.detect(this).status,
+            phantomCount = PhantomBudget.countOwnDescendants(),
+            boostLost = boostLost,
+            serverDead = ServerKeepAlive.wasServing(this) && !NodeService.isRunning,
         ))
         decision = d
         statusText.text = getString(
@@ -123,6 +143,43 @@ class SurvivalActivity : AppCompatActivity() {
             d.primary == SurvivalFlow.PrimaryAction.ENTER_PAIRING_CODE ||
             d.primary == SurvivalFlow.PrimaryAction.OPEN_DEVELOPER_OPTIONS
         ) View.VISIBLE else View.GONE
+        maybeProbeBoost()
+    }
+
+    /**
+     * Throttled boost-lost probe: while the saved flag says the boost is
+     * applied, read the values back through whichever shell channel is
+     * already up (connected wireless ADB first, then Shizuku). A reset
+     * verdict clears the flag so the primary button becomes the existing
+     * one-tap re-apply; unknown changes nothing.
+     */
+    private fun maybeProbeBoost() {
+        if (!prefs().getBoolean(KEY_BOOST_APPLIED, false) || probingBoost) return
+        val now = System.currentTimeMillis()
+        if (now - lastBoostProbeAt < 60_000L) return
+        val viaAdb = WirelessAdb.isConnected()
+        if (!viaAdb && ShizukuSurvival.status() != ShizukuSurvival.Status.READY) return
+        lastBoostProbeAt = now
+        probingBoost = true
+        thread {
+            val shell: (String) -> String? = if (viaAdb) {
+                { cmd -> WirelessAdb.shell(this@SurvivalActivity, cmd) }
+            } else {
+                { cmd -> ShizukuSurvival.shell(cmd) }
+            }
+            val verdict = BoostProbe.parse(
+                shell(BoostProbe.MONITOR_COMMAND),
+                shell(BoostProbe.MAX_COMMAND),
+            )
+            if (verdict == BoostProbe.Verdict.LOST) {
+                prefs().edit { putBoolean(KEY_BOOST_APPLIED, false) }
+                boostLost = true
+            } else if (verdict == BoostProbe.Verdict.APPLIED) {
+                boostLost = false
+            }
+            probingBoost = false
+            runOnUiThread { refresh() }
+        }
     }
 
     private fun onPrimary() {
@@ -136,7 +193,61 @@ class SurvivalActivity : AppCompatActivity() {
                 ShizukuSurvival.requestPermission(); refresh()
             }
             SurvivalFlow.PrimaryAction.OPEN_DEVELOPER_OPTIONS -> openDeveloperOptions()
+            SurvivalFlow.PrimaryAction.REVIVE_SERVER -> reviveServer()
         }
+    }
+
+    /**
+     * Revive through the same start every other path uses: a foreground
+     * service start of [NodeService], which serves again in place when the
+     * service survived in its terminal state and starts fresh when it did
+     * not. No parallel restart mechanism.
+     */
+    private fun reviveServer() {
+        try {
+            ContextCompat.startForegroundService(this, Intent(this, NodeService::class.java))
+            resultText.text = getString(R.string.survival_revive_started)
+        } catch (_: Exception) {
+            toast(R.string.survival_revive_failed)
+            resultText.text = getString(R.string.survival_revive_failed)
+        }
+        refresh()
+    }
+
+    /**
+     * Samsung "Never sleeping apps" list via Samsung's official deep link,
+     * then battery settings, then this app's settings page. A fallback
+     * landing is announced with where to tap; total failure is a toast and
+     * a result line, never silence.
+     */
+    private fun openNeverSleeping() {
+        for (step in SamsungNeverSleeping.plan()) {
+            val intent = when (step) {
+                SamsungNeverSleeping.Step.SAMSUNG_LIST -> Intent(SamsungNeverSleeping.ACTION)
+                    .setPackage(SamsungNeverSleeping.PACKAGE)
+                    .putExtra(
+                        SamsungNeverSleeping.EXTRA_ACTIVITY_TYPE,
+                        SamsungNeverSleeping.ACTIVITY_TYPE_NEVER_SLEEPING,
+                    )
+                SamsungNeverSleeping.Step.BATTERY_SETTINGS ->
+                    BatteryExemption.settingsIntent(this)
+                SamsungNeverSleeping.Step.APP_SETTINGS ->
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                        .setData("package:$packageName".toUri())
+            }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (intent.resolveActivity(packageManager) == null) continue
+            try {
+                startActivity(intent)
+                if (step != SamsungNeverSleeping.Step.SAMSUNG_LIST) {
+                    toast(R.string.survival_samsung_fallback)
+                }
+                refresh(); return
+            } catch (_: ActivityNotFoundException) { /* next step */ }
+            catch (_: Exception) { /* next step */ }
+        }
+        toast(R.string.survival_samsung_failed)
+        resultText.text = getString(R.string.survival_samsung_failed)
+        refresh()
     }
 
     private fun requestBattery() {
@@ -151,7 +262,7 @@ class SurvivalActivity : AppCompatActivity() {
         thread {
             val codes = ShizukuSurvival.apply(this@SurvivalActivity)
             val ok = codes.isNotEmpty() && codes.all { it == 0 }
-            if (ok) prefs().edit { putBoolean(KEY_BOOST_APPLIED, true) }
+            if (ok) { prefs().edit { putBoolean(KEY_BOOST_APPLIED, true) }; boostLost = false }
             runOnUiThread { resultText.text = applyResult(codes); refresh() }
         }
     }
@@ -277,7 +388,7 @@ class SurvivalActivity : AppCompatActivity() {
             val ok = connected && codes.isNotEmpty() && codes.all { it == 0 }
             prefs().edit {
                 putBoolean(KEY_ADB_FAILED, !connected)
-                if (ok) putBoolean(KEY_BOOST_APPLIED, true)
+                if (ok) { putBoolean(KEY_BOOST_APPLIED, true); boostLost = false }
             }
             runOnUiThread {
                 resultText.text = if (connected) applyResult(codes)

@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-24",
+  "checked": "2026-12-25",
   "note": "npm latest is installable latest. Repo main may be newer and is not claimed installed until published.",
   "products": {
     "styx-harness": {
@@ -10,7 +10,7 @@
       "panelVersion": "2.1.0"
     },
     "styx-router": {
-      "npmLatest": "0.1.2",
+      "npmLatest": "0.2.1",
       "repo": "DarthSandD/styx-router",
       "repoMainVersion": "0.2.1",
       "repoMainCommit": "eedbb9ca4a456d7f40d4752c61e26037b499c33f",
