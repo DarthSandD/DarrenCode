@@ -733,6 +733,8 @@
     <!-- Backup settings. Plain words, no internal state: this screen is
          where a person decides where their settings and memory go. -->
     <string name="backup_title">Sicherung</string>
+    <string name="backup_advanced_show">Erweitert</string>
+    <string name="backup_advanced_hide">Erweitert ausblenden</string>
     <string name="backup_navigate_up">Zurück zum Editor</string>
     <string name="backup_last_none">Noch keine Sicherung. Ihre Einstellungen und Ihr Speicher liegen nur auf diesem Telefon.</string>
     <plurals name="backup_last_done">

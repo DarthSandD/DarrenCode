@@ -755,6 +755,8 @@
     <!-- Backup settings. Plain words, no internal state: this screen is
          where a person decides where their settings and memory go. -->
     <string name="backup_title">Резервная копия</string>
+    <string name="backup_advanced_show">Дополнительно</string>
+    <string name="backup_advanced_hide">Скрыть дополнительно</string>
     <string name="backup_navigate_up">Назад в редактор</string>
     <string name="backup_last_none">Копий пока нет. Ваши настройки и память живут только на этом телефоне.</string>
     <plurals name="backup_last_done">

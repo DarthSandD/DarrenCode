@@ -733,6 +733,8 @@
     <!-- Backup settings. Plain words, no internal state: this screen is
          where a person decides where their settings and memory go. -->
     <string name="backup_title">Yedek</string>
+    <string name="backup_advanced_show">Gelişmiş</string>
+    <string name="backup_advanced_hide">Gelişmişi gizle</string>
     <string name="backup_navigate_up">Düzenleyiciye dön</string>
     <string name="backup_last_none">Henüz yedek yok. Ayarlarınız ve belleğiniz yalnızca bu telefonda yaşıyor.</string>
     <plurals name="backup_last_done">

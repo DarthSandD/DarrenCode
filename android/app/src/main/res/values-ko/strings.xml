@@ -722,6 +722,8 @@
     <!-- Backup settings. Plain words, no internal state: this screen is
          where a person decides where their settings and memory go. -->
     <string name="backup_title">백업</string>
+    <string name="backup_advanced_show">고급</string>
+    <string name="backup_advanced_hide">고급 숨기기</string>
     <string name="backup_navigate_up">편집기로 돌아가기</string>
     <string name="backup_last_none">아직 백업이 없습니다. 설정과 메모리는 이 전화 안에만 있습니다.</string>
     <plurals name="backup_last_done">

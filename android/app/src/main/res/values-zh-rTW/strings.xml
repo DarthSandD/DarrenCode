@@ -722,6 +722,8 @@
     <!-- Backup settings. Plain words, no internal state: this screen is
          where a person decides where their settings and memory go. -->
     <string name="backup_title">備份</string>
+    <string name="backup_advanced_show">進階</string>
+    <string name="backup_advanced_hide">隱藏進階</string>
     <string name="backup_navigate_up">返回編輯器</string>
     <string name="backup_last_none">還沒有備份。你的設定和記憶只存在這部手機上。</string>
     <plurals name="backup_last_done">
