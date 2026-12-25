@@ -63,7 +63,7 @@
                      manufacturer is Samsung, gone everywhere else. -->
                 <Button android:id="@+id/samsungLink" style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp"
-                    android:paddingStart="0dp" android:text="@string/survival_link_never_sleeping" android:textAllCaps="false"
+                    android:paddingStart="0dp" android:paddingEnd="0dp" android:text="@string/survival_link_never_sleeping" android:textAllCaps="false"
                     android:textColor="@color/colorPrimaryText" android:textSize="13sp" android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
