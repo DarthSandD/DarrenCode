@@ -191,7 +191,6 @@ class HarnessViewProvider {
         view.webview.options = dashboardOptions(this.context);
         view.webview.html = dashboardHtml(this.context, view.webview, {
             app: 'harness', heading: 'Styx Harness',
-            subtitle: 'Coding agent, exact approvals, visible learning',
             tabs: [{ id: 'chat', label: 'Chat' }, { id: 'sessions', label: 'Sessions' },
                    { id: 'learning', label: 'Learning' }, { id: 'profiles', label: 'Profiles' }],
             state: state()

@@ -136,7 +136,6 @@ class StackViewProvider {
         view.webview.options = dashboardOptions(this.context);
         view.webview.html = dashboardHtml(this.context, view.webview, {
             app: 'stack', heading: 'StyxStack',
-            subtitle: 'Router, Room, Harness, Skills. One product.',
             tabs: [{ id: 'main', label: 'Stack' }, { id: 'learning', label: 'Learning' },
                    { id: 'profiles', label: 'Profiles' }],
             state: { status: { label: 'Checking', tone: 'busy' }, parts: [], learning: learningState() }

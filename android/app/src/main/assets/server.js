@@ -133,6 +133,34 @@ function childHeapSizeMb() {
 // port to go quiet. Start flow: delete <key>.paused, create <key>.start,
 // wait for /health to answer. A child stopped for restore is never
 // respawned mid-restore because the paused marker is present throughout.
+// Updated Styx installs win over the bundled copies. The Router panel's
+// Update all installs styx-router / styxroom from npm into
+// ~/.local/lib/node_modules; a restart must run that install, not the
+// older bundle under usr/share, or updating would change nothing the
+// user can see. The npm packages carry the same layout as the bundles
+// (app/custom-server.js + BUILD_ID, dist/cli.js), so the spawn below
+// only swaps the directory. A partial or unreadable install falls back
+// to the bundle: the gateway coming up old beats not coming up.
+function localStyxInstallDir(pkg, markerParts) {
+    try {
+        const dir = path.join(os.homedir(), '.local', 'lib', 'node_modules', pkg);
+        const version = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).version;
+        if (typeof version !== 'string' || !/^\d+\.\d+\.\d+/.test(version)) return null;
+        for (const parts of markerParts) {
+            if (!fs.existsSync(path.join(dir, ...parts))) return null;
+        }
+        return dir;
+    } catch (_) { return null; }
+}
+function nineRouterInstallDir() {
+    return localStyxInstallDir('styx-router',
+        [['app', 'custom-server.js'], ['app', '.next-cli-build', 'BUILD_ID']]) ||
+        path.join(SERVER_DIR, '..', 'usr', 'share', '9router');
+}
+function superHiveInstallDir() {
+    return localStyxInstallDir('styxroom', [['dist', 'cli.js']]) ||
+        path.join(SERVER_DIR, '..', 'usr', 'share', 'superhive');
+}
 const CHILD_CONTROL_DIR = path.join(os.homedir(), '.darrencode', 'child-control');
 const CHILD_WATCH_INTERVAL_MS = 2000;
 const CHILD_RESTART_BASE_MS = 1000;
@@ -406,7 +434,7 @@ function guardNineRouterDataDir(nineRouterDir, appendLog) {
 // failed spawn leaves the editor exactly as it was.
 function spawnNineRouterChild() {
     try {
-        const nineRouterDir = path.join(SERVER_DIR, '..', 'usr', 'share', '9router');
+        const nineRouterDir = nineRouterInstallDir();
         const customServer = path.join(nineRouterDir, 'app', 'custom-server.js');
         // The launcher log lives beside the config it describes:
         // in the data directory 9Router actually uses, not always
@@ -454,7 +482,7 @@ function spawnNineRouterChild() {
 
 (function startBundledNineRouter() {
     try {
-        const nineRouterDir = path.join(SERVER_DIR, '..', 'usr', 'share', '9router');
+        const nineRouterDir = nineRouterInstallDir();
         const customServer = path.join(nineRouterDir, 'app', 'custom-server.js');
         const buildId = path.join(nineRouterDir, 'app', '.next-cli-build', 'BUILD_ID');
         if (!fs.existsSync(customServer) || !fs.existsSync(buildId)) return;
@@ -485,7 +513,7 @@ function spawnNineRouterChild() {
 // accident.
 function spawnSuperHiveChild() {
     try {
-        const hiveDir = path.join(SERVER_DIR, '..', 'usr', 'share', 'superhive');
+        const hiveDir = superHiveInstallDir();
         const cli = path.join(hiveDir, 'dist', 'cli.js');
         const port = Number(process.env.SUPERHIVE_PORT) || 8787;
         const logDir = path.join(os.homedir(), '.styxroom');
@@ -543,7 +571,7 @@ function spawnSuperHiveChild() {
 
 (function startBundledSuperHive() {
     try {
-        const hiveDir = path.join(SERVER_DIR, '..', 'usr', 'share', 'superhive');
+        const hiveDir = superHiveInstallDir();
         const cli = path.join(hiveDir, 'dist', 'cli.js');
         if (!fs.existsSync(cli)) return;
         if (childIsPaused('styxroom')) return;

@@ -136,7 +136,6 @@ class SkillsViewProvider {
         view.webview.options = dashboardOptions(this.context);
         view.webview.html = dashboardHtml(this.context, view.webview, {
             app: 'skills', heading: 'Styx Skills',
-            subtitle: 'Skill library with curator state',
             tabs: [{ id: 'library', label: 'Library' }, { id: 'learning', label: 'Learning' }],
             state: state()
         });

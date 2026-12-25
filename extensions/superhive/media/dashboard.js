@@ -138,8 +138,21 @@
   }
 
   /* ---------- Styx Harness: Claude Code panel ---------- */
+  function runtimeHtml() {
+    var r = state.runtime || (state.router && state.router.runtime) || {};
+    if (!r.status) { return ''; }
+    var label = r.updating ? 'Updating Styx...' :
+      r.status === 'latest' ? 'Styx ' + (r.installed || '') + ' is latest' :
+      r.status === 'stale' ? 'Styx ' + (r.installed || 'unknown') + ' is stale. Latest is ' + (r.latest || 'unknown') + '.' :
+      r.status === 'missing' ? 'Styx runtime is not installed. Latest is ' + (r.latest || 'unknown') + '.' :
+      'Styx version: installed ' + (r.installed || 'unknown') + ', latest ' + (r.latest || 'unknown') + '.';
+    return notice('<b>' + esc(label) + '</b>' + (r.error ? ' ' + esc(r.error) : '') +
+      '<div class="btnrow"><button class="btn" data-act="update-runtime">Install / update latest</button>' +
+      '<button class="btn ghost" data-act="refresh">Recheck version</button></div>');
+  }
   function harnessChat() {
     var out = '';
+    out += runtimeHtml();
     if (!state.cliInstalled) {
       out += notice('<b>Styx harness CLI is not on PATH yet.</b> This panel is live, the agent behind it is not installed on this phone. Install the harness, then reopen this panel. Nothing here fakes a reply.');
     }
@@ -204,11 +217,12 @@
     });
     var counts = { active: 0, stale: 0, archived: 0 };
     all.forEach(function (s) { if (counts[s.state] != null) { counts[s.state]++; } });
-    var out = '<div class="grid">' +
-      '<div class="stat"><div class="v">' + all.length + '</div><div class="k">installed</div></div>' +
-      '<div class="stat"><div class="v">' + counts.active + '</div><div class="k">active</div></div>' +
-      '<div class="stat"><div class="v">' + counts.stale + '</div><div class="k">stale</div></div>' +
-      '<div class="stat"><div class="v">' + counts.archived + '</div><div class="k">archived</div></div></div>';
+    var out = '<div class="section"><h3>Library</h3>' + kv([
+      ['Installed', String(all.length)], ['Active', String(counts.active)],
+      ['Stale', String(counts.stale)], ['Archived', String(counts.archived)]
+    ]) + '</div>';
+    (state.skillRoots || []).forEach(function (r) { out += notice('<b>' + esc(r.scope) + '</b> ' + esc(r.path) + ': ' + esc(r.count) + ' skill(s)' + (r.error ? ' (' + esc(r.error) + ')' : '')); });
+    (state.loadErrors || []).forEach(function (e) { out += notice('<b>Load error:</b> ' + esc(e.path) + ' - ' + esc(e.error || 'invalid skill')); });
     out += '<div class="search">' + ICONS.search + '<input id="q" type="search" placeholder="Search skills" value="' + esc(query) + '"></div>';
     if (!list.length) {
       out += '<div class="empty"><div class="big">' + (all.length ? 'No match' : 'No skills found yet') + '</div>' +
@@ -242,24 +256,108 @@
   }
 
   /* ---------- Styx Router ---------- */
+  function settingRow(name, desc, descClass, action) {
+    return '<div class="row"><div class="grow"><div class="name">' + esc(name) + '</div>' +
+      '<div class="desc' + (descClass ? ' ' + descClass : '') + '">' + esc(desc) + '</div></div>' +
+      (action || '') + '</div>';
+  }
+  function productRow(p) {
+    var desc, kind, word;
+    if (p.bundled) {
+      desc = 'bundled with DarrenCode, updates with the app';
+      kind = 'olive'; word = 'bundled';
+    } else if (p.phase === 'installing' || p.phase === 'verifying' ||
+               p.phase === 'rolling-back' || p.phase === 'waiting') {
+      desc = p.detail || p.phase;
+      kind = 'ochre'; word = p.phase === 'waiting' ? 'waiting' : 'updating';
+    } else if (p.phase === 'done') {
+      desc = p.detail || (p.installed + ' installed');
+      kind = 'olive'; word = 'updated';
+    } else if (p.phase === 'failed') {
+      desc = p.detail || 'update failed';
+      kind = 'brick'; word = 'failed';
+    } else if (!p.latestLive) {
+      desc = (p.installed || 'not installed') + ' installed · latest unknown (npm unreachable' +
+        (p.latest ? ', last recorded ' + p.latest : '') + ')';
+      kind = 'muted'; word = 'unknown';
+    } else if (p.status === 'stale') {
+      desc = p.installed + ' \u2192 ' + p.latest + ' available';
+      kind = 'ochre'; word = 'update';
+    } else if (p.status === 'missing') {
+      desc = 'not installed · ' + p.latest + ' available';
+      kind = 'ochre'; word = 'install';
+    } else {
+      desc = (p.installed || p.latest || '') + ' · latest';
+      kind = 'olive'; word = 'latest';
+    }
+    var bar = (p.phase === 'installing' || p.phase === 'verifying' || p.phase === 'rolling-back')
+      ? '<div class="bar rust"><i style="width:' + (p.phase === 'installing' ? 62 : 88) + '%"></i></div>' : '';
+    return '<div class="row"><div class="grow"><div class="name">' + esc(p.name) + '</div>' +
+      '<div class="desc mono">' + esc(desc) + '</div>' + bar + '</div>' + chip(word, kind) + '</div>';
+  }
   function routerHtml() {
     var r = state.router || {};
+    var c = state.claude || {};
+    var u = state.update || {};
     var out = '';
     if (!r.running) {
       out += notice('<b>Router is not answering at ' + esc(r.url || '') + '.</b> It starts with the editor. If it stays down, this build may have no router bundle, or the server log names the failure.');
     }
-    out += '<div class="grid">' +
-      '<div class="stat"><div class="v">' + (r.running ? 'Live' : 'Down') + '</div><div class="k">gateway</div></div>' +
-      '<div class="stat"><div class="v">' + esc(r.port || 20128) + '</div><div class="k">local port</div></div>' +
-      '<div class="stat"><div class="v">' + esc(r.models != null ? r.models : 'n/a') + '</div><div class="k">models</div></div>' +
-      '<div class="stat"><div class="v">' + esc(r.providers != null ? r.providers : 'n/a') + '</div><div class="k">providers</div></div></div>';
+    /* Claude Code: native Settings rows. Picking a model applies at
+       once; only model + base URL are written, token untouched. */
+    out += '<div class="section"><h3>Claude Code</h3>';
+    out += settingRow('Model',
+      c.model || (c.exists ? 'not set in settings.json' : 'no settings.json yet'),
+      'mono',
+      '<button class="btn" data-act="change-model" ' + (c.canChange ? '' : 'disabled') + '>Change\u2026</button>');
+    if (!c.canChange && c.changeReason) {
+      out += '<p class="note">' + esc(c.changeReason) + '</p>';
+    }
+    var routed = c.baseUrl && c.routerBaseUrl && c.baseUrl.replace(/\/$/, '') === c.routerBaseUrl;
+    out += settingRow('Base URL', c.baseUrl || c.routerBaseUrl || 'http://127.0.0.1:20128', 'mono',
+      chip(routed ? 'routed' : 'not routed yet', routed ? 'olive' : 'ochre'));
+    var testLabel = (c.savedModel && !r.testResult) ? 'Test now' : 'Test';
+    out += settingRow('Connection',
+      r.testResult || (c.savedModel ? 'Not tested yet for this model' : 'Not tested yet'),
+      r.testOk === true ? 'pass' : (r.testOk === false ? 'fail' : ''),
+      '<button class="btn' + (testLabel === 'Test now' ? ' primary' : '') +
+        '" data-act="test-connection">' + testLabel + '</button>');
+    if (c.error) {
+      out += notice('<b>' + esc(c.error) + '</b>' +
+        '<div class="btnrow"><button class="btn" data-act="open-settings">Open settings.json</button></div>');
+    }
+    out += '<p class="note">Changing the model writes only the model and base URL in ' +
+      '<code>~/.claude/settings.json</code>. Every other field, including your token, stays ' +
+      'untouched. A backup copy is kept. Test is a free <code>/v1/models</code> probe; ' +
+      'it makes no paid provider call.</p>';
+    if (c.note) { out += '<p class="note">' + esc(c.note) + '</p>'; }
+    out += '</div>';
+    /* Styx products: installed vs live npm latest, one Update all. */
+    var products = state.products || [];
+    out += '<div class="section"><h3>Styx products</h3><div>' +
+      products.map(productRow).join('') + '</div>';
+    if (u.summary) { out += '<p class="note">' + esc(u.summary) + '</p>'; }
+    if (u.restartNote) { out += '<p class="note">' + esc(u.restartNote) + '</p>'; }
+    if (u.restartOffered) {
+      out += '<div class="btnrow"><button class="btn primary" data-act="restart-router">Restart router</button>' +
+        '<button class="btn" data-act="dismiss-restart">Later</button></div>';
+    } else {
+      out += '<div class="btnrow"><button class="btn primary" data-act="update-all" ' +
+        (u.canUpdate ? '' : 'disabled') + '>' + (u.running ? 'Updating\u2026' : 'Update all') + '</button>' +
+        '<button class="btn" data-act="recheck-products" ' + (u.running ? 'disabled' : '') + '>Recheck</button></div>';
+    }
+    out += '</div>';
     out += '<div class="section"><h3>Endpoint</h3>' + kv([
+      ['Gateway', r.running ? 'Live' : 'Down'],
       ['Base URL', r.url || 'http://127.0.0.1:20128/'],
+      ['Local port', String(r.port || 20128)],
+      ['Models', r.models != null ? String(r.models) : 'n/a'],
       ['Health', r.note || (r.running ? 'answering' : 'no answer')],
       ['Scope', 'loopback only, this phone'],
       ['Used by', 'Claude Code, Styx harness, your tools']
     ]) + '<div class="btnrow"><button class="btn primary" data-act="open" ' + (r.running ? '' : 'disabled') + '>Open dashboard</button>' +
-      '<button class="btn" data-act="refresh">Recheck</button></div></div>';
+      '<button class="btn" data-act="refresh">Recheck</button>' +
+      '<button class="btn ghost" data-act="terminal">Terminal</button></div></div>';
     var models = r.modelList || [];
     out += '<div class="section"><h3>Models</h3><div>';
     if (!models.length) {
@@ -269,15 +367,11 @@
     } else {
       out += models.slice(0, 40).map(function (m) {
         return '<div class="row"><div class="grow"><div class="name">' + esc(m.id || m) + '</div>' +
-          '<div class="desc">' + esc(m.provider || '') + '</div></div>' + chip('routed', 'olive') + '</div>';
+          '<div class="desc">' + esc(m.provider || '') + '</div></div>' +
+          chip(m.id === c.model ? 'current' : 'routed', 'olive') + '</div>';
       }).join('');
     }
     out += '</div></div>';
-    out += '<div class="section"><h3>Route test</h3>' +
-      '<p class="note">Send one small request through the gateway and see which provider answers, with latency. Uses your configured keys, nothing leaves the phone except the provider call itself.</p>' +
-      (r.testResult ? '<pre>' + esc(r.testResult) + '</pre>' : '') +
-      '<div class="btnrow"><button class="btn primary" data-act="route-test" ' + (r.running ? '' : 'disabled') + '>Test a route</button>' +
-      '<button class="btn ghost" data-act="terminal">Terminal</button></div></div>';
     return out;
   }
 
@@ -288,11 +382,11 @@
     if (!r.running) {
       out += notice('<b>StyxRoom server is not answering at ' + esc(r.url || '') + '.</b> It starts with the editor. Recheck in a moment, or open the terminal to see the server log.');
     }
-    out += '<div class="grid">' +
-      '<div class="stat"><div class="v">' + (r.running ? 'Live' : 'Down') + '</div><div class="k">server</div></div>' +
-      '<div class="stat"><div class="v">' + esc(r.port || 8787) + '</div><div class="k">local port</div></div>' +
-      '<div class="stat"><div class="v">' + esc(r.agents != null ? r.agents : 'n/a') + '</div><div class="k">agents</div></div>' +
-      '<div class="stat"><div class="v">' + esc(r.sessions != null ? r.sessions : 'n/a') + '</div><div class="k">sessions</div></div></div>';
+    out += '<div class="section"><h3>Server</h3>' + kv([
+      ['State', r.running ? 'Live' : 'Down'], ['Local port', String(r.port || 8787)],
+      ['Agents', r.agents != null ? String(r.agents) : 'n/a'],
+      ['Sessions', r.sessions != null ? String(r.sessions) : 'n/a']
+    ]) + '</div>';
     out += '<div class="section"><h3>Room</h3>' + kv([
       ['Address', r.url || 'http://127.0.0.1:8787/'],
       ['Health', r.note || (r.running ? 'answering' : 'no answer')],
@@ -383,14 +477,6 @@
     ['/skills', 'Skill library with curator state'], ['/rewind', 'Restore a checkpoint'],
     ['/model', 'Switch model through the router'], ['/clear', 'Start a fresh session']
   ];
-  var LEDES = {
-    chat: 'One crossing at a time. The plan is written down before anything moves.',
-    sessions: 'Every run, written down. Replayable, with its cost.',
-    learning: 'What Styx remembers, and what is still waiting for your word.',
-    profiles: 'Separate memories, skills, and sessions behind one gateway.',
-    library: 'Instructions Styx will follow, held to the same standard as code.',
-    main: null
-  };
   function screenTitle() {
     if (tab === 'learning') { return 'Learning'; }
     if (tab === 'sessions') { return 'Sessions'; }
@@ -401,7 +487,6 @@
   }
   function render() {
     var tabs = boot.tabs || [];
-    var lede = LEDES[tab] || boot.subtitle || '';
     document.getElementById('root').innerHTML =
       '<div class="app"><header class="panel-header">' +
       '<div class="header-row"><div class="panel-title">Styx</div>' +
@@ -416,7 +501,6 @@
         '<b>Plan mode is on</b><span>Read only. Nothing changes until you approve the plan.</span></div></div>' : '') +
       '<main class="scroll" id="scroll">' +
       '<div class="title-row"><h1>' + esc(screenTitle()) + '</h1>' + statusWord() + '</div>' +
-      (lede ? '<p class="lede">' + esc(lede) + '</p>' : '') +
       bodyHtml() + '</main>' + composerHtml() + '</div>';
     bind();
     var sc = document.getElementById('scroll');
