@@ -429,7 +429,7 @@ function parseModelList(body) {
    previous version when the install fails or lands on the wrong one. */
 const PRODUCTS = [
     { id: 'router', name: 'Styx Router', pkg: 'styx-router', pin: '0.2.7' },
-    { id: 'harness', name: 'Styx Harness', pkg: 'styx-harness', pin: '0.60.0' },
+    { id: 'harness', name: 'Styx Harness', pkg: 'styx-harness', pin: '0.61.0' },
     { id: 'room', name: 'Styx Room', pkg: 'styxroom', pin: '0.1.5' },
     { id: 'skills', name: 'Styx Skills', pkg: null, bundled: true },
     { id: 'stack', name: 'Styx Stack', pkg: null, bundled: true }

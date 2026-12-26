@@ -3,7 +3,7 @@
   "note": "npm latest is installable latest. Repo main may be newer and is not claimed installed until published.",
   "products": {
     "styx-harness": {
-      "npmLatest": "0.60.0",
+      "npmLatest": "0.61.0",
       "repo": "DarthSandD/styx-harness-ide",
       "repoMainVersion": "0.52.0",
       "repoMainCommit": "801cf8bdfd8a575cbaedf068ee714043eb9eaa71",
