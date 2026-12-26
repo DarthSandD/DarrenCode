@@ -384,7 +384,7 @@ function realTestModel(host, port, model, effort, timeoutMs) {
                 } catch (e) { detail = text.slice(0, 160); }
                 done({ ok: false, ms, statusCode: res.statusCode, model, provider,
                        reason: named + ' failed: HTTP ' + res.statusCode +
-                           (detail ? ' — ' + String(detail).slice(0, 200) : '') });
+                           (detail ? ': ' + String(detail).slice(0, 200) : '') });
             });
             res.on('error', () => done({ ok: false, ms: Date.now() - started, model, provider,
                 reason: named + ' failed while answering (HTTP ' + res.statusCode + ')' }));
@@ -394,7 +394,7 @@ function realTestModel(host, port, model, effort, timeoutMs) {
             const wait = timeout >= 1000 ? Math.round(timeout / 1000) + 's' : timeout + ' ms';
             done({ ok: false, ms: Date.now() - started, model, provider, timedOut: true,
                    reason: named + ' timed out after ' + wait +
-                       ' — the provider accepted the call but never answered, so it was not saved' });
+                       ', the provider accepted the call but never answered, so it was not saved' });
         });
         req.once('error', (e) => {
             if (settled) { return; }
