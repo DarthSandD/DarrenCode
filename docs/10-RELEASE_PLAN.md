@@ -172,8 +172,8 @@ unrelated to the versionName. 1.0.0 shipped as 10; 1.1.0 ships as 12, because 11
 was uploaded and burned.
 
 ```kotlin
-versionCode = 30
-versionName = "1.13.0"
+versionCode = 31
+versionName = "1.13.1"
 ```
 
 This document described an encoded scheme, `major * 1_000_000 + minor * 10_000 +

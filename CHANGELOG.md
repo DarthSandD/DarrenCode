@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.13.1] - 2026-12-26
+
+### Fixed
+
+- Styx Router model calls: picking a model now runs a real 1-token message test before saving, so a broken provider/model is refused with the reason instead of hanging on Computing; effort defaults to Auto and is clamped for non-Anthropic models, and router models auto-sync on activation with the previous model restored when switched off. Router pin updated to 0.2.7.
+
 ## [1.13.0] - 2026-12-25
 
 ### Added
