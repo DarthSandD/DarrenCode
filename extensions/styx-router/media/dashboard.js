@@ -306,13 +306,26 @@
     /* Claude Code: native Settings rows. Picking a model applies at
        once; only model + base URL are written, token untouched. */
     out += '<div class="section"><h3>Claude Code</h3>';
+    var useRouter = c.useRouterModels !== false;
+    out += settingRow('Use Styx Router models',
+      useRouter ? 'On · Claude Code syncs to a router model automatically'
+                : 'Off · previous model and base URL restored',
+      '',
+      '<button class="btn" data-act="toggle-router-models">' + (useRouter ? 'On' : 'Off') + '</button>');
     out += settingRow('Model',
-      c.model || (c.exists ? 'not set in settings.json' : 'no settings.json yet'),
+      (c.model || (c.exists ? 'not set in settings.json' : 'no settings.json yet')) +
+        (c.staleModel ? ' · stale, not in the router model list' : ''),
       'mono',
       '<button class="btn" data-act="change-model" ' + (c.canChange ? '' : 'disabled') + '>Change\u2026</button>');
     if (!c.canChange && c.changeReason) {
       out += '<p class="note">' + esc(c.changeReason) + '</p>';
     }
+    var effortLabels = { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High', xhigh: 'XHigh' };
+    out += settingRow('Effort',
+      (effortLabels[c.effort] || 'Auto') +
+        ((c.effort || 'auto') === 'auto' ? ' · non-Anthropic models get no thinking/effort fields' : ' · manual'),
+      '',
+      '<button class="btn" data-act="change-effort">Change\u2026</button>');
     var routed = c.baseUrl && c.routerBaseUrl && c.baseUrl.replace(/\/$/, '') === c.routerBaseUrl;
     out += settingRow('Base URL', c.baseUrl || c.routerBaseUrl || 'http://127.0.0.1:20128', 'mono',
       chip(routed ? 'routed' : 'not routed yet', routed ? 'olive' : 'ochre'));
@@ -322,14 +335,21 @@
       r.testOk === true ? 'pass' : (r.testOk === false ? 'fail' : ''),
       '<button class="btn' + (testLabel === 'Test now' ? ' primary' : '') +
         '" data-act="test-connection">' + testLabel + '</button>');
+    if (r.testOk === false && r.testFix && r.testFix.length) {
+      var fixLabels = { 'restart-router': 'Restart router', 'update-all': 'Update router',
+                        'open-settings': 'Open settings', 'change-model': 'Change model' };
+      out += '<div class="btnrow"><span class="note">Fix:</span>' + r.testFix.map(function (act) {
+        return '<button class="btn" data-act="' + esc(act) + '">' + esc(fixLabels[act] || act) + '</button>';
+      }).join('') + '</div>';
+    }
     if (c.error) {
       out += notice('<b>' + esc(c.error) + '</b>' +
         '<div class="btnrow"><button class="btn" data-act="open-settings">Open settings.json</button></div>');
     }
-    out += '<p class="note">Changing the model writes only the model and base URL in ' +
-      '<code>~/.claude/settings.json</code>. Every other field, including your token, stays ' +
-      'untouched. A backup copy is kept. Test is a free <code>/v1/models</code> probe; ' +
-      'it makes no paid provider call.</p>';
+    out += '<p class="note">Picking a model runs a real 1-token message through the router ' +
+      'first; it is saved only if that answers. Only the model, base URL and effort keys in ' +
+      '<code>~/.claude/settings.json</code> are written. Every other field, including your ' +
+      'token, stays untouched. A backup copy is kept.</p>';
     if (c.note) { out += '<p class="note">' + esc(c.note) + '</p>'; }
     out += '</div>';
     /* Styx products: installed vs live npm latest, one Update all. */
@@ -366,10 +386,20 @@
         'Start the router and configure a provider in the dashboard. Models appear here once the gateway answers.') + '</div>';
     } else {
       out += models.slice(0, 40).map(function (m) {
+        var word = m.id === c.model ? 'current'
+          : m.health === 'healthy' ? 'healthy'
+          : m.health === 'broken' ? 'broken' : 'untested';
+        var kind = m.health === 'broken' ? 'brick' : (m.health === 'healthy' || m.id === c.model ? 'olive' : 'muted');
+        var desc = m.health === 'broken' && m.healthReason ? m.healthReason
+          : (m.provider || '') + (m.health === 'healthy' && m.healthMs ? ' · real test ' + m.healthMs + ' ms' : '');
         return '<div class="row"><div class="grow"><div class="name">' + esc(m.id || m) + '</div>' +
-          '<div class="desc">' + esc(m.provider || '') + '</div></div>' +
-          chip(m.id === c.model ? 'current' : 'routed', 'olive') + '</div>';
+          '<div class="desc">' + esc(desc) + '</div></div>' + chip(word, kind) + '</div>';
       }).join('');
+      if (c.staleModel) {
+        out += '<div class="row"><div class="grow"><div class="name">' + esc(c.model) + '</div>' +
+          '<div class="desc">stale · not in the router model list any more</div></div>' +
+          chip('stale', 'brick') + '</div>';
+      }
     }
     out += '</div></div>';
     return out;

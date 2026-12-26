@@ -142,18 +142,18 @@ function readClaudeSettings(home) {
     let raw;
     try { raw = fs.readFileSync(file, 'utf8'); }
     catch (e) {
-        if (e.code === 'ENOENT') { return { exists: false, valid: true, model: null, baseUrl: null, error: '' }; }
-        return { exists: true, valid: false, model: null, baseUrl: null,
+        if (e.code === 'ENOENT') { return { exists: false, valid: true, model: null, baseUrl: null, effortLevel: null, envEffort: null, error: '' }; }
+        return { exists: true, valid: false, model: null, baseUrl: null, effortLevel: null, envEffort: null,
                  error: 'settings.json could not be read (' + e.code + '). Nothing was changed.' };
     }
     let parsed;
     try { parsed = JSON.parse(raw); }
     catch (e) {
-        return { exists: true, valid: false, model: null, baseUrl: null,
+        return { exists: true, valid: false, model: null, baseUrl: null, effortLevel: null, envEffort: null,
                  error: 'settings.json is not valid JSON, so nothing was overwritten. Fix it, then try again.' };
     }
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        return { exists: true, valid: false, model: null, baseUrl: null,
+        return { exists: true, valid: false, model: null, baseUrl: null, effortLevel: null, envEffort: null,
                  error: 'settings.json does not hold a settings object, so nothing was overwritten.' };
     }
     const env = (parsed.env && typeof parsed.env === 'object' && !Array.isArray(parsed.env)) ? parsed.env : {};
@@ -161,6 +161,8 @@ function readClaudeSettings(home) {
         exists: true, valid: true,
         model: typeof parsed.model === 'string' ? parsed.model : null,
         baseUrl: typeof env.ANTHROPIC_BASE_URL === 'string' ? env.ANTHROPIC_BASE_URL : null,
+        effortLevel: typeof parsed.effortLevel === 'string' ? parsed.effortLevel : null,
+        envEffort: typeof env.CLAUDE_CODE_EFFORT_LEVEL === 'string' ? env.CLAUDE_CODE_EFFORT_LEVEL : null,
         error: ''
     };
 }
@@ -168,12 +170,48 @@ function validModelId(model) {
     return typeof model === 'string' && model.length > 0 && model.length <= 200 &&
         !/[\s\x00-\x1f\x7f]/.test(model);
 }
-/* Merge-write. Returns {ok, created, error}. On any failure the file on
-   disk is exactly what it was before the call. */
-function applyClaudeModel(home, model, baseUrl) {
-    if (!validModelId(model)) {
-        return { ok: false, created: false, error: 'That model id is empty or has spaces in it. Nothing was written.' };
+/* Effort. The repo's settings keys are top-level `effortLevel` and the
+   per-model `modelSettings.<model>.effortLevel` (seed settings.json);
+   `env.CLAUDE_CODE_EFFORT_LEVEL` is written only for a manual effort.
+   Auto (the default) removes the env override, and for a non-Anthropic
+   model also removes effortLevel / modelSettings effort, so Claude
+   Code sends no Anthropic thinking/effort fields to a provider that
+   may hang or reject them (the cmc/deepseek High hang). The effort
+   choice itself lives in extension state, not in settings.json. */
+const EFFORT_LEVELS = ['auto', 'low', 'medium', 'high', 'xhigh'];
+function normalizeEffort(effort) {
+    return EFFORT_LEVELS.indexOf(effort) >= 0 ? effort : 'auto';
+}
+function isAnthropicModel(model) {
+    const base = String(model || '').split('/').pop() || '';
+    return /^claude-/i.test(base);
+}
+function effectiveEffort(model, effort) {
+    const e = normalizeEffort(effort);
+    return e === 'auto' ? null : e;
+}
+function applyEffortToSettings(parsed, model, effort) {
+    if (effort === undefined) { return; }
+    const e = normalizeEffort(effort);
+    if (!parsed.env || typeof parsed.env !== 'object' || Array.isArray(parsed.env)) { parsed.env = {}; }
+    const perModel = (parsed.modelSettings && typeof parsed.modelSettings === 'object' &&
+        !Array.isArray(parsed.modelSettings) && parsed.modelSettings[model] &&
+        typeof parsed.modelSettings[model] === 'object') ? parsed.modelSettings[model] : null;
+    if (e === 'auto') {
+        delete parsed.env.CLAUDE_CODE_EFFORT_LEVEL;
+        if (!isAnthropicModel(model)) {
+            delete parsed.effortLevel;
+            if (perModel) { delete perModel.effortLevel; }
+        }
+    } else {
+        parsed.env.CLAUDE_CODE_EFFORT_LEVEL = e;
+        parsed.effortLevel = e;
+        if (perModel) { perModel.effortLevel = e; }
     }
+}
+/* Merge-write through one atomic path. Returns {ok, created, error}.
+   On any failure the file on disk is exactly what it was before. */
+function writeClaudeSettings(home, mutate) {
     const file = claudeSettingsPath(home);
     let parsed = {};
     let created = false;
@@ -196,9 +234,8 @@ function applyClaudeModel(home, model, baseUrl) {
                      error: 'settings.json does not hold a settings object, so nothing was overwritten.' };
         }
     }
-    parsed.model = model;
-    if (!parsed.env || typeof parsed.env !== 'object' || Array.isArray(parsed.env)) { parsed.env = {}; }
-    parsed.env.ANTHROPIC_BASE_URL = baseUrl;
+    const refusal = mutate(parsed);
+    if (refusal) { return { ok: false, created: false, error: refusal }; }
     const text = JSON.stringify(parsed, null, 2) + '\n';
     const dir = path.dirname(file);
     const tmp = path.join(dir, '.settings.json.tmp-' + process.pid + '-' + Date.now());
@@ -213,6 +250,160 @@ function applyClaudeModel(home, model, baseUrl) {
                  error: 'Writing settings.json failed (' + (e.code || e.message) + '). The old file is untouched; retry is safe.' };
     }
     return { ok: true, created, error: '' };
+}
+function applyClaudeModel(home, model, baseUrl, opts) {
+    if (!validModelId(model)) {
+        return { ok: false, created: false, error: 'That model id is empty or has spaces in it. Nothing was written.' };
+    }
+    return writeClaudeSettings(home, (parsed) => {
+        parsed.model = model;
+        if (!parsed.env || typeof parsed.env !== 'object' || Array.isArray(parsed.env)) { parsed.env = {}; }
+        parsed.env.ANTHROPIC_BASE_URL = baseUrl;
+        applyEffortToSettings(parsed, model, opts && opts.effort);
+        return null;
+    });
+}
+function applyClaudeEffort(home, model, effort) {
+    return writeClaudeSettings(home, (parsed) => {
+        applyEffortToSettings(parsed, model, effort);
+        return null;
+    });
+}
+/* Toggle-off restore: put back exactly the model / base URL / effort
+   keys captured before router sync first overwrote them. A null field
+   means the key was absent and is removed again. Token untouched. */
+function restoreClaudeSettings(home, backup) {
+    if (!backup || typeof backup !== 'object') {
+        return { ok: false, created: false, error: 'No previous model was stored, so there is nothing to restore.' };
+    }
+    return writeClaudeSettings(home, (parsed) => {
+        if (backup.model) { parsed.model = backup.model; } else { delete parsed.model; }
+        if (!parsed.env || typeof parsed.env !== 'object' || Array.isArray(parsed.env)) { parsed.env = {}; }
+        if (backup.baseUrl) { parsed.env.ANTHROPIC_BASE_URL = backup.baseUrl; }
+        else { delete parsed.env.ANTHROPIC_BASE_URL; }
+        if (backup.effortLevel) { parsed.effortLevel = backup.effortLevel; }
+        else { delete parsed.effortLevel; }
+        if (backup.envEffort) { parsed.env.CLAUDE_CODE_EFFORT_LEVEL = backup.envEffort; }
+        else { delete parsed.env.CLAUDE_CODE_EFFORT_LEVEL; }
+        return null;
+    });
+}
+function providerPrefix(model, provider) {
+    if (provider) { return String(provider); }
+    const parts = String(model || '').split('/');
+    return parts.length > 1 && parts[0] ? parts[0] : 'router';
+}
+/* Grouped picker data: groups by provider prefix, healthy models
+   first inside a group, then untested, then broken with its reason.
+   Health is the last real-message test result, stored per model. */
+function groupModels(models, health, current) {
+    const rank = (h) => h === 'healthy' ? 0 : ((h === 'broken' || h === 'stale') ? 2 : 1);
+    const groups = new Map();
+    for (const m of models || []) {
+        const id = typeof m === 'string' ? m : m.id;
+        if (!id) { continue; }
+        const record = (health && health[id]) || null;
+        const status = record ? (record.ok ? 'healthy' : 'broken') : 'untested';
+        const group = providerPrefix(id, typeof m === 'string' ? '' : m.provider);
+        if (!groups.has(group)) { groups.set(group, []); }
+        groups.get(group).push({
+            id, provider: (typeof m === 'string' ? '' : m.provider) || '', group,
+            health: status, reason: record && !record.ok ? (record.reason || '') : '',
+            ms: record && record.ok ? (record.ms || null) : null,
+            current: id === current
+        });
+    }
+    if (current && !(models || []).some((m) => (typeof m === 'string' ? m : m.id) === current)) {
+        const group = providerPrefix(current);
+        if (!groups.has(group)) { groups.set(group, []); }
+        groups.get(group).push({
+            id: current, provider: '', group, health: 'stale',
+            reason: 'stale · not in the router model list any more',
+            ms: null, current: true
+        });
+    }
+    const out = [];
+    for (const [group, items] of groups) {
+        items.sort((a, b) => rank(a.health) - rank(b.health) || a.id.localeCompare(b.id));
+        out.push({ group, items, best: Math.min.apply(null, items.map((i) => rank(i.health))) });
+    }
+    out.sort((a, b) => a.best - b.best || a.group.localeCompare(b.group));
+    return out.map((g) => ({ group: g.group, items: g.items }));
+}
+/* The exact shape Claude Code sends, shrunk to one token: same model,
+   same effort fields the Effort setting will produce. Auto on a
+   non-Anthropic model sends no thinking/effort fields at all. */
+function buildTestPayload(model, effort) {
+    const payload = {
+        model, max_tokens: 1,
+        messages: [{ role: 'user', content: 'Hi' }],
+        stream: false
+    };
+    const level = effectiveEffort(model, effort);
+    if (level) {
+        payload.output_config = { effort: level };
+        if (isAnthropicModel(model)) { payload.thinking = { type: 'adaptive' }; }
+    }
+    return payload;
+}
+const REAL_TEST_TIMEOUT_MS = 20000;
+/* Real 1-token POST /v1/messages against the loopback router. No auth
+   header is sent and the settings token is never read: the local
+   router does not require a key, and provider keys live in the
+   router. A hang is cut at the timeout and the error names the
+   provider and model instead of Computing forever. */
+function realTestModel(host, port, model, effort, timeoutMs) {
+    const http = require('http');
+    const timeout = timeoutMs || REAL_TEST_TIMEOUT_MS;
+    const provider = providerPrefix(model);
+    const named = provider + ' · ' + model;
+    const body = JSON.stringify(buildTestPayload(model, effort));
+    const started = Date.now();
+    return new Promise((resolve) => {
+        let settled = false;
+        const done = (v) => { if (!settled) { settled = true; resolve(v); } };
+        const req = http.request({
+            host, port, path: '/v1/messages', method: 'POST',
+            headers: { 'content-type': 'application/json',
+                       'anthropic-version': '2023-06-01',
+                       'content-length': Buffer.byteLength(body) }
+        }, (res) => {
+            let text = '';
+            res.on('data', (c) => { if (text.length < 65536) { text += c; } });
+            res.on('end', () => {
+                const ms = Date.now() - started;
+                let detail = '';
+                try {
+                    const parsed = JSON.parse(text || '{}');
+                    detail = (parsed.error && (parsed.error.message || parsed.error.type)) ||
+                        parsed.message || '';
+                    if (res.statusCode >= 200 && res.statusCode < 300 && parsed.type !== 'error') {
+                        done({ ok: true, ms, statusCode: res.statusCode, reason: '', model, provider });
+                        return;
+                    }
+                } catch (e) { detail = text.slice(0, 160); }
+                done({ ok: false, ms, statusCode: res.statusCode, model, provider,
+                       reason: named + ' failed: HTTP ' + res.statusCode +
+                           (detail ? ' — ' + String(detail).slice(0, 200) : '') });
+            });
+            res.on('error', () => done({ ok: false, ms: Date.now() - started, model, provider,
+                reason: named + ' failed while answering (HTTP ' + res.statusCode + ')' }));
+        });
+        req.setTimeout(timeout, () => {
+            req.destroy();
+            const wait = timeout >= 1000 ? Math.round(timeout / 1000) + 's' : timeout + ' ms';
+            done({ ok: false, ms: Date.now() - started, model, provider, timedOut: true,
+                   reason: named + ' timed out after ' + wait +
+                       ' — the provider accepted the call but never answered, so it was not saved' });
+        });
+        req.once('error', (e) => {
+            if (settled) { return; }
+            done({ ok: false, ms: Date.now() - started, model, provider,
+                   reason: 'no answer from the router at ' + host + ':' + port + ' for ' + named +
+                       ' (' + (e.code || e.message) + ')' });
+        });
+        req.end(body);
+    });
 }
 function parseModelList(body) {
     let parsed;
@@ -237,9 +428,9 @@ function parseModelList(body) {
    verifies the installed version afterwards, and rolls back to the
    previous version when the install fails or lands on the wrong one. */
 const PRODUCTS = [
-    { id: 'router', name: 'Styx Router', pkg: 'styx-router', pin: '0.2.1' },
-    { id: 'harness', name: 'Styx Harness', pkg: 'styx-harness', pin: '0.14.0' },
-    { id: 'room', name: 'Styx Room', pkg: 'styxroom', pin: '0.1.0' },
+    { id: 'router', name: 'Styx Router', pkg: 'styx-router', pin: '0.2.7' },
+    { id: 'harness', name: 'Styx Harness', pkg: 'styx-harness', pin: '0.60.0' },
+    { id: 'room', name: 'Styx Room', pkg: 'styxroom', pin: '0.1.5' },
     { id: 'skills', name: 'Styx Skills', pkg: null, bundled: true },
     { id: 'stack', name: 'Styx Stack', pkg: null, bundled: true }
 ];
@@ -391,6 +582,7 @@ function routerAddress() {
 function probeHost(host) { return host === '[::1]' ? '::1' : host; }
 let lastTest = '';
 let lastTestOk = null;
+let lastTestFix = [];
 let savedModel = '';
 let settingsError = '';
 let settingsNote = '';
@@ -405,6 +597,101 @@ let updateRunning = false;
 let updateSummary = '';
 let restartOffered = false;
 let restartNote = '';
+
+/* Panel state in extension globalState: toggle (default ON), effort
+   (default Auto), last router model, per-model health from the last
+   real test, and the pre-router settings backup for toggle-off. */
+function stateGet(key) {
+    return runtimeContext && runtimeContext.globalState
+        ? runtimeContext.globalState.get(key) : undefined;
+}
+function stateSet(key, value) {
+    if (runtimeContext && runtimeContext.globalState) {
+        runtimeContext.globalState.update(key, value);
+    }
+}
+function useRouterModels() {
+    const v = stateGet('styxRouter.useRouterModels');
+    return v === undefined ? true : Boolean(v);
+}
+function effortSetting() { return normalizeEffort(stateGet('styxRouter.effort')); }
+function modelHealthMap() {
+    const v = stateGet('styxRouter.modelHealth');
+    return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+}
+function recordHealth(model, result) {
+    const map = modelHealthMap();
+    map[model] = { ok: Boolean(result.ok), ms: result.ms || null,
+                   reason: result.ok ? '' : (result.reason || ''), at: Date.now() };
+    stateSet('styxRouter.modelHealth', map);
+}
+function setLastTest(result, model) {
+    lastTestOk = Boolean(result.ok);
+    lastTest = result.ok
+        ? 'Test passed · real message to ' + model + ' answered in ' + result.ms + ' ms'
+        : 'Test failed · ' + result.reason;
+    lastTestFix = result.ok ? [] : ['restart-router', 'update-all', 'open-settings'];
+}
+function routerBaseUrl() {
+    const { host, port } = routerAddress();
+    return 'http://' + host + ':' + port;
+}
+function isRouted(claude, models) {
+    return Boolean(claude && claude.model && claude.baseUrl &&
+        claude.baseUrl.replace(/\/$/, '') === routerBaseUrl() &&
+        (!models || models.some((m) => m.id === claude.model)));
+}
+function captureBackup(claude, models) {
+    if (isRouted(claude, models)) { return; }
+    stateSet('styxRouter.previousClaude', {
+        model: claude.model, baseUrl: claude.baseUrl,
+        effortLevel: claude.effortLevel, envEffort: claude.envEffort, at: Date.now()
+    });
+}
+/* Test-before-save gate: a model is written only after a real
+   1-token message through the router answers. A failure keeps the
+   previous model and names the reason. */
+async function saveModelAfterTest(model, models) {
+    const { host, port } = routerAddress();
+    const effort = effortSetting();
+    const result = await realTestModel(probeHost(host), port, model, effort);
+    recordHealth(model, result);
+    setLastTest(result, model);
+    if (!result.ok) {
+        savedModel = '';
+        settingsError = 'Not saved: ' + result.reason + '. Your previous model is kept.';
+        settingsNote = '';
+        return { ok: false, result };
+    }
+    captureBackup(readClaudeSettings(), models);
+    const applied = applyClaudeModel(null, model, routerBaseUrl(), { effort });
+    if (!applied.ok) {
+        savedModel = '';
+        settingsError = applied.error;
+        settingsNote = '';
+        return { ok: false, result };
+    }
+    savedModel = model;
+    settingsError = '';
+    settingsNote = (applied.created
+        ? 'Created ~/.claude/settings.json. '
+        : 'Saved after a real test passed in ' + result.ms + ' ms. ') +
+        'Only the model, base URL and effort keys were written; every other field, ' +
+        'including your token, stays untouched. Backup kept as settings.json.bak.';
+    stateSet('styxRouter.lastModel', model);
+    return { ok: true, result };
+}
+async function offerFix(provider, message) {
+    const choice = await vscode.window.showWarningMessage(message,
+        vscode.l10n.t('Restart router'), vscode.l10n.t('Update router'),
+        vscode.l10n.t('Open settings'));
+    if (choice === vscode.l10n.t('Restart router')) { await restartRouter(provider); }
+    else if (choice === vscode.l10n.t('Update router')) { await updateAll(provider); }
+    else if (choice === vscode.l10n.t('Open settings')) {
+        const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(claudeSettingsPath()));
+        await vscode.window.showTextDocument(doc);
+    }
+}
 
 async function refreshProducts(force) {
     const home = os.homedir();
@@ -470,7 +757,14 @@ async function routerState() {
             running: health.answered, url, port,
             note: health.answered ? vscode.l10n.t('Health check answered {0}', health.statusCode) : 'no answer',
             models: models.length || null, providers: null,
-            modelList: models, testResult: lastTest, testOk: lastTestOk, runtime
+            modelList: models.map((m) => {
+                const rec = modelHealthMap()[m.id];
+                return Object.assign({}, m, {
+                    health: rec ? (rec.ok ? 'healthy' : 'broken') : 'untested',
+                    healthReason: rec && !rec.ok ? (rec.reason || '') : '',
+                    healthMs: rec && rec.ok ? (rec.ms || null) : null
+                });
+            }), testResult: lastTest, testOk: lastTestOk, testFix: lastTestFix, runtime
         },
         claude: {
             model: claude.model, baseUrl: claude.baseUrl,
@@ -478,6 +772,9 @@ async function routerState() {
             exists: claude.exists, valid: claude.valid,
             error: settingsError || claude.error, note: settingsNote,
             savedModel, modelsAnswered,
+            useRouterModels: useRouterModels(), effort: effortSetting(),
+            staleModel: Boolean(claude.model && modelsAnswered &&
+                !models.some((m) => m.id === claude.model)),
             canChange: health.answered && modelsAnswered && claude.valid,
             changeReason: !claude.valid ? 'Fix settings.json first, then change the model here.'
                 : !health.answered ? 'Router is down, so there is no model list to pick from. Your current model above still stands.'
@@ -493,28 +790,32 @@ async function routerState() {
     };
 }
 
+/* Test is a real 1-token message to the current model, with the
+   effort shape Claude Code will send. Plain result, or the reason
+   plus Fix actions in the panel. */
 async function testConnection() {
-    const started = Date.now();
     const { host, port } = routerAddress();
-    const r = await probeHttp(probeHost(host), port, ['/v1/models']);
-    const ms = Date.now() - started;
-    if (r.answered && r.statusCode === 200) {
-        const models = parseModelList(r.body);
-        lastTestOk = true;
-        lastTest = 'Test passed · /v1/models answered 200 in ' + ms + ' ms' +
-            (models ? ' · ' + models.length + ' model' + (models.length === 1 ? '' : 's') + ' listed' : '');
-    } else if (r.answered) {
+    const claude = readClaudeSettings();
+    if (!claude.model) {
         lastTestOk = false;
-        lastTest = 'Test failed · /v1/models answered ' + r.statusCode + ' in ' + ms + ' ms';
-    } else {
-        lastTestOk = false;
-        lastTest = 'Test failed · no answer from the router at ' + host + ':' + port;
+        lastTest = 'Test failed · no model is set in settings.json yet. Change the model first.';
+        lastTestFix = ['change-model'];
+        return lastTest;
     }
+    const result = await realTestModel(probeHost(host), port, claude.model, effortSetting());
+    recordHealth(claude.model, result);
+    setLastTest(result, claude.model);
     return lastTest;
 }
 
 async function changeModel(provider) {
     const { host, port } = routerAddress();
+    const claude = readClaudeSettings();
+    if (!claude.valid) {
+        settingsError = claude.error;
+        provider.push();
+        return;
+    }
     const list = await probeHttp(probeHost(host), port, ['/v1/models']);
     const models = list.answered ? parseModelList(list.body) : null;
     if (!models) {
@@ -522,19 +823,29 @@ async function changeModel(provider) {
         provider.push();
         return;
     }
-    const current = readClaudeSettings().model;
-    const items = models.map((m) => ({
-        label: (m.id === current ? '$(check) ' : '') + m.id,
-        description: m.id === current ? 'current · via Styx Router'
-            : 'via Styx Router' + (m.provider ? ' · ' + m.provider : ''),
-        modelId: m.id
-    }));
+    const current = claude.model;
+    const items = [];
+    for (const g of groupModels(models, modelHealthMap(), current)) {
+        items.push({ label: g.group, kind: -1, modelId: undefined });
+        for (const m of g.items) {
+            const health = m.health === 'healthy'
+                ? 'healthy' + (m.ms ? ' · real test ' + m.ms + ' ms' : '')
+                : m.health === 'broken' ? 'broken · ' + (m.reason || 'last real test failed')
+                : m.health === 'stale' ? m.reason
+                : 'not tested yet';
+            items.push({
+                label: (m.current ? '$(check) ' : '') + m.id,
+                description: (m.current ? 'current · ' : '') + health,
+                modelId: m.id
+            });
+        }
+    }
     items.push({ label: 'Custom model id…', description: 'type any model the router serves', modelId: null });
     const pick = await vscode.window.showQuickPick(items, {
-        placeHolder: vscode.l10n.t('Pick a model for Claude Code'),
+        placeHolder: vscode.l10n.t('Pick a model for Claude Code (a real test runs before it is saved)'),
         matchOnDescription: true
     });
-    if (!pick) { return; }
+    if (!pick || pick.modelId === undefined) { return; }
     let model = pick.modelId;
     if (!model) {
         model = await vscode.window.showInputBox({
@@ -545,20 +856,167 @@ async function changeModel(provider) {
         if (!model) { return; }
         model = model.trim();
     }
-    const result = applyClaudeModel(null, model, 'http://' + host + ':' + port);
-    if (result.ok) {
-        savedModel = model;
-        settingsError = '';
-        settingsNote = result.created
-            ? 'Created ~/.claude/settings.json with the model and base URL only. A backup copy is kept on every change.'
-            : 'Saved. Only the model and base URL were written; every other field, including your token, stays untouched. Backup kept as settings.json.bak.';
-        lastTest = '';
-        lastTestOk = null;
-    } else {
-        savedModel = '';
-        settingsError = result.error;
-        settingsNote = '';
+    const saved = await saveModelAfterTest(model, models);
+    provider.push();
+    if (!saved.ok && saved.result && !saved.result.ok) {
+        await offerFix(provider, 'Model not saved. ' + saved.result.reason +
+            '. Your previous model is kept.');
+        provider.push();
     }
+}
+
+/* Auto mode, ON by default: on activation, health-check the router
+   (it auto-starts with DarrenCode, so poll briefly), then sync Claude
+   settings to the last router model when the current model is not a
+   router model. The sync passes the same real-test gate as a pick.
+   Already routed: only the Auto effort clamp is applied. */
+async function autoSyncRouterModel(provider, attempts) {
+    if (!useRouterModels()) { return { ok: false, skipped: true }; }
+    const { host, port } = routerAddress();
+    let answered = false;
+    const tries = attempts || 15;
+    for (let i = 0; i < tries && !answered; i++) {
+        answered = (await probeHttp(probeHost(host), port, ['/health', '/'])).answered;
+        if (!answered && i + 1 < tries) {
+            await new Promise((r) => { const t = setTimeout(r, 2000); if (t.unref) { t.unref(); } });
+        }
+    }
+    if (!answered) {
+        settingsNote = 'Use Styx Router models is On, but the router did not answer, so Claude settings were left as they were.';
+        if (provider) { provider.push(); }
+        return { ok: false };
+    }
+    const list = await probeHttp(probeHost(host), port, ['/v1/models']);
+    const models = list.answered ? parseModelList(list.body) : null;
+    if (!models || !models.length) {
+        settingsNote = 'The router returned no model list, so your current model was kept.';
+        if (provider) { provider.push(); }
+        return { ok: false };
+    }
+    const claude = readClaudeSettings();
+    if (!claude.valid) {
+        settingsError = claude.error;
+        if (provider) { provider.push(); }
+        return { ok: false };
+    }
+    if (isRouted(claude, models)) {
+        stateSet('styxRouter.lastModel', claude.model);
+        if (effortSetting() === 'auto' && !isAnthropicModel(claude.model) &&
+            (claude.effortLevel || claude.envEffort)) {
+            const result = await realTestModel(probeHost(host), port, claude.model, 'auto');
+            recordHealth(claude.model, result);
+            setLastTest(result, claude.model);
+            applyClaudeEffort(null, claude.model, 'auto');
+            settingsNote = 'Effort Auto clamped for ' + claude.model +
+                ': Anthropic thinking/effort fields removed from settings.';
+        }
+        if (provider) { provider.push(); }
+        return { ok: true, already: true };
+    }
+    const health = modelHealthMap();
+    const last = stateGet('styxRouter.lastModel');
+    const candidates = [];
+    const add = (id) => { if (id && candidates.indexOf(id) < 0 &&
+        models.some((m) => m.id === id)) { candidates.push(id); } };
+    add(last);
+    const healthy = models.find((m) => health[m.id] && health[m.id].ok);
+    if (healthy) { add(healthy.id); }
+    if (!candidates.length && models.length) { candidates.push(models[0].id); }
+    let lastFailure = null;
+    for (const candidate of candidates.slice(0, 2)) {
+        const saved = await saveModelAfterTest(candidate, models);
+        if (saved.ok) {
+            settingsNote = 'Use Styx Router models is On: Claude Code synced to ' +
+                candidate + ' after a real test passed in ' + saved.result.ms + ' ms.';
+            if (provider) { provider.push(); }
+            return { ok: true };
+        }
+        lastFailure = saved;
+    }
+    if (lastFailure) {
+        settingsNote = 'Use Styx Router models is On, but no router model passed the real test, so Claude settings were left as they were.';
+    }
+    if (provider) { provider.push(); }
+    return { ok: false };
+}
+
+async function toggleRouterModels(provider) {
+    if (useRouterModels()) {
+        const backup = stateGet('styxRouter.previousClaude');
+        const claude = readClaudeSettings();
+        const restore = (backup && typeof backup === 'object') ? backup
+            : { model: claude.model, baseUrl: null,
+                effortLevel: claude.effortLevel, envEffort: null };
+        const result = restoreClaudeSettings(null, restore);
+        if (!result.ok) {
+            settingsError = result.error;
+            provider.push();
+            return;
+        }
+        stateSet('styxRouter.useRouterModels', false);
+        savedModel = '';
+        settingsError = '';
+        settingsNote = backup
+            ? 'Use Styx Router models is Off: previous model and base URL restored.'
+            : 'Use Styx Router models is Off: router base URL removed (no previous model was stored).';
+        provider.push();
+        return;
+    }
+    stateSet('styxRouter.useRouterModels', true);
+    settingsNote = 'Use Styx Router models is On: syncing Claude Code to a router model…';
+    provider.push();
+    await autoSyncRouterModel(provider, 5);
+    provider.push();
+}
+
+async function changeEffort(provider) {
+    const current = effortSetting();
+    const claude = readClaudeSettings();
+    const labels = { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High', xhigh: 'XHigh' };
+    const items = EFFORT_LEVELS.map((level) => ({
+        label: (level === current ? '$(check) ' : '') + labels[level],
+        description: level === 'auto'
+            ? 'recommended · non-Anthropic models get no thinking/effort fields'
+            : 'manual · written to settings env',
+        effortId: level
+    }));
+    const pick = await vscode.window.showQuickPick(items, {
+        placeHolder: vscode.l10n.t('Effort for Claude Code through the router')
+    });
+    if (!pick || pick.effortId === current) { return; }
+    const next = pick.effortId;
+    if ((next === 'high' || next === 'xhigh') && claude.model && !isAnthropicModel(claude.model)) {
+        const choice = await vscode.window.showWarningMessage(
+            labels[next] + ' effort sends Anthropic thinking/effort fields to ' + claude.model +
+            ', a non-Anthropic model. That is the shape that can hang or be rejected upstream. ' +
+            'Auto clamps it away.',
+            { modal: true }, vscode.l10n.t('Use ' + labels[next] + ' anyway'));
+        if (choice !== vscode.l10n.t('Use ' + labels[next] + ' anyway')) {
+            settingsNote = 'Effort kept on ' + labels[current] + '.';
+            provider.push();
+            return;
+        }
+    }
+    if (claude.model && useRouterModels()) {
+        const { host, port } = routerAddress();
+        const result = await realTestModel(probeHost(host), port, claude.model, next);
+        recordHealth(claude.model, result);
+        setLastTest(result, claude.model);
+        if (!result.ok) {
+            settingsError = 'Effort not saved: ' + result.reason + '. Effort stays ' + labels[current] + '.';
+            provider.push();
+            await offerFix(provider, settingsError);
+            provider.push();
+            return;
+        }
+    }
+    stateSet('styxRouter.effort', next);
+    if (claude.model && claude.valid) { applyClaudeEffort(null, claude.model, next); }
+    settingsError = '';
+    settingsNote = 'Effort set to ' + labels[next] + (next === 'auto'
+        ? ': env override removed' +
+          (claude.model && !isAnthropicModel(claude.model) ? ', effort fields clamped for this model.' : '.')
+        : ': written to settings env and effortLevel.');
     provider.push();
 }
 
@@ -662,6 +1120,7 @@ async function restartRouter(provider) {
     restartNote = up
         ? 'Router restarted and answering. It now runs the updated install.'
         : 'Router did not come back within 30 seconds. Reopen DarrenCode, or check ~/.9router/launcher.log.';
+    if (up && readClaudeSettings().model) { await testConnection(); }
     provider.push();
     vscode.window.showInformationMessage(restartNote);
 }
@@ -689,6 +1148,10 @@ class RouterViewProvider {
                 t.show(); t.sendText('echo "Styx Router dashboard: http://127.0.0.1:' + routerAddress().port + '/"');
             } else if (m.command === 'change-model') {
                 await changeModel(this);
+            } else if (m.command === 'toggle-router-models') {
+                await toggleRouterModels(this);
+            } else if (m.command === 'change-effort') {
+                await changeEffort(this);
             } else if (m.command === 'open-settings') {
                 const doc = await vscode.workspace.openTextDocument(
                     vscode.Uri.file(claudeSettingsPath()));
@@ -740,13 +1203,18 @@ function activate(context) {
             provider.push();
             vscode.window.showInformationMessage(result);
         }),
-        vscode.commands.registerCommand('darrencode.styxRouter.updateAll', () => updateAll(provider))
+        vscode.commands.registerCommand('darrencode.styxRouter.updateAll', () => updateAll(provider)),
+        vscode.commands.registerCommand('darrencode.styxRouter.toggleRouterModels', () => toggleRouterModels(provider)),
+        vscode.commands.registerCommand('darrencode.styxRouter.changeEffort', () => changeEffort(provider))
     );
+    autoSyncRouterModel(provider).then(() => provider.push()).catch(() => {});
 }
 function deactivate() {}
 module.exports = { activate, deactivate, _test: {
     compareVersions, runtimeStatus, updateCommand,
-    readClaudeSettings, applyClaudeModel, validModelId, parseModelList,
+    readClaudeSettings, applyClaudeModel, applyClaudeEffort, restoreClaudeSettings,
+    validModelId, parseModelList, isAnthropicModel, normalizeEffort, effectiveEffort,
+    buildTestPayload, providerPrefix, groupModels, realTestModel, REAL_TEST_TIMEOUT_MS,
     PRODUCTS, productStatus, needsUpdate, runProductUpdates,
     installedPackageVersion, latestNpmVersion
 } };

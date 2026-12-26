@@ -16,7 +16,7 @@ process.env.HOME = home;
 fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
 const settingsFile = path.join(home, '.claude', 'settings.json');
 fs.writeFileSync(settingsFile, JSON.stringify({
-  model: 'model-a',
+  model: 'model-a', effortLevel: 'high',
   env: { ANTHROPIC_BASE_URL: 'http://127.0.0.1:20128', ANTHROPIC_AUTH_TOKEN: 'dummy-token-value' },
   permissions: { allow: ['Bash(ls)'] }
 }, null, 2) + '\n');
@@ -27,12 +27,33 @@ for (const pkg of ['styx-router', 'styx-harness', 'styxroom']) {
     JSON.stringify({ name: pkg, version: '99.0.0' }));
 }
 
+const messageBodies = [];
 const server = http.createServer((req, res) => {
   res.setHeader('content-type', 'application/json');
   if (req.url === '/v1/models') {
     res.end(JSON.stringify({ data: [
-      { id: 'model-a', owned_by: 'provider-one' }, { id: 'model-b', owned_by: 'provider-two' }
+      { id: 'model-a', owned_by: 'provider-one' },
+      { id: 'model-b', owned_by: 'provider-two' },
+      { id: 'broken-model', owned_by: 'provider-two' }
     ] }));
+  } else if (req.url === '/v1/messages' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      const parsed = JSON.parse(body || '{}');
+      messageBodies.push(parsed);
+      if (parsed.model === 'broken-model') {
+        res.statusCode = 500;
+        res.end(JSON.stringify({ error: { message: 'provider quota exhausted' } }));
+      } else if (!String(parsed.model).startsWith('claude-') && parsed.output_config &&
+                 parsed.output_config.effort === 'high') {
+        res.statusCode = 400;
+        res.end(JSON.stringify({ error: { message: 'effort not supported by provider' } }));
+      } else {
+        res.end(JSON.stringify({ type: 'message',
+          content: [{ type: 'text', text: 'Hi' }] }));
+      }
+    });
   } else if (req.url === '/api/version') {
     res.end(JSON.stringify({ version: '99.0.0' }));
   } else {
@@ -48,6 +69,7 @@ let quickPickItems = null;
 let quickPickChoice = null;
 let inputBoxValue = null;
 let openedSettings = false;
+let warningChoice = undefined;
 let routerPort = 20128;
 
 const vscodeMock = {
@@ -66,7 +88,7 @@ const vscodeMock = {
     showQuickPick: async (items) => { quickPickItems = items; return quickPickChoice(items); },
     showInputBox: async () => inputBoxValue,
     showInformationMessage: async (msg) => { infoMessages.push(msg); return undefined; },
-    showWarningMessage: async (msg) => { infoMessages.push('warn: ' + msg); return undefined; },
+    showWarningMessage: async (msg) => { infoMessages.push('warn: ' + msg); return warningChoice; },
     showTextDocument: async () => {},
     createTerminal: () => ({ show() {}, sendText() {} })
   },
@@ -139,11 +161,47 @@ async function main() {
   assert.strictEqual(state.products[4].status, 'bundled');
   assert.ok(!JSON.stringify(state).includes('dummy-token-value'),
     'panel state never carries the token');
+  // Auto mode ON by default: activation health-checked the router,
+  // real-tested model-a, synced the base URL, clamped High effort.
+  assert.strictEqual(state.claude.useRouterModels, true, 'auto mode defaults On');
+  assert.strictEqual(state.claude.effort, 'auto', 'effort defaults Auto');
+  let synced = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+  assert.strictEqual(synced.model, 'model-a');
+  assert.strictEqual(synced.env.ANTHROPIC_BASE_URL, 'http://127.0.0.1:' + routerPort,
+    'auto-sync pointed Claude at the router');
+  assert.strictEqual(synced.effortLevel, undefined, 'Auto clamped High for a non-Anthropic model');
+  assert.strictEqual(synced.env.ANTHROPIC_AUTH_TOKEN, 'dummy-token-value', 'token preserved');
+  assert.ok(messageBodies.length >= 1 && messageBodies[0].max_tokens === 1 &&
+    messageBodies[0].thinking === undefined && messageBodies[0].output_config === undefined,
+    'auto-sync ran the real 1-token test with no effort fields');
 
-  // Change model: quick pick from /v1/models, current ticked, custom last.
+  // Broken model: real test fails, pick refused, previous kept.
+  quickPickChoice = (items) => items.find((i) => i.modelId === 'broken-model');
+  await send({ command: 'change-model' });
+  assert.ok(quickPickItems.some((i) => i.kind === -1 && i.label === 'provider-two'),
+    'picker is grouped by provider');
+  assert.ok(quickPickItems.some((i) => i.modelId === 'model-a' &&
+    i.label.includes('$(check)')), 'current model ticked in quick pick');
+  let kept = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+  assert.strictEqual(kept.model, 'model-a', 'broken model refused, previous kept');
+  assert.strictEqual(kept.env.ANTHROPIC_AUTH_TOKEN, 'dummy-token-value', 'token preserved');
+  state = lastState();
+  assert.strictEqual(state.router.testOk, false);
+  assert.ok(state.claude.error.includes('Not saved'), state.claude.error);
+  assert.ok(state.router.testResult.includes('broken-model') &&
+    state.router.testResult.includes('provider quota exhausted'), state.router.testResult);
+  assert.ok(state.router.testFix.includes('restart-router'), 'Fix actions offered');
+
+  // Change model: healthy pick passes the real test, then saves.
   quickPickChoice = (items) => items.find((i) => i.modelId === 'model-b');
   await send({ command: 'change-model' });
-  assert.ok(quickPickItems[0].label.includes('$(check)'), 'current model ticked in quick pick');
+  const brokenItem = quickPickItems.find((i) => i.modelId === 'broken-model');
+  assert.ok(brokenItem.description.includes('broken') &&
+    brokenItem.description.includes('provider quota exhausted'),
+    'broken model marked with reason: ' + brokenItem.description);
+  assert.ok(quickPickItems.findIndex((i) => i.modelId === 'model-b') <
+    quickPickItems.findIndex((i) => i.modelId === 'broken-model'),
+    'healthy model listed before broken in its group');
   assert.strictEqual(quickPickItems[quickPickItems.length - 1].label, 'Custom model id…');
   let settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
   assert.strictEqual(settings.model, 'model-b', 'pick applied immediately');
@@ -155,11 +213,11 @@ async function main() {
   assert.strictEqual(state.claude.model, 'model-b');
   assert.strictEqual(state.claude.savedModel, 'model-b');
 
-  // Test: free /v1/models probe, pass line with ms.
+  // Test: real 1-token message, plain pass line with ms.
   await send({ command: 'test-connection' });
   state = lastState();
   assert.strictEqual(state.router.testOk, true);
-  assert.ok(/Test passed · \/v1\/models answered 200 in \d+ ms/.test(state.router.testResult),
+  assert.ok(/Test passed · real message to model-b answered in \d+ ms/.test(state.router.testResult),
     state.router.testResult);
 
   // Custom model id through the input box.
@@ -168,6 +226,66 @@ async function main() {
   await send({ command: 'change-model' });
   settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
   assert.strictEqual(settings.model, 'custom-model-x');
+
+  // Effort: manual High on a non-Anthropic model warns; cancelling
+  // keeps Auto, confirming still has to pass the real test.
+  quickPickChoice = (items) => items.find((i) => i.effortId === 'high');
+  warningChoice = undefined;
+  await send({ command: 'change-effort' });
+  state = lastState();
+  assert.strictEqual(state.claude.effort, 'auto', 'cancelled High warning keeps Auto');
+  warningChoice = 'Use High anyway';
+  await send({ command: 'change-effort' });
+  state = lastState();
+  assert.strictEqual(state.claude.effort, 'auto', 'High failed the real test, not saved');
+  assert.ok(state.claude.error.includes('Effort not saved'), state.claude.error);
+  settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+  assert.strictEqual(settings.env.CLAUDE_CODE_EFFORT_LEVEL, undefined,
+    'failed manual effort never written to env');
+  // Manual Low passes and writes env; back to Auto removes it.
+  quickPickChoice = (items) => items.find((i) => i.effortId === 'low');
+  await send({ command: 'change-effort' });
+  settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+  assert.strictEqual(settings.env.CLAUDE_CODE_EFFORT_LEVEL, 'low', 'manual effort in env');
+  assert.strictEqual(settings.effortLevel, 'low');
+  quickPickChoice = (items) => items.find((i) => i.effortId === 'auto');
+  await send({ command: 'change-effort' });
+  settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+  assert.strictEqual(settings.env.CLAUDE_CODE_EFFORT_LEVEL, undefined, 'Auto removes env effort');
+  assert.strictEqual(settings.effortLevel, undefined, 'Auto clamps effortLevel again');
+  assert.strictEqual(settings.env.ANTHROPIC_AUTH_TOKEN, 'dummy-token-value', 'token preserved');
+
+  // Toggle Off restores the pre-router model/base URL; On re-syncs
+  // to a healthy router model (custom-model-x is not in the list).
+  await send({ command: 'toggle-router-models' });
+  settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+  assert.strictEqual(settings.model, 'model-a', 'toggle Off restored previous model');
+  assert.strictEqual(settings.env.ANTHROPIC_BASE_URL, 'http://127.0.0.1:20128',
+    'toggle Off restored previous base URL');
+  assert.strictEqual(settings.effortLevel, 'high', 'toggle Off restored previous effort');
+  state = lastState();
+  assert.strictEqual(state.claude.useRouterModels, false);
+  await send({ command: 'toggle-router-models' });
+  settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+  assert.strictEqual(settings.env.ANTHROPIC_BASE_URL, 'http://127.0.0.1:' + routerPort,
+    'toggle On re-synced to the router');
+  state = lastState();
+  assert.strictEqual(state.claude.useRouterModels, true);
+
+  // Stale current model: not in /v1/models, marked in state + picker.
+  settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+  settings.model = 'cmc/deepseek/deepseek-v4.1-flash';
+  fs.writeFileSync(settingsFile, JSON.stringify(settings, null, 2) + '\n');
+  await send({ command: 'refresh' });
+  state = lastState();
+  assert.strictEqual(state.claude.staleModel, true, 'absent current model is stale');
+  quickPickChoice = (items) => items.find((i) => i.modelId === 'model-a');
+  await send({ command: 'change-model' });
+  const staleItem = quickPickItems.find((i) => i.modelId === 'cmc/deepseek/deepseek-v4.1-flash');
+  assert.ok(staleItem && staleItem.description.includes('stale'),
+    'picker marks the stale current model');
+  settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+  assert.strictEqual(settings.model, 'model-a', 'healthy pick replaced the stale model');
 
   // Update all, double-tapped: one run, plain summary, no install
   // (seeded installs are newer than any live latest).
@@ -203,6 +321,8 @@ async function main() {
   state = lastState();
   assert.strictEqual(state.router.testOk, false);
   assert.ok(state.router.testResult.includes('no answer'), state.router.testResult);
+  assert.ok(state.router.testResult.includes('model-a'), state.router.testResult);
+  assert.ok(state.router.testFix.includes('restart-router'), 'Fix offered when router down');
 
   provider.stopTimer();
   assert.deepStrictEqual(errors, [], 'zero unhandled errors: ' + errors.join('; '));
