@@ -24,8 +24,8 @@ ROOT_DIR="$(dirname "$SCRIPT_DIR")"
 
 REPO="DarthSandD/styx-router"
 BRANCH="master"
-REF="8876dcf3d8be4d355d73298f62129da758e47054"
-VERSION="0.1.0"
+REF="c761bad0b2a542a0ba0f18fc1c12571c4b04af2e"
+VERSION="0.2.7"
 DEST="$ROOT_DIR/android/app/src/main/assets/usr/share/9router"
 WORK="$ROOT_DIR/toolchains/styx-router-$VERSION"
 SRC="$WORK/src"
@@ -178,19 +178,23 @@ fi
 python3 - "$DEST/app/dot-next-cli-build" <<'PY'
 import pathlib, sys
 build_dir = pathlib.Path(sys.argv[1])
+# Chunk file names change between router builds, so find the
+# requireApiKey default wherever the server build put it instead of
+# naming one chunk. Fail loud if it is nowhere: shipping with API key
+# enforcement on would break the seeded Claude settings.
 patched = 0
-for rel in ("server/middleware.js", "server/chunks/9100.js"):
-    p = build_dir / rel
-    if not p.is_file():
-        raise SystemExit(f"Missing expected styx-router server file: {p}")
-    text = p.read_text(encoding="utf-8")
+found = 0
+for p in sorted((build_dir / "server").rglob("*.js")):
+    text = p.read_text(encoding="utf-8", errors="ignore")
     if "requireApiKey:!0" in text:
         p.write_text(text.replace("requireApiKey:!0", "requireApiKey:!1"), encoding="utf-8")
         patched += 1
-    elif "requireApiKey:!1" not in text:
-        raise SystemExit(f"Could not find requireApiKey default in {p}")
-if patched == 0:
-    print("styx-router requireApiKey default already disabled")
+        found += 1
+    elif "requireApiKey:!1" in text:
+        found += 1
+if found == 0:
+    raise SystemExit(f"Could not find requireApiKey default under {build_dir}/server")
+print(f"styx-router requireApiKey default disabled in {patched} file(s), {found} carrying it")
 PY
 
 for required in cli.js package.json app/custom-server.js app/dot-next-cli-build/BUILD_ID node_modules/enquirer; do

@@ -186,7 +186,9 @@ const router = require(path.join(__dirname, '..', 'extensions', 'styx-router', '
   }
   for (const needle of ['Claude Code', 'Styx products', 'Change\\u2026', 'Update all',
                         'Restart router', 'bundled with DarrenCode', 'test-connection',
-                        'change-model', 'update-all', 'recheck-products']) {
+                        'change-model', 'update-all', 'recheck-products',
+                        'Use Styx Router models', 'Effort', 'toggle-router-models',
+                        'change-effort', 'stale']) {
     assert.ok(firstJs.includes(needle), 'dashboard.js renders ' + needle);
   }
   const server = fs.readFileSync(
@@ -281,6 +283,135 @@ async function updateMachineChecks() {
   console.log('update state machine checks passed');
 }
 
+/* Router model fix: effort clamp table, exact test payload, grouped
+   picker health + stale marking, toggle-off restore, and the real
+   1-token message test (healthy, broken, hang timeout naming the
+   provider/model). Dummy token must survive every write. */
+async function routerModelChecks() {
+  const t = router._test;
+  assert.strictEqual(t.isAnthropicModel('claude-opus-5-5'), true);
+  assert.strictEqual(t.isAnthropicModel('anthropic/claude-sonnet-4-5'), true);
+  assert.strictEqual(t.isAnthropicModel('cmc/deepseek/deepseek-v4.1-flash'), false);
+  // Effort clamp table: Auto never sends effort fields; manual does,
+  // and thinking only for Anthropic models.
+  const deep = 'cmc/deepseek/deepseek-v4.1-flash';
+  assert.deepStrictEqual(t.buildTestPayload(deep, 'auto'), {
+    model: deep, max_tokens: 1,
+    messages: [{ role: 'user', content: 'Hi' }], stream: false
+  }, 'auto + non-Anthropic: no thinking/effort fields');
+  assert.strictEqual(t.buildTestPayload('claude-opus-5-5', 'auto').output_config, undefined);
+  assert.deepStrictEqual(t.buildTestPayload(deep, 'high').output_config, { effort: 'high' });
+  assert.strictEqual(t.buildTestPayload(deep, 'high').thinking, undefined,
+    'manual high on non-Anthropic: effort field only, no thinking');
+  assert.deepStrictEqual(t.buildTestPayload('claude-opus-5-5', 'high').thinking,
+    { type: 'adaptive' });
+  assert.strictEqual(t.effectiveEffort(deep, 'bogus'), null, 'unknown effort falls back to Auto');
+  assert.strictEqual(t.REAL_TEST_TIMEOUT_MS, 20000, 'hang guard is 20s');
+
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'styx-effort-'));
+  const dir = path.join(home, '.claude');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'settings.json');
+  fs.writeFileSync(file, JSON.stringify({
+    model: 'claude-opus-5-5', effortLevel: 'high',
+    env: { ANTHROPIC_BASE_URL: 'https://direct.example', ANTHROPIC_AUTH_TOKEN: 'dummy-token-value',
+           CLAUDE_CODE_EFFORT_LEVEL: 'high' },
+    modelSettings: { [deep]: { effortLevel: 'xhigh' } }
+  }, null, 2) + '\n');
+  // Auto + non-Anthropic clamps every known effort key.
+  assert.strictEqual(t.applyClaudeModel(home, deep, 'http://127.0.0.1:20128',
+    { effort: 'auto' }).ok, true);
+  let after = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.strictEqual(after.env.CLAUDE_CODE_EFFORT_LEVEL, undefined, 'auto removes env effort');
+  assert.strictEqual(after.effortLevel, undefined, 'auto clamps effortLevel for non-Anthropic');
+  assert.strictEqual(after.modelSettings[deep].effortLevel, undefined,
+    'auto clamps per-model effort');
+  assert.strictEqual(after.env.ANTHROPIC_AUTH_TOKEN, 'dummy-token-value', 'token preserved');
+  // Manual writes env + effortLevel; Auto on Anthropic keeps effortLevel.
+  assert.strictEqual(t.applyClaudeModel(home, 'claude-opus-5-5', 'http://127.0.0.1:20128',
+    { effort: 'low' }).ok, true);
+  after = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.strictEqual(after.env.CLAUDE_CODE_EFFORT_LEVEL, 'low', 'manual effort written to env');
+  assert.strictEqual(after.effortLevel, 'low');
+  assert.strictEqual(t.applyClaudeEffort(home, 'claude-opus-5-5', 'auto').ok, true);
+  after = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.strictEqual(after.env.CLAUDE_CODE_EFFORT_LEVEL, undefined);
+  assert.strictEqual(after.effortLevel, 'low', 'auto on Anthropic leaves effortLevel alone');
+  // Toggle-off restore puts the captured keys back, token untouched.
+  assert.strictEqual(t.restoreClaudeSettings(home, {
+    model: 'claude-opus-5-5', baseUrl: 'https://direct.example',
+    effortLevel: 'high', envEffort: 'high'
+  }).ok, true);
+  after = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.strictEqual(after.model, 'claude-opus-5-5');
+  assert.strictEqual(after.env.ANTHROPIC_BASE_URL, 'https://direct.example');
+  assert.strictEqual(after.effortLevel, 'high');
+  assert.strictEqual(after.env.CLAUDE_CODE_EFFORT_LEVEL, 'high');
+  assert.strictEqual(after.env.ANTHROPIC_AUTH_TOKEN, 'dummy-token-value', 'token preserved on restore');
+  assert.strictEqual(t.restoreClaudeSettings(home, null).ok, false, 'no backup, no restore');
+
+  // Grouped picker: provider groups, healthy first, broken marked,
+  // current model missing from the list marked stale.
+  const groups = t.groupModels([
+    { id: 'cmc/deepseek/deepseek-v4.1-flash', provider: 'cmc' },
+    { id: 'cmc/deepseek/deepseek-chat', provider: 'cmc' },
+    { id: 'claude-opus-5-5', provider: 'anthropic' }
+  ], {
+    'cmc/deepseek/deepseek-v4.1-flash': { ok: false, reason: 'cmc · x timed out after 20s' },
+    'cmc/deepseek/deepseek-chat': { ok: true, ms: 42 }
+  }, 'gone/model-x');
+  const cmc = groups.find((g) => g.group === 'cmc');
+  assert.strictEqual(cmc.items[0].id, 'cmc/deepseek/deepseek-chat', 'healthy first in group');
+  assert.strictEqual(cmc.items[0].health, 'healthy');
+  assert.strictEqual(cmc.items[1].health, 'broken');
+  assert.ok(cmc.items[1].reason.includes('timed out'), 'broken carries its reason');
+  const stale = groups.flatMap((g) => g.items).find((i) => i.id === 'gone/model-x');
+  assert.strictEqual(stale.health, 'stale', 'current model absent from list is stale');
+  assert.strictEqual(stale.current, true);
+
+  // Real message test against a fake router: healthy, broken, hang.
+  const http = require('http');
+  const seen = [];
+  const server = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      const parsed = JSON.parse(body || '{}');
+      seen.push(parsed);
+      res.setHeader('content-type', 'application/json');
+      if (parsed.model === 'hang/model') { return; } // never answers
+      if (parsed.model === 'broken/model') {
+        res.statusCode = 401;
+        res.end(JSON.stringify({ error: { message: 'invalid_api_key' } }));
+        return;
+      }
+      res.end(JSON.stringify({ type: 'message', content: [{ type: 'text', text: 'Hi' }] }));
+    });
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  try {
+    const ok = await t.realTestModel('127.0.0.1', port, deep, 'auto');
+    assert.strictEqual(ok.ok, true, ok.reason);
+    assert.deepStrictEqual(seen[seen.length - 1], t.buildTestPayload(deep, 'auto'),
+      'wire payload is the exact 1-token shape');
+    const broken = await t.realTestModel('127.0.0.1', port, 'broken/model', 'auto');
+    assert.strictEqual(broken.ok, false);
+    assert.ok(broken.reason.includes('broken · broken/model') &&
+      broken.reason.includes('401') && broken.reason.includes('invalid_api_key'),
+      broken.reason);
+    const hang = await t.realTestModel('127.0.0.1', port, 'hang/model', 'auto', 150);
+    assert.strictEqual(hang.ok, false);
+    assert.strictEqual(hang.timedOut, true);
+    assert.ok(hang.reason.includes('hang · hang/model') &&
+      hang.reason.includes('timed out'), hang.reason);
+  } finally {
+    server.closeAllConnections();
+    await new Promise((r) => server.close(r));
+  }
+  console.log('router model fix checks passed');
+}
+
 /* Live registry lookup, only when asked: CI lint stays offline. Run
    with STYX_LIVE_REGISTRY=1 to prove the three npm products resolve. */
 async function liveRegistryChecks() {
@@ -294,5 +425,5 @@ async function liveRegistryChecks() {
 }
 
 console.log('styx theme checks passed (' + cssCopies.length + ' dashboard copies)');
-(async () => { await updateMachineChecks(); await liveRegistryChecks();
+(async () => { await updateMachineChecks(); await routerModelChecks(); await liveRegistryChecks();
   console.log('styx panel checks passed'); })().catch((e) => { console.error(e); process.exit(1); });
