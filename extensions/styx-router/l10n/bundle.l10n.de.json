@@ -1,10 +1,16 @@
 {
   "Health check answered {0}": "Health check answered {0}",
   "The router returned no model list, so there is nothing to pick from yet.": "The router returned no model list, so there is nothing to pick from yet.",
-  "Pick a model for Claude Code": "Pick a model for Claude Code",
   "Model id the router serves": "Model id the router serves",
   "model-id": "model-id",
   "Enter a model id with no spaces.": "Enter a model id with no spaces.",
   "Restart router": "Restart router",
-  "Later": "Later"
+  "Later": "Later",
+  "Effort for Claude Code through the router": "Effort for Claude Code through the router",
+  "Open settings": "Open settings",
+  "Pick a model for Claude Code (a real test runs before it is saved)": "Pick a model for Claude Code (a real test runs before it is saved)",
+  "Update router": "Update router",
+  "Use High anyway": "Use High anyway",
+  "Use XHigh anyway": "Use XHigh anyway",
+  "{0} effort sends Anthropic thinking/effort fields to {1}, a non-Anthropic model. That is the shape that can hang or be rejected upstream. Auto clamps it away.": "{0} effort sends Anthropic thinking/effort fields to {1}, a non-Anthropic model. That is the shape that can hang or be rejected upstream. Auto clamps it away."
 }

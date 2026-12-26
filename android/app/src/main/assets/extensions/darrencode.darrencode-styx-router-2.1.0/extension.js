@@ -986,12 +986,12 @@ async function changeEffort(provider) {
     if (!pick || pick.effortId === current) { return; }
     const next = pick.effortId;
     if ((next === 'high' || next === 'xhigh') && claude.model && !isAnthropicModel(claude.model)) {
+        const confirmLabel = next === 'xhigh'
+            ? vscode.l10n.t('Use XHigh anyway') : vscode.l10n.t('Use High anyway');
         const choice = await vscode.window.showWarningMessage(
-            labels[next] + ' effort sends Anthropic thinking/effort fields to ' + claude.model +
-            ', a non-Anthropic model. That is the shape that can hang or be rejected upstream. ' +
-            'Auto clamps it away.',
-            { modal: true }, vscode.l10n.t('Use ' + labels[next] + ' anyway'));
-        if (choice !== vscode.l10n.t('Use ' + labels[next] + ' anyway')) {
+            vscode.l10n.t('{0} effort sends Anthropic thinking/effort fields to {1}, a non-Anthropic model. That is the shape that can hang or be rejected upstream. Auto clamps it away.', labels[next], claude.model),
+            { modal: true }, confirmLabel);
+        if (choice !== confirmLabel) {
             settingsNote = 'Effort kept on ' + labels[current] + '.';
             provider.push();
             return;
